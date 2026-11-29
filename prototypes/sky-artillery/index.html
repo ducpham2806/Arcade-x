@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101e25">
+<title>Pháo Đài Gió · Arcade-X Lab</title>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./ui.mjs"></script>
+</head>
+<body>
+<header class="topbar"><div class="shell top-inner">
+  <div class="identity"><img class="mark pixel-glyph" src="./pixel/ui/turn-a.png" width="40" height="40" alt=""><span>Arcade-X <i>Lab</i></span></div>
+  <span class="edition">MỐC A <span></span> BẢN THỬ CỤC BỘ</span>
+</div></header>
+<main class="shell">
+<div class="headline">
+  <div><p class="eyebrow">XƯỞNG MÁI NỔI</p><h1>Pháo Đài Gió</h1><p class="lede">Đấu pháo chibi theo lượt. Đọc gió, chọn góc và bấm bắn.</p></div>
+  <div class="modes" role="group" aria-label="Chế độ"><button id="mode-practice" type="button" aria-pressed="true">Luyện bắn</button><button id="mode-local" type="button" aria-pressed="false">1v1 chuyền máy</button></div>
+</div>
+<div class="layout">
+  <section class="card play" aria-label="Sân pháo">
+    <div class="board-head">
+      <div class="turn"><img id="turn-glyph" class="pixel-glyph" src="./pixel/ui/turn-wait.png" width="40" height="40" alt=""><span id="turn-label">Đang mở sân…</span></div>
+      <div class="wind" id="wind"><img id="wind-glyph" class="wind-icon pixel-glyph" src="./pixel/ui/wind-calm.png" width="46" height="32" alt=""><span id="wind-label">Gió ngang: lặng</span></div>
+    </div>
+    <div class="field">
+      <div id="arena" tabindex="0" aria-describedby="charge-help" role="img" aria-label="Sân Xưởng Mái Nổi, hai pháo trên một mặt sàn có gò giữa và cột khí."></div>
+    </div>
+    <div class="teams" id="teams"></div>
+    <div class="legend"><span><i class="legend-gust"></i>Cột khí nâng đạn</span><span><i class="legend-path"></i><span id="legend-path">Quỹ đạo dự kiến</span></span></div>
+    <p id="forecast-reader" class="forecast-reader" hidden></p>
+    <div id="path-history" class="path-history" hidden>
+      <button type="button" id="path-history-toggle" aria-pressed="false" aria-controls="arena" aria-describedby="path-history-wind">Đường đạn vừa bay</button>
+      <p id="path-history-wind"></p>
+    </div>
+  </section>
+  <section class="card console" aria-label="Điều khiển pháo">
+    <section class="lesson-panel" id="lesson-panel" aria-labelledby="lesson-title">
+      <label id="lesson-title" for="lesson-select">Bài tập tự chọn</label>
+      <select id="lesson-select" aria-describedby="lesson-hint">
+        <option value="free">Luyện tự do</option>
+        <option value="aim">1 · Ngắm và trúng bia</option>
+        <option value="column">2 · Đọc cột khí</option>
+      </select>
+      <p id="lesson-hint" hidden></p>
+      <p id="lesson-feedback" role="status" aria-atomic="true" data-result="idle"></p>
+    </section>
+    <p class="eyebrow">PHÁO HẠT GIÓ</p>
+    <h2>Ngắm &amp; bắn</h2>
+    <p class="guide" id="mode-tip">Sân tập hiện toàn bộ đường đạn dự kiến.</p>
+    <div class="control">
+      <div class="stat"><label for="angle">Góc</label><output id="angle-value" for="angle">45°</output></div>
+      <div class="stepper"><button type="button" data-adjust="angle" data-step="-1" aria-label="Giảm góc">−</button><input id="angle" type="range" min="15" max="85" value="45" step="1"><button type="button" data-adjust="angle" data-step="1" aria-label="Tăng góc">+</button></div>
+    </div>
+    <div class="control">
+      <div class="stat"><label for="power">Lực bắn</label><output id="power-value" for="power">65%</output></div>
+      <div class="stepper"><button type="button" data-adjust="power" data-step="-1" aria-label="Giảm lực bắn">−</button><input id="power" type="range" min="1" max="100" value="65" step="1"><button type="button" data-adjust="power" data-step="1" aria-label="Tăng lực bắn">+</button></div>
+    </div>
+    <div class="charge">
+      <div class="stat"><span id="charge-title">Kéo lực bắn</span><output id="charge-reading">65%</output></div>
+      <div id="charge-track" aria-hidden="true"><span id="charge-fill"></span><span class="charge-knob"></span></div>
+      <p id="charge-help">Khi sân đang được chọn, giữ Space rồi thả để bắn. Hoặc kéo thanh lực rồi thả; chạm nhanh không bắn.</p>
+      <p id="charge-status" class="sr-only" role="status"></p>
+    </div>
+    <button class="fire" id="fire" type="button" disabled>Bắn <kbd>F</kbd></button>
+    <p id="shot-status" role="status" aria-live="polite">Đang mở sân…</p>
+    <section class="shot-recap" id="shot-recap" aria-labelledby="recap-title" hidden>
+      <p id="recap-title">Phát vừa bắn</p>
+      <p id="recap-detail"></p>
+      <button type="button" id="retry-aim" aria-describedby="recap-note">Dùng lại góc/lực</button>
+      <p id="recap-note">Chỉ lấy góc và lực cũ. Gió hiện tại không đổi; bấm Bắn để thử lại.</p>
+      <p id="recap-message" class="sr-only" role="status" aria-atomic="true"></p>
+    </section>
+    <button class="text-button" id="restart" type="button">Thử lại cùng điều kiện</button>
+    <div class="skin-control">
+      <label for="skin-select">Ngoại hình Lá</label>
+      <select id="skin-select" aria-describedby="skin-help">
+        <option value="base">Lá mặc định</option>
+        <option value="rang-dong">Lá · Rạng Đông</option>
+      </select>
+      <p id="skin-help">Chỉ đổi hình, không đổi sức bắn.</p>
+    </div>
+  </section>
+</div>
+<section class="card explain" aria-label="Hướng dẫn đọc sân">
+  <div><p class="eyebrow">ĐỌC SÂN</p><h2>Gió đổi đường đạn thế nào?</h2><p id="wind-explain">Mũi gió báo hướng đẩy ngang; sọc đứng đánh dấu vùng nâng đạn.</p></div>
+  <div class="keys"><p class="eyebrow">BÀN PHÍM</p><p>Dùng Tab để chọn sân, rồi dùng <kbd>↑</kbd> <kbd>↓</kbd> đổi góc &nbsp; <kbd>Space</kbd> giữ lực, thả bắn &nbsp; <kbd>F</kbd> bắn theo lực đã chỉnh</p><p>Thanh góc/lực thường không tự bắn. Esc hủy đang canh lực. Hai người dùng chung máy; chưa có bot hay phòng online.</p></div>
+</section>
+</main>
+<footer class="shell foot">Arcade-X Lab · Sân mẫu Mốc A · Không ghi điểm, thưởng hoặc xếp hạng.</footer>
+</body>
+</html>

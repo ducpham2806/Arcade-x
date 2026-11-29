@@ -1,6 +1,10 @@
 # Nhật ký công việc
 
-Một nhật ký chính, tối đa 3 mục. [Log trước FD-ON2](archive/WORKLOG-2026-11-19-before-fd-on2.md).
+Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom Pháo Đài Gió](archive/WORKLOG-2026-11-29-before-offline-sky-artillery.md).
+
+## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
+
+- Gom cảnh Xưởng Mái Nổi, luyện bắn/1v1 chuyền máy, 33 PNG đã duyệt, so gió/cột khí, lịch sử điểm chạm và điều khiển chỉ khi sân có tiêu điểm. 45/45 ca module, bản HTML lặp lại đúng byte. [Bản thử](../prototypes/sky-artillery/README.md). Không thêm sảnh, online hay đổi Vercel; Mốc B còn chờ thử người thật.
 
 ## 26/11/2026 · Snake Legend · Toàn hành trình
 
@@ -11,7 +15,3 @@ Một nhật ký chính, tối đa 3 mục. [Log trước FD-ON2](archive/WORKLO
 ## 26/11/2026 · Snake Legend · Chặng 2
 
 - Nhánh `codex/snake-trial-second-stage` tiếp trên PR #50 tại `09c94e7`. Bờ Hồ Cong, Vườn Tuần Tra, Hẻm Đá Ba Cầu. Engine và joystick Chromium qua cả sáu đường, kỷ lục cũ đọc được. Build/bundle và HTML Chặng 2 offline qua. [QA](qa/SNAKE-STAGE-TWO-2026-11-26.md). [Log điều khiển R01](archive/WORKLOG-2026-11-26-before-snake-stage-two.md).
-
-## 26/11/2026 · Snake Legend · Xem đường
-
-- Nhánh `codex/snake-trial-scouting` dựa trên PR #49 tại `6d9a729`. Xem đường đánh số quả trên Canvas lúc chuẩn bị/tạm dừng. Bảng chơi có kỷ lục, mốc Dash và khoảng thời gian cần cải thiện. Chromium 15/15, kiểm lại tương phản, build và preview qua. [QA](qa/SNAKE-SCOUTING-2026-11-26.md). [Log Blossom](./archive/WORKLOG-2026-11-26-before-snake-scouting.md).

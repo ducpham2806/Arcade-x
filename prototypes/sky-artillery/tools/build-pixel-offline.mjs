@@ -1,0 +1,38 @@
+#!/usr/bin/env node
+import {readFileSync,readdirSync,writeFileSync,lstatSync} from 'node:fs';
+import {resolve,relative} from 'node:path';
+import {Script} from 'node:vm';
+const [inDir,outFile]=process.argv.slice(2);
+if(!inDir||!outFile)throw Error('Usage: node build-pixel-offline.mjs PREVIEW OUTPUT');
+const root=resolve(inDir), dest=resolve(outFile);
+if(dest.startsWith(root+'/'))throw Error('Do not write generated HTML into preview source');
+const get=(p)=>{let k=resolve(root,p);if(!k.startsWith(root+'/')||!lstatSync(k).isFile())throw Error('not a source file '+p);return readFileSync(k)};
+const table={};
+function walk(path){
+ for(const n of readdirSync(path).sort()){
+  const p=resolve(path,n),f=lstatSync(p);if(f.isDirectory())walk(p);
+  else if(f.isFile()&&/\.png$/.test(n)){
+   const key=relative(resolve(root,'pixel'),p),b=get('pixel/'+key);
+   if(!b.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])))throw Error('non-PNG signature '+key);
+   table[key]='data:image/png;base64,'+b.toString('base64');
+  }else if(!f.isFile()||!n.endsWith('.json'))throw Error('non-raster pixel input '+n);
+ }
+}
+walk(resolve(root,'pixel'));
+const replace=(data)=>data.replace(/(?:\.\/)?pixel\/([a-z0-9][a-z0-9./-]*\.png)/gi,(s,k)=>{if(!Object.hasOwn(table,k))throw Error('missing PNG '+k);return table[k]});
+const once=(text,re,fn)=>{if([...text.matchAll(re)].length!==1)throw Error('expected one match '+re);return text.replace(re,fn)};
+let h=replace(get('index.html').toString('utf8')), css=replace(get('style.css').toString('utf8'));
+h=once(h,/<link\s+rel="stylesheet"\s+href="\.\/style\.css"\s*\/?>/g,()=>'<style>\n'+css+'\n</style>');
+h=once(h,/<script\s+type="module"\s+src="\.\/ui\.mjs"\s*>\s*<\/script>/g,()=>'');
+const engine=get('engine.mjs').toString('utf8').replace(/^export (?=(?:const|function)\b)/gm,'');
+const ui=once(get('ui.mjs').toString('utf8'),/^import\s+\{[^}]+\}\s+from\s+['"]\.\/engine\.mjs['"];?\s*$/gm,()=>'');
+const code='(()=>{"use strict";\nglobalThis.SKY_RASTER_ASSETS=Object.freeze('+JSON.stringify(table)+');\n'+engine+'\n'+ui+'\n})();';
+if(/<\/script/i.test(code)||/^\s*(?:import|export)\s/m.test(code)||/\b(?:import\s*\(|fetch\s*\(|XMLHttpRequest\b|WebSocket\b)/.test(code))throw Error('unresolved script or network dependency');
+if(/<(?:svg|use)\b|\.svg\b/i.test(h+code))throw Error('SVG resource detected');
+for(const p of h.matchAll(/\b(?:src|href)\s*=\s*["']([^"']+)["']|\burl\(\s*["']?([^"'\s)]+)/gi)){
+ let u=p[1]??p[2];if(!/^(?:#|data:image\/png;base64,)/i.test(u))throw Error('unresolved HTML asset '+u);
+}
+new Script(code);
+h=once(h,/<\/body>/gi,()=>'<script>\n'+code+'\n</script>\n</body>');
+writeFileSync(dest,h);
+console.log('PASS',Object.keys(table).length,'embedded PNGs,',Buffer.byteLength(h),'bytes; no external resource or SVG');
