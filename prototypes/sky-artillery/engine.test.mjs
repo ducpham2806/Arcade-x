@@ -1,0 +1,178 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { pathToFileURL } from 'node:url';
+
+const source = process.env.SKY_ENGINE_MUTANT ?
+  pathToFileURL(process.env.SKY_ENGINE_MUTANT) : new URL('./engine.mjs', import.meta.url);
+const g = await import(source.href);
+const aim = (angle, power, turnNumber) => ({ angle, power, turnNumber });
+const shots = (mode, list, options) =>
+  list.reduce((state, command) => g.fire(state, command), g.createMatch(mode, options));
+const within = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
+
+test('map contract is 960x480, mirrored, with a central berm and pinned column', () => {
+  assert.deepEqual([g.WIDTH, g.HEIGHT, g.GROUND_Y], [960,480,400]);
+  assert.deepEqual(g.SPAWNS, [{ x: 144, y: 380, facing: 1 }, { x: 816, y: 380, facing: -1 }]);
+  assert.deepEqual(g.COLUMN, { x: 448, y: 120, w: 64, h: 280 });
+  assert.deepEqual(g.TERRAIN, [[0,400],[400,400],[460,342],[500,342],[560,400],[960,400]]);
+  for (let x = 0; x <= g.WIDTH; x += 2.5) within(g.groundYAt(x), g.groundYAt(g.WIDTH - x));
+  assert.equal(g.groundYAt(430), 371);
+});
+
+test('fresh practice and local state begin with correct HP, turn, wind, and names', () => {
+  for (const mode of ['practice', 'local']) {
+    const s = g.createMatch(mode);
+    assert.deepEqual(s.players.map(p => p.id), [0,1]);
+    assert.deepEqual(s.players.map(p => p.hp), [100,100]);
+    assert.deepEqual(s.players.map(p => p.maxHp), [100,100]);
+    assert.equal(s.players[1].name, mode === 'practice' ? 'Bia tập' : 'Đội B');
+    assert.equal(s.turn, 0);
+    assert.equal(s.turnNumber, 1);
+    assert.equal(s.wind, 0);
+    assert.equal(s.withColumn, true);
+    assert.equal(s.lastShot, null);
+    assert.equal(s.winner, null);
+  }
+  assert.throws(() => g.createMatch('4v4'), RangeError);
+  assert.throws(() => g.createMatch('local', { seed: -1 }), RangeError);
+  assert.throws(() => g.createMatch('local', { seed: 1.5 }), RangeError);
+});
+
+test('fixed updraft changes the result of the same neutral shot', () => {
+  const field = g.simulateShot({ player: 0, angle: 45, power: 65, wind: 0 });
+  const removed = g.simulateShot({ player: 0, angle: 45, power: 65, wind: 0, withColumn: false });
+  assert.equal(field.outcome, 'hit');
+  assert.equal(field.hitIndex, 1);
+  assert.equal(field.usedColumn, true);
+  assert.deepEqual(field.impact, [803.261,368.079]);
+  assert.equal(removed.outcome, 'terrain');
+  assert.equal(removed.hitIndex, null);
+  assert.equal(removed.usedColumn, false);
+  assert.deepEqual(removed.impact, [735.204,400.716]);
+});
+
+test('low shot is stopped by the berm and high-power miss is cleanly clipped', () => {
+  const low = g.simulateShot({ player: 0, angle: 15, power: 65 });
+  assert.equal(low.outcome, 'terrain');
+  assert.equal(low.usedColumn, false);
+  const [x,y] = low.impact;
+  assert.ok(x > 400 && x < 460 && y >= g.groundYAt(x));
+  for (const [u,v] of low.points.slice(0,-1)) assert.ok(v < g.groundYAt(u));
+  const far = g.simulateShot({ player: 0, angle: 45, power: 100 });
+  assert.equal(far.outcome, 'offboard');
+  assert.equal(far.hitIndex, null);
+  assert.ok(far.impact[0] > g.WIDTH);
+  assert.ok(far.points.slice(0,-1).every(([px]) => px < g.WIDTH));
+});
+
+test('constant aim demonstrates horizontal wind without affecting the pull mid-shot', () => {
+  for (const [wind, landing] of [[-2,703.573],[2,955.016]]) {
+    const p = g.simulateShot({ player: g.SPAWNS[0], angle: 45, power: 65, wind });
+    assert.equal(p.outcome, 'terrain');
+    assert.equal(p.hitIndex, null);
+    assert.equal(p.impact[0], landing);
+  }
+});
+
+test('both sides have mirrored trace and hit opportunities across the preview wind values', () => {
+  for (const wind of [0,2,-2,1,-1]) for (const [angle,power] of [[15,1],[15,65],[45,65],[45,100],[85,100]]) {
+    const a = g.simulateShot({ player: 0, angle, power, wind });
+    const b = g.simulateShot({ player: 1, angle, power, wind: -wind });
+    assert.equal(a.outcome, b.outcome);
+    assert.equal(a.hitIndex, b.hitIndex === null ? null : 1 - b.hitIndex);
+    assert.equal(a.usedColumn, b.usedColumn);
+    assert.equal(a.points.length, b.points.length);
+    for (let k = 0; k < a.points.length; k++) {
+      within(a.points[k][0] + b.points[k][0], g.WIDTH);
+      assert.equal(a.points[k][1], b.points[k][1]);
+    }
+  }
+});
+
+test('hotseat alternates every valid action including misses and shares wind each pair', () => {
+  let s = g.createMatch('local');
+  const seen = [];
+  for (let i = 0; i < 6; i++) {
+    const before = s;
+    s = g.fire(s, aim(15, 1, i + 1));
+    assert.notStrictEqual(s, before);
+    seen.push([s.lastShot.player, s.lastShot.turnNumber, s.lastShot.wind]);
+    assert.equal(s.lastShot.outcome, 'terrain');
+    assert.equal(s.lastShot.damage, 0);
+  }
+  assert.deepEqual(seen, [[0,1,0],[1,2,0],[0,3,2],[1,4,2],[0,5,-2],[1,6,-2]]);
+  assert.deepEqual(s.players.map(p => p.hp), [100,100]);
+});
+
+test('local direct hits reduce only opponent HP, stop on a 0-index winner, and reset cleanly', () => {
+  const list = [aim(45,65,1),aim(45,65,2),aim(45,59,3),aim(45,74,4),aim(45,74,5)];
+  const s = shots('local', list);
+  assert.equal(s.winner, 0);
+  assert.equal(s.turn, 0);
+  assert.deepEqual(s.players.map(p => p.hp), [32,0]);
+  assert.equal(s.lastShot.damage, 32);
+  assert.strictEqual(g.fire(s, aim(45,65,6)), s);
+  assert.deepEqual(g.resetMatch(s), g.createMatch('local'));
+});
+
+test('hotseat B can also win and practice stays on A against dummy', () => {
+  const sb = shots('local', [15,65,15,74,15,59].map((power,i) => aim(i%2 ? 45 : 15,power,i+1)));
+  assert.equal(sb.winner, 1);
+  assert.deepEqual(sb.players.map(p => p.hp), [0,100]);
+  const a = shots('practice', [aim(45,65,1),aim(45,59,2),aim(45,74,3)]);
+  assert.equal(a.winner, 0);
+  assert.equal(a.turn, 0);
+  assert.equal(a.players[1].hp, 0);
+  assert.equal(g.resetMatch(a).mode, 'practice');
+});
+
+test('same seed and commands replay byte-identically after serializing snapshot', () => {
+  const commands = Array.from({length:14}, (_, i) => aim(15 + (i * 13) % 71, 1 + (i * 31) % 100, i + 1));
+  const first = shots('local', commands, {seed: 13});
+  const snap = shots('local', commands.slice(0, 5), {seed: 13});
+  const restarted = commands.slice(5).reduce(g.fire, JSON.parse(JSON.stringify(snap)));
+  const second = shots('local', commands, {seed: 13});
+  assert.equal(JSON.stringify(first), JSON.stringify(second));
+  assert.equal(JSON.stringify(first), JSON.stringify(restarted));
+  assert.notEqual(g.createMatch('local', {seed: 13}).wind, g.createMatch('local', {seed: 12}).wind);
+  assert.equal(g.resetMatch(first).seed, 13);
+});
+
+test('command validation, stale turns, and source snapshots remain unchanged', () => {
+  const state = g.createMatch('local');
+  for (const p of [undefined,null,{},aim(45,0),aim(45,101),aim(45,10.5),aim(14,50),aim(86,50),aim(45.5,50),aim(45,NaN),aim(45,Infinity),aim('45',65),aim(45,65,2)])
+    assert.strictEqual(g.fire(state, p), state);
+  for (const bad of [undefined,null,{player:-1,angle:45,power:65},{player:0,angle:45,power:65,wind:4}])
+    assert.throws(() => g.simulateShot(bad), RangeError);
+  const text = JSON.stringify(state), next = g.fire(state, aim(45,65,1));
+  assert.equal(g.DIRECT_DAMAGE, 34);
+  assert.equal(next.players[1].hp, 66);
+  assert.equal(next.players[0].hp, 100);
+  assert.equal(next.lastShot.damage, 34);
+  assert.equal(JSON.stringify(state), text);
+  assert.strictEqual(g.fire(next, aim(45,65,1)), next);
+});
+
+test('shot preview is an exact read-only projection of the committed command', () => {
+  for (const withColumn of [true,false]) {
+    const state = {...g.createMatch('practice'),withColumn};
+    const command = aim(45,65,1);
+    const pre = g.simulateShot({player:state.players[state.turn],...command,wind:state.wind,withColumn});
+    const down = g.fire(state,command).lastShot;
+    for (const key of ['points','hitIndex','outcome','usedColumn','impact']) assert.deepEqual(down[key],pre[key]);
+    assert.equal(down.wind,state.wind);
+    assert.equal(down.withColumn,withColumn);
+    assert.equal(state.lastShot,null);
+  }
+});
+
+test('range of legal aim combinations has bounded paths and consistent endpoint/hit', () => {
+  for (const player of [0,1]) for (const angle of [15,31,45,63,85])
+    for (const power of [1,25,45,65,85,100]) for (const wind of [-3,0,3]) {
+      const p = g.simulateShot({player,angle,power,wind});
+      assert.ok(p.points.length >= 2 && p.points.length <= 261);
+      assert.deepEqual(p.impact,p.points.at(-1));
+      assert.equal(p.points.every(([x,y])=>Number.isFinite(x) && Number.isFinite(y)), true);
+      assert.equal(p.hitIndex,p.outcome === 'hit' ? 1-player : null);
+    }
+});
