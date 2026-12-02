@@ -9,9 +9,11 @@ Mốc C đã có sân thứ hai **Hẻm Cánh Diều** cho 1v1 chuyền máy, đ
 
 Vũ khí phụ đầu tiên **Bình Xung Mây** đã dùng được trong 1v1 và đấu bot trên cả hai sân. Mỗi đội có hai phát và đổi loại đạn khi đến lượt. [Luật và kiểm thử](CLOUD-BURST-QA.md).
 
-**Ống Mũi Diều** là vũ khí phụ thứ hai. Bộ chọn trong lượt hiển thị cả hai kho đạn độc lập. Tùy chọn chọn một vũ khí phụ trước trận vẫn nằm trong lộ trình. [Luật và kiểm thử](KITE-DART-QA.md).
+**Ống Mũi Diều** là vũ khí phụ thứ hai, có góc ngắm tối đa 60°. [Luật và kiểm thử](KITE-DART-QA.md).
 
-Ngày 03/12, **Bến Mây Vỡ** có hai mái chắn giữa sân. Bình Xung Mây có thể phá một tấm khi chạm trực tiếp. **Bulông Tách Mái** cũng phá được mái và có thể làm sập sàn dưới chân pháo. Pháo rơi xuống bậc dưới, dùng độ cao mới để ngắm và bắn. Bộ chọn trong lượt hỗ trợ cả ba vũ khí phụ. [Mái chắn](CLOUD-PIER-QA.md), [Sàn sập](ROOF-BOLT-QA.md).
+Ngày 03/12, **Bến Mây Vỡ** có hai mái chắn giữa sân. Bình Xung Mây có thể phá một tấm khi chạm trực tiếp. **Bulông Tách Mái** cũng phá được mái và có thể làm sập sàn dưới chân pháo. Pháo rơi xuống bậc dưới, dùng độ cao mới để ngắm và bắn. [Mái chắn](CLOUD-PIER-QA.md), [Sàn sập](ROOF-BOLT-QA.md).
+
+Phòng chuyền máy, đấu bot và online 1v1 khóa một vũ khí phụ cho mỗi người. Đấu nhanh chọn trước khi xếp hàng. Trong phòng riêng, đổi vũ khí hủy đếm ngược và yêu cầu người đổi xác nhận sẵn sàng lại. Mục 1v1 trực tiếp dùng bộ vũ khí đầy đủ để thử. [Luật và kiểm thử](LOADOUT-QA.md).
 
 ## 1. Từ sảnh tới trận
 

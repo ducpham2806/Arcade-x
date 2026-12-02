@@ -198,7 +198,7 @@ function renderWeapon(blocked){
 }
 function availableWeapons(player){
  return Object.entries(WEAPONS).filter(([id])=>
-  id===DEFAULT_WEAPON||!onlineGame||Object.hasOwn(player.ammo??{},id));
+  id===DEFAULT_WEAPON||(player.secondary?id===player.secondary:!onlineGame||Object.hasOwn(player.ammo??{},id)));
 }
 weaponToggle.addEventListener("click",()=>{
  if(weaponToggle.hidden||weaponToggle.disabled)return;
@@ -720,7 +720,7 @@ function resetShotMotion(){
  arena.classList.remove("impact-kick");
  for(const {slot} of teamSlots)slot.classList.remove("hp-cue");
 }
-function mode(newMode,{players=null,bot=null,map=DEFAULT_MAP}={}){
+function mode(newMode,{players=null,bot=null,map=DEFAULT_MAP,loadout}={}){
  if(onlineGame)return;
  cancelCharge();
  if(match.mode===newMode&&match.map===map&&!players&&!bot&&!hasBot())return;
@@ -729,7 +729,7 @@ function mode(newMode,{players=null,bot=null,map=DEFAULT_MAP}={}){
  showPastPath=false;
  resetShotMotion();
  drill=null;
- match=createMatch(newMode,{map});aims=[baseAim(),baseAim()];roomPlayers=players;botLevel=bot;
+ match=createMatch(newMode,{map,loadout});aims=[baseAim(),baseAim()];roomPlayers=players;botLevel=bot;
  status.textContent=newMode==="practice"?"Thử góc 45° và lực 65%, rồi bấm Bắn.":
   botLevel?`Bạn đi trước. Bot Mây · ${BOT_LEVELS[botLevel].label}.`:`Đội Lá${players?` (P${players[0]})`:""} mở lượt. Chỉnh góc và lực, sau đó bấm Bắn.`;
  render();
@@ -1015,8 +1015,8 @@ el("mode-practice").addEventListener("click",()=>mode("practice"));
 el("mode-local").addEventListener("click",()=>mode("local"));
 const openRoom=mountLocalRoom(
  el("room-dialog"),
- (players,map)=>mode("local",{players,map}),
- (level,map)=>{if(Object.hasOwn(BOT_LEVELS,level))mode("local",{bot:level,map});}
+ (players,map,loadout)=>mode("local",{players,map,loadout}),
+ (level,map,loadout)=>{if(Object.hasOwn(BOT_LEVELS,level))mode("local",{bot:level,map,loadout});}
 );
 for(const button of [el("room-entry"),roomReturn])button.addEventListener("click",()=>{
  if(onlineGame)return;

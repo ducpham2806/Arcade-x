@@ -60,7 +60,8 @@ test("private room authorizes two seats and moves host by identity across swaps 
 
 test("authoritative game accepts one shot per turn, settles both clients equally and alternates the opener", () => {
   const f = fixture();
-  const a = f.create(), b = f.join(a.state.code);
+  const a = f.command(null, "create", { secondary: "dart" });
+  const b = f.command(null, "join", { code: a.state.code, secondary: "bolt" });
   const initial = f.start(a.token, b.token);
   assert.equal(initial.round, 1);
   assert.equal(initial.match.turn, 0);
@@ -88,6 +89,7 @@ test("authoritative game accepts one shot per turn, settles both clients equally
   assert.equal(next.round, 2);
   assert.equal(next.match.turn, 1);
   assert.deepEqual(next.match.players.map(player => player.hp), [100, 100]);
+  assert.deepEqual(next.match.players.map(player => player.ammo), [{ dart: 2 }, { bolt: 2 }]);
 });
 
 test("changing a private room map clears countdown and locks the arena into both match snapshots", () => {
@@ -132,14 +134,44 @@ test("the server validates the cloud weapon and shares ammunition with both seat
 test("the server rejects a kite dart above its angle cap with ammo and turn intact", () => {
   const f = fixture();
   const host = f.create(), guest = f.join(host.state.code);
+  f.command(host.token, "loadout", { secondary: "dart" });
   const round = f.start(host.token, guest.token);
   const cmd = { round: round.round, turn: 1, angle: 45, power: 56, weapon: "dart" };
   assert.throws(() => f.command(host.token, "shot", { ...cmd, angle: 61 }), { status: 400 });
   assert.equal(f.read(host.token).match.turnNumber, 1);
-  assert.deepEqual(f.read(host.token).match.players[0].ammo, { cloud: 2, dart: 2, bolt: 2 });
+  assert.deepEqual(f.read(host.token).match.players[0].ammo, { dart: 2 });
   const first = f.command(host.token, "shot", cmd).state;
   assert.equal(first.match.lastShot.damage, 39);
-  assert.deepEqual(f.read(guest.token).match.players[0].ammo, { cloud: 2, dart: 1, bolt: 2 });
+  assert.deepEqual(f.read(guest.token).match.players[0].ammo, { dart: 1 });
+});
+
+test("changing a loadout unsets only that player's readiness and locks the final selection", () => {
+  const f = fixture();
+  const host = f.create(), guest = f.join(host.state.code);
+  assert.throws(() => f.command(guest.token, "loadout", { secondary: "seed" }), { status: 400 });
+  f.ready(host.token);
+  f.ready(guest.token);
+  f.command(host.token, "start");
+  const unchanged = f.command(guest.token, "loadout", { secondary: "cloud" }).state;
+  assert.equal(unchanged.phase, "countdown");
+  assert.ok(unchanged.seats[1].ready);
+  const changed = f.command(guest.token, "loadout", { secondary: "dart", side: 0 }).state;
+  assert.equal(changed.phase, "lobby");
+  assert.equal(changed.startsAt, null);
+  assert.deepEqual(changed.seats.map(seat => [seat.secondary, seat.ready]), [["cloud", true], ["dart", false]]);
+  assert.deepEqual(f.read(host.token).seats, changed.seats);
+  assert.throws(() => f.command(host.token, "start"), { status: 409 });
+  const swapped = f.command(host.token, "swap").state;
+  assert.deepEqual(swapped.seats.map(seat => seat.secondary), ["dart", "cloud"]);
+  const round = f.start(host.token, guest.token);
+  assert.deepEqual(round.match.players.map(player => player.ammo), [{ dart: 2 }, { cloud: 2 }]);
+  assert.throws(() => f.command(guest.token, "loadout", { secondary: "bolt" }), { status: 409 });
+  const aim = { round: round.round, turn: 1, angle: 45, power: 56 };
+  assert.throws(() => f.command(guest.token, "shot", { ...aim, weapon: "cloud", secondary: "cloud" }), { status: 400 });
+  assert.deepEqual(f.read(guest.token).match, round.match);
+  const shot = f.command(guest.token, "shot", { ...aim, weapon: "dart" }).state;
+  assert.deepEqual(shot.match.players.map(player => player.ammo), [{ dart: 1 }, { cloud: 2 }]);
+  assert.deepEqual(f.read(host.token).match, shot.match);
 });
 
 test("pier panels break only on the authoritative impact and persist across seat snapshots", () => {
@@ -164,6 +196,7 @@ test("the server shares the drop and uses the lower launch point on the next tur
   const f = fixture();
   const host = f.create(), guest = f.join(host.state.code);
   f.command(host.token, "map", { map: "pier" });
+  f.command(host.token, "loadout", { secondary: "bolt" });
   const initial = f.start(host.token, guest.token);
   const first = f.command(host.token, "shot", {
     round: initial.round, turn: 1, angle: 45, power: 74, weapon: "bolt", drop: { player: 0, toY: 1 },
@@ -223,7 +256,8 @@ test("queue cancellation and departure before the first match do not strand the 
   const gone = f.command(null, "queue");
   assert.equal(gone.state.phase, "queue");
   f.command(gone.token, "leave");
-  const a = f.command(null, "queue");
+  assert.throws(() => f.command(null, "queue", { secondary: "seed" }), { status: 400 });
+  const a = f.command(null, "queue", { secondary: "dart" });
   assert.equal(a.state.phase, "queue");
   const b = f.command(null, "queue");
   assert.equal(b.state.phase, "countdown");
@@ -231,12 +265,14 @@ test("queue cancellation and departure before the first match do not strand the 
   assert.throws(() => f.join(b.state.code), { status: 404 });
   f.command(b.token, "leave");
   assert.equal(f.read(a.token).phase, "queue");
-  const c = f.command(null, "queue");
+  const c = f.command(null, "queue", { secondary: "bolt" });
   assert.equal(c.state.phase, "countdown");
+  assert.throws(() => f.command(c.token, "loadout", { secondary: "cloud" }), { status: 409 });
   f.advance(1500);
   f.read(a.token);
   f.read(c.token);
   f.advance(1500);
   assert.equal(f.read(a.token).phase, "playing");
   assert.equal(f.read(c.token).side, 1);
+  assert.deepEqual(f.read(c.token).match.players.map(player => player.secondary), ["dart", "bolt"]);
 });

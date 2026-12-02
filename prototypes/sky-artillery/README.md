@@ -5,12 +5,12 @@ Sân tập, 1v1 chuyền máy và đấu bot chạy offline. Máy chủ Node th�
 ## Chạy 1v1 online
 
 - Chạy `node prototypes/sky-artillery/online-server.mjs` rồi mở `http://127.0.0.1:3000/` trong hai phiên trình duyệt độc lập.
-- Chọn **Online → Tạo phòng** ở phiên thứ nhất. Mở link mời hoặc nhập mã trong phiên còn lại. Cả hai bấm **Sẵn sàng**, sau đó chủ phòng bấm **Vào trận**. Hai người cũng có thể bấm **Ghép nhanh** để thử hàng chờ.
+- Chọn **Online → Tạo phòng** ở phiên thứ nhất. Mở link mời hoặc nhập mã trong phiên còn lại. Mỗi người chọn một **Vũ khí phụ**, rồi bấm **Sẵn sàng** để chủ phòng **Vào trận**. Khi **Ghép nhanh**, chọn vũ khí trước khi xếp hàng.
 - Chủ phòng riêng chọn sân tại **Bản đồ**. Khi đổi sân, cả hai xác nhận sẵn sàng lại. Ghép nhanh hiện chơi tại Xưởng Mái Nổi.
 - Phiên chơi giữ chỗ trong 30 giây khi mất kết nối. Phòng lưu trong RAM và kết thúc khi máy chủ khởi động lại. [Kiểm thử và hợp đồng máy chủ](../../docs/sky-artillery/MILESTONE-B-QA.md).
 
 ## Chơi cục bộ
-- Trong 1v1 và đấu bot, bấm **Vũ khí** cạnh **Bắn** để chọn Bình Xung Mây hoặc Ống Mũi Diều. Mỗi đội có hai phát mỗi loại. Trên Xưởng Mái Nổi lúc gió lặng, thử 45° / 68% với đạn mây hoặc 45° / 56% với mũi diều. [Nổ vùng](../../docs/sky-artillery/CLOUD-BURST-QA.md), [Mũi diều](../../docs/sky-artillery/KITE-DART-QA.md).
+- Bấm **Vũ khí** cạnh **Bắn** để đổi đạn trong lượt. Trong trận qua phòng, mỗi đội có Pháo Hạt Gió và hai phát của vũ khí phụ đã chọn. Vào **1v1** trực tiếp từ **Luyện bắn** để thử mọi vũ khí. Ở Xưởng Mái Nổi lúc gió lặng, thử **45° / 68%** với Bình Xung Mây hoặc **45° / 56%** với Ống Mũi Diều. [Chọn vũ khí](../../docs/sky-artillery/LOADOUT-QA.md).
 - Chọn **Luyện bắn → Bài tập hiệu ứng** để tập cả sáu hiệu ứng với Bot Mây. Có gợi ý góc/lực và phản hồi sau mỗi bài. [Các bài và kiểm thử](../../docs/sky-artillery/TRAINING-QA.md).
 - Trong 1v1 và đấu bot, nút **Hiệu ứng** cạnh **Bắn** chọn Giáp Tre, Nhựa Lá, Tụ Lực, Rỉ Đồng, Tàn Hồng hoặc Nặng Nòng. Mỗi đội có một lần dùng mỗi loại mỗi trận. Nút **Dùng đạn thường** bỏ lựa chọn trước khi bắn. [Luật và VFX](../../docs/sky-artillery/TACTICS-QA.md).
 - Gió, nhân vật, VFX khi bắn và hiệu ứng phòng chờ chạy đầy đủ mặc định, kể cả khi hệ điều hành bật giảm chuyển động. Muốn giảm hiệu ứng riêng trong game, bật **Giảm chuyển động** dưới mục Ngoại hình Lá. Bản web nhớ lựa chọn trong trình duyệt. [QA hiệu ứng](../../docs/sky-artillery/VFX-QA.md).
@@ -18,7 +18,7 @@ Sân tập, 1v1 chuyền máy và đấu bot chạy offline. Máy chủ Node th�
 - Chọn **Phòng chờ** để thử luồng 1v1 trên cùng máy. Có thể đổi đội, xác nhận sẵn sàng cho từng người rồi bấm **Vào trận**. Khi xác nhận thay đổi trong lúc đếm ngược, phòng hủy lần bắt đầu đó.
 - Trong **Phòng chờ → Bản đồ**, chọn **Hẻm Cánh Diều** rồi vào trận chuyền máy hoặc đấu bot. Ở lượt mở màn gió lặng, thử 45° / 73%. [Kiểm đường bắn và bản đồ](../../docs/sky-artillery/KITE-RAVINE-QA.md).
 - Chọn **Bến Mây Vỡ** trong **Bản đồ** để thử mái chắn. Khi gió lặng, dùng Bình Xung Mây ở 27° / 93% để phá tấm gần bên bắn. [Cách thử và kiểm đồng bộ](../../docs/sky-artillery/CLOUD-PIER-QA.md).
-- Để thử sàn sập ở **Bến Mây Vỡ**, cho Đội Lá dùng **Bulông Tách Mái** ở 45° / 74% ngay lượt đầu. Đội Mây rơi xuống bậc dưới. Ở lượt kế, Đội Mây dùng **Pháo Hạt Gió** ở 45° / 76% để bắn trúng từ độ cao mới. Mỗi đội có hai Bulông một trận. [Luật và kiểm thử](../../docs/sky-artillery/ROOF-BOLT-QA.md).
+- Để thử sàn sập ở **Bến Mây Vỡ**, chọn **Bulông Tách Mái** cho Đội Lá trong phòng. Bắn ở 45° / 74% ngay lượt đầu để Đội Mây rơi xuống bậc dưới. Lượt kế, Đội Mây dùng **Pháo Hạt Gió** ở 45° / 76% để bắn trúng từ độ cao mới. [Luật và kiểm thử](../../docs/sky-artillery/ROOF-BOLT-QA.md).
 - Để chơi một mình, vào **Phòng chờ**, chọn **Dễ** hoặc **Tiêu chuẩn** rồi bấm **Đấu với bot**. Đội Lá đi trước và Bot Mây tự ngắm khi đến lượt. [Kiểm thử bot](../../docs/sky-artillery/BOT-PRACTICE-QA.md).
 - Mở bản thường qua máy chủ cục bộ `python3 -m http.server --bind 127.0.0.1 --directory prototypes/sky-artillery 3000`, rồi truy cập `http://127.0.0.1:3000/`.
 - Tạo bản HTML mang đi: `node prototypes/sky-artillery/tools/build-pixel-offline.mjs prototypes/sky-artillery /tmp/phao-dai-gio.html`.

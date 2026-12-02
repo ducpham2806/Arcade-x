@@ -154,8 +154,8 @@ button:focus-visible::after{
 }
 .room-team {
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  gap: 8px;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 6px;
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 8px;
@@ -163,6 +163,11 @@ button:focus-visible::after{
 }
 .room-team h3 { display: flex; align-items: center; gap: 5px; margin: 0; font-size: .91rem }
 .room-team p { color: var(--quiet); font-size: .83rem }
+.secondary-field { min-width: 0 }
+.secondary-field label { display: block; margin-bottom: 4px; font-size: .8rem; font-weight: 750 }
+.secondary-field p { margin-top: 4px; color: var(--quiet); font-size: .76rem; line-height: 1.25 }
+.room-team .secondary-field select { font-size: .8rem; padding-inline: 4px }
+.room-team [data-online-secondary] { margin-top: 2px; color: var(--amber) }
 .room-team button[aria-pressed=true] {
   --button-art: url('./pixel/ui/button-pressed.png');
   border-color: var(--mint);
@@ -176,7 +181,7 @@ button:focus-visible::after{
   margin-top: 12px;
 }
 .bot-settings label { display: block; margin-bottom: 4px; font-size: .83rem; font-weight: 700 }
-:is(.bot-settings, .room-arena) select {
+:is(.bot-settings, .room-arena, .secondary-field) select {
   width: 100%;
   min-height: 44px;
   padding: 4px 8px;
@@ -186,6 +191,9 @@ button:focus-visible::after{
   color: var(--text);
   font: inherit;
 }
+#bot-weapon { grid-column: 1/-1; color: var(--quiet); font-size: .82rem }
+#online-secondary-control { margin-bottom: 12px }
+#online-secondary-control select { max-width: 24rem }
 .room-map-preview {
   width: min(100%, 64dvh, 42rem);
   aspect-ratio: 2 / 1;
@@ -279,6 +287,7 @@ button:focus-visible::after{
 }
 
 @media (max-width: 450px) {
+  #room-dialog .room-content { padding-block: 12px }
   .identity { white-space: nowrap }
   .headline { margin-block: 9px 8px; gap: 7px }
   .modes { padding: 2px }

@@ -122,7 +122,7 @@
   <header class="room-header">
     <div>
       <h2 id="room-title">Phòng chờ 1v1</h2>
-      <p id="room-intro">Chuyền máy hoặc đấu tập với bot.</p>
+      <p id="room-intro">Mỗi đội chọn một vũ khí phụ.</p>
     </div>
     <button id="room-close" type="button" autofocus>Đóng</button>
   </header>
@@ -132,11 +132,21 @@
       <section class="room-team" aria-labelledby="room-leaf">
         <h3 id="room-leaf"><img src="./pixel/ui/turn-a.png" width="28" height="28" alt="" class="pixel-glyph">Đội Lá</h3>
         <p data-room-player></p>
+        <div class="secondary-field">
+          <label for="room-secondary-leaf" class="sr-only">Vũ khí phụ Đội Lá</label>
+          <select id="room-secondary-leaf" data-room-secondary aria-describedby="room-secondary-leaf-detail"></select>
+          <p id="room-secondary-leaf-detail" data-room-secondary-detail></p>
+        </div>
         <button type="button" data-room-ready aria-pressed="false">Sẵn sàng</button>
       </section>
       <section class="room-team" aria-labelledby="room-cloud">
         <h3 id="room-cloud"><img src="./pixel/ui/turn-b.png" width="28" height="28" alt="" class="pixel-glyph">Đội Mây</h3>
         <p data-room-player></p>
+        <div class="secondary-field">
+          <label for="room-secondary-cloud" class="sr-only">Vũ khí phụ Đội Mây</label>
+          <select id="room-secondary-cloud" data-room-secondary aria-describedby="room-secondary-cloud-detail"></select>
+          <p id="room-secondary-cloud-detail" data-room-secondary-detail></p>
+        </div>
         <button type="button" data-room-ready aria-pressed="false">Sẵn sàng</button>
       </section>
     </div>
@@ -149,6 +159,7 @@
         </select>
       </div>
       <button id="bot-start" type="button">Đấu với bot</button>
+      <p id="bot-weapon"></p>
     </div>
     <div class="room-map-preview" aria-hidden="true"></div>
   </div>

@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { DEFAULT_MAP, MAPS, createMatch, expireLocalTurn, fire } from "./engine.mjs";
+import { DEFAULT_MAP, MAPS, DEFAULT_SECONDARY, SECONDARY_WEAPONS, createMatch, expireLocalTurn, fire } from "./engine.mjs";
 
 const COUNTDOWN_MS = 3_000;
 const TURN_MS = 18_000;
@@ -15,14 +15,18 @@ export class OnlineError extends Error {
   }
 }
 
+function checkSecondary(secondary) {
+  if (!SECONDARY_WEAPONS.includes(secondary)) throw new OnlineError(400, "Vũ khí phụ không hợp lệ.");
+}
+
 export function createOnlineService(now = Date.now) {
   const rooms = new Map();
   const sessions = new Map();
   const queue = new Set();
 
-  function makePlayer() {
+  function makePlayer(secondary) {
     if (sessions.size >= ROOM_LIMIT * 2) throw new OnlineError(503, "Máy chủ thử nghiệm đã đầy.");
-    const player = { token: randomBytes(24).toString("hex"), room: null, ready: false, seen: now() };
+    const player = { token: randomBytes(24).toString("hex"), room: null, ready: false, seen: now(), secondary };
     sessions.set(player.token, player);
     return player;
   }
@@ -42,11 +46,11 @@ export function createOnlineService(now = Date.now) {
     return room;
   }
 
-  function openLobby(room) {
+  function openLobby(room, resetReady = true) {
     room.phase = "lobby";
     room.startsAt = room.opensAt = room.deadline = null;
     room.match = room.result = null;
-    for (const player of room.seats) if (player) player.ready = false;
+    if (resetReady) for (const player of room.seats) if (player) player.ready = false;
   }
 
   function beginCountdown(room, time) {
@@ -56,7 +60,8 @@ export function createOnlineService(now = Date.now) {
 
   function beginMatch(room, time) {
     room.round += 1;
-    room.match = { ...createMatch("local", { map: room.map }), turn: (room.round - 1) % 2 };
+    const loadout = room.seats.map(player => player.secondary);
+    room.match = { ...createMatch("local", { map: room.map, loadout }), turn: (room.round - 1) % 2 };
     room.startsAt = null;
     room.phase = "playing";
     room.opensAt = time;
@@ -144,7 +149,7 @@ export function createOnlineService(now = Date.now) {
       phase: room.phase, serverNow: time, code: room.code, quick: room.quick,
       role: room.owner === player ? "host" : "guest", side: room.seats.indexOf(player),
       seats: room.seats.map(guest => guest && ({
-        host: room.owner === guest, ready: guest.ready, connected: connected(guest, time),
+        host: room.owner === guest, ready: guest.ready, connected: connected(guest, time), secondary: guest.secondary,
       })),
       startsAt: room.startsAt, opensAt: room.opensAt, deadline: room.deadline,
       round: room.round, map: room.map, match: room.match, result: room.result,
@@ -160,7 +165,9 @@ export function createOnlineService(now = Date.now) {
       throw new OnlineError(409, "Phòng đã đủ người hoặc đang đấu.");
     }
 
-    const player = makePlayer();
+    const { secondary = DEFAULT_SECONDARY } = body;
+    checkSecondary(secondary);
+    const player = makePlayer(secondary);
     if (action === "queue") {
       queue.add(player);
       pairQueue(time);
@@ -197,6 +204,13 @@ export function createOnlineService(now = Date.now) {
     if (beforeMatch && action === "ready" && typeof body.ready === "boolean") {
       if (room.phase === "countdown" && !body.ready) openLobby(room);
       player.ready = body.ready;
+    } else if (beforeMatch && action === "loadout" && !(room.quick && room.phase === "countdown")) {
+      checkSecondary(body.secondary);
+      if (body.secondary !== player.secondary) {
+        player.secondary = body.secondary;
+        player.ready = false;
+        if (room.phase === "countdown") openLobby(room, false);
+      }
     } else if (beforeMatch && action === "map" && room.owner === player && !room.quick) {
       if (typeof body.map !== "string" || !Object.hasOwn(MAPS, body.map)) {
         throw new OnlineError(400, "Bản đồ không hợp lệ.");

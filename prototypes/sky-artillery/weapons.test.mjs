@@ -5,6 +5,20 @@ import { MAPS, createMatch, expireLocalTurn, fire, planBotShot, resetMatch, simu
 const cloud = (power, extra) => ({ angle: 45, power, weapon: "cloud", ...extra });
 const ammo = state => state.players.map(player => weaponAmmo(player, "cloud"));
 
+test("a locked loadout allows the chosen secondary and standard fire, then restocks on reset", () => {
+  assert.throws(() => createMatch("local", { loadout: ["seed", "cloud"] }), RangeError);
+  assert.throws(() => createMatch("local", { loadout: ["cloud", ,] }), RangeError);
+  const match = createMatch("local", { loadout: ["dart", "bolt"] });
+  const aim = { angle: 45, power: 56 };
+  assert.equal(weaponAmmo(match.players[0], "bolt"), 0);
+  assert.equal(fire(match, { ...aim, weapon: "bolt" }), match);
+  const fired = fire(match, { ...aim, weapon: "dart" });
+  assert.deepEqual(fired.players.map(player => player.ammo), [{ dart: 1 }, { bolt: 2 }]);
+  assert.equal(fire(fired, { ...aim, weapon: "dart" }), fired);
+  assert.equal(fire(fired, aim).lastShot.weapon, "seed");
+  assert.deepEqual(resetMatch(fired), match);
+});
+
 test("Bình Xung Mây hits directly or bursts near a target, spending one shot either way", () => {
   const field = createMatch("local");
   const direct = fire(field, cloud(72));

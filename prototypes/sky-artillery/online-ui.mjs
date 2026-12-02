@@ -1,6 +1,6 @@
 import { clearOnlineMatch, updateOnlineMatch } from "./ui.mjs";
-import { DEFAULT_MAP, getMap } from "./engine.mjs";
-import { populateMapSelect } from "./room.mjs";
+import { DEFAULT_MAP, DEFAULT_SECONDARY, WEAPONS, getMap } from "./engine.mjs";
+import { populateMapSelect, populateSecondarySelect } from "./room.mjs";
 
 const entry = document.getElementById("online-entry");
 document.body.insertAdjacentHTML("beforeend", `
@@ -10,6 +10,11 @@ document.body.insertAdjacentHTML("beforeend", `
       <button id="online-close" type="button" autofocus>Đóng</button>
     </header>
     <div class="room-content">
+      <div class="secondary-field" id="online-secondary-control" hidden>
+        <label for="online-secondary">Vũ khí phụ của bạn</label>
+        <select id="online-secondary" aria-describedby="online-secondary-detail"></select>
+        <p id="online-secondary-detail"></p>
+      </div>
       <div id="online-setup">
         <div class="room-actions">
           <button id="online-create" type="button">Tạo phòng</button>
@@ -31,8 +36,8 @@ document.body.insertAdjacentHTML("beforeend", `
           <p id="online-map-detail"></p>
         </div>
         <div class="room-teams">
-          <div class="room-team"><h3>Đội Lá</h3><p data-online-side></p></div>
-          <div class="room-team"><h3>Đội Mây</h3><p data-online-side></p></div>
+          <div class="room-team"><h3>Đội Lá</h3><p data-online-side></p><p data-online-secondary></p></div>
+          <div class="room-team"><h3>Đội Mây</h3><p data-online-side></p><p data-online-secondary></p></div>
         </div>
         <div id="online-invite" hidden>
           <label for="online-link">Link mời</label>
@@ -65,15 +70,19 @@ document.getElementById("turn-label").insertAdjacentHTML("afterend", '<span id="
 const el = id => document.getElementById(id);
 const dialog = el("online-dialog");
 const mapInput = el("online-map");
+const secondaryInput = el("online-secondary");
 const mapPreview = dialog.querySelector(".room-map-preview");
 populateMapSelect(mapInput);
+populateSecondarySelect(secondaryInput);
 mapInput.addEventListener("change", () => runAction("map", { map: mapInput.value }));
 const sideLabels = document.querySelectorAll("[data-online-side]");
+const secondaryLabels = document.querySelectorAll("[data-online-secondary]");
 const sideNames = ["Đội Lá", "Đội Mây"];
 const storageKey = "arcadex.sky-artillery.online-token";
 let token;
 try { token = sessionStorage.getItem(storageKey); } catch {}
-let state, actionPending, pollController, timer;
+let state, actionPending, pendingPoll, timer;
+let entrySecondary = DEFAULT_SECONDARY;
 let pageActive = true;
 let connected = true;
 let feedback = "";
@@ -126,6 +135,15 @@ function render() {
   const disabled = Boolean(actionPending) || !connected;
   el("online-setup").hidden = !setup;
   el("online-room").hidden = !room;
+  const ownSecondary = state?.seats?.[state.side]?.secondary;
+  el("online-secondary-control").hidden = !setup && (!configuring || !ownSecondary ||
+    (state.quick && phase === "countdown"));
+  const secondary = actionPending === "loadout" ? secondaryInput.value : ownSecondary ?? entrySecondary;
+  if (secondaryInput.value !== secondary) secondaryInput.value = secondary;
+  secondaryInput.disabled = disabled;
+  const detail = el("online-secondary-detail");
+  const description = WEAPONS[secondary].description;
+  if (detail.textContent !== description) detail.textContent = description;
   el("online-invite").hidden = !room || state.quick || !configuring;
   el("online-leave").hidden = setup;
   el("online-leave").textContent = phase === "queue" ? "Hủy tìm trận" : "Rời phòng";
@@ -142,12 +160,12 @@ function render() {
   el("online-return").hidden = phase !== "finished";
   el("online-return").disabled = disabled;
   const map = state?.map ?? DEFAULT_MAP;
-  const { name, description } = getMap(map);
+  const { name, description: mapDescription } = getMap(map);
   el("online-intro").textContent = `${name} · ${room && !state.quick ? `Phòng ${state.code}` : "Bản thử nghiệm"}`;
   el("online-map-control").hidden = !configuring || !host || Boolean(state?.quick);
   mapInput.disabled = disabled;
   if (mapInput.value !== map) mapInput.value = map;
-  el("online-map-detail").textContent = description;
+  el("online-map-detail").textContent = mapDescription;
   mapPreview.dataset.map = map;
   const text = roomText(state);
   if (el("online-state").textContent !== text) el("online-state").textContent = text;
@@ -164,6 +182,9 @@ function render() {
       const readiness = seat?.ready ? "Sẵn sàng" : "Chưa sẵn sàng";
       sideLabels[index].textContent = seat
         ? `${player}${seat.host ? " · Chủ phòng" : ""} · ${seat.connected ? readiness : "Đang kết nối lại"}` : "Ghế trống";
+      const name = WEAPONS[seat?.secondary]?.name ?? "";
+      if (secondaryLabels[index].textContent !== name) secondaryLabels[index].textContent = name;
+      secondaryLabels[index].hidden = !name;
     }
   }
 
@@ -193,13 +214,12 @@ function render() {
   });
 }
 
-async function request(action, fields, signal) {
+async function request(action, fields) {
   const headers = { "Content-Type": "application/json" };
   if (token) headers.Authorization = `Bearer ${token}`;
-  const timeout = AbortSignal.timeout(4000);
   const response = await fetch("/api/sky", {
     method: "POST", headers, body: JSON.stringify({ action, ...fields }),
-    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+    signal: AbortSignal.timeout(4000),
   });
   const reply = await response.json();
   if (!response.ok) {
@@ -242,23 +262,22 @@ function schedulePoll() {
 
 function stopPolling() {
   clearTimeout(timer);
-  const controller = pollController;
-  pollController = null;
-  controller?.abort();
+  // Discard stale snapshots without aborting the fetch as the page unloads.
+  pendingPoll = null;
 }
 
 async function poll() {
-  if (!pageActive || !token || actionPending || pollController) return;
-  const controller = new AbortController();
-  pollController = controller;
+  if (!pageActive || !token || actionPending || pendingPoll) return;
+  const current = {};
+  pendingPoll = current;
   try {
-    const reply = await request("state", {}, controller.signal);
-    if (pollController === controller) accept(reply);
+    const reply = await request("state", {});
+    if (pendingPoll === current) accept(reply);
   } catch (error) {
-    if (pollController === controller) showError(error, "state");
+    if (pendingPoll === current) showError(error, "state");
   } finally {
-    if (pollController === controller) {
-      pollController = null;
+    if (pendingPoll === current) {
+      pendingPoll = null;
       render();
       schedulePoll();
     }
@@ -287,11 +306,19 @@ entry.hidden = false;
 entry.addEventListener("click", openDialog);
 el("online-open-room").addEventListener("click", openDialog);
 el("online-close").addEventListener("click", () => dialog.close());
-el("online-create").addEventListener("click", () => runAction("create"));
-el("online-queue").addEventListener("click", () => runAction("queue"));
+secondaryInput.addEventListener("change", () => {
+  const secondary = secondaryInput.value;
+  if (token) runAction("loadout", { secondary });
+  else {
+    entrySecondary = secondary;
+    render();
+  }
+});
+el("online-create").addEventListener("click", () => runAction("create", { secondary: entrySecondary }));
+el("online-queue").addEventListener("click", () => runAction("queue", { secondary: entrySecondary }));
 el("online-join").addEventListener("submit", event => {
   event.preventDefault();
-  runAction("join", { code: el("online-code").value });
+  runAction("join", { code: el("online-code").value, secondary: entrySecondary });
 });
 el("online-ready").addEventListener("click", event => {
   if (event.currentTarget.getAttribute("aria-disabled") !== "true") {

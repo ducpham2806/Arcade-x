@@ -50,6 +50,7 @@ export const AIM = Object.freeze({ minAngle: 15, maxAngle: 85, minPower: 1, maxP
 export const MAX_HP = 100;
 export const DIRECT_DAMAGE = 34;
 export const DEFAULT_WEAPON = 'seed';
+export const DEFAULT_SECONDARY = 'cloud';
 export const WEAPONS = Object.freeze({
   seed: Object.freeze({
     name: 'Pháo Hạt Gió', speedPercent: 100, damage: DIRECT_DAMAGE,
@@ -57,24 +58,29 @@ export const WEAPONS = Object.freeze({
   }),
   cloud: Object.freeze({
     name: 'Bình Xung Mây', shortName: 'Đạn mây', speedPercent: 91, damage: 24, radius: 72, capacity: 2,
+    roleHint: 'Nổ lan gần mục tiêu',
     description: 'Đạn chậm. Nổ lan khi chạm sàn gần mục tiêu.',
   }),
   dart: Object.freeze({
     name: 'Ống Mũi Diều', shortName: 'Mũi diều', speedPercent: 114, damage: 39,
     hitRadius: 12, maxAngle: 60, capacity: 2,
+    roleHint: 'Nhanh · tối đa 60°',
     description: 'Đạn nhanh, vùng trúng nhỏ. Gây 39 sát thương, góc tối đa 60°.',
   }),
   bolt: Object.freeze({
     name: 'Bulông Tách Mái', shortName: 'Bulông', speedPercent: 95, damage: 24,
     radius: 56, splashDamage: 18, capacity: 2,
+    roleHint: 'Phá mái và sàn nứt',
     description: 'Phá mái chắn hoặc sàn có vết nứt khi chạm trực tiếp. Gây 24 sát thương khi trúng pháo.',
   }),
 });
-const secondaryWeapons = Object.keys(WEAPONS).filter(id => id !== DEFAULT_WEAPON);
+export const SECONDARY_WEAPONS = Object.freeze(Object.keys(WEAPONS).filter(id => id !== DEFAULT_WEAPON));
 const validWeapon = weapon => typeof weapon === 'string' && Object.hasOwn(WEAPONS, weapon);
 
 export function weaponAmmo(player, weapon) {
-  return player?.ammo?.[weapon] ?? WEAPONS[weapon].capacity ?? Infinity;
+  if (weapon === DEFAULT_WEAPON) return Infinity;
+  if (player?.secondary && player.secondary !== weapon) return 0;
+  return player?.ammo?.[weapon] ?? WEAPONS[weapon].capacity;
 }
 
 export function weaponAngleLimit(weapon) {
@@ -239,14 +245,19 @@ function windFor(seed, mode, turnNumber, map) {
   return wind[(seed % wind.length + round % wind.length) % wind.length];
 }
 
-export function createMatch(mode = 'practice', { seed = 0, map = DEFAULT_MAP } = {}) {
+export function createMatch(mode = 'practice', { seed = 0, map = DEFAULT_MAP, loadout } = {}) {
   if (!VALID_MODES.has(mode)) throw new RangeError('Mode is practice or local');
   if (!Number.isSafeInteger(seed) || seed < 0) throw new RangeError('Seed must be a nonnegative safe integer');
   const arena = getMap(map);
+  if (loadout !== undefined && (mode !== 'local' || !Array.isArray(loadout) ||
+      loadout.length !== arena.spawns.length || ![...loadout].every(id => SECONDARY_WEAPONS.includes(id))))
+    throw new RangeError('Choose one secondary weapon per player');
   const players = arena.spawns.map((spawn, id) => ({
     ...spawn, id, name: id === 0 ? 'Đội A' : mode === 'practice' ? 'Bia tập' : 'Đội B',
     hp: MAX_HP, maxHp: MAX_HP, effects: {}, usedTactics: [],
-    ...(mode === 'local' ? { ammo: Object.fromEntries(secondaryWeapons.map(id => [id, WEAPONS[id].capacity])) } : {}),
+    ...(loadout ? { secondary: loadout[id] } : {}),
+    ...(mode === 'local' ? { ammo: Object.fromEntries((loadout ? [loadout[id]] : SECONDARY_WEAPONS)
+      .map(weapon => [weapon, WEAPONS[weapon].capacity])) } : {}),
   }));
   return {
     version: VERSION, mode, seed, map, players, turn: 0, turnNumber: 1,
@@ -338,7 +349,8 @@ export function fire(state, shot = {}) {
 }
 
 export function resetMatch(state) {
-  return createMatch(state.mode, { seed: state.seed, map: state.map });
+  const loadout = state.players[0].secondary ? state.players.map(player => player.secondary) : undefined;
+  return createMatch(state.mode, { seed: state.seed, map: state.map, loadout });
 }
 
 export function expireLocalTurn(state) {
@@ -396,8 +408,8 @@ export function planBotShot(state, level) {
     power: Math.max(AIM.minPower, Math.min(AIM.maxPower, power + powerError)),
   });
   const aim = applyError(preferred);
-  const available = secondaryWeapons.filter(id =>
-    weaponAmmo(opponent, id) < WEAPONS[id].capacity && weaponAmmo(bot, id) > 0);
+  const available = SECONDARY_WEAPONS.filter(id => weaponAmmo(bot, id) > 0 &&
+    (bot?.secondary || weaponAmmo(opponent, id) < WEAPONS[id].capacity));
   if (level === 'normal' && state.mode === 'local' && state.turn === 1 && available.length) {
     const predict = ({ angle, power }, weapon) =>
       simulateShot({ player: 1, angle, power: effectivePower(bot, power), wind, withColumn, map, weapon, brokenPanels });

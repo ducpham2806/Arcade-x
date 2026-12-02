@@ -615,6 +615,7 @@ test("Bulông Tách Mái drops a deck and the next shot launches from the lower 
   const room = page.getByRole("dialog", { name: "Phòng chờ 1v1" });
   await page.getByRole("button", { name: "Phòng chờ", exact: true }).tap();
   await room.getByLabel("Bản đồ").selectOption("pier");
+  await room.getByLabel("Vũ khí phụ Đội Lá").selectOption("bolt");
   await room.getByRole("button", { name: "Người chơi 1 sẵn sàng" }).tap();
   await room.getByRole("button", { name: "Người chơi 2 sẵn sàng" }).tap();
   await room.getByRole("button", { name: "Vào trận" }).tap();
@@ -665,6 +666,8 @@ test("room requires both players, cancels stale countdowns and carries the selec
   const room = page.getByRole("dialog", { name: "Phòng chờ 1v1" });
   const ready = player => room.getByRole("button", { name: `Người chơi ${player} sẵn sàng` });
   const start = room.getByRole("button", { name: "Vào trận" });
+  const leafWeapon = room.getByLabel("Vũ khí phụ Đội Lá");
+  const cloudWeapon = room.getByLabel("Vũ khí phụ Đội Mây");
   const status = room.getByRole("status");
   const turn = page.locator("#turn-label");
 
@@ -674,6 +677,8 @@ test("room requires both players, cancels stale countdowns and carries the selec
   await expect(room.getByRole("button", { name: "Đóng" })).toBeFocused();
   await expect(start).toBeInViewport({ ratio: 1 });
   await expect(start).toBeDisabled();
+  await expect(leafWeapon).toBeInViewport({ ratio: 1 });
+  await expect(cloudWeapon).toBeInViewport({ ratio: 1 });
   await ready(1).tap();
   await expect(start).toBeDisabled();
   await ready(2).tap();
@@ -682,8 +687,10 @@ test("room requires both players, cancels stale countdowns and carries the selec
   await expect(status).toHaveCSS("animation-name", "countdown-pulse");
   await page.clock.runFor(1000);
   await expect(status).toHaveText("Vào trận sau 2 giây.");
-  await ready(2).tap();
+  await cloudWeapon.selectOption("dart");
   await expect(status).toHaveText("1/2 người đã sẵn sàng.");
+  await expect(ready(1)).toHaveAttribute("aria-pressed", "true");
+  await expect(ready(2)).toHaveAttribute("aria-pressed", "false");
   await expect(start).toBeDisabled();
   await page.clock.runFor(3200);
   await expect(room).toBeVisible();
@@ -691,6 +698,8 @@ test("room requires both players, cancels stale countdowns and carries the selec
   await start.tap();
   await room.getByRole("button", { name: "Đổi đội" }).tap();
   await expect(room.getByRole("region", { name: "Đội Lá" })).toContainText("Người chơi 2");
+  await expect(leafWeapon).toHaveValue("dart");
+  await expect(cloudWeapon).toHaveValue("cloud");
   await expect(status).toHaveText("0/2 người đã sẵn sàng.");
   await expect(start).toBeDisabled();
   await page.clock.runFor(3200);
@@ -715,9 +724,19 @@ test("room requires both players, cancels stale countdowns and carries the selec
   await expect(page.locator("#arena")).toBeFocused();
   await expect(turn).toHaveText("LƯỢT 1 · ĐỘI LÁ");
   await expect(page.locator("#teams")).toContainText("Đội Lá · P2");
+  const weapon = page.locator("#weapon-toggle");
+  const options = page.locator("#weapon-options button[data-weapon]");
+  await weapon.tap();
+  await expect(options).toHaveCount(2);
+  await expect(options.last()).toHaveAttribute("data-weapon", "dart");
+  await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Bắn", exact: true }).tap();
   await page.clock.runFor(1000);
   await expect(turn).toHaveText("LƯỢT 2 · ĐỘI MÂY");
+  await weapon.tap();
+  await expect(options).toHaveCount(2);
+  await expect(options.last()).toHaveAttribute("data-weapon", "cloud");
+  await page.keyboard.press("Escape");
   await expect(page.locator("#shot-status")).toContainText("Chuyền máy cho Đội Mây (P1).");
 
   await page.getByRole("button", { name: "Về phòng chờ" }).tap();
@@ -736,6 +755,8 @@ test("bot takes its own turn and waits while its room is open", async t => {
   await page.getByRole("button", { name: "Phòng chờ", exact: true }).tap();
   await expect(room).toBeInViewport({ ratio: 1 });
   await room.getByLabel("Độ khó bot").selectOption("normal");
+  await room.getByLabel("Vũ khí phụ Đội Lá").selectOption("dart");
+  await expect(room.locator("#bot-weapon")).toHaveText("Bot Mây dùng Bình Xung Mây.");
   const start = room.getByRole("button", { name: "Đấu với bot" });
   await expect(start).toBeInViewport({ ratio: 1 });
   if (evidence) await page.screenshot({ path: join(evidence, "bot-room-320x568.png") });
@@ -746,6 +767,7 @@ test("bot takes its own turn and waits while its room is open", async t => {
   await expect(room).toBeHidden();
   await expect(arena).toBeFocused();
   await expect(page.locator("#edition")).toHaveText("BOT · TIÊU CHUẨN");
+  await expect(page.locator("#weapon-toggle")).toHaveAttribute("title", "Ống Mũi Diều còn 2 phát");
   await expect(fire).toBeInViewport({ ratio: 1 });
   await fire.tap();
   await page.clock.runFor(800);
@@ -774,6 +796,7 @@ test("bot takes its own turn and waits while its room is open", async t => {
   await page.clock.runFor(2200);
   await expect(turn).toHaveText("LƯỢT 1 · ĐỘI LÁ");
   await expect(page.locator("[data-hp]")).toHaveText(["100/100", "100/100"]);
+  await expect(page.locator("#weapon-toggle")).toHaveAttribute("title", "Ống Mũi Diều còn 2 phát");
 });
 
 test("standalone HTML plays a whole bot duel with the network off", async t => {

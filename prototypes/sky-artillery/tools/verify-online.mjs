@@ -213,11 +213,13 @@ test("Ống Mũi Diều resolves 39 damage and retains its separate ammunition o
   const host = await newPage(t);
   const guest = await newPage(t);
   await Promise.all([open(host), open(guest)]);
+  await room(host).getByLabel("Vũ khí phụ của bạn").selectOption("dart");
   await button(host, "Ghép nhanh").click();
   await button(guest, "Ghép nhanh").click();
   await expect(room(host)).toBeHidden({ timeout: 6000 });
   const weapon = page => page.locator("#weapon-toggle");
   await weapon(host).click();
+  await expect(host.locator("#weapon-options button[data-weapon]")).toHaveCount(2);
   await host.getByRole("dialog", { name: "Chọn vũ khí" }).locator('button[data-weapon="dart"]').click();
   await expect(host.locator("#angle")).toHaveAttribute("max", "60");
   await shoot(host, 56);
@@ -227,7 +229,8 @@ test("Ống Mũi Diều resolves 39 damage and retains its separate ammunition o
   }
   await host.reload();
   await expect(hp(host)).toHaveText(["100/100", "61/100"]);
-  await expect(weapon(host)).toHaveAttribute("title", /Bình Xung Mây còn 2 phát · Ống Mũi Diều còn 1 phát/);
+  await expect(weapon(host)).toHaveAttribute("title", "Ống Mũi Diều còn 1 phát");
+  await expect(weapon(guest)).toHaveAttribute("title", "Bình Xung Mây còn 2 phát");
 });
 
 test("Bến Mây Vỡ keeps broken panels synchronized online and after reload", async t => {
@@ -275,6 +278,8 @@ test("Bulông Tách Mái keeps the lower deck and player position after an onlin
   await expect(host.locator("#online-state")).toHaveText("Hai người xác nhận sẵn sàng để bắt đầu.");
   await room(host).getByLabel("Bản đồ").selectOption("pier");
   await expect(guest.locator("#online-intro")).toContainText("Bến Mây Vỡ");
+  await room(host).getByLabel("Vũ khí phụ của bạn").selectOption("bolt");
+  await expect(guest.locator("[data-online-secondary]")).toHaveText(["Bulông Tách Mái", "Bình Xung Mây"]);
   await start(host, guest);
   const cloudPlayer = page => page.locator('#arena [data-player="1"]');
   await host.locator("#weapon-toggle").click();
@@ -289,4 +294,35 @@ test("Bulông Tách Mái keeps the lower deck and player position after an onlin
   await expect(guest.locator("#arena [data-deck-panel]")).toHaveCount(1);
   await shoot(guest, 76);
   for (const page of [host, guest]) await expect(hp(page)).toHaveText(["66/100", "100/100"]);
+});
+
+test("loadout changes during private countdown synchronize and restore the ready check", async t => {
+  const host = await newPage(t, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+  const guest = await newPage(t);
+  await open(host);
+  const ownWeapon = page => room(page).getByLabel("Vũ khí phụ của bạn");
+  await expect(ownWeapon(host)).toBeInViewport({ ratio: 1 });
+  await button(host, "Tạo phòng").click();
+  await expect(host.locator("#online-state")).toHaveText("Đang chờ người thứ hai.");
+  await guest.goto(await host.getByLabel("Link mời").inputValue());
+  await button(guest, "Vào phòng").click();
+  await expect(host.locator("#online-state")).toHaveText("Hai người xác nhận sẵn sàng để bắt đầu.");
+  await button(host, "Sẵn sàng").click();
+  await button(guest, "Sẵn sàng").click();
+  await button(host, "Vào trận").click();
+  await expect(guest.locator("#online-state")).toContainText("Vào trận sau");
+  await ownWeapon(guest).selectOption("bolt");
+  await expect(button(host, "Vào trận")).toBeDisabled();
+  await expect(button(host, "Sẵn sàng")).toHaveAttribute("aria-pressed", "true");
+  await expect(button(guest, "Sẵn sàng")).toHaveAttribute("aria-pressed", "false");
+  await expect(ownWeapon(host)).toHaveValue("cloud");
+  await expect(host.locator("[data-online-secondary]")).toHaveText(["Bình Xung Mây", "Bulông Tách Mái"]);
+  await expect(button(host, "Vào trận")).toBeInViewport({ ratio: 1 });
+  const evidence = process.env.SKY_EVIDENCE_DIR;
+  if (evidence) await host.screenshot({ path: join(evidence, "loadout-private-320.png"), animations: "disabled" });
+  await button(guest, "Sẵn sàng").click();
+  await button(host, "Vào trận").click();
+  await expect(room(guest)).toBeHidden({ timeout: 6000 });
+  await expect(host.locator("#weapon-toggle")).toHaveAttribute("title", "Bình Xung Mây còn 2 phát");
+  await expect(guest.locator("#weapon-toggle")).toHaveAttribute("title", "Bulông Tách Mái còn 2 phát");
 });

@@ -1,6 +1,7 @@
-import { DEFAULT_MAP, MAPS, getMap } from "./engine.mjs";
+import { DEFAULT_MAP, MAPS, getMap, DEFAULT_SECONDARY, SECONDARY_WEAPONS, WEAPONS } from "./engine.mjs";
 
 const COUNTDOWN_SECONDS = 3;
+const BOT_SECONDARY = { ravine: "dart", pier: "bolt" };
 
 export function populateMapSelect(select) {
   select.replaceChildren(...Object.entries(MAPS).map(([id, { name }]) => {
@@ -11,8 +12,19 @@ export function populateMapSelect(select) {
   }));
 }
 
+export function populateSecondarySelect(select) {
+  select.replaceChildren(...SECONDARY_WEAPONS.map(id => {
+    const option = select.ownerDocument.createElement("option");
+    option.value = id;
+    option.textContent = WEAPONS[id].name;
+    return option;
+  }));
+}
+
 export function mountLocalRoom(dialog, onStart, onStartBot) {
   const renderPlayer = [...dialog.querySelectorAll("[data-room-player]")];
+  const secondarySelects = [...dialog.querySelectorAll("[data-room-secondary]")];
+  const secondaryDetails = [...dialog.querySelectorAll("[data-room-secondary-detail]")];
   const readyButtons = [...dialog.querySelectorAll("[data-room-ready]")];
   const start = dialog.querySelector("#room-start");
   const status = dialog.querySelector("#room-status");
@@ -20,9 +32,12 @@ export function mountLocalRoom(dialog, onStart, onStartBot) {
   const mapSelect = dialog.querySelector("#room-map");
   const mapDetail = dialog.querySelector("#room-map-detail");
   const mapPreview = dialog.querySelector(".room-map-preview");
+  const botWeapon = dialog.querySelector("#bot-weapon");
   populateMapSelect(mapSelect);
+  secondarySelects.forEach(populateSecondarySelect);
   const players = [1, 2];
   const ready = [false, false];
+  const secondaries = [DEFAULT_SECONDARY, DEFAULT_SECONDARY];
   let map = DEFAULT_MAP;
   let remaining = 0;
   let timer;
@@ -32,8 +47,12 @@ export function mountLocalRoom(dialog, onStart, onStartBot) {
     mapSelect.value = map;
     mapDetail.textContent = getMap(map).description;
     mapPreview.dataset.map = map;
+    botWeapon.textContent = `Bot Mây dùng ${WEAPONS[BOT_SECONDARY[map] ?? DEFAULT_SECONDARY].name}.`;
     for (const [side, player] of players.entries()) {
-      renderPlayer[side].textContent = player === 1 ? "Người chơi 1 · Chủ phòng" : "Người chơi 2";
+      renderPlayer[side].textContent = `Người chơi ${player}`;
+      const select = secondarySelects[side];
+      select.value = secondaries[player - 1];
+      secondaryDetails[side].textContent = WEAPONS[select.value].roleHint;
       readyButtons[side].setAttribute("aria-label", `Người chơi ${player} sẵn sàng`);
       readyButtons[side].setAttribute("aria-pressed", String(ready[side]));
     }
@@ -60,6 +79,16 @@ export function mountLocalRoom(dialog, onStart, onStartBot) {
     button.addEventListener("click", () => {
       stopCountdown();
       ready[side] = !ready[side];
+      render();
+    });
+  }
+  for (const [side, select] of secondarySelects.entries()) {
+    select.addEventListener("change", () => {
+      const player = players[side] - 1;
+      if (!dialog.open || !SECONDARY_WEAPONS.includes(select.value) || select.value === secondaries[player]) return;
+      stopCountdown();
+      secondaries[player] = select.value;
+      ready[side] = false;
       render();
     });
   }
@@ -91,14 +120,14 @@ export function mountLocalRoom(dialog, onStart, onStartBot) {
         return;
       }
       closeForMatch();
-      onStart([...players], map);
+      onStart([...players], map, players.map(player => secondaries[player - 1]));
     }, 1000);
   });
   dialog.querySelector("#bot-start").addEventListener("click", () => {
     if (!dialog.open) return;
     const level = dialog.querySelector("#bot-level").value;
     closeForMatch();
-    onStartBot(level, map);
+    onStartBot(level, map, [secondaries[players[0] - 1], BOT_SECONDARY[map] ?? DEFAULT_SECONDARY]);
   });
   dialog.querySelector("#room-close").addEventListener("click", () => dialog.close());
   dialog.addEventListener("close", () => {

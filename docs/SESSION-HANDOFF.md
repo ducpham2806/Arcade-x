@@ -1,8 +1,8 @@
 # Bàn giao · 03/12/2026
 
-## Pháo Đài Gió · Bulông Tách Mái
+## Pháo Đài Gió · Chọn vũ khí phụ
 
-`codex/sky-artillery-roof-bolt` từ `517d0c6`. Bulông làm sập sàn Bến Mây Vỡ, pháo rơi 56 đơn vị. Studio Game Designer, Game Feel, QA & Playtest (thiết kế và QA Lead). Graphify prototype `positionsFor`/`resolveTurn`/`playerMarkup`, sâu 1. Còn chọn vũ khí trước trận và thử người thật. [QA](sky-artillery/ROOF-BOLT-QA.md).
+`codex/sky-artillery-loadout` từ `c1c25a2`. Chọn một vũ khí phụ trong phòng, khóa khi vào trận. Studio Game Designer, Game UI/UX, QA & Playtest (Design Lead, QA Lead). Graphify prototype `beginMatch`/`availableWeapons`, sâu 1. Còn bản chơi 2v2 và thử người thật. [QA](sky-artillery/LOADOUT-QA.md).
 
 ## Pháo Đài Gió · Đấu bot offline
 
