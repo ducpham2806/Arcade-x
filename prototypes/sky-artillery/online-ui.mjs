@@ -1,5 +1,5 @@
-import { clearOnlineMatch, updateOnlineMatch } from "./ui.mjs";
-import { DEFAULT_MAP, DEFAULT_SECONDARY, WEAPONS, getMap, teamFor } from "./engine.mjs";
+import { clearOnlineMatch, updateOnlineMatch, roundLimitSummary } from "./ui.mjs";
+import { DEFAULT_MAP, DEFAULT_SECONDARY, TEAM_ROUND_LIMIT, WEAPONS, getMap, teamFor } from "./engine.mjs";
 import { populateMapSelect, populateSecondarySelect } from "./room.mjs";
 
 const entry = document.getElementById("online-entry");
@@ -163,7 +163,10 @@ function roomText(snapshot) {
     return `Vào trận sau ${Math.max(1, Math.ceil((snapshot.startsAt - snapshot.serverNow) / 1000))} giây.`;
   }
   if (snapshot.phase === "finished") {
-    const winner = snapshot.match.winner === teamFor(snapshot.side) ? "Bạn thắng trận." : "Đối thủ thắng trận.";
+    const { match } = snapshot;
+    const winner = match.winner === null ? "Hòa trận." : match.winner === teamFor(snapshot.side) ? "Bạn thắng trận." : "Đối thủ thắng trận.";
+    const score = roundLimitSummary(match);
+    if (score) return `${winner} ${score}.`;
     if (snapshot.result !== "forfeit") return winner;
     return `${winner} ${snapshot.teamSize === 2 ? "Trận kết thúc do một đội hết người thi đấu." : "Trận kết thúc do một người rời phòng."}`;
   }
@@ -222,7 +225,7 @@ function render() {
   const map = state?.map ?? DEFAULT_MAP;
   const { name, description: mapDescription } = getMap(map);
   const activity = searching(state) || state?.quick ? "Ghép nhanh" : room ? `Phòng ${state.code}` : "Bản thử nghiệm";
-  el("online-intro").textContent = `${name} · ${activity}`;
+  el("online-intro").textContent = `${name} · ${activity}${teamSize === 2 ? ` · ${TEAM_ROUND_LIMIT} vòng` : ""}`;
   el("online-map-control").hidden = !configuring || !host || Boolean(state?.quick) || teamSize === 2;
   mapInput.disabled = disabled;
   if (mapInput.value !== map) mapInput.value = map;

@@ -9,6 +9,7 @@ Sân tập, 1v1 chuyền máy và đấu bot chạy offline. Máy chủ Node th�
 - Chủ phòng riêng chọn sân tại **Bản đồ**. Khi đổi sân, cả hai xác nhận sẵn sàng lại. Ghép nhanh hiện chơi tại Xưởng Mái Nổi.
 - Thử **phòng riêng 2v2** bằng bốn phiên trình duyệt độc lập. Chủ phòng chọn **Cỡ phòng riêng → 2v2**, tạo phòng Xưởng Mái Nổi rồi gửi link cho ba người. Bốn người bấm **Sẵn sàng**. Lượt xen kẽ hai đội, bỏ qua ghế đã bị hạ. [Kịch bản 2v2](../../docs/sky-artillery/PRIVATE-2V2-QA.md).
 - Để thử **Ghép nhanh**, chọn vũ khí và **Cỡ ghép nhanh → 2v2** ở bốn phiên rồi bấm **Ghép nhanh**. Đủ bốn người tương thích thì trận tự bắt đầu. Có thể chọn **1v1 hoặc 2v2** nếu chơi được cả hai. [Kiểm thử hàng chờ](../../docs/sky-artillery/QUICK-2V2-QA.md).
+- 2v2 có tối đa **4 vòng**. Hạ cả hai pháo để thắng sớm hoặc dẫn tổng HP khi hết vòng cuối. Hai đội bằng HP sẽ hòa. [Cách thử kết quả 2v2](../../docs/sky-artillery/ROUND-LIMIT-QA.md).
 - Phiên chơi giữ chỗ trong 30 giây khi mất kết nối. Phòng lưu trong RAM và kết thúc khi máy chủ khởi động lại. [Kiểm thử và hợp đồng máy chủ](../../docs/sky-artillery/MILESTONE-B-QA.md).
 
 ## Chơi cục bộ

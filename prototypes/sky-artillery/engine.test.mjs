@@ -54,7 +54,7 @@ test('2v2 on the workshop can target both opponents in every wind without hittin
   }
 });
 
-test('2v2 advances past defeated seats and wins only when the opposite team is out', () => {
+test('2v2 advances past defeated seats and an early win requires eliminating both opponents', () => {
   let match = g.createMatch('local', { teamSize: 2 });
   const powers = [66, 1, 55, 1, 61, 41, 1, 64, 51];
   const seats = [0, 1, 2, 3, 0, 2, 3, 0, 2];
@@ -76,6 +76,54 @@ test('2v2 advances past defeated seats and wins only when the opposite team is o
   assert.equal(rematch.turn, 1);
   assert.equal(g.expireLocalTurn(rematch).turn, 0);
   assert.equal(g.expireLocalTurn(g.expireLocalTurn(rematch)).turn, 3);
+});
+
+test('2v2 settles the fourth round after its final action and keeps a draw terminal', () => {
+  let match = g.createMatch('local', { teamSize: 2 });
+  for (let index = 0; index < 15; index++) {
+    assert.equal(match.windRound, Math.floor(index / 4));
+    assert.equal(g.isMatchOver(match), false);
+    match = g.expireLocalTurn(match);
+  }
+  assert.equal(match.turn, 3);
+  assert.equal(match.roundLimit, 4);
+  const scored = g.fire(match, aim(35, 57, 16));
+  assert.equal(scored.lastShot.damage, 34);
+  assert.equal(scored.lastShot.turnNumber, 16);
+  assert.equal(scored.roundLimitReached, true);
+  assert.equal(scored.winner, 1);
+  assert.deepEqual(g.teamHealth(scored.players), [{ hp: 166, maxHp: 200 }, { hp: 200, maxHp: 200 }]);
+
+  const tied = g.expireLocalTurn(match);
+  assert.equal(tied.roundLimitReached, true);
+  assert.equal(g.isMatchOver(tied), true);
+  assert.equal(tied.winner, null);
+  assert.equal(tied.windRound, 3);
+  assert.equal(tied.wind, match.wind);
+  assert.equal(g.fire(tied, aim(35, 57)), tied);
+  assert.equal(g.expireLocalTurn(tied), tied);
+  assert.equal(g.forfeitTeamSeat(tied, 0), tied);
+  assert.equal(g.canUseTactic(tied, 'resin'), false);
+  assert.deepEqual(g.resetMatch(tied), g.createMatch('local', { teamSize: 2 }));
+});
+
+test('2v2 settles at the round boundary even if its last seat leaves or is skipped', () => {
+  let match = g.createMatch('local', { teamSize: 2 });
+  for (let index = 0; index < 14; index++) match = g.expireLocalTurn(match);
+  assert.equal(match.turn, 2);
+  const skipped = g.forfeitTeamSeat(match, 3);
+  assert.equal(g.isMatchOver(skipped), false);
+  assert.equal(skipped.turn, 2);
+  const endAfterSkip = g.expireLocalTurn(skipped);
+  assert.equal(endAfterSkip.roundLimitReached, true);
+  assert.equal(endAfterSkip.winner, 0);
+  assert.equal(endAfterSkip.turnNumber, 16);
+
+  const lastSeat = g.expireLocalTurn(match);
+  const settled = g.forfeitTeamSeat(lastSeat, 3);
+  assert.equal(settled.roundLimitReached, true);
+  assert.equal(settled.winner, 0);
+  assert.deepEqual(g.teamHealth(settled.players), [{ hp: 200, maxHp: 200 }, { hp: 100, maxHp: 200 }]);
 });
 
 test('fixed updraft changes the result of the same neutral shot', () => {

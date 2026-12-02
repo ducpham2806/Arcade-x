@@ -6,7 +6,7 @@ Nhánh `codex/sky-artillery-2v2` từ `00f41e7`. **Online → Cỡ phòng riêng
 
 - Ai cũng có thể chuyển sang ghế trống của đội kia trong phòng. Đổi đội yêu cầu xác nhận lại. Máy chủ chỉ mở trận đủ bốn ghế kết nối và sẵn sàng, và không nhận người mới giữa trận.
 - Thứ tự lượt đầu là Lá 1 → Mây 1 → Lá 2 → Mây 2, mỗi lượt có 15 giây ngắm. Gió giữ nguyên trong vòng. Đạn bắn xuyên đồng đội và pháo đã bị hạ. Một phát nổ lan tác động lên đối thủ còn sống ở gần điểm chạm nhất. Giáp Tre và Rỉ Đồng tính đến hành động kế tiếp của đội đối phương.
-- Khi một pháo hết HP thì bỏ qua ghế đó. Trận kết thúc khi một đội hết pháo còn hoạt động. Trong 30 giây gián đoạn, ghế giữ nguyên và đồng hồ tiếp tục chạy. Khi rời phòng hoặc hết hạn, đồng đội còn sống tiếp tục trận. Nếu chủ phòng rời, người vào sớm nhất trong số các thành viên còn lại tiếp quản.
+- Khi một pháo hết HP thì bỏ qua ghế đó. Nếu một đội hết pháo còn hoạt động, trận kết thúc sớm. Trong 30 giây gián đoạn, ghế giữ nguyên và đồng hồ tiếp tục chạy. Khi rời phòng hoặc hết hạn, đồng đội còn sống tiếp tục trận. Nếu chủ phòng rời, người vào sớm nhất trong số các thành viên còn lại tiếp quản. [Bản kế tiếp có trần bốn vòng](ROUND-LIMIT-QA.md).
 - Đấu lại về phòng cũ, nhận lại đủ HP và đạn, đổi đội mở màn. Bộ thử 2v2 dùng Xưởng Mái Nổi. [Ghép nhanh 2v2](QUICK-2V2-QA.md).
 
 ## Kịch bản nhanh
@@ -22,4 +22,4 @@ Studio Backend Architect, Game UI/UX và QA & Playtest. Graphify AST trong proto
 - Ảnh `two-v-two-room-320.png` và `two-v-two-arena-320.png` kiểm bốn ghế, bốn thanh HP và nút Bắn ở 320×568. Máy chủ preview chấp nhận bốn ghế, trả cùng kết quả cho cả bốn phiên và từ chối người thứ năm.
 - Bản HTML offline nhúng 35 PNG, hai lần build khớp byte và qua năm script kiểm. Trình duyệt chơi hết ván 1v1 và đấu bot khi tắt mạng, kiểm lại VFX mặc định và công tắc giảm chuyển động.
 
-Còn thử các sân khác, giới hạn số vòng và so HP khi hết vòng, 3v3/4v4 và thử với bốn thiết bị thật. [Mốc C](PLAN-v0.2.md).
+Còn thử các sân khác, 3v3/4v4 và thử với bốn thiết bị thật. [Mốc C](PLAN-v0.2.md).

@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { DEFAULT_MAP, MAPS, DEFAULT_SECONDARY, SECONDARY_WEAPONS, createMatch, expireLocalTurn, fire, forfeitTeamSeat, teamFor } from "./engine.mjs";
+import { DEFAULT_MAP, MAPS, DEFAULT_SECONDARY, SECONDARY_WEAPONS, createMatch, expireLocalTurn, fire, forfeitTeamSeat, isMatchOver, teamFor } from "./engine.mjs";
 
 const COUNTDOWN_MS = 3_000;
 const TURN_MS = 18_000;
@@ -78,7 +78,7 @@ export function createOnlineService(now = Date.now) {
 
   function finish(room, reason) {
     room.phase = "finished";
-    room.result = reason;
+    room.result = room.match.roundLimitReached ? "roundLimit" : reason;
     room.opensAt = room.deadline = null;
   }
 
@@ -119,7 +119,7 @@ export function createOnlineService(now = Date.now) {
       const turn = room.match.turnNumber;
       room.match = room.teamSize === 2 ? forfeitTeamSeat(room.match, side) :
         { ...room.match, turn: 1 - side, winner: 1 - side, lastShot: null };
-      if (room.match.winner !== null) finish(room, "forfeit");
+      if (isMatchOver(room.match)) finish(room, "forfeit");
       else if (room.match.turnNumber !== turn) {
         room.opensAt = Math.max(time, room.opensAt);
         room.deadline = room.opensAt + turnDuration(room);
@@ -177,8 +177,11 @@ export function createOnlineService(now = Date.now) {
       if (room.phase === "countdown" && time >= room.startsAt) beginMatch(room, time);
       if (room.phase === "playing" && time >= room.deadline) {
         room.match = expireLocalTurn(room.match);
-        room.opensAt = time;
-        room.deadline = time + turnDuration(room);
+        if (isMatchOver(room.match)) finish(room, "timeout");
+        else {
+          room.opensAt = time;
+          room.deadline = time + turnDuration(room);
+        }
       }
     }
     matchQueue(time);
@@ -312,7 +315,7 @@ export function createOnlineService(now = Date.now) {
       });
       if (next === room.match) throw new OnlineError(400, "Góc, lực bắn, hiệu ứng hoặc vũ khí không hợp lệ.");
       room.match = next;
-      if (next.winner !== null) finish(room, "hit");
+      if (isMatchOver(next)) finish(room, "hit");
       else {
         room.opensAt = time + FLIGHT_MS;
         room.deadline = room.opensAt + turnDuration(room);

@@ -87,6 +87,43 @@ test("2v2 keeps the surviving teammate active after a disconnect expires and tra
   assert.equal(f.join(a.state.code).state.side, 0);
 });
 
+test("2v2 publishes a final HP result for either a shot or an expired last turn", () => {
+  for (const lastTurn of ["shot", "timeout", "leave"]) {
+    const f = fixture();
+    const host = f.command(null, "create", { teamSize: 2 });
+    const code = host.state.code;
+    const players = [host, f.join(code), f.join(code), f.join(code)].map(player => player.token);
+    f.start(...players);
+    for (let turn = 1; turn <= 15; turn++) {
+      const current = f.read(players[0]);
+      assert.equal(current.match.turnNumber, turn);
+      assert.equal(current.phase, "playing");
+      f.advance(current.deadline - current.serverNow);
+      players.forEach(f.read);
+    }
+    const current = f.read(players[0]);
+    assert.equal(current.match.turn, 3);
+    const shot = { round: 1, turn: 16, angle: 35, power: 57 };
+    if (lastTurn === "shot") f.command(players[3], "shot", shot);
+    if (lastTurn === "timeout") f.advance(current.deadline - current.serverNow);
+    if (lastTurn === "leave") f.command(players.pop(), "leave");
+    const ended = f.read(players[0]);
+    assert.equal(ended.phase, "finished");
+    assert.equal(ended.result, "roundLimit");
+    assert.equal(ended.deadline, null);
+    assert.equal(ended.match.winner, { shot: 1, timeout: null, leave: 0 }[lastTurn]);
+    for (const token of players) assert.deepEqual(f.read(token).match, ended.match);
+    assert.throws(() => f.command(players[0], "shot", { ...shot, turn: 17 }), { status: 409 });
+    f.command(players[0], "return");
+    if (lastTurn === "leave") players.push(f.join(code).token);
+    const rematch = f.start(...players);
+    assert.equal(rematch.match.roundLimit, 4);
+    assert.equal(rematch.match.windRound, 0);
+    assert.equal(rematch.match.turn, 1);
+    assert.deepEqual(rematch.match.players.map(player => player.hp), [100, 100, 100, 100]);
+  }
+});
+
 test("private room authorizes two seats and moves host by identity across swaps and departures", () => {
   const f = fixture();
   const a = f.create();

@@ -1,8 +1,8 @@
 # Bàn giao · 03/12/2026
 
-## Pháo Đài Gió · Ghép nhanh 2v2
+## Pháo Đài Gió · Giới hạn vòng 2v2
 
-`codex/sky-artillery-quick-2v2` từ `6c28186`. Ghép nhanh 1v1/2v2, giữ lựa chọn khi về hàng chờ. Studio Backend Architect, Game UI/UX, QA & Playtest (Backend Architect, QA Lead). Graphify `findQuickGroup`/`matchQueue`/`requeueRoom`, sâu 1. Còn trần vòng, 3v3/4v4 và thử người thật. [QA](sky-artillery/QUICK-2V2-QA.md).
+`codex/sky-artillery-round-limit` từ `e570d40`. 2v2 tối đa bốn vòng, so HP hoặc hòa. Studio Game Designer, Game UI/UX, QA & Playtest (Design Lead, QA Lead). Graphify `nextTeamTurn`/`isMatchOver`/`roundLimitSummary`, sâu 1. Còn 3v3/4v4, thêm sân cho 2v2 và thử người thật. [QA](sky-artillery/ROUND-LIMIT-QA.md).
 
 ## Pháo Đài Gió · Đấu bot offline
 

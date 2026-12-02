@@ -23,4 +23,4 @@ Studio Backend Architect, Game UI/UX và QA & Playtest. Graphify AST trong proto
 - Ảnh `quick-2v2-setup-320.png` và `quick-2v2-waiting-320.png` kiểm hai bộ chọn và nút hủy ở 320×568. Preview cũng qua kịch bản tách 1v1, trả ba người về hàng chờ và đồng bộ phát bắn 2v2.
 - Bản HTML offline qua năm script kiểm và hai lần build khớp byte, nhúng 35 PNG. Kiểm lại ván 1v1 và bot offline cùng VFX bật mặc định.
 
-Còn giới hạn số vòng và kết quả theo HP, 3v3/4v4 và đo thời gian ghép với người chơi thật. [Mốc C](PLAN-v0.2.md).
+Bản kế tiếp có [giới hạn số vòng và kết quả theo HP](ROUND-LIMIT-QA.md). Còn 3v3/4v4 và đo thời gian ghép với người chơi thật. [Mốc C](PLAN-v0.2.md).

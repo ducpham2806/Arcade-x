@@ -289,6 +289,21 @@ button:focus-visible::after{
   --button-art: url('./pixel/ui/button-pressed.png');
   border-color: var(--mint);
 }
+.field { position: relative }
+#round-count {
+  position: absolute;
+  top: 5px;
+  left: 6px;
+  padding: 2px 5px;
+  border: 1px solid var(--mint);
+  border-radius: 4px;
+  background: #181e32f5;
+  color: var(--mint);
+  font-size: .72rem;
+  font-weight: 800;
+  pointer-events: none;
+}
+#round-count[data-final] { border-color: var(--amber); color: var(--amber) }
 #teams[data-squads] { gap: 4px 6px; padding-block: 4px }
 #teams[data-squads] .team { padding-block: 3px }
 #teams[data-squads] .tank-hp { margin-top: 3px; height: 4px }
@@ -531,6 +546,7 @@ button:focus-visible::after{
 .arena-result[hidden] { display: none }
 .arena-result[data-tone=amber] { --result-accent: #ffe3a7 }
 .arena-result[data-tone=loss] { --result-accent: #d6c6ee }
+.arena-result[data-tone=draw] { --result-accent: #d0dbea }
 .arena-result strong {
   max-width: 90%;
   padding: .4em .9em;
@@ -542,6 +558,17 @@ button:focus-visible::after{
   text-align: center;
   animation: result-in 680ms cubic-bezier(.2, .8, .28, 1.15) 150ms both;
 }
+.arena-result small {
+  max-width: 94%;
+  margin-top: 5px;
+  padding: 4px 7px;
+  border: 1px solid var(--result-accent);
+  background: #181e32f5;
+  color: var(--text);
+  font-size: clamp(.7rem, 1.8vw, .9rem);
+  text-align: center;
+  animation: result-in 540ms ease-out 210ms both;
+}
 .arena-result i {
   position: absolute;
   top: var(--y);
@@ -552,7 +579,7 @@ button:focus-visible::after{
   box-shadow: 1px 1px #fff4c2;
   animation: result-spark 1100ms steps(12, end) calc(.2s + var(--phase)) both;
 }
-.arena-result[data-tone=loss] i { display: none }
+.arena-result:is([data-tone=loss], [data-tone=draw]) i { display: none }
 @keyframes result-in {
   0% { opacity: 0; transform: translateY(-12px) scale(.82) }
   100% { opacity: 1; transform: translateY(0) scale(1) }

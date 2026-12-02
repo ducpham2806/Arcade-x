@@ -54,6 +54,7 @@ export function getMap(id = DEFAULT_MAP) {
 }
 export const AIM = Object.freeze({ minAngle: 15, maxAngle: 85, minPower: 1, maxPower: 100 });
 export const MAX_HP = 100;
+export const TEAM_ROUND_LIMIT = 4;
 export const DIRECT_DAMAGE = 34;
 export const DEFAULT_WEAPON = 'seed';
 export const DEFAULT_SECONDARY = 'cloud';
@@ -112,7 +113,7 @@ export function effectivePower(player, power) {
 }
 
 export function canUseTactic(state, id) {
-  return state.mode === 'local' && state.winner === null && Object.hasOwn(TACTICS, id) &&
+  return state.mode === 'local' && !isMatchOver(state) && Object.hasOwn(TACTICS, id) &&
     !state.players[state.turn]?.usedTactics?.includes(id);
 }
 
@@ -285,9 +286,23 @@ export function createMatch(mode = 'practice', { seed = 0, map = DEFAULT_MAP, lo
   return {
     version: VERSION, mode, seed, map, players, turn: opener, turnNumber: 1,
     wind: windFor(seed, mode, 1, map), withColumn: Boolean(arena.column), lastShot: null, winner: null, effectEvents: [],
-    ...(teamSize === 2 ? { teamSize, opener, windRound: 0 } : {}),
+    ...(teamSize === 2 ? { teamSize, opener, windRound: 0, roundLimit: TEAM_ROUND_LIMIT } : {}),
     ...(arena.panels ? { brokenPanels: [] } : {}),
   };
+}
+
+export function isMatchOver(state) {
+  return state.winner !== null || state.roundLimitReached === true;
+}
+
+export function teamHealth(players) {
+  const totals = [{ hp: 0, maxHp: 0 }, { hp: 0, maxHp: 0 }];
+  for (const player of players) {
+    const team = totals[teamFor(player.id)];
+    team.hp += player.hp;
+    team.maxHp += player.maxHp;
+  }
+  return totals;
 }
 
 function nextTeamTurn(state, players) {
@@ -296,13 +311,21 @@ function nextTeamTurn(state, players) {
   for (let step = 1; step <= order.length; step++) {
     const turn = order[(index + step) % order.length];
     const windRound = state.windRound + Number(index + step >= order.length);
-    if (players[turn].hp > 0) return { turn, windRound, wind: windAtRound(state.seed, state.map, windRound) };
+    if (players[turn].hp <= 0) continue;
+    const roundLimit = state.roundLimit ?? TEAM_ROUND_LIMIT;
+    if (windRound >= roundLimit) {
+      const [leaf, cloud] = teamHealth(players);
+      const difference = leaf.hp * cloud.maxHp - cloud.hp * leaf.maxHp;
+      const winner = difference === 0 ? null : difference > 0 ? 0 : 1;
+      return { roundLimit, roundLimitReached: true, winner };
+    }
+    return { turn, windRound, wind: windAtRound(state.seed, state.map, windRound) };
   }
   return {};
 }
 
 export function forfeitTeamSeat(state, seat) {
-  if (state.teamSize !== 2 || state.winner !== null || !state.players[seat]?.hp) return state;
+  if (state.teamSize !== 2 || isMatchOver(state) || !state.players[seat]?.hp) return state;
   const players = state.players.map(player => player.id === seat ? { ...player, hp: 0, effects: {} } : player);
   const team = teamFor(seat);
   if (!players.some(player => teamFor(player.id) === team && player.hp > 0)) {
@@ -384,7 +407,7 @@ function resolveTurn(state, command, path) {
     wind: windFor(state.seed, state.mode, turnNumber, state.map),
   };
   return {
-    ...state, ...next, players, effectEvents: events, winner, turnNumber,
+    ...state, winner, ...next, players, effectEvents: events, turnNumber,
     ...(brokenPanel ? { brokenPanels } : {}),
     lastShot: path ? { ...path, ...command, player: from, wind: state.wind,
       ...(brokenPanel ? { brokenPanel } : {}),
@@ -396,7 +419,7 @@ function resolveTurn(state, command, path) {
 export function fire(state, shot = {}) {
   const { angle, power, turnNumber, tactic, weapon = DEFAULT_WEAPON } = shot ?? {};
   if (!state || state.version !== VERSION || !VALID_MODES.has(state.mode) ||
-      state.winner !== null || !Number.isInteger(state.turn) || !(state.players?.[state.turn]?.hp > 0) ||
+      isMatchOver(state) || !Number.isInteger(state.turn) || !(state.players?.[state.turn]?.hp > 0) ||
       !Number.isSafeInteger(state.turnNumber) || state.turnNumber >= Number.MAX_SAFE_INTEGER ||
       (turnNumber !== undefined && turnNumber !== state.turnNumber) ||
       !validAim(angle, power) || !validWind(state.wind) || !canUseWeapon(state, weapon) ||
@@ -414,7 +437,7 @@ export function resetMatch(state) {
 }
 
 export function expireLocalTurn(state) {
-  if (state.mode !== 'local' || state.winner !== null) return state;
+  if (state.mode !== 'local' || isMatchOver(state)) return state;
   return resolveTurn(state);
 }
 

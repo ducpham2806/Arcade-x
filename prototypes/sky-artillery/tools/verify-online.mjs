@@ -452,3 +452,45 @@ test("private 2v2 plays through elimination, reconnect and a rematch in four bro
   await expect(hp(cloud)).toHaveText(["100/100", "100/100", "100/100", "100/100"]);
   await expect(button(cloud, "Bắn")).toBeEnabled();
 });
+
+test("2v2 round limit displays the final round and a draw consistently after reload", async t => {
+  const first = await newPage(t, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+  const players = [first, await newPage(t), await newPage(t), await newPage(t)];
+  for (const page of players) {
+    await open(page);
+    await page.getByLabel("Cỡ ghép nhanh").selectOption("2");
+    await button(page, "Ghép nhanh").click();
+  }
+  const badge = first.locator("#round-count");
+  await expect(first.locator("#online-dialog")).toBeHidden({ timeout: 6000 });
+  await expect(badge).toHaveText("Vòng 1/4");
+  await expect(first.locator("#arena")).toHaveAttribute("aria-describedby", /round-count/);
+  const evidence = process.env.SKY_EVIDENCE_DIR;
+  for (let index = 0; index < 16; index++) {
+    const page = players[index % players.length];
+    if (index === 12) {
+      await expect(badge).toHaveText("Vòng 4/4");
+      await expect(badge).toHaveAttribute("data-final", "");
+      await expect(button(first, "Bắn")).toBeInViewport({ ratio: 1 });
+      if (evidence) await first.screenshot({ path: join(evidence, "round-limit-final-round-320.png"), animations: "disabled" });
+    }
+    await shoot(page, 1);
+  }
+  const score = "Hết 4 vòng · Lá 200/200 HP · Mây 200/200 HP";
+  for (const page of players) {
+    await expect(turn(page)).toHaveText("HÒA TRẬN");
+    await expect(page.locator(".arena-result strong")).toHaveText("Hòa trận");
+    await expect(page.locator(".arena-result small")).toHaveText(score);
+    await expect(page.locator(".arena-result")).toHaveAttribute("data-tone", "draw");
+    await expect(page.locator("#online-clock")).toBeHidden();
+    await expect(button(page, "Bắn")).toBeDisabled();
+  }
+  await expect(badge).toBeHidden();
+  if (evidence) await first.screenshot({ path: join(evidence, "round-limit-draw-320.png"), animations: "disabled" });
+  await first.reload();
+  await expect(turn(first)).toHaveText("HÒA TRẬN");
+  await expect(first.locator("#shot-status")).toContainText(score);
+  await button(first, "Phòng online").click();
+  await expect(first.locator("#online-state")).toHaveText(`Hòa trận. ${score}.`);
+  await expect(button(first, "Đấu lại")).toBeEnabled();
+});

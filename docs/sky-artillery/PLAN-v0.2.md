@@ -15,9 +15,11 @@ Ngày 03/12, **Bến Mây Vỡ** có hai mái chắn giữa sân. Bình Xung Mâ
 
 Phòng chuyền máy, đấu bot và online 1v1 khóa một vũ khí phụ cho mỗi người. Đấu nhanh chọn trước khi xếp hàng. Trong phòng riêng, đổi vũ khí hủy đếm ngược và yêu cầu người đổi xác nhận sẵn sàng lại. Mục 1v1 trực tiếp dùng bộ vũ khí đầy đủ để thử. [Luật và kiểm thử](LOADOUT-QA.md).
 
-Mốc C có bản chơi **phòng riêng 2v2** trên Xưởng Mái Nổi. Bốn người sẵn sàng để bắt đầu, có 15 giây mỗi lượt, theo thứ tự Lá 1, Mây 1, Lá 2, Mây 2. Bỏ qua pháo bị hạ và kết thúc khi một đội hết pháo. Đấu lại đổi đội mở màn. Còn dùng thêm sân và kiểm giới hạn số vòng. [QA phòng riêng 2v2](PRIVATE-2V2-QA.md).
+Mốc C có bản chơi **phòng riêng 2v2** trên Xưởng Mái Nổi. Bốn người sẵn sàng để bắt đầu, có 15 giây mỗi lượt, theo thứ tự Lá 1, Mây 1, Lá 2, Mây 2. Bỏ qua pháo bị hạ và có thể thắng sớm khi một đội hết pháo. Đấu lại đổi đội mở màn. Còn mở thêm sân. [QA phòng riêng 2v2](PRIVATE-2V2-QA.md).
 
 **Ghép nhanh** dùng một hàng chờ cho 1v1 và 2v2. Người chơi chọn một cỡ hoặc cả hai. Khi đủ người đúng lựa chọn, trận tự đếm ngược. Hủy trước lúc bắt đầu trả những người còn lại về hàng chờ, giữ cỡ trận và vũ khí đã chọn. [QA Ghép nhanh 2v2](QUICK-2V2-QA.md).
+
+2v2 thử trần **bốn vòng** trong cả hai lối online. Khi hết vòng cuối, so tỷ lệ tổng HP còn lại trên tổng HP ban đầu, bằng nhau thì hòa. Bộ đếm vòng và tỷ số cuối trận hiển thị trên sân. [QA giới hạn vòng](ROUND-LIMIT-QA.md).
 
 ## 1. Từ sảnh tới trận
 
