@@ -1,14 +1,13 @@
 import { randomBytes } from "node:crypto";
-import { DEFAULT_MAP, MAPS, DEFAULT_SECONDARY, SECONDARY_WEAPONS, createMatch, expireLocalTurn, fire, forfeitTeamSeat, isMatchOver, teamFor } from "./engine.mjs";
+import { DEFAULT_MAP, MAPS, DEFAULT_SECONDARY, ONLINE_TEAM_SIZES, SECONDARY_WEAPONS, createMatch, expireLocalTurn, fire, forfeitTeamSeat, isMatchOver, teamFor } from "./engine.mjs";
 
 const COUNTDOWN_MS = 3_000;
-const TURN_MS = 18_000;
-const TEAM_TURN_MS = 15_000;
+const TURN_MS = Object.freeze([0, 18_000, 15_000, 12_000, 12_000]);
 const FLIGHT_MS = 750;
 const CONNECTED_MS = 3_000;
 const GRACE_MS = 30_000;
 const ROOM_LIMIT = 128;
-const QUICK_TEAM_SIZES = [2, 1]; // Prefer four seats when two groups share the oldest waiting player.
+const QUICK_TEAM_SIZES = ONLINE_TEAM_SIZES.toReversed(); // Prefer the larger group on an equal wait.
 
 export class OnlineError extends Error {
   constructor(status, message) {
@@ -21,7 +20,7 @@ function checkSecondary(secondary) {
   if (!SECONDARY_WEAPONS.includes(secondary)) throw new OnlineError(400, "Vũ khí phụ không hợp lệ.");
 }
 
-const turnDuration = room => room.teamSize === 2 ? TEAM_TURN_MS : TURN_MS;
+const turnDuration = room => TURN_MS[room.teamSize];
 const quickCountdown = room => room?.quick && room.round === 0 && room.phase === "countdown";
 
 export function createOnlineService(now = Date.now) {
@@ -31,7 +30,7 @@ export function createOnlineService(now = Date.now) {
   let playerSequence = 0;
 
   function makePlayer(secondary) {
-    if (sessions.size >= ROOM_LIMIT * 4) throw new OnlineError(503, "Máy chủ thử nghiệm đã đầy.");
+    if (sessions.size >= ROOM_LIMIT * ONLINE_TEAM_SIZES.at(-1) * 2) throw new OnlineError(503, "Máy chủ thử nghiệm đã đầy.");
     const player = { token: randomBytes(24).toString("hex"), room: null, ready: false,
       seen: now(), secondary, joinOrder: playerSequence++ };
     sessions.set(player.token, player);
@@ -59,6 +58,20 @@ export function createOnlineService(now = Date.now) {
     room.startsAt = room.opensAt = room.deadline = null;
     room.match = room.result = null;
     if (resetReady) for (const player of room.seats) if (player) player.ready = false;
+  }
+
+  function resizeRoom(room, teamSize) {
+    if (!ONLINE_TEAM_SIZES.includes(teamSize)) throw new OnlineError(400, "Chọn cỡ phòng từ 1v1 đến 4v4.");
+    if (teamSize === room.teamSize) return;
+    const teams = [0, 1].map(team => room.seats.filter((player, seat) => player && teamFor(seat) === team));
+    if (teams.some(team => team.length > teamSize)) {
+      throw new OnlineError(409, "Một đội có nhiều người hơn cỡ mới. Hãy chuyển đội hoặc để người chơi rời ghế trước.");
+    }
+    const capacity = teamSize * 2;
+    room.seats = teamSize > room.teamSize ? [...room.seats, ...Array(capacity - room.seats.length).fill(null)] :
+      Array.from({ length: capacity }, (_, seat) => teams[teamFor(seat)][Math.floor(seat / 2)] ?? null);
+    room.teamSize = teamSize;
+    openLobby(room);
   }
 
   function beginCountdown(room, time) {
@@ -117,7 +130,7 @@ export function createOnlineService(now = Date.now) {
     }
     if (room.phase === "playing") {
       const turn = room.match.turnNumber;
-      room.match = room.teamSize === 2 ? forfeitTeamSeat(room.match, side) :
+      room.match = room.teamSize > 1 ? forfeitTeamSeat(room.match, side) :
         { ...room.match, turn: 1 - side, winner: 1 - side, lastShot: null };
       if (isMatchOver(room.match)) finish(room, "forfeit");
       else if (room.match.turnNumber !== turn) {
@@ -219,12 +232,12 @@ export function createOnlineService(now = Date.now) {
 
     const { secondary = DEFAULT_SECONDARY } = body;
     const teamSize = action === "create" ? body.teamSize ?? 1 : 1;
-    if (teamSize !== 1 && teamSize !== 2) throw new OnlineError(400, "Chọn phòng 1v1 hoặc 2v2.");
+    if (!ONLINE_TEAM_SIZES.includes(teamSize)) throw new OnlineError(400, "Chọn cỡ phòng từ 1v1 đến 4v4.");
     checkSecondary(secondary);
     const teamSizes = body.teamSizes === undefined ? [1] : body.teamSizes;
     if (action === "queue" && (!Array.isArray(teamSizes) || !teamSizes.length ||
         teamSizes.length !== new Set(teamSizes).size || ![...teamSizes].every(size => QUICK_TEAM_SIZES.includes(size)))) {
-      throw new OnlineError(400, "Chọn cỡ ghép nhanh 1v1, 2v2 hoặc cả hai.");
+      throw new OnlineError(400, "Chọn cỡ ghép nhanh từ 1v1 đến 4v4.");
     }
     const player = makePlayer(secondary);
     if (action === "queue") {
@@ -273,9 +286,10 @@ export function createOnlineService(now = Date.now) {
         player.ready = false;
         if (room.phase === "countdown") openLobby(room, false);
       }
+    } else if (beforeMatch && action === "size" && room.owner === player && !room.quick) {
+      resizeRoom(room, body.teamSize);
     } else if (beforeMatch && action === "map" && room.owner === player && !room.quick) {
-      if (typeof body.map !== "string" || !Object.hasOwn(MAPS, body.map) ||
-          (room.teamSize === 2 && body.map !== DEFAULT_MAP)) {
+      if (typeof body.map !== "string" || !Object.hasOwn(MAPS, body.map)) {
         throw new OnlineError(400, "Bản đồ không hợp lệ.");
       }
       if (body.map !== room.map) {
@@ -285,7 +299,7 @@ export function createOnlineService(now = Date.now) {
     } else if (beforeMatch && action === "swap") {
       const side = room.seats.indexOf(player);
       const destination = room.seats.findIndex((guest, seat) => !guest && teamFor(seat) !== teamFor(side));
-      if (room.teamSize === 2 && destination >= 0) {
+      if (room.teamSize > 1 && destination >= 0) {
         room.seats[destination] = player;
         room.seats[side] = null;
       } else if (room.teamSize === 1 && room.owner === player && room.seats.every(Boolean)) {

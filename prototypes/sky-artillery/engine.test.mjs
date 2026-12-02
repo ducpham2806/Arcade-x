@@ -40,7 +40,7 @@ test('fresh practice and local state begin with correct HP, turn, wind, and name
 
 test('2v2 on the workshop can target both opponents in every wind without hitting friendly seats', () => {
   assert.throws(() => g.createMatch('practice', { teamSize: 2 }), RangeError);
-  assert.throws(() => g.createMatch('local', { teamSize: 2, map: 'pier' }), RangeError);
+  assert.throws(() => g.createMatch('local', { teamSize: 5 }), RangeError);
   const match = g.createMatch('local', { teamSize: 2 });
   for (const wind of [0, 2, -2, 1, -1]) {
     for (const player of match.players) {
@@ -52,6 +52,35 @@ test('2v2 on the workshop can target both opponents in every wind without hittin
       assert.deepEqual([...hit].sort(), player.id % 2 === 0 ? [1, 3] : [0, 2]);
     }
   }
+});
+
+test('team maps seat eight mirrored players and each seat can hit every opponent in calm wind', () => {
+  for (const map of Object.keys(g.MAPS)) {
+    const { players } = g.createMatch('local', { teamSize: 4, map });
+    assert.equal(new Set(players.map(player => player.x)).size, players.length);
+    for (const player of players) {
+      const mirror = players[player.id ^ 1];
+      assert.equal(player.x + mirror.x, g.WIDTH);
+      assert.equal(player.y, mirror.y);
+      if (player.id > 1 || map !== 'pier') assert.equal(player.y + g.PLAYER_FOOT_OFFSET, g.groundYAt(player.x, map));
+      const hits = new Set();
+      for (let angle = 25; angle <= 70 && hits.size < 4; angle += 5) {
+        for (let power = 30; power <= 100; power++) {
+          const shot = g.simulateShot({ player: player.id, angle, power, map, players });
+          if (shot.outcome === 'hit') hits.add(shot.hitIndex);
+        }
+      }
+      assert.deepEqual([...hits].sort(), player.id % 2 === 0 ? [1, 3, 5, 7] : [0, 2, 4, 6]);
+    }
+  }
+});
+
+test('a 4v4 pier collapse affects only the occupant of the broken deck and changes their next launch', () => {
+  const match = g.createMatch('local', { teamSize: 4, map: 'pier' });
+  const next = g.fire(match, { angle: 33, power: 78, weapon: 'bolt' });
+  assert.deepEqual(next.lastShot.drop, { player: 1, fromY: 372, toY: 428 });
+  assert.deepEqual(next.players.map(({ y }, seat) => y - match.players[seat].y), [0, 56, 0, 0, 0, 0, 0, 0]);
+  assert.equal(g.fire(next, aim(45, 76)).lastShot.points[0][1], 419);
 });
 
 test('2v2 advances past defeated seats and an early win requires eliminating both opponents', () => {

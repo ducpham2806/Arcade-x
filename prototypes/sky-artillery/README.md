@@ -1,15 +1,15 @@
 # Pháo Đài Gió · Bản thử
 
-Sân tập, 1v1 chuyền máy và đấu bot chạy offline. Máy chủ Node thử nghiệm có phòng riêng và ghép nhanh cho 1v1 và 2v2. [Mục tiêu và giới hạn](../../docs/sky-artillery/PLAN-v0.2.md).
+Sân tập, 1v1 chuyền máy và đấu bot chạy offline. Máy chủ Node thử nghiệm có phòng riêng và ghép nhanh từ 1v1 đến 4v4. [Mục tiêu và giới hạn](../../docs/sky-artillery/PLAN-v0.2.md).
 
 ## Chơi online
 
 - Chạy `node prototypes/sky-artillery/online-server.mjs` rồi mở `http://127.0.0.1:3000/` trong hai phiên trình duyệt độc lập.
 - Chọn **Online → Tạo phòng** ở phiên thứ nhất. Mở link mời hoặc nhập mã trong phiên còn lại. Mỗi người chọn một **Vũ khí phụ**, rồi bấm **Sẵn sàng** để chủ phòng **Vào trận**.
-- Chủ phòng riêng chọn sân tại **Bản đồ**. Khi đổi sân, cả hai xác nhận sẵn sàng lại. Ghép nhanh hiện chơi tại Xưởng Mái Nổi.
-- Thử **phòng riêng 2v2** bằng bốn phiên trình duyệt độc lập. Chủ phòng chọn **Cỡ phòng riêng → 2v2**, tạo phòng Xưởng Mái Nổi rồi gửi link cho ba người. Bốn người bấm **Sẵn sàng**. Lượt xen kẽ hai đội, bỏ qua ghế đã bị hạ. [Kịch bản 2v2](../../docs/sky-artillery/PRIVATE-2V2-QA.md).
-- Để thử **Ghép nhanh**, chọn vũ khí và **Cỡ ghép nhanh → 2v2** ở bốn phiên rồi bấm **Ghép nhanh**. Đủ bốn người tương thích thì trận tự bắt đầu. Có thể chọn **1v1 hoặc 2v2** nếu chơi được cả hai. [Kiểm thử hàng chờ](../../docs/sky-artillery/QUICK-2V2-QA.md).
-- 2v2 có tối đa **4 vòng**. Hạ cả hai pháo để thắng sớm hoặc dẫn tổng HP khi hết vòng cuối. Hai đội bằng HP sẽ hòa. [Cách thử kết quả 2v2](../../docs/sky-artillery/ROUND-LIMIT-QA.md).
+- Chủ phòng riêng chọn **Bản đồ** và có thể **Đổi cỡ phòng** khi còn ở phòng chờ. Khi đổi sân hoặc cỡ, tất cả xác nhận sẵn sàng lại. Ghép nhanh chơi tại Xưởng Mái Nổi.
+- Thử **phòng riêng 4v4** bằng tám phiên trình duyệt độc lập. Chủ phòng chọn **Cỡ phòng riêng → 4v4**, tạo phòng rồi gửi link cho bảy người. Đủ tám người **Sẵn sàng** thì vào trận. [Kịch bản online](../../docs/sky-artillery/ONLINE-FORMATS-QA.md).
+- Để thử **Ghép nhanh**, chọn vũ khí, mở **Cỡ ghép nhanh**, đánh dấu những cỡ chấp nhận rồi bấm **Ghép nhanh**. Đủ người tương thích thì trận tự bắt đầu. [Kiểm thử hàng chờ](../../docs/sky-artillery/ONLINE-FORMATS-QA.md).
+- 2v2–4v4 có tối đa **4 vòng**. Hạ hết pháo đối phương để thắng sớm hoặc dẫn tổng HP khi hết vòng cuối. Hai đội bằng HP sẽ hòa. Người chờ có thể chỉnh góc và lực cho lượt của mình. [Cách thử kết quả](../../docs/sky-artillery/ROUND-LIMIT-QA.md).
 - Phiên chơi giữ chỗ trong 30 giây khi mất kết nối. Phòng lưu trong RAM và kết thúc khi máy chủ khởi động lại. [Kiểm thử và hợp đồng máy chủ](../../docs/sky-artillery/MILESTONE-B-QA.md).
 
 ## Chơi cục bộ

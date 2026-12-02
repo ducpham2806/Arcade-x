@@ -1,8 +1,10 @@
 import { clearOnlineMatch, updateOnlineMatch, roundLimitSummary } from "./ui.mjs";
-import { DEFAULT_MAP, DEFAULT_SECONDARY, TEAM_ROUND_LIMIT, WEAPONS, getMap, teamFor } from "./engine.mjs";
+import { DEFAULT_MAP, DEFAULT_SECONDARY, ONLINE_TEAM_SIZES, TEAM_ROUND_LIMIT, WEAPONS, getMap, teamFor } from "./engine.mjs";
 import { populateMapSelect, populateSecondarySelect } from "./room.mjs";
 
 const entry = document.getElementById("online-entry");
+const sizeLabel = teamSize => `${teamSize}v${teamSize}`;
+const sizeOptions = ONLINE_TEAM_SIZES.map(size => `<option value="${size}">${sizeLabel(size)}</option>`).join("");
 document.body.insertAdjacentHTML("beforeend", `
   <dialog id="online-dialog" class="room-dialog card online-dialog" aria-labelledby="online-title">
     <header class="room-header">
@@ -19,14 +21,17 @@ document.body.insertAdjacentHTML("beforeend", `
         <div class="room-actions online-entry-options">
           <div class="secondary-field">
             <label for="online-size">Cỡ phòng riêng</label>
-            <select id="online-size"><option value="1">1v1</option><option value="2">2v2</option></select>
+            <select id="online-size">${sizeOptions}</select>
             <button id="online-create" type="button">Tạo phòng</button>
           </div>
           <div class="secondary-field">
-            <label for="online-quick-size">Cỡ ghép nhanh</label>
-            <select id="online-quick-size">
-              <option value="1">1v1</option><option value="2">2v2</option><option value="1,2">1v1 hoặc 2v2</option>
-            </select>
+            <span class="quick-size-label" id="quick-size-label">Cỡ ghép nhanh</span>
+            <details id="online-quick-size">
+              <summary aria-labelledby="quick-size-label quick-size-value"><span id="quick-size-value">1v1</span></summary>
+              <div class="quick-size-options" role="group" aria-labelledby="quick-size-label">
+                ${ONLINE_TEAM_SIZES.map(size => `<label><input type="checkbox" value="${size}"${size === 1 ? " checked" : ""}>${sizeLabel(size)}</label>`).join("")}
+              </div>
+            </details>
             <button id="online-queue" type="button">Ghép nhanh</button>
           </div>
         </div>
@@ -41,11 +46,12 @@ document.body.insertAdjacentHTML("beforeend", `
       </div>
       <section id="online-room" aria-label="Hai đội trong phòng" hidden>
         <div class="room-arena" id="online-map-control" hidden>
+          <label for="online-room-size">Đổi cỡ phòng</label>
+          <select id="online-room-size">${sizeOptions}</select>
           <label for="online-map">Bản đồ</label>
           <select id="online-map" aria-describedby="online-map-detail"></select>
           <p id="online-map-detail"></p>
         </div>
-        <div id="online-teams" class="room-teams"></div>
         <div id="online-invite" hidden>
           <label for="online-link">Link mời</label>
           <div class="online-input-row">
@@ -53,6 +59,7 @@ document.body.insertAdjacentHTML("beforeend", `
             <button id="online-copy" type="button">Sao chép</button>
           </div>
         </div>
+        <div id="online-teams" class="room-teams"></div>
       </section>
       <div class="room-map-preview" aria-hidden="true" hidden></div>
       <p id="online-feedback" role="status" hidden></p>
@@ -78,12 +85,23 @@ const el = id => document.getElementById(id);
 const dialog = el("online-dialog");
 const mapInput = el("online-map");
 const roomSize = el("online-size");
+const activeRoomSize = el("online-room-size");
 const quickSize = el("online-quick-size");
+const quickChecks = [...quickSize.querySelectorAll("input")];
+const selectedQuickSizes = () => quickChecks.filter(check => check.checked).map(check => Number(check.value));
 const secondaryInput = el("online-secondary");
 const mapPreview = dialog.querySelector(".room-map-preview");
 populateMapSelect(mapInput);
 populateSecondarySelect(secondaryInput);
 mapInput.addEventListener("change", () => runAction("map", { map: mapInput.value }));
+activeRoomSize.addEventListener("change", () => runAction("size", { teamSize: Number(activeRoomSize.value) }));
+quickSize.addEventListener("change", render);
+quickSize.addEventListener("keydown", event => {
+  if (event.key !== "Escape" || !quickSize.open) return;
+  event.preventDefault();
+  quickSize.open = false;
+  quickSize.querySelector("summary").focus();
+});
 const onlineTeams = el("online-teams");
 const sideNames = ["Đội Lá", "Đội Mây"];
 const storageKey = "arcadex.sky-artillery.online-token";
@@ -99,7 +117,7 @@ const quickCountdown = snapshot => snapshot?.quick && snapshot.round === 0 && sn
 const searching = snapshot => snapshot?.phase === "queue" || quickCountdown(snapshot);
 
 function seatName(seat, teamSize) {
-  return sideNames[teamFor(seat)] + (teamSize === 2 ? ` ${Math.floor(seat / 2) + 1}` : "");
+  return sideNames[teamFor(seat)] + (teamSize > 1 ? ` ${Math.floor(seat / 2) + 1}` : "");
 }
 
 function renderSeats(teamSize) {
@@ -117,7 +135,7 @@ function renderSeats(teamSize) {
     const secondaryLabel = node.querySelector("[data-online-secondary]");
     const player = index === state.side ? "Bạn" : teamFor(index) === teamFor(state.side) ? "Đồng đội" : "Đối thủ";
     const readiness = seat?.ready ? "Sẵn sàng" : "Chưa sẵn sàng";
-    const identity = teamSize === 2 ? `${seatName(index, teamSize)} · ` : "";
+    const identity = teamSize > 1 ? `${seatName(index, teamSize)} · ` : "";
     const status = seat?.connected ? (state.match ? state.match.players[index].hp ? "Đang đấu" : "Đã bị hạ" : readiness) : "Đang kết nối lại";
     const text = seat ? `${identity}${player}${seat.host ? " · Chủ phòng" : ""} · ${status}` : `${identity}Ghế trống`;
     if (sideLabel.textContent !== text) sideLabel.textContent = text;
@@ -155,9 +173,9 @@ function roomText(snapshot) {
   if (!snapshot) return "Chọn cỡ trận trước khi tạo phòng hoặc ghép nhanh.";
   if (snapshot.phase === "queue") {
     const sizes = snapshot.teamSizes ?? [1];
-    if (sizes.length > 1) return "Đang tìm 1v1 hoặc 2v2…";
-    if (sizes[0] === 2) return `Đang tìm 2v2 · ${snapshot.search[0].connected}/4 người.`;
-    return "Đang tìm đối thủ 1v1…";
+    if (sizes.length > 1) return `Đang tìm ${sizes.toSorted().map(sizeLabel).join(" hoặc ")}…`;
+    const [size] = sizes;
+    return size === 1 ? "Đang tìm đối thủ 1v1…" : `Đang tìm ${sizeLabel(size)} · ${snapshot.search[0].connected}/${size * 2} người.`;
   }
   if (snapshot.phase === "countdown") {
     return `Vào trận sau ${Math.max(1, Math.ceil((snapshot.startsAt - snapshot.serverNow) / 1000))} giây.`;
@@ -168,12 +186,14 @@ function roomText(snapshot) {
     const score = roundLimitSummary(match);
     if (score) return `${winner} ${score}.`;
     if (snapshot.result !== "forfeit") return winner;
-    return `${winner} ${snapshot.teamSize === 2 ? "Trận kết thúc do một đội hết người thi đấu." : "Trận kết thúc do một người rời phòng."}`;
+    return `${winner} ${snapshot.teamSize > 1 ? "Trận kết thúc do một đội hết người thi đấu." : "Trận kết thúc do một người rời phòng."}`;
   }
   if (snapshot.phase === "playing") return "Trận đang diễn ra.";
-  if (snapshot.teamSize === 2) {
+  if (snapshot.teamSize > 1) {
     const count = snapshot.seats.filter(Boolean).length;
-    return count === 4 ? "Bốn người xác nhận sẵn sàng để bắt đầu." : `Đang chờ người chơi · ${count}/4.`;
+    const capacity = snapshot.seats.length;
+    if (count < capacity) return `Đang chờ người chơi · ${count}/${capacity}.`;
+    return count === 4 ? "Bốn người xác nhận sẵn sàng để bắt đầu." : `Đủ ${count} người. Xác nhận sẵn sàng để bắt đầu.`;
   }
   return snapshot.seats.every(Boolean) ? "Hai người xác nhận sẵn sàng để bắt đầu." : "Đang chờ người thứ hai.";
 }
@@ -206,13 +226,17 @@ function render() {
   el("online-leave").textContent = searching(state) ? "Hủy tìm trận" : "Rời phòng";
   el("online-leave").disabled = Boolean(actionPending);
   roomSize.disabled = Boolean(actionPending);
-  quickSize.disabled = Boolean(actionPending);
   for (const button of document.querySelectorAll("#online-setup button")) button.disabled = Boolean(actionPending);
+  for (const check of quickChecks) check.disabled = Boolean(actionPending);
+  const sizes = selectedQuickSizes();
+  const quickLabel = sizes.length > 2 ? `${sizes.length} cỡ trận` : sizes.map(sizeLabel).join(" + ") || "Chọn cỡ";
+  if (el("quick-size-value").textContent !== quickLabel) el("quick-size-value").textContent = quickLabel;
+  el("online-queue").disabled = Boolean(actionPending) || !sizes.length;
   el("online-ready").hidden = !configuring;
   el("online-ready").setAttribute("aria-pressed", String(Boolean(state?.seats?.[state.side]?.ready)));
   disable("online-ready", disabled);
   const host = state?.role === "host";
-  const canSwap = configuring && (teamSize === 2
+  const canSwap = configuring && (teamSize > 1
     ? state.seats.some((seat, index) => !seat && teamFor(index) !== teamFor(state.side))
     : host && state.seats.every(Boolean));
   el("online-swap").hidden = !canSwap;
@@ -225,8 +249,10 @@ function render() {
   const map = state?.map ?? DEFAULT_MAP;
   const { name, description: mapDescription } = getMap(map);
   const activity = searching(state) || state?.quick ? "Ghép nhanh" : room ? `Phòng ${state.code}` : "Bản thử nghiệm";
-  el("online-intro").textContent = `${name} · ${activity}${teamSize === 2 ? ` · ${TEAM_ROUND_LIMIT} vòng` : ""}`;
-  el("online-map-control").hidden = !configuring || !host || Boolean(state?.quick) || teamSize === 2;
+  el("online-intro").textContent = `${name} · ${activity}${teamSize > 1 ? ` · ${TEAM_ROUND_LIMIT} vòng` : ""}`;
+  el("online-map-control").hidden = !configuring || !host || Boolean(state?.quick);
+  activeRoomSize.disabled = disabled;
+  if (activeRoomSize.value !== String(teamSize)) activeRoomSize.value = String(teamSize);
   mapInput.disabled = disabled;
   if (mapInput.value !== map) mapInput.value = map;
   el("online-map-detail").textContent = mapDescription;
@@ -261,7 +287,7 @@ function render() {
   const readyToShoot = phase === "playing" && yourTurn && state.serverNow >= state.opensAt && !disabled;
   let hudText = text;
   if (connected && phase === "playing") {
-    const turn = yourTurn ? "Lượt của bạn" : teamSize === 2
+    const turn = yourTurn ? "Lượt của bạn" : teamSize > 1
       ? (state.match.players[state.side].hp ? `Lượt ${seatName(state.match.turn, teamSize)}` : "Đã bị loại") : "Lượt đối thủ";
     hudText = `Bạn · ${seatName(state.side, teamSize)} · ${turn}`;
   }
@@ -295,7 +321,7 @@ function accept(reply) {
   state = reply.state;
   connected = true;
   if (state?.teamSizes) {
-    quickSize.value = [...state.teamSizes].sort().join(",");
+    for (const check of quickChecks) check.checked = state.teamSizes.includes(Number(check.value));
     entrySecondary = state.secondary ?? state.seats[state.side].secondary;
   }
   if (restoring && searching(state)) openDialog();
@@ -380,9 +406,10 @@ secondaryInput.addEventListener("change", () => {
   }
 });
 el("online-create").addEventListener("click", () => runAction("create", { secondary: entrySecondary, teamSize: Number(roomSize.value) }));
-el("online-queue").addEventListener("click", () => runAction("queue", {
-  secondary: entrySecondary, teamSizes: quickSize.value.split(",").map(Number),
-}));
+el("online-queue").addEventListener("click", () => {
+  quickSize.open = false;
+  runAction("queue", { secondary: entrySecondary, teamSizes: selectedQuickSizes() });
+});
 el("online-join").addEventListener("submit", event => {
   event.preventDefault();
   runAction("join", { code: el("online-code").value, secondary: entrySecondary });

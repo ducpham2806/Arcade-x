@@ -1,8 +1,8 @@
 # Bàn giao · 03/12/2026
 
-## Pháo Đài Gió · Giới hạn vòng 2v2
+## Pháo Đài Gió · Online đến 4v4
 
-`codex/sky-artillery-round-limit` từ `e570d40`. 2v2 tối đa bốn vòng, so HP hoặc hòa. Studio Game Designer, Game UI/UX, QA & Playtest (Design Lead, QA Lead). Graphify `nextTeamTurn`/`isMatchOver`/`roundLimitSummary`, sâu 1. Còn 3v3/4v4, thêm sân cho 2v2 và thử người thật. [QA](sky-artillery/ROUND-LIMIT-QA.md).
+`codex/sky-artillery-online-formats` từ `49d7f01`. Phòng riêng và ghép nhanh 1v1–4v4. Studio Backend Architect, Game UI/UX, QA & Playtest. Graphify prototype `resizeRoom`/`matchQueue`/`nextTeamTurn`, sâu 1. Còn thử thiết bị, tài khoản, tủ đồ và duyệt phát hành. [QA](sky-artillery/ONLINE-FORMATS-QA.md).
 
 ## Pháo Đài Gió · Đấu bot offline
 

@@ -26,12 +26,12 @@ function fixture() {
 
 test("2v2 rooms need four connected ready seats, allow moves into empty opponent slots and reject a fifth", () => {
   const f = fixture();
-  assert.throws(() => f.command(null, "create", { teamSize: 3 }), { status: 400 });
+  assert.throws(() => f.command(null, "create", { teamSize: 5 }), { status: 400 });
   const host = f.command(null, "create", { teamSize: 2 });
   const code = host.state.code;
   assert.equal(host.state.teamSize, 2);
   assert.deepEqual(host.state.seats.map(Boolean), [true, false, false, false]);
-  assert.throws(() => f.command(host.token, "map", { map: "pier" }), { status: 400 });
+  assert.throws(() => f.command(host.token, "map", { map: "missing" }), { status: 400 });
   const guest = f.join(code);
   f.ready(host.token);
   f.ready(guest.token);
@@ -122,6 +122,90 @@ test("2v2 publishes a final HP result for either a shot or an expired last turn"
     assert.equal(rematch.match.turn, 1);
     assert.deepEqual(rematch.match.players.map(player => player.hp), [100, 100, 100, 100]);
   }
+});
+
+test("private rooms resize within team capacities and cancel an active countdown", () => {
+  const f = fixture();
+  const { token: host, state: { code } } = f.command(null, "create", { teamSize: 2 });
+  const guests = [f.join(code), f.join(code), f.join(code)].map(player => player.token);
+  assert.throws(() => f.command(guests[0], "size", { teamSize: 4 }), { status: 409 });
+  assert.throws(() => f.command(host, "size", { teamSize: 1 }), { status: 409 });
+  for (const token of [host, ...guests]) f.ready(token);
+  f.command(host, "start");
+  const expanded = f.command(host, "size", { teamSize: 4 }).state;
+  assert.equal(expanded.phase, "lobby");
+  assert.equal(expanded.startsAt, null);
+  assert.deepEqual(expanded.seats.map(seat => seat?.ready ?? null), [false, false, false, false, null, null, null, null]);
+  const moved = f.command(guests[0], "swap").state;
+  assert.equal(moved.side, 4);
+  assert.throws(() => f.command(host, "size", { teamSize: 2 }), { status: 409 });
+  const shrunk = f.command(host, "size", { teamSize: 3 }).state;
+  assert.equal(shrunk.teamSize, 3);
+  assert.equal(f.read(guests[0]).side, 4);
+  assert.equal(f.read(guests[2]).side, 1);
+});
+
+test("3v3 and 4v4 finish four rounds in both private rooms and quick matchmaking", () => {
+  for (const size of [3, 4]) for (const quick of [false, true]) {
+    const f = fixture();
+    const players = [];
+    const capacity = size * 2;
+    let match;
+    if (quick) {
+      for (let seat = 0; seat < capacity; seat++) {
+        const ticket = f.command(null, "queue", { teamSizes: [size] });
+        assert.equal(ticket.state.phase, seat + 1 === capacity ? "countdown" : "queue");
+        players.push(ticket.token);
+      }
+      f.advance(1500);
+      players.forEach(f.read);
+      f.advance(1500);
+      match = f.read(players[0]);
+    } else {
+      const host = f.command(null, "create", { teamSize: size });
+      players.push(host.token);
+      for (let seat = 1; seat < capacity; seat++) players.push(f.join(host.state.code).token);
+      assert.throws(() => f.join(host.state.code), { status: 409 });
+      f.command(host.token, "map", { map: size === 3 ? "ravine" : "pier" });
+      match = f.start(...players);
+      assert.equal(match.match.map, size === 3 ? "ravine" : "pier");
+    }
+    assert.equal(match.phase, "playing");
+    assert.equal(match.deadline - match.serverNow, 12000);
+    assert.equal(match.match.players.length, capacity);
+    assert.throws(() => f.command(players[0], "size", { teamSize: 1 }), { status: 409 });
+    for (let turn = 0; turn < capacity * 4; turn++) {
+      assert.equal(match.match.turn, turn % capacity);
+      assert.equal(match.match.windRound, Math.floor(turn / capacity));
+      f.advance(match.deadline - match.serverNow);
+      players.forEach(f.read);
+      match = f.read(players[0]);
+    }
+    assert.equal(match.phase, "finished");
+    assert.equal(match.result, "roundLimit");
+    assert.equal(match.match.winner, null);
+    for (const player of players) assert.deepEqual(f.read(player).match, match.match);
+    f.command(players[0], "return");
+    const rematch = f.start(...players);
+    assert.equal(rematch.match.turn, 1);
+    assert.equal(rematch.match.players.length, capacity);
+  }
+});
+
+test("a shared 3v3 and 4v4 preference is matched once when both groups fill", () => {
+  const f = fixture();
+  const queue = teamSizes => f.command(null, "queue", { teamSizes });
+  const large = Array.from({ length: 7 }, () => queue([4]));
+  const small = Array.from({ length: 5 }, () => queue([3]));
+  const flexible = queue([3, 4]);
+  assert.equal(flexible.state.teamSize, 4);
+  assert.equal(flexible.state.side, 7);
+  for (const player of large) assert.equal(f.read(player.token).code, flexible.state.code);
+  for (const player of small) assert.equal(f.read(player.token).phase, "queue");
+  const sixth = queue([3]);
+  assert.equal(sixth.state.teamSize, 3);
+  for (const player of small) assert.equal(f.read(player.token).code, sixth.state.code);
+  assert.notEqual(f.read(flexible.token).code, sixth.state.code);
 });
 
 test("private room authorizes two seats and moves host by identity across swaps and departures", () => {
@@ -379,7 +463,7 @@ test("queue cancellation and departure before the first match do not strand the 
 test("quick search respects size choices and uses a flexible player only once", () => {
   const f = fixture();
   const queue = teamSizes => f.command(null, "queue", { teamSizes });
-  for (const invalid of [[], [3], [2, 2], [1, "2"], null]) {
+  for (const invalid of [[], [5], [2, 2], [1, "2"], null]) {
     assert.throws(() => queue(invalid), { status: 400 });
   }
   const duel = queue([1]);

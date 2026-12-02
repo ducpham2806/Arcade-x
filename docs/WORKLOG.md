@@ -18,7 +18,7 @@ Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước kiểm 
 - Nhánh `codex/sky-artillery-kite-dart` từ `6714df7`. Thêm Ống Mũi Diều và bộ chọn ba vũ khí, kiểm góc 60°, giới hạn đạn riêng, hai bản đồ và kết nối lại. [QA](sky-artillery/KITE-DART-QA.md).
 - Bến Mây Vỡ có [mái chắn](sky-artillery/CLOUD-PIER-QA.md) và [sàn sập khi trúng Bulông](sky-artillery/ROOF-BOLT-QA.md), đồng bộ qua tải lại.
 - [Chọn vũ khí phụ](sky-artillery/LOADOUT-QA.md), [phòng 2v2](sky-artillery/PRIVATE-2V2-QA.md) và [ghép nhanh](sky-artillery/QUICK-2V2-QA.md).
-- `codex/sky-artillery-round-limit` từ `e570d40`. 2v2 so HP sau bốn vòng. [QA](sky-artillery/ROUND-LIMIT-QA.md).
+- [Kết quả sau bốn vòng](sky-artillery/ROUND-LIMIT-QA.md). Nhánh `codex/sky-artillery-online-formats` từ `49d7f01` mở [online đến 4v4](sky-artillery/ONLINE-FORMATS-QA.md).
 
 ## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
 

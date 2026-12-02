@@ -169,9 +169,39 @@ button:focus-visible::after{
 .room-team .secondary-field select { font-size: .8rem; padding-inline: 4px }
 .online-entry-options button { width: 100%; margin-top: 6px }
 .online-entry-options select { padding-inline: 4px }
+.quick-size-label { display: block; margin-bottom: 5px; font-size: .85rem; font-weight: 750 }
+#online-quick-size { position: relative }
+#online-quick-size summary {
+  min-height: 44px;
+  padding: 10px 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-deep);
+  cursor: pointer;
+}
+#online-quick-size :is(summary, input):focus-visible { outline: 3px solid var(--amber); outline-offset: 1px }
+.quick-size-options {
+  position: absolute;
+  z-index: 2;
+  top: 100%;
+  inset-inline: 0;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-deep);
+}
+#online-quick-size label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  margin: 0;
+  cursor: pointer;
+}
+#online-quick-size input { accent-color: var(--mint) }
 .room-team [data-online-secondary] { margin-top: 2px; color: var(--amber) }
 #online-teams .room-team { grid-template-rows: none; align-content: start }
-#online-teams[data-size="2"] [data-online-seat] + [data-online-seat] {
+#online-teams [data-online-seat] + [data-online-seat] {
   padding-top: 6px;
   border-top: 1px solid var(--line);
 }
@@ -249,6 +279,7 @@ button:focus-visible::after{
 .online-dialog [hidden], #online-hud[hidden] { display: none }
 #online-intro { margin-top: 3px; font-size: .86rem; color: var(--quiet) }
 #online-join, #online-invite { margin-top: 14px }
+#online-invite { margin-bottom: 12px }
 .online-dialog label { display: block; margin-bottom: 5px; font-size: .85rem; font-weight: 750 }
 .online-input-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px }
 .online-input-row input {
@@ -307,6 +338,9 @@ button:focus-visible::after{
 #teams[data-squads] { gap: 4px 6px; padding-block: 4px }
 #teams[data-squads] .team { padding-block: 3px }
 #teams[data-squads] .tank-hp { margin-top: 3px; height: 4px }
+#teams[data-dense] { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+#teams[data-dense] .team-name { display: grid; gap: 0 }
+#teams[data-dense] [data-hp] { white-space: nowrap; font-variant-numeric: tabular-nums }
 #teams .team[data-defeated] .team-name { color: var(--quiet) }
 @media (max-width: 760px) {
   .modes:has(#online-entry:not([hidden])) button { padding-inline: 7px }
@@ -639,6 +673,10 @@ button:not(:disabled, [aria-disabled=true]):active { transform: translateY(2px);
 @media (max-width: 360px) and (max-height: 600px) {
   .layout:has(#tactic-picker:not([hidden])) #arena { max-width: 274px; margin-inline: auto }
   .layout:has(#teams[data-squads]) #arena { max-width: 248px; margin-inline: auto }
+  main:has(#teams[data-dense]) .headline { flex-direction: row; align-items: end }
+  main:has(#teams[data-dense]) .modes { display: flex; width: auto; align-self: end }
+  main:has(#teams[data-dense]) .modes button:disabled { display: none }
+  main:has(#teams[data-dense]) #online-entry { padding-inline: 10px }
   .layout:has(#tactic-picker:not([hidden])) .teams { padding-block: 4px }
   .layout:has(#tactic-picker:not([hidden])) .team { padding: 4px 5px }
 }

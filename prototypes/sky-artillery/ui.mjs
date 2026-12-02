@@ -35,12 +35,14 @@ let aims=[baseAim(),baseAim()],animationId=0,busy=false,drawn=null,pending=null;
 arena.dataset.world=`0 0 ${WIDTH} ${HEIGHT}`;
 angleInput.min=String(AIM.minAngle);angleInput.max=String(AIM.maxAngle);
 powerInput.min=String(AIM.minPower);powerInput.max=String(AIM.maxPower);
-const activeAim=()=>charge?{...aims[match.turn],power:charge.power}:aims[match.turn];
+const aimSeat=()=>onlineGame&&match.teamSize>1?onlineGame.side:match.turn;
+const activeAim=()=>charge?{...aims[aimSeat()],power:charge.power}:aims[aimSeat()];
 const hasBot=()=>Boolean(botLevel||drill);
 const canAim=()=>!busy&&!isMatchOver(match)&&!drill?.outcome&&(!onlineGame||onlineGame.canShoot)&&(!hasBot()||match.turn===0);
+const canAdjust=()=>canAim()||Boolean(onlineGame&&match.teamSize>1&&!busy&&!isMatchOver(match)&&match.players[aimSeat()].hp>0);
 const sideNames=["Đội Lá","Đội Mây"];
 const teamName=team=>hasBot()&&team===1?"Bot Mây":sideNames[team];
-const sideName=id=>teamName(teamFor(id))+(match.teamSize===2?` ${Math.floor(id/2)+1}`:"");
+const sideName=id=>teamName(teamFor(id))+(match.teamSize>1?` ${Math.floor(id/2)+1}`:"");
 const round=n=>Math.round(n*100)/100;
 const xy=([x,y])=>`${round(x)},${round(y)}`;
 const list=p=>p.map(xy).join(" ");
@@ -437,11 +439,11 @@ function judgeLesson(s){
 
 function playerMarkup(p){
  const leaf=teamFor(p.id)===0;
- const host=match.teamSize===2?`${leaf?"L":"M"}${Math.floor(p.id/2)+1}`:
+ const host=match.teamSize>1?`${leaf?"L":"M"}${Math.floor(p.id/2)+1}`:
   leaf?"A":match.mode==="practice"?"BIA":hasBot()?"BOT":"B";
  const active=p.id===match.turn&&!isMatchOver(match)&&!drill?.outcome;
  const directory=leaf?(skin==="rang-dong"?"la-rang-dong":"la"):"may";
- const size=96,foot=56*(size/64);
+ const size=match.teamSize>=3?70:96,foot=56*(size/64);
  const floor=p.y+PLAYER_FOOT_OFFSET;
  const aiming=active&&(charge||(hasBot()&&p.id===1&&!busy));
  const pose=motionToggle.checked?"idle":busy&&pending?.lastShot.player===p.id&&drawn<20?"recoil":aiming?"anticipation":"idle";
@@ -455,8 +457,8 @@ function playerMarkup(p){
  return `<div class="arena-actor"${fall}>`+
  rasterImage(`characters/${directory}/${pose}.png`,box(p.x-size/2,floor-foot,size,size)+`transform:scaleX(${p.facing});opacity:${p.hp>0?1:.42};`,
   `data-player="${p.id}" data-skin="${directory}" data-pose="${pose}" data-world-x="${p.x}" data-feet-y="${floor}"${takingHit?" data-hit":""}`)+
- `<span class="actor-tag"${active?" data-current":""} style="${box(p.x-28,floor-110,56,20)}color:${labelColor};border-color:${labelColor}">${host}</span>`+
- (icons?`<span class="actor-effects" style="left:${p.x/WIDTH*100}%;top:${(floor-113)/HEIGHT*100}%">${icons}</span>`:"")+"</div>";
+ `<span class="actor-tag"${active?" data-current":""} style="${box(p.x-28,floor-foot-26,56,20)}color:${labelColor};border-color:${labelColor}">${host}</span>`+
+ (icons?`<span class="actor-effects" style="left:${p.x/WIDTH*100}%;top:${(floor-foot-29)/HEIGHT*100}%">${icons}</span>`:"")+"</div>";
 }
 function clearImpact(){
  impactFx=null;
@@ -512,7 +514,8 @@ function trace(points,kind,color,interval){
 }
 function getForecast(settings={}){
  const {angle,power}=activeAim();
- return simulateShot({player:match.turn,angle,power:effectivePower(match.players[match.turn],power),wind:match.wind,
+ const seat=aimSeat();
+ return simulateShot({player:seat,angle,power:effectivePower(match.players[seat],power),wind:match.wind,
   withColumn:match.withColumn,map:match.map,brokenPanels:match.brokenPanels,weapon:armedWeapon,players:match.players,...settings});
 }
 const forecastReader=el("forecast-reader");
@@ -526,7 +529,7 @@ function describeForecast(forecast,comparisonDetail){
  if(arena.getAttribute("aria-describedby")!==description)arena.setAttribute("aria-describedby",description);
 }
 function drawArena(){
- const forecast=canAim()?getForecast():undefined;
+ const forecast=canAdjust()?getForecast():undefined;
  let comparisonDetail="";
  let preview="";
  if(forecast){
@@ -591,16 +594,18 @@ function drawArena(){
 }
 function teamStatus(){
  const teams=el("teams");
- teams.toggleAttribute("data-squads",match.teamSize===2);
+ teams.toggleAttribute("data-squads",match.teamSize>1);
+ teams.toggleAttribute("data-dense",match.teamSize>=3);
  while(teamSlots.length>match.players.length)teamSlots.pop().slot.remove();
  for(const person of match.players){
   const {slot,label,hp,fill,effects}=teamSlots[person.id]??(teamSlots[person.id]=addTeamSlot(person.id));
   const name=match.mode==="practice"&&person.id===1?"Bia tập":sideName(person.id);
   slot.classList.toggle("active",match.turn===person.id&&!isMatchOver(match)&&!busy&&!drill?.outcome);
   slot.dataset.outcome=match.winner===null?"":match.winner===teamFor(person.id)?"winner":"loser";
-  slot.toggleAttribute("data-defeated",match.teamSize===2&&person.hp===0);
+  slot.toggleAttribute("data-defeated",match.teamSize>1&&person.hp===0);
   const player=roomPlayers?.[person.id];
-  const labelText=match.teamSize===2?`${name}${person.hp===0?" · Hạ":""}`:
+  const compactName=match.teamSize>=3?name.replace(/^Đội /, ""):name;
+  const labelText=match.teamSize>1?`${compactName}${person.hp===0?" · Hạ":""}`:
    name+(player?` · P${player}`:match.mode==="local"&&!hasBot()?` · ${person.id===0?"A":"B"}`:"");
   if(label.textContent!==labelText)label.textContent=labelText;
   label.title=player?`Người chơi ${player}`:"";
@@ -694,7 +699,7 @@ function render(){
  el("mode-practice").setAttribute("aria-pressed",String(practice));
  el("mode-local").setAttribute("aria-pressed",String(!practice&&!onlineGame&&!hasBot()));
  el("online-entry").toggleAttribute("data-active",Boolean(onlineGame));
- el("edition").textContent=onlineGame?match.teamSize===2?"MỐC C · ONLINE 2v2":"MỐC B · THỬ ONLINE":drill?"LUYỆN HIỆU ỨNG":botLevel?`BOT · ${BOT_LEVELS[botLevel].label.toUpperCase()}`:"MỐC A · CHƠI CỤC BỘ";
+ el("edition").textContent=onlineGame?match.teamSize>1?`MỐC C · ONLINE ${match.teamSize}v${match.teamSize}`:"MỐC B · THỬ ONLINE":drill?"LUYỆN HIỆU ỨNG":botLevel?`BOT · ${BOT_LEVELS[botLevel].label.toUpperCase()}`:"MỐC A · CHƠI CỤC BỘ";
  for(const id of ["mode-practice","mode-local","room-entry"])el(id).disabled=Boolean(onlineGame);
  el("restart").hidden=Boolean(onlineGame||drill);
  el("restart").textContent=botLevel?"Đấu lại":"Thử lại cùng điều kiện";
@@ -714,7 +719,7 @@ function render(){
  const comparison=practice?comparisonRules[lesson]:undefined;
  el("mode-tip").textContent=practice
   ? comparison?"Đường đậm dùng điều kiện hiện tại. Hai đường dùng cùng góc và lực.":"Đường đậm là dự kiến. Đường nhạt so sánh khi bỏ gió và cột khí."
-  : onlineGame?(match.roundLimit?`Hạ cả hai pháo đối phương hoặc dẫn HP sau ${match.roundLimit} vòng.`:"Lượt bắn và gió theo máy chủ. Chỉnh góc và lực khi đến lượt."):hasBot()?"Chỉnh góc và lực khi đến lượt Đội Lá. Bot Mây tự ngắm và bắn.":"Chuyền máy khi đổi lượt. Chỉ hiện đoạn đầu đường ngắm trước khi bắn.";
+  : onlineGame?(match.roundLimit?`Có thể chỉnh góc và lực trước lượt. Hạ hết pháo đối phương hoặc dẫn HP sau ${match.roundLimit} vòng.`:"Lượt bắn và gió theo máy chủ. Chỉnh góc và lực khi đến lượt."):hasBot()?"Chỉnh góc và lực khi đến lượt Đội Lá. Bot Mây tự ngắm và bắn.":"Chuyền máy khi đổi lượt. Chỉ hiện đoạn đầu đường ngắm trước khi bắn.";
  const legendPath=el("legend-path");
  legendPath.textContent=comparison?.legend??(practice||drill?"Quỹ đạo dự kiến":"Đoạn đầu đường ngắm");
  legendPath.previousElementSibling.classList.toggle("legend-wind-reference",practice&&lesson==="wind");
@@ -728,7 +733,7 @@ function render(){
  fireButton.setAttribute("aria-disabled",String(aimingBlocked));
  renderWeapon(aimingBlocked);
  renderTactics();
- for(const node of [angleInput,powerInput,...document.querySelectorAll("[data-adjust]")])node.disabled=aimingBlocked;
+ for(const node of [angleInput,powerInput,...document.querySelectorAll("[data-adjust]")])node.disabled=!canAdjust()||Boolean(charge);
  syncCharge();
  renderDrill();
  showLesson();
@@ -803,9 +808,9 @@ function scheduleBotTurn(){
  },drill?1050:BOT_LEVELS[botLevel].aimMs);
 }
 function adjust(key,value){
- if(!canAim()||charge||!Number.isFinite(value))return;
+ if(!canAdjust()||charge||!Number.isFinite(value))return;
  const [min,max]=key==="angle"?[AIM.minAngle,weaponAngleLimit(armedWeapon)]:[AIM.minPower,AIM.maxPower];
- aims[match.turn][key]=Math.max(min,Math.min(max,Math.round(value)));
+ aims[aimSeat()][key]=Math.max(min,Math.min(max,Math.round(value)));
  render();
 }
 function shot(){
@@ -1069,7 +1074,7 @@ el("restart").addEventListener("click",restart);
 for(const [key,node] of [["angle",angleInput],["power",powerInput]])node.addEventListener("input",()=>adjust(key,Number(node.value)));
 for(const button of document.querySelectorAll("[data-adjust]"))button.addEventListener("click",()=>{
  const key=button.dataset.adjust;
- adjust(key,aims[match.turn][key]+Number(button.dataset.step));
+ adjust(key,aims[aimSeat()][key]+Number(button.dataset.step));
 });
 fireButton.addEventListener("click",shot);
 fireButton.addEventListener("keydown",event=>{
@@ -1086,7 +1091,7 @@ document.addEventListener("keydown",event=>{
  }
  if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(event.key)){
   event.preventDefault();
-  adjust("angle",aims[match.turn].angle+(event.key==="ArrowDown"||event.key==="ArrowLeft"?-1:1));
+  adjust("angle",aims[aimSeat()].angle+(event.key==="ArrowDown"||event.key==="ArrowLeft"?-1:1));
  }else if(event.key.toLowerCase()==="f"&&!event.repeat){event.preventDefault();shot();}
 });
 document.addEventListener("keyup",event=>{

@@ -36,6 +36,15 @@ const room = page => page.getByRole("dialog", { name: /^Đấu online(?: 1v1)?$/
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 const turn = page => page.locator("#turn-label");
 const hp = page => page.locator("[data-hp]");
+const quickSize = page => page.locator("#online-quick-size summary");
+
+async function selectQuickSizes(page, ...sizes) {
+  await quickSize(page).click();
+  for (const size of [1, 2, 3, 4]) {
+    await page.getByRole("checkbox", { name: `${size}v${size}`, exact: true }).setChecked(sizes.includes(size));
+  }
+  await quickSize(page).click();
+}
 
 async function open(page) {
   await page.goto(url);
@@ -138,7 +147,6 @@ test("quick 2v2 replaces a canceled player and starts only with four compatible 
   const fourth = await newPage(t);
   const waiting = [first, second, third];
   const clients = [...waiting, fourth];
-  const quickSize = page => page.getByLabel("Cỡ ghép nhanh");
   const search = page => button(page, "Ghép nhanh");
   const cancel = page => button(page, "Hủy tìm trận");
   const status = page => page.locator("#online-state");
@@ -147,10 +155,10 @@ test("quick 2v2 replaces a canceled player and starts only with four compatible 
     await expect(control).toBeInViewport({ ratio: 1 });
   }
   const evidence = process.env.SKY_EVIDENCE_DIR;
-  await quickSize(first).selectOption("2");
+  await selectQuickSizes(first, 2);
   if (evidence) await first.screenshot({ path: join(evidence, "quick-2v2-setup-320.png"), animations: "disabled" });
   for (const [index, page] of waiting.entries()) {
-    await quickSize(page).selectOption("2");
+    await selectQuickSizes(page, 2);
     await search(page).click();
     await expect(status(page)).toHaveText(`Đang tìm 2v2 · ${index + 1}/4 người.`);
   }
@@ -165,13 +173,13 @@ test("quick 2v2 replaces a canceled player and starts only with four compatible 
   await expect(status(first)).toHaveText("Đang tìm 2v2 · 3/4 người.");
   await expect(cancel(first)).toBeInViewport({ ratio: 1 });
   if (evidence) await first.screenshot({ path: join(evidence, "quick-2v2-waiting-320.png"), animations: "disabled" });
-  await quickSize(fourth).selectOption("1,2");
+  await selectQuickSizes(fourth, 1, 2);
   await search(fourth).click();
   await expect(status(fourth)).toContainText("Vào trận sau");
   await expect(button(fourth, "Sẵn sàng")).toBeHidden();
   await cancel(fourth).click();
   for (const page of waiting) await expect(status(page)).toHaveText("Đang tìm 2v2 · 3/4 người.");
-  await expect(quickSize(fourth)).toHaveValue("1,2");
+  await expect(quickSize(fourth)).toHaveText("1v1 + 2v2");
 
   await search(fourth).click();
   for (const page of clients) {
@@ -458,7 +466,7 @@ test("2v2 round limit displays the final round and a draw consistently after rel
   const players = [first, await newPage(t), await newPage(t), await newPage(t)];
   for (const page of players) {
     await open(page);
-    await page.getByLabel("Cỡ ghép nhanh").selectOption("2");
+    await selectQuickSizes(page, 2);
     await button(page, "Ghép nhanh").click();
   }
   const badge = first.locator("#round-count");
@@ -493,4 +501,77 @@ test("2v2 round limit displays the final round and a draw consistently after rel
   await button(first, "Phòng online").click();
   await expect(first.locator("#online-state")).toHaveText(`Hòa trận. ${score}.`);
   await expect(button(first, "Đấu lại")).toBeEnabled();
+});
+
+test("quick 3v3 starts with six players and preserves the match on reconnect", async t => {
+  const players = [];
+  for (let seat = 0; seat < 6; seat++) {
+    const page = await newPage(t);
+    players.push(page);
+    await open(page);
+    await selectQuickSizes(page, ...(seat === 5 ? [3, 4] : [3]));
+    await button(page, "Ghép nhanh").click();
+    if (seat < 5) await expect(page.locator("#online-state")).toHaveText(`Đang tìm 3v3 · ${seat + 1}/6 người.`);
+  }
+  for (const page of players) {
+    await expect(turn(page)).toHaveText("LƯỢT 1 · ĐỘI LÁ 1", { timeout: 6000 });
+    await expect(page.locator("#arena [data-player]")).toHaveCount(6);
+    await expect(page.locator("#round-count")).toHaveText("Vòng 1/4");
+  }
+  await players[1].locator("#angle").fill("35");
+  await players[1].locator("#power").fill("66");
+  await expect(button(players[1], "Bắn")).toBeDisabled();
+  await players[1].locator("#arena").press("f");
+  await expect(turn(players[1])).toHaveText("LƯỢT 1 · ĐỘI LÁ 1");
+  await players[0].locator("#angle").fill("35");
+  await shoot(players[0], 66);
+  await expect(turn(players[5])).toHaveText("LƯỢT 2 · ĐỘI MÂY 1");
+  await expect(button(players[1], "Bắn")).toBeEnabled();
+  await expect(players[1].locator("#angle")).toHaveValue("35");
+  await expect(players[1].locator("#power")).toHaveValue("66");
+  await players[5].reload();
+  await expect(hp(players[5])).toHaveText(["100/100", "66/100", "100/100", "100/100", "100/100", "100/100"]);
+  await expect(button(players[5], "Bắn")).toBeDisabled();
+});
+
+test("private 4v4 plays four rounds on Bến Mây Vỡ with eight browser sessions", async t => {
+  const host = await newPage(t, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+  const players = [host];
+  await open(host);
+  await host.getByLabel("Cỡ phòng riêng").selectOption("3");
+  await button(host, "Tạo phòng").click();
+  await expect(host.locator("#online-state")).toHaveText("Đang chờ người chơi · 1/6.");
+  await host.getByLabel("Đổi cỡ phòng").selectOption("4");
+  await expect(host.locator("#online-state")).toHaveText("Đang chờ người chơi · 1/8.");
+  await host.locator("#online-map").selectOption("pier");
+  await expect(host.locator("#online-intro")).toContainText("Bến Mây Vỡ");
+  const invite = await host.getByLabel("Link mời").inputValue();
+  for (let seat = 1; seat < 8; seat++) {
+    const page = await newPage(t);
+    players.push(page);
+    await page.goto(invite);
+    await button(page, "Vào phòng").click();
+    await expect(page.locator(`[data-online-seat="${seat}"]`)).toContainText("Bạn");
+  }
+  await expect(host.locator("#online-state")).toContainText("Đủ 8 người");
+  await expect(button(host, "Vào trận")).toBeInViewport({ ratio: 1 });
+  const evidence = process.env.SKY_EVIDENCE_DIR;
+  if (evidence) await host.screenshot({ path: join(evidence, "online-4v4-room-320.png"), animations: "disabled" });
+  await Promise.all(players.map(page => button(page, "Sẵn sàng").click()));
+  await expect(button(host, "Vào trận")).toBeEnabled();
+  await button(host, "Vào trận").click();
+  await expect(turn(host)).toHaveText("LƯỢT 1 · ĐỘI LÁ 1", { timeout: 6000 });
+  await expect(host.locator("#arena [data-player]")).toHaveCount(8);
+  await expect(hp(host)).toHaveCount(8);
+  if (evidence) await host.screenshot({ path: join(evidence, "online-4v4-arena-320.png"), animations: "disabled" });
+  await expect(button(host, "Bắn")).toBeInViewport({ ratio: 1 });
+  await host.locator("#angle").fill("30");
+  await shoot(host, 77);
+  for (let index = 1; index < 32; index++) await shoot(players[index % 8], 1);
+  for (const [seat, page] of players.entries()) {
+    await expect(turn(page)).toHaveText("ĐỘI LÁ THẮNG");
+    await expect(page.locator(".arena-result small")).toHaveText("Hết 4 vòng · Lá 400/400 HP · Mây 366/400 HP");
+    await expect(page.locator(".arena-result strong")).toHaveText(seat % 2 === 0 ? "Bạn thắng trận" : "Bạn thua trận");
+  }
+  if (evidence) await host.screenshot({ path: join(evidence, "online-4v4-result-320.png"), animations: "disabled" });
 });
