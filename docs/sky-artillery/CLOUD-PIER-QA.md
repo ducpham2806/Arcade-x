@@ -2,6 +2,8 @@
 
 Nhánh `codex/sky-artillery-cloud-pier` từ `5be68c0`. Sân thứ ba có sàn gỗ và hai mái chắn treo đối xứng. Chọn sân trong phòng chuyền máy, đấu bot hoặc phòng riêng online. Ghép nhanh dùng Xưởng Mái Nổi như trước.
 
+Báo cáo ghi bản đầu của sân. Bản kế tiếp bổ sung sàn sập và giữ kịch bản phá mái bên dưới. [Kiểm Bulông Tách Mái](ROOF-BOLT-QA.md).
+
 ## Luật và cách thử
 
 - Hai mái nằm giữa bến, mỗi tấm rộng 72 và cao 34 đơn vị sân. Va chạm sử dụng cùng hình chữ nhật với phần mái hiển thị. Sàn và chỗ đứng của hai đội là phần cố định.

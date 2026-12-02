@@ -732,6 +732,7 @@ button:not(:disabled, [aria-disabled=true]):active { transform: translateY(2px);
 [data-weapon=seed] { --weapon-color: #ffe0a0 }
 [data-weapon=cloud] { --weapon-color: #e2c8ff }
 [data-weapon=dart] { --weapon-color: #a7f5d6 }
+[data-weapon=bolt] { --weapon-color: #ffc491 }
 #weapon-toggle[data-weapon] {
   --button-art: url('./pixel/ui/button-pressed.png');
   border-color: var(--weapon-color);
@@ -765,6 +766,7 @@ button:not(:disabled, [aria-disabled=true]):active { transform: translateY(2px);
   background: var(--weapon-color);
 }
 [data-weapon=cloud] .weapon-glyph { border-radius: 35%; box-shadow: 0 0 5px var(--weapon-color) }
+[data-weapon=bolt] .weapon-glyph { border-radius: 3px; box-shadow: inset 2px 0 #874d4d }
 [data-weapon=dart] .weapon-glyph { width: 20px }
 [data-weapon=dart] .weapon-glyph,
 [data-projectile-raster][data-weapon=dart] {
@@ -773,6 +775,13 @@ button:not(:disabled, [aria-disabled=true]):active { transform: translateY(2px);
 }
 [data-projectile-raster][data-weapon=dart] { border: 0 }
 .projectile-wake[data-weapon=dart] { background: #9aebce; box-shadow: 0 0 4px #aeeedc }
+[data-projectile-raster][data-weapon=bolt] {
+  background: #ffcb9c;
+  border-color: #bd805f;
+  border-radius: 25%;
+  box-shadow: inset -2px 0 #a16256, 0 0 8px #f3ac7b;
+}
+.projectile-wake[data-weapon=bolt] { background: #e9a47d; box-shadow: 0 0 4px #ffcb9c }
 [data-event=dart-hit] .burst-anchor { --spark: #bbffe7 }
 [data-projectile-raster][data-weapon=cloud] {
   background: #e8c3ff;
@@ -782,22 +791,38 @@ button:not(:disabled, [aria-disabled=true]):active { transform: translateY(2px);
 }
 .projectile-wake[data-weapon=cloud] { background: #bf98f3; box-shadow: 0 0 5px #ca9bf3 }
 [data-event=cloud] .burst-anchor { --spark: #eac8ff; --spark-range: clamp(19px, 7vw, 83px) }
+[data-event=bolt-burst] .burst-anchor { --spark: #ffcb9c; --spark-range: clamp(15px, 6vw, 66px) }
 [data-event=cover] .burst-anchor,
-[data-event=cover-break] .burst-anchor { --spark: #ffca9c }
+[data-event=cover-break] .burst-anchor,
+[data-event=deck-break] .burst-anchor { --spark: #ffca9c }
 .cover-panel {
   border: 2px solid #392c45;
   border-top-color: #f2bc85;
   background: repeating-linear-gradient(90deg, #ac7563 0 24%, #704f5a 24% 26%, #b9856a 26% 49%);
   box-shadow: 0 2px #2d4557, inset 0 -2px #735b63;
 }
-.cover-panel::after {
+.deck-panel {
+  border: 2px solid #34404c;
+  border-top-color: #f8d696;
+  background: repeating-linear-gradient(90deg, #b37b5f 0 23%, #785651 23% 25%);
+  box-shadow: inset 0 -3px #815654;
+}
+.cover-panel::after, .deck-panel::after {
   content: "";
   position: absolute;
   inset: 0 16%;
   background: #443349;
   clip-path: polygon(20% 0, 31% 0, 38% 34%, 63% 27%, 52% 55%, 82% 72%, 70% 100%, 60% 100%, 67% 75%, 40% 59%, 49% 42%, 29% 50%);
 }
-#cover-state { color: #f1c295; font-weight: 700 }
+#cover-state, #deck-state { color: #f1c295; font-weight: 700 }
+.arena-actor { position: absolute; inset: 0; pointer-events: none }
+.arena-actor[data-fall] { animation: deck-fall 340ms cubic-bezier(.45, .01, .95, .72) both }
+@keyframes deck-fall {
+  0% { translate: 0 calc(-1 * var(--deck-drop)) }
+  85% { translate: 0 0 }
+  92% { translate: 0 -1px }
+  100% { translate: 0 0 }
+}
 .cloud-blast {
   border: 2px solid #eed3ff;
   border-radius: 50%;
@@ -806,6 +831,11 @@ button:not(:disabled, [aria-disabled=true]):active { transform: translateY(2px);
   animation: cloud-wave 660ms ease-out both;
 }
 .cloud-blast[data-still] { opacity: .7; animation: none }
+[data-event=bolt-burst] .cloud-blast {
+  border-color: #ffdfb8;
+  background: radial-gradient(circle, #fff0d694 0%, #e9aa754d 55%, transparent 72%);
+  box-shadow: 0 0 9px #efba8a, inset 0 0 13px #ffdfb8;
+}
 @keyframes cloud-wave {
   0% { opacity: 1; scale: .2 }
   55% { opacity: .78; scale: 1 }

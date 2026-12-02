@@ -10,7 +10,7 @@
 - Phòng riêng, ghép nhanh, giữ ghế và đấu lại. [QA online 1v1](sky-artillery/MILESTONE-B-QA.md).
 - Đấu bot offline mức Dễ/Tiêu chuẩn, qua Chromium và WebKit. [QA](sky-artillery/BOT-PRACTICE-QA.md).
 - [VFX](sky-artillery/VFX-QA.md), [hiệu ứng](sky-artillery/TACTICS-QA.md) và [sáu bài tập](sky-artillery/TRAINING-QA.md).
-- Các sân [Hẻm Cánh Diều](sky-artillery/KITE-RAVINE-QA.md) và [Bến Mây Vỡ](sky-artillery/CLOUD-PIER-QA.md). [Vũ khí](sky-artillery/KITE-DART-QA.md).
+- [Hẻm Cánh Diều](sky-artillery/KITE-RAVINE-QA.md), [Bến Mây Vỡ](sky-artillery/CLOUD-PIER-QA.md) và [Bulông Tách Mái](sky-artillery/ROOF-BOLT-QA.md).
 
 ## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
 

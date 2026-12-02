@@ -136,10 +136,10 @@ test("the server rejects a kite dart above its angle cap with ammo and turn inta
   const cmd = { round: round.round, turn: 1, angle: 45, power: 56, weapon: "dart" };
   assert.throws(() => f.command(host.token, "shot", { ...cmd, angle: 61 }), { status: 400 });
   assert.equal(f.read(host.token).match.turnNumber, 1);
-  assert.deepEqual(f.read(host.token).match.players[0].ammo, { cloud: 2, dart: 2 });
+  assert.deepEqual(f.read(host.token).match.players[0].ammo, { cloud: 2, dart: 2, bolt: 2 });
   const first = f.command(host.token, "shot", cmd).state;
   assert.equal(first.match.lastShot.damage, 39);
-  assert.deepEqual(f.read(guest.token).match.players[0].ammo, { cloud: 2, dart: 1 });
+  assert.deepEqual(f.read(guest.token).match.players[0].ammo, { cloud: 2, dart: 1, bolt: 2 });
 });
 
 test("pier panels break only on the authoritative impact and persist across seat snapshots", () => {
@@ -158,6 +158,23 @@ test("pier panels break only on the authoritative impact and persist across seat
   assert.deepEqual(second.match.brokenPanels, ["left", "right"]);
   assert.deepEqual(f.read(host.token).match, second.match);
   assert.throws(() => f.command(host.token, "map", { map: "ravine" }), { status: 409 });
+});
+
+test("the server shares the drop and uses the lower launch point on the next turn", () => {
+  const f = fixture();
+  const host = f.create(), guest = f.join(host.state.code);
+  f.command(host.token, "map", { map: "pier" });
+  const initial = f.start(host.token, guest.token);
+  const first = f.command(host.token, "shot", {
+    round: initial.round, turn: 1, angle: 45, power: 74, weapon: "bolt", drop: { player: 0, toY: 1 },
+  }).state;
+  assert.deepEqual(first.match.lastShot.drop, { player: 1, fromY: 372, toY: 428 });
+  assert.deepEqual(first.match.players.map(player => player.y), [372, 428]);
+  assert.deepEqual(f.read(guest.token).match, first.match);
+  f.advance(750);
+  const reply = f.command(guest.token, "shot", { round: initial.round, turn: 2, angle: 45, power: 76 }).state;
+  assert.deepEqual(reply.match.lastShot.points[0], [794, 419]);
+  assert.deepEqual(f.read(host.token).match, reply.match);
 });
 
 test("turn expiry keeps HP and a returning player reuses the same seat until the reconnect window ends", () => {

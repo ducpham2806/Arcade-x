@@ -11,7 +11,7 @@ Vũ khí phụ đầu tiên **Bình Xung Mây** đã dùng được trong 1v1 v�
 
 **Ống Mũi Diều** là vũ khí phụ thứ hai. Bộ chọn trong lượt hiển thị cả hai kho đạn độc lập. Tùy chọn chọn một vũ khí phụ trước trận vẫn nằm trong lộ trình. [Luật và kiểm thử](KITE-DART-QA.md).
 
-Ngày 03/12, **Bến Mây Vỡ** có hai mái chắn giữa sân. Bình Xung Mây có thể phá một tấm khi chạm trực tiếp. Chỗ đứng hiện ở sàn cố định. Bulông Tách Mái và chỗ đứng có thể sập thuộc phần thử tiếp theo. [QA](CLOUD-PIER-QA.md).
+Ngày 03/12, **Bến Mây Vỡ** có hai mái chắn giữa sân. Bình Xung Mây có thể phá một tấm khi chạm trực tiếp. **Bulông Tách Mái** cũng phá được mái và có thể làm sập sàn dưới chân pháo. Pháo rơi xuống bậc dưới, dùng độ cao mới để ngắm và bắn. Bộ chọn trong lượt hỗ trợ cả ba vũ khí phụ. [Mái chắn](CLOUD-PIER-QA.md), [Sàn sập](ROOF-BOLT-QA.md).
 
 ## 1. Từ sảnh tới trận
 

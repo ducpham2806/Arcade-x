@@ -86,7 +86,7 @@ test("Ống Mũi Diều deals 39 on contact, misses near the target and spends i
   assert.equal(hit.lastShot.outcome, "hit");
   assert.equal(hit.lastShot.damage, 39);
   assert.equal(hit.players[1].hp, 61);
-  assert.deepEqual(hit.players[0].ammo, { cloud: 2, dart: 1 });
+  assert.deepEqual(hit.players[0].ammo, { cloud: 2, dart: 1, bolt: 2 });
   const ordinary = simulateShot({ ...command, weapon: "seed", player: 0 });
   assert.ok(hit.lastShot.points[1][0] > ordinary.points[1][0]);
 
@@ -100,7 +100,7 @@ test("Ống Mũi Diều deals 39 on contact, misses near the target and spends i
   assert.equal(weaponAmmo(spent.players[0], "dart"), 0);
   assert.equal(fire(spent, command), spent);
   assert.equal(fire(spent, cloud(68)).lastShot.weapon, "cloud");
-  assert.deepEqual(resetMatch(spent).players[0].ammo, { cloud: 2, dart: 2 });
+  assert.deepEqual(resetMatch(spent).players[0].ammo, { cloud: 2, dart: 2, bolt: 2 });
 });
 
 test("both seats can hit with Ống Mũi Diều in every wind on each map", () => {
@@ -124,5 +124,21 @@ test("the normal bot selects a viable kite dart with the same per-weapon limit",
   assert.ok(plan.angle <= 60);
   const shot = fire(next, plan);
   assert.equal(shot.lastShot.damage, 39);
-  assert.deepEqual(shot.players[1].ammo, { cloud: 2, dart: 1 });
+  assert.deepEqual(shot.players[1].ammo, { cloud: 2, dart: 1, bolt: 2 });
+});
+
+test("Bulông Tách Mái deals direct or smaller splash damage and has two shots", () => {
+  const field = createMatch("local");
+  const aim = { weapon: "bolt", angle: 45, power: 69 };
+  const hit = fire(field, aim);
+  assert.equal(hit.lastShot.outcome, "hit");
+  assert.equal(hit.lastShot.damage, 24);
+  assert.deepEqual(hit.players[0].ammo, { cloud: 2, dart: 2, bolt: 1 });
+  const splash = fire(field, { ...aim, power: 66 });
+  assert.equal(splash.lastShot.outcome, "splash");
+  assert.equal(splash.lastShot.damage, 8);
+  const spent = expireLocalTurn(fire(expireLocalTurn(hit), { ...aim, power: 15 }));
+  assert.equal(weaponAmmo(spent.players[0], "bolt"), 0);
+  assert.equal(fire(spent, aim), spent);
+  assert.equal(weaponAmmo(resetMatch(spent).players[0], "bolt"), 2);
 });

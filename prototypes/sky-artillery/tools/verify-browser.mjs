@@ -608,6 +608,55 @@ test("Bến Mây Vỡ opens routes as the two cover panels break in the offline 
   await expect(panels).toHaveCount(2);
 });
 
+test("Bulông Tách Mái drops a deck and the next shot launches from the lower floor", async t => {
+  const page = await newPage(t, { offline: true, viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+  await page.clock.install();
+  await page.setContent(await standaloneHtml(t));
+  const room = page.getByRole("dialog", { name: "Phòng chờ 1v1" });
+  await page.getByRole("button", { name: "Phòng chờ", exact: true }).tap();
+  await room.getByLabel("Bản đồ").selectOption("pier");
+  await room.getByRole("button", { name: "Người chơi 1 sẵn sàng" }).tap();
+  await room.getByRole("button", { name: "Người chơi 2 sẵn sàng" }).tap();
+  await room.getByRole("button", { name: "Vào trận" }).tap();
+  await page.clock.runFor(3100);
+  await expect(room).toBeHidden();
+  const arena = page.locator("#arena");
+  const decks = arena.locator("[data-deck-panel]");
+  const cloudPlayer = arena.locator('[data-player="1"]');
+  const fire = page.getByRole("button", { name: "Bắn", exact: true });
+  const power = page.locator("#power");
+  await expect(decks).toHaveCount(2);
+  await expect(cloudPlayer).toHaveAttribute("data-feet-y", "392");
+  await page.locator("#weapon-toggle").tap();
+  const bolt = page.getByRole("dialog", { name: "Chọn vũ khí" }).locator('button[data-weapon="bolt"]');
+  await expect(bolt).toBeInViewport({ ratio: 1 });
+  await expect(bolt).toContainText("Còn 2/2 phát");
+  await bolt.tap();
+  await power.fill("74");
+  await fire.tap();
+  await expect(arena.locator('[data-projectile-raster][data-weapon="bolt"]')).toBeAttached();
+  await page.clock.runFor(800);
+  await expect(decks).toHaveCount(1);
+  await expect(arena.locator("[data-cover-panel]")).toHaveCount(2);
+  await expect(cloudPlayer).toHaveAttribute("data-feet-y", "448");
+  await expect(arena.locator(".arena-actor[data-fall]")).toHaveCSS("animation-name", "deck-fall");
+  await expect(page.locator("#shot-status")).toContainText("Đội Mây rơi xuống tầng dưới.");
+  await expect(page.locator("[data-hp]")).toHaveText(["100/100", "100/100"]);
+  if (evidence) {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.screenshot({ path: join(evidence, "roof-bolt-drop-320.png"), animations: "disabled" });
+  }
+  await power.fill("76");
+  await fire.tap();
+  await page.clock.runFor(180);
+  await expect(arena.locator('[data-aim-path="flight"]')).toHaveAttribute("points", /^794,419 /);
+  await page.clock.runFor(650);
+  await expect(page.locator("[data-hp]")).toHaveText(["66/100", "100/100"]);
+  await page.getByRole("button", { name: "Thử lại cùng điều kiện" }).tap();
+  await expect(decks).toHaveCount(2);
+  await expect(cloudPlayer).toHaveAttribute("data-feet-y", "392");
+});
+
 test("room requires both players, cancels stale countdowns and carries the selected teams into the match", async t => {
   const page = await newPage(t, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
   await page.clock.install();

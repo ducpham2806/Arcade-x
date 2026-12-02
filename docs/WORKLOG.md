@@ -17,6 +17,7 @@ Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước kiểm 
 - Nhánh `codex/sky-artillery-cloud-burst` từ `854db5f`. Thêm Bình Xung Mây, sóng nổ, giới hạn hai phát, tương tác hiệu ứng và đồng bộ đạn khi vào lại. [QA](sky-artillery/CLOUD-BURST-QA.md).
 - Nhánh `codex/sky-artillery-kite-dart` từ `6714df7`. Thêm Ống Mũi Diều và bộ chọn ba vũ khí, kiểm góc 60°, giới hạn đạn riêng, hai bản đồ và kết nối lại. [QA](sky-artillery/KITE-DART-QA.md).
 - Nhánh `codex/sky-artillery-cloud-pier` từ `5be68c0`. Bến Mây Vỡ có hai mái chắn phá được, đường bắn đổi sau khi vỡ và đồng bộ qua tải lại. [QA](sky-artillery/CLOUD-PIER-QA.md).
+- Nhánh `codex/sky-artillery-roof-bolt` từ `517d0c6`. Bulông phá sàn và đổi độ cao phát bắn sau, cả offline và online. [QA](sky-artillery/ROOF-BOLT-QA.md).
 
 ## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
 

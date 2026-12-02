@@ -263,3 +263,30 @@ test("Bến Mây Vỡ keeps broken panels synchronized online and after reload",
   await cloudShot(host, 88);
   for (const page of [host, guest]) await expect(hp(page)).toHaveText(["100/100", "76/100"]);
 });
+
+test("Bulông Tách Mái keeps the lower deck and player position after an online reload", async t => {
+  const host = await newPage(t);
+  const guest = await newPage(t);
+  await open(host);
+  await button(host, "Tạo phòng").click();
+  await expect(host.locator("#online-state")).toHaveText("Đang chờ người thứ hai.");
+  await guest.goto(await host.getByLabel("Link mời").inputValue());
+  await button(guest, "Vào phòng").click();
+  await expect(host.locator("#online-state")).toHaveText("Hai người xác nhận sẵn sàng để bắt đầu.");
+  await room(host).getByLabel("Bản đồ").selectOption("pier");
+  await expect(guest.locator("#online-intro")).toContainText("Bến Mây Vỡ");
+  await start(host, guest);
+  const cloudPlayer = page => page.locator('#arena [data-player="1"]');
+  await host.locator("#weapon-toggle").click();
+  await host.getByRole("dialog", { name: "Chọn vũ khí" }).locator('button[data-weapon="bolt"]').click();
+  await shoot(host, 74);
+  for (const page of [host, guest]) {
+    await expect(page.locator('#arena [data-deck-panel="deck-right"]')).toHaveCount(0);
+    await expect(cloudPlayer(page)).toHaveAttribute("data-feet-y", "448");
+  }
+  await guest.reload();
+  await expect(cloudPlayer(guest)).toHaveAttribute("data-feet-y", "448");
+  await expect(guest.locator("#arena [data-deck-panel]")).toHaveCount(1);
+  await shoot(guest, 76);
+  for (const page of [host, guest]) await expect(hp(page)).toHaveText(["66/100", "100/100"]);
+});

@@ -102,3 +102,31 @@ test("dropping one pier panel opens the corresponding route with the same shot i
   assert.deepEqual(next.lastShot.points,
     simulateShot({ ...aim, player: 1, map: "pier", wind: first.wind, brokenPanels: first.brokenPanels }).points);
 });
+
+test("a bolt drops the struck deck's occupant and subsequent paths use the lower elevation", () => {
+  const field = createMatch("local", { map: "pier" });
+  const aim = { angle: 45, power: 74, weapon: "bolt" };
+  const dropped = fire(field, aim);
+  assert.equal(dropped.lastShot.brokenPanel, "deck-right");
+  assert.deepEqual(dropped.lastShot.drop, { player: 1, fromY: 372, toY: 428 });
+  assert.deepEqual(dropped.brokenPanels, ["deck-right"]);
+  assert.deepEqual(dropped.players.map(player => player.hp), [100, 100]);
+  assert.equal(field.players[1].y, 372);
+  const direct = fire(field, { ...aim, power: 76 });
+  assert.equal(direct.lastShot.damage, 24);
+  assert.deepEqual(direct.brokenPanels, []);
+
+  const normalReply = fire(dropped, { angle: 45, power: 76 });
+  assert.deepEqual(normalReply.lastShot.points[0], [794, 419]);
+  assert.equal(normalReply.lastShot.damage, 34);
+  const secondDeck = fire(dropped, { ...aim, power: 76 });
+  assert.deepEqual(secondDeck.lastShot.drop, { player: 0, fromY: 372, toY: 428 });
+  assert.deepEqual(secondDeck.players.map(player => player.y), [428, 428]);
+  assert.deepEqual(secondDeck.brokenPanels, ["deck-right", "deck-left"]);
+  assert.deepEqual(expireLocalTurn(secondDeck).players.map(player => player.y), [428, 428]);
+  assert.deepEqual(resetMatch(secondDeck), field);
+
+  const bot = planBotShot(dropped, "normal");
+  const botReply = fire(dropped, bot);
+  assert.deepEqual(botReply.lastShot.points[0], [794, 419]);
+});

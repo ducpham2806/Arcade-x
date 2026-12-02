@@ -1,8 +1,8 @@
 # Bàn giao · 03/12/2026
 
-## Pháo Đài Gió · Bến Mây Vỡ
+## Pháo Đài Gió · Bulông Tách Mái
 
-`codex/sky-artillery-cloud-pier` từ `5be68c0`. Sân thứ ba có hai mái chắn phá bằng đạn mây. Studio Level Design, Game Feel, QA & Playtest. Graphify `resolveTurn`/`renderArenaCover`, sâu 1. Còn Bulông Tách Mái và thử người thật. [QA](sky-artillery/CLOUD-PIER-QA.md), [Vũ khí](sky-artillery/KITE-DART-QA.md).
+`codex/sky-artillery-roof-bolt` từ `517d0c6`. Bulông làm sập sàn Bến Mây Vỡ, pháo rơi 56 đơn vị. Studio Game Designer, Game Feel, QA & Playtest (thiết kế và QA Lead). Graphify prototype `positionsFor`/`resolveTurn`/`playerMarkup`, sâu 1. Còn chọn vũ khí trước trận và thử người thật. [QA](sky-artillery/ROOF-BOLT-QA.md).
 
 ## Pháo Đài Gió · Đấu bot offline
 

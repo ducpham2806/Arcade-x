@@ -53,6 +53,8 @@ for x, y, scale in [(24, 124, 1), (122, 144, 2), (316, 136, 1), (427, 117, 2)]:
 
 # Masts suspend the two destructible panels. The panels themselves are drawn by the game.
 for panel in arena["panels"]:
+    if "seat" in panel:
+        continue
     left, top = panel["x"] // 2, panel["y"] // 2
     right, bottom = left + panel["w"] // 2, top + panel["h"] // 2
     center = (left + right) // 2

@@ -2,6 +2,7 @@
 export const WIDTH = 960;
 export const HEIGHT = 480;
 export const GROUND_Y = 400;
+export const PLAYER_FOOT_OFFSET = 20;
 export const SPAWNS = Object.freeze([
   Object.freeze({ x: 144, y: 380, facing: 1 }),
   Object.freeze({ x: 816, y: 380, facing: -1 }),
@@ -26,14 +27,17 @@ export const MAPS = Object.freeze({
     wind: Object.freeze([0, 3, -3, 2, -2]),
   }),
   pier: Object.freeze({
-    name: 'Bến Mây Vỡ', description: 'Hai mái chắn giữa sân. Đạn mây chạm trực tiếp sẽ phá tấm đó.',
-    terrain: Object.freeze([[0,392],[235,392],[300,410],[660,410],[725,392],[960,392]].map(Object.freeze)),
+    name: 'Bến Mây Vỡ', description: 'Đạn mây phá mái chắn. Bulông có thể làm sập cả tấm sàn có dấu nứt.',
+    terrain: Object.freeze([[0,392],[86,392],[92,448],[196,448],[202,392],[235,392],
+      [300,410],[660,410],[725,392],[758,392],[764,448],[868,448],[874,392],[960,392]].map(Object.freeze)),
     spawns: Object.freeze([{ x: 144, y: 372, facing: 1 }, { x: 816, y: 372, facing: -1 }].map(Object.freeze)),
     column: null, startPower: 73,
     wind: Object.freeze([0, 1, -1, 2, -2]),
     panels: Object.freeze([
       Object.freeze({ id: 'left', x: 344, y: 294, w: 72, h: 34 }),
       Object.freeze({ id: 'right', x: 544, y: 294, w: 72, h: 34 }),
+      Object.freeze({ id: 'deck-left', seat: 0, x: 86, y: 392, w: 116, h: 56 }),
+      Object.freeze({ id: 'deck-right', seat: 1, x: 758, y: 392, w: 116, h: 56 }),
     ]),
   }),
 });
@@ -59,6 +63,11 @@ export const WEAPONS = Object.freeze({
     name: 'Ống Mũi Diều', shortName: 'Mũi diều', speedPercent: 114, damage: 39,
     hitRadius: 12, maxAngle: 60, capacity: 2,
     description: 'Đạn nhanh, vùng trúng nhỏ. Gây 39 sát thương, góc tối đa 60°.',
+  }),
+  bolt: Object.freeze({
+    name: 'Bulông Tách Mái', shortName: 'Bulông', speedPercent: 95, damage: 24,
+    radius: 56, splashDamage: 18, capacity: 2,
+    description: 'Phá mái chắn hoặc sàn có vết nứt khi chạm trực tiếp. Gây 24 sát thương khi trúng pháo.',
   }),
 });
 const secondaryWeapons = Object.keys(WEAPONS).filter(id => id !== DEFAULT_WEAPON);
@@ -133,6 +142,14 @@ function playerIndex(player, spawns) {
   throw new RangeError('Choose one of the two map spawns');
 }
 
+function positionsFor(arena, brokenPanels = []) {
+  if (!arena.panels || !brokenPanels.length) return arena.spawns;
+  return arena.spawns.map((spawn, seat) => {
+    const deck = arena.panels.find(panel => panel.seat === seat && brokenPanels.includes(panel.id));
+    return deck ? { ...spawn, y: deck.y + deck.h - PLAYER_FOOT_OFFSET } : spawn;
+  });
+}
+
 function fixedGroundYAt(x, terrain) {
   for (let i = 1; i < terrain.length; i++) {
     const [b, end] = terrain[i];
@@ -154,9 +171,11 @@ export function simulateShot(aim = {}) {
   if (!validWeapon(weapon) || !validAim(angle, power) || angle > weaponAngleLimit(weapon) ||
       !validWind(wind) || typeof withColumn !== 'boolean')
     throw new RangeError('Aim, wind or weapon is outside the prototype controls');
-  const { spawns, terrain, column, panels = [] } = getMap(map);
-  const covers = panels.filter(panel => !brokenPanels.includes(panel.id)).map(({ id, x, y, w, h }) => ({
-    id, left: x * SCALE, right: (x + w) * SCALE, top: y * SCALE, bottom: (y + h) * SCALE,
+  const arena = getMap(map);
+  const { terrain, column, panels = [] } = arena;
+  const spawns = positionsFor(arena, brokenPanels);
+  const covers = panels.filter(panel => !brokenPanels.includes(panel.id)).map(({ id, seat, x, y, w, h }) => ({
+    id, seat, left: x * SCALE, right: (x + w) * SCALE, top: y * SCALE, bottom: (y + h) * SCALE,
   }));
   const shooter = playerIndex(player, spawns);
   const start = spawns[shooter], opponent = spawns[1 - shooter];
@@ -193,15 +212,14 @@ export function simulateShot(aim = {}) {
       const dx = px - opponent.x * SCALE, dy = py - opponent.y * SCALE;
       if (dx * dx + dy * dy <= hitRadius * hitRadius)
         return finish('hit', px, py, 1 - shooter);
-      if (covers.length) {
-        const cover = covers.find(p => px >= p.left && px <= p.right && py >= p.top && py <= p.bottom);
-        if (cover) return { ...finish('cover', px, py), panel: cover.id };
-      }
-      if (py >= fixedGroundYAt(px, terrain)) {
+      const cover = covers.length && covers.find(p => px >= p.left && px <= p.right && py >= p.top && py <= p.bottom);
+      if (cover && (weapon === 'bolt' || cover.seat === undefined))
+        return { ...finish('cover', px, py), panel: cover.id };
+      if (cover || py >= fixedGroundYAt(px, terrain)) {
         if (profile.radius) {
           const distance = Math.hypot(dx, dy) / SCALE;
           if (distance < profile.radius) {
-            const damage = Math.ceil(profile.damage * (profile.radius - distance) / profile.radius);
+            const damage = Math.ceil((profile.splashDamage ?? profile.damage) * (profile.radius - distance) / profile.radius);
             return finish('splash', px, py, 1 - shooter, damage);
           }
         }
@@ -243,7 +261,9 @@ function resolveTurn(state, command, path) {
   const own = { ...shooter.effects }, other = { ...target.effects };
   const tactic = command?.tactic;
   const weapon = command?.weapon ?? DEFAULT_WEAPON;
-  const brokenPanel = weapon === 'cloud' ? path?.panel : undefined;
+  const arena = getMap(state.map);
+  const brokenPanel = weapon === 'cloud' || weapon === 'bolt' ? path?.panel : undefined;
+  const brokenPanels = brokenPanel ? [...(state.brokenPanels ?? []), brokenPanel] : state.brokenPanels;
   const events = [];
   const event = (id, type, player, amount) => events.push({ id, type, player, amount });
   const heal = tactic === 'resin' ? Math.min(TACTICS.resin.value, shooter.maxHp - shooter.hp) : 0;
@@ -280,15 +300,24 @@ function resolveTurn(state, command, path) {
       ...(weapon !== DEFAULT_WEAPON ? { ammo: { ...shooter.ammo, [weapon]: weaponAmmo(shooter, weapon) - 1 } } : {}) };
   if (damage || target.effects?.rust || target.effects?.bamboo)
     players[to] = { ...target, hp: targetHp, effects: other };
+  const deck = brokenPanel && arena.panels.find(panel => panel.id === brokenPanel);
+  let drop;
+  if (deck && deck.seat !== undefined) {
+    const { seat } = deck;
+    const { y } = positionsFor(arena, brokenPanels)[seat];
+    drop = { player: seat, fromY: players[seat].y, toY: y };
+    players[seat] = { ...players[seat], y };
+  }
   const turnNumber = state.turnNumber + 1;
   const winner = targetHp === 0 ? from : null;
   return {
     ...state, players, effectEvents: events, winner, turnNumber,
-    ...(brokenPanel ? { brokenPanels: [...(state.brokenPanels ?? []), brokenPanel] } : {}),
+    ...(brokenPanel ? { brokenPanels } : {}),
     turn: winner !== null || state.mode === 'practice' ? from : to,
     wind: winner === null ? windFor(state.seed, state.mode, turnNumber, state.map) : state.wind,
     lastShot: path ? { ...path, ...command, player: from, wind: state.wind,
       ...(brokenPanel ? { brokenPanel } : {}),
+      ...(drop ? { drop } : {}),
       map: state.map ?? DEFAULT_MAP, withColumn: state.withColumn, turnNumber: state.turnNumber, damage } : null,
   };
 }
@@ -324,7 +353,9 @@ export const BOT_LEVELS = Object.freeze({
 
 function searchBotAim(state, weapon) {
   const { wind, withColumn, players, map, brokenPanels } = state;
-  const { spawns: [target], startPower } = getMap(map);
+  const arena = getMap(map);
+  const [target] = positionsFor(arena, brokenPanels);
+  const { startPower } = arena;
   let bestAngle = 45;
   let bestPower = startPower;
   let bestScore = Infinity;
