@@ -2,13 +2,14 @@
 
 Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước kiểm Pháo Đài Gió trên trình duyệt](archive/WORKLOG-2026-12-02-before-sky-artillery-browser-qa.md).
 
-## 02/12/2026 · Pháo Đài Gió · Mốc A và bản thử 1v1 online
+## 02/12/2026 · Pháo Đài Gió · Mốc A, 1v1 online và đấu bot
 
 - Nhánh `codex/sky-artillery-milestone-a-browser-qa`. Đưa góc, lực và Bắn lên gần sân, giữ tiêu điểm khi đạn bay và chặn lặp Enter. Qua 8/8 Chromium, 45/45 module và năm script HTML. Bản HTML một tệp chơi được hết ván 1v1 trong ngữ cảnh offline. [QA và kịch bản thử](sky-artillery/MILESTONE-A-QA.md). Còn 5 người mới và thiết bị thật trước Mốc B.
 - Đổi mặc định sang đạn bay và VFX đầy đủ. Chế độ giảm trong game lưu theo trình duyệt. Chromium 9/9, gồm mô phỏng hệ thống báo giảm và kiểm cả hai lựa chọn sau tải lại.
 - Thêm bài Đọc gió ngang. Quỹ đạo xanh giữ góc, lực và cột khí. Phản hồi dựa vào gió ở lúc bắn. Chromium 10/10 gồm khung 390×844 và bài trong HTML offline. WebKit qua bài, module 46/46.
 - Thêm phòng chờ thử 1v1 trên cùng máy. Kiểm đủ sẵn sàng, đổi đội và Escape khi đếm ngược, giữ người đúng đội trong trận và về phòng sau kết quả. Chromium 11/11, module 46/46, WebKit qua phòng.
 - Nhánh `codex/sky-artillery-online-1v1` tiếp từ `39b8966`. Node giữ lượt, đồng hồ, HP và kết quả. Có mã/link mời, ghép nhanh, đổi đội, giữ ghế 30 giây và đấu lại. Qua hai ca online mỗi engine Chromium và WebKit. [QA](sky-artillery/MILESTONE-B-QA.md).
+- Nhánh `codex/sky-artillery-bot-practice` tiếp từ `8fb9ab6`. Đấu bot Dễ/Tiêu chuẩn qua phòng chờ, chơi trọn ván từ HTML khi tắt mạng. Sửa tràn dãy nút ở 320 px. Chromium 13/13 ca cục bộ, 2/2 online, module 52/52. [QA](sky-artillery/BOT-PRACTICE-QA.md).
 
 ## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
 

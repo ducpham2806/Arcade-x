@@ -176,3 +176,40 @@ test('range of legal aim combinations has bounded paths and consistent endpoint/
       assert.equal(p.hitIndex,p.outcome === 'hit' ? 1-player : null);
     }
 });
+
+test('bot produces a deterministic, legal command using public conditions', () => {
+  const state = g.fire(g.createMatch('local'), aim(45, 65, 1));
+  const { wind, withColumn, seed, turnNumber } = state;
+  const publicState = Object.freeze({ wind, withColumn, seed, turnNumber });
+  const firstAim = g.planBotShot(publicState, 'normal');
+  assert.deepEqual(g.planBotShot({ ...publicState }, 'normal'), firstAim);
+  const next = g.fire(state, { ...firstAim, turnNumber });
+  assert.notStrictEqual(next, state);
+  assert.equal(next.lastShot.player, 1);
+  assert.equal(next.lastShot.wind, wind);
+  assert.equal(next.turn, 0);
+  assert.throws(() => g.planBotShot(publicState, 'invalid'), RangeError);
+});
+
+test('easy bot takes longer to aim and hits less often across fixed wind rounds', () => {
+  let easyHits = 0;
+  let normalHits = 0;
+  const winds = [0, 2, -2, 1, -1];
+  for (const seed of [0, 1]) {
+    for (let round = 0; round < 16; round += 1) {
+      const wind = winds[(seed + round) % winds.length];
+      const field = { wind, withColumn: true, seed, turnNumber: round * 2 + 2 };
+      for (const level of ['easy', 'normal']) {
+        const command = g.planBotShot(field, level);
+        const result = g.simulateShot({ ...field, player: 1, ...command });
+        if (result.outcome !== 'hit') continue;
+        if (level === 'easy') easyHits += 1;
+        else normalHits += 1;
+      }
+    }
+  }
+  assert.ok(g.BOT_LEVELS.easy.aimMs > g.BOT_LEVELS.normal.aimMs);
+  assert.ok(easyHits > 0);
+  assert.ok(normalHits > easyHits);
+  assert.ok(normalHits < 32);
+});

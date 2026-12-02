@@ -6,8 +6,9 @@
 
 ## 02/12/2026 · Pháo Đài Gió
 
-- Mốc A có hỗ trợ khung nhỏ, giữ tiêu điểm, VFX bật mặc định, bài Đọc gió ngang và phòng chờ chuyền máy. [QA](sky-artillery/MILESTONE-A-QA.md).
+- Mốc A có VFX mặc định, Đọc gió ngang và phòng chuyền máy. [QA](sky-artillery/MILESTONE-A-QA.md).
 - Bản thử online 1v1 có phòng riêng, ghép nhanh, giữ ghế và đấu lại. Chromium và WebKit chơi hết trận trong hai phiên. Nghiệm thu thiết bị thật còn chờ. [QA](sky-artillery/MILESTONE-B-QA.md).
+- Đấu bot offline mức Dễ/Tiêu chuẩn, qua Chromium và WebKit. [QA](sky-artillery/BOT-PRACTICE-QA.md).
 
 ## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
 

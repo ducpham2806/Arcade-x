@@ -1,5 +1,9 @@
 # Bàn giao · 02/12/2026
 
+## Pháo Đài Gió · Đấu bot offline
+
+Nhánh `codex/sky-artillery-bot-practice` từ `8fb9ab6`. Phòng chờ mở đấu tập Dễ/Tiêu chuẩn, bot dùng bộ luật hiện có. Sửa tràn thanh chế độ ở 320 px. Chromium 13/13 ca sân và offline, 2/2 online, module 52/52. WebKit qua cửa phòng và đổi lượt bot. Studio Game AI và QA & Playtest, Graphify seed `planBotShot`, depth 1. Còn thử độ khó với người thật. [Kiểm thử](sky-artillery/BOT-PRACTICE-QA.md).
+
 ## Pháo Đài Gió · Bản thử online 1v1
 
 Nhánh `codex/sky-artillery-online-1v1` từ `39b8966`. Máy chủ Node có phòng riêng, ghép nhanh, đổi đội, đồng hồ, kết quả, đấu lại và giữ ghế 30 giây. Chromium 2/2 và WebKit 2/2 ca online, 11/11 ca Chromium cục bộ, 50/50 module. Chạy trên máy chủ thử nghiệm, trạng thái phòng lưu trong RAM. [QA và cách chạy](sky-artillery/MILESTONE-B-QA.md).

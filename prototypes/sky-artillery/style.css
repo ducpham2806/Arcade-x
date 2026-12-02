@@ -167,6 +167,24 @@ button:focus-visible::after{
   border-color: var(--mint);
   color: var(--mint);
 }
+.bot-settings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 8px;
+  margin-top: 12px;
+}
+.bot-settings label { display: block; margin-bottom: 4px; font-size: .83rem; font-weight: 700 }
+.bot-settings select {
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-deep);
+  color: var(--text);
+  font: inherit;
+}
 .room-map-preview {
   width: min(100%, 64dvh, 42rem);
   aspect-ratio: 2 / 1;
@@ -258,6 +276,15 @@ button:focus-visible::after{
   .console { padding: 8px }
   .console h2 { display: none }
   .fire { min-height: 44px }
+}
+
+@media (max-width: 380px) {
+  .modes:has(#online-entry:not([hidden])) {
+    display: grid;
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr) minmax(52px, .8fr);
+  }
+  .modes:has(#online-entry:not([hidden])) button { padding-inline: 4px; font-size: .875rem }
 }
 
 @media (orientation: landscape) and (min-width: 620px) and (max-height: 500px) {

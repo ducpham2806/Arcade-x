@@ -1,6 +1,6 @@
 const COUNTDOWN_SECONDS = 3;
 
-export function mountLocalRoom(dialog, onStart) {
+export function mountLocalRoom(dialog, onStart, onStartBot) {
   const renderPlayer = [...dialog.querySelectorAll("[data-room-player]")];
   const readyButtons = [...dialog.querySelectorAll("[data-room-ready]")];
   const start = dialog.querySelector("#room-start");
@@ -30,6 +30,12 @@ export function mountLocalRoom(dialog, onStart) {
     remaining = 0;
   }
 
+  function closeForMatch() {
+    stopCountdown();
+    opener = undefined;
+    dialog.close();
+  }
+
   for (const [side, button] of readyButtons.entries()) {
     button.addEventListener("click", () => {
       stopCountdown();
@@ -57,11 +63,15 @@ export function mountLocalRoom(dialog, onStart) {
         render();
         return;
       }
-      stopCountdown();
-      opener = undefined;
-      dialog.close();
+      closeForMatch();
       onStart([...players]);
     }, 1000);
+  });
+  dialog.querySelector("#bot-start").addEventListener("click", () => {
+    if (!dialog.open) return;
+    const level = dialog.querySelector("#bot-level").value;
+    closeForMatch();
+    onStartBot(level);
   });
   dialog.querySelector("#room-close").addEventListener("click", () => dialog.close());
   dialog.addEventListener("close", () => {

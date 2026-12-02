@@ -165,3 +165,42 @@ export function expireLocalTurn(state) {
   const turnNumber = state.turnNumber + 1;
   return { ...state, turn: 1 - state.turn, turnNumber, wind: windFor(state.seed, state.mode, turnNumber), lastShot: null };
 }
+
+export const BOT_LEVELS = Object.freeze({
+  easy: Object.freeze({ label: 'Dễ', aimMs: 1350, angleError: 4, powerError: 8 }),
+  normal: Object.freeze({ label: 'Tiêu chuẩn', aimMs: 800, angleError: 2, powerError: 3 }),
+});
+
+export function planBotShot({ wind, withColumn, seed, turnNumber }, level) {
+  if (!Object.hasOwn(BOT_LEVELS, level)) throw new RangeError('Unknown bot difficulty');
+  const profile = BOT_LEVELS[level];
+
+  const target = SPAWNS[0];
+  let bestAngle = 45;
+  let bestPower = 65;
+  let bestScore = Infinity;
+  for (let angle = 30; angle <= 65; angle += 5) {
+    for (let power = 31; power <= 94; power += 3) {
+      const shot = simulateShot({ player: 1, angle, power, wind, withColumn });
+      const [x, y] = shot.impact;
+      const aimChange = Math.abs(angle - 45) + Math.abs(power - 65) / 10;
+      const score = shot.outcome === 'hit' ? aimChange : 1000 + Math.hypot(x - target.x, y - target.y);
+      if (score >= bestScore) continue;
+      bestScore = score;
+      bestAngle = angle;
+      bestPower = power;
+    }
+  }
+
+  // Apply reproducible error after choosing an aim. A good prediction can still miss.
+  let sample = Math.imul(seed, 2654435761) ^ Math.imul(turnNumber, 1013904223);
+  function error(radius) {
+    sample = (Math.imul(sample, 1664525) + 1013904223) >>> 0;
+    const mixed = Math.imul(sample ^ (sample >>> 16), 0x45d9f3b);
+    return ((mixed ^ (mixed >>> 16)) >>> 0) % (radius * 2 + 1) - radius;
+  }
+  return {
+    angle: Math.max(AIM.minAngle, Math.min(AIM.maxAngle, bestAngle + error(profile.angleError))),
+    power: Math.max(AIM.minPower, Math.min(AIM.maxPower, bestPower + error(profile.powerError))),
+  };
+}

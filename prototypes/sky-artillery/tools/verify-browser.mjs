@@ -35,6 +35,16 @@ async function newPage(t, options) {
   return page;
 }
 
+async function standaloneHtml(t) {
+  const dir = await mkdtemp(join(tmpdir(), "arcadex-sky-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const file = join(dir, "phao-dai-gio.html");
+  const build = fileURLToPath(new URL("./build-pixel-offline.mjs", import.meta.url));
+  const source = fileURLToPath(new URL("../", import.meta.url));
+  execFileSync(process.execPath, [build, source, file]);
+  return readFile(file, "utf8");
+}
+
 test("arena keys are scoped to focus, and holding Space fires once", async t => {
   const page = await newPage(t);
   await page.goto(preview);
@@ -96,6 +106,10 @@ for (const [width, height] of [[320, 568], [390, 844], [667, 375], [844, 390]]) 
     const page = await newPage(t, { viewport: { width, height }, isMobile: true, hasTouch: true });
     const turn = page.locator("#turn-label");
     await page.goto(preview);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    for (const mode of await page.locator(".modes").getByRole("button").all()) {
+      await expect(mode).toBeInViewport({ ratio: 1 });
+    }
     for (const selector of ["#arena", "#fire", "[data-adjust]"]) {
       for (const control of await page.locator(selector).all()) {
         const bounds = await control.boundingBox();
@@ -270,19 +284,87 @@ test("room requires both players, cancels stale countdowns and carries the selec
   await expect(turn).toHaveText("LƯỢT 2 · ĐỘI MÂY");
 });
 
+test("bot takes its own turn and waits while its room is open", async t => {
+  const page = await newPage(t, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+  await page.clock.install();
+  await page.goto(preview);
+  const room = page.getByRole("dialog", { name: "Phòng chờ 1v1" });
+  await page.getByRole("button", { name: "Phòng chờ", exact: true }).tap();
+  await expect(room).toBeInViewport({ ratio: 1 });
+  await room.getByLabel("Độ khó bot").selectOption("normal");
+  const start = room.getByRole("button", { name: "Đấu với bot" });
+  await expect(start).toBeInViewport({ ratio: 1 });
+  if (evidence) await page.screenshot({ path: join(evidence, "bot-room-320x568.png") });
+  await start.tap();
+  const turn = page.locator("#turn-label");
+  const fire = page.getByRole("button", { name: "Bắn", exact: true });
+  const arena = page.locator("#arena");
+  await expect(room).toBeHidden();
+  await expect(arena).toBeFocused();
+  await expect(page.locator("#edition")).toHaveText("BOT · TIÊU CHUẨN");
+  await expect(fire).toBeInViewport({ ratio: 1 });
+  await fire.tap();
+  await page.clock.runFor(800);
+  await expect(turn).toHaveText("LƯỢT 2 · BOT MÂY");
+  await expect(fire).toBeDisabled();
+  await expect(arena.locator('[data-player="1"]')).toHaveAttribute("data-pose", "anticipation");
+  if (evidence) await page.screenshot({ path: join(evidence, "bot-turn-320x568.png") });
+  await arena.focus();
+  await page.keyboard.press("f");
+  await expect(turn).toHaveText("LƯỢT 2 · BOT MÂY");
+
+  await page.getByRole("button", { name: "Về phòng chờ" }).tap();
+  await page.clock.runFor(2500);
+  await room.getByRole("button", { name: "Đóng" }).tap();
+  await expect(turn).toHaveText("LƯỢT 2 · BOT MÂY");
+  await page.clock.runFor(850);
+  await expect(arena.locator("[data-projectile-raster]")).toBeAttached();
+  await page.clock.runFor(850);
+  await expect(turn).toHaveText("LƯỢT 3 · ĐỘI LÁ");
+  await expect(fire).toBeEnabled();
+
+  await fire.tap();
+  await page.clock.runFor(800);
+  await expect(turn).toHaveText("LƯỢT 4 · BOT MÂY");
+  await page.getByRole("button", { name: "Đấu lại", exact: true }).tap();
+  await page.clock.runFor(2200);
+  await expect(turn).toHaveText("LƯỢT 1 · ĐỘI LÁ");
+  await expect(page.locator("[data-hp]")).toHaveText(["100/100", "100/100"]);
+});
+
+test("standalone HTML plays a whole bot duel with the network off", async t => {
+  const page = await newPage(t, { offline: true });
+  const network = [];
+  page.on("request", request => {
+    if (/^https?:/.test(request.url())) network.push(request.url());
+  });
+  await page.clock.install();
+  await page.setContent(await standaloneHtml(t));
+  await page.getByRole("button", { name: "Phòng chờ", exact: true }).click();
+  const room = page.getByRole("dialog", { name: "Phòng chờ 1v1" });
+  await expect(room.getByLabel("Độ khó bot")).toHaveValue("easy");
+  await room.getByRole("button", { name: "Đấu với bot" }).click();
+  const turn = page.locator("#turn-label");
+  const fire = page.getByRole("button", { name: "Bắn", exact: true });
+  for (const [index, power] of [65, 59, 74].entries()) {
+    await page.locator("#power").fill(String(power));
+    await fire.click();
+    await page.clock.runFor(3100);
+    if (index < 2) await expect(turn).toHaveText(`LƯỢT ${index * 2 + 3} · ĐỘI LÁ`);
+  }
+  await expect(turn).toHaveText("ĐỘI LÁ THẮNG");
+  await expect(fire).toBeDisabled();
+  await expect(page.locator("[data-hp]")).toHaveText(["100/100", "0/100"]);
+  assert.deepEqual(network, []);
+});
+
 test("standalone HTML plays a full 1v1 and restarts with the network off", async t => {
-  const dir = await mkdtemp(join(tmpdir(), "arcadex-sky-"));
-  t.after(() => rm(dir, { recursive: true, force: true }));
-  const file = join(dir, "phao-dai-gio.html");
-  const build = fileURLToPath(new URL("./build-pixel-offline.mjs", import.meta.url));
-  const source = fileURLToPath(new URL("../", import.meta.url));
-  execFileSync(process.execPath, [build, source, file]);
   const page = await newPage(t, { offline: true, reducedMotion: "reduce" });
   const network = [];
   page.on("request", request => {
     if (/^https?:/.test(request.url())) network.push(request.url());
   });
-  await page.setContent(await readFile(file, "utf8"));
+  await page.setContent(await standaloneHtml(t));
   await page.getByRole("combobox", { name: "Bài tập tự chọn" }).selectOption("wind");
   const fire = page.locator("#fire");
   await fire.click();

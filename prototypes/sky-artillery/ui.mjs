@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT, GROUND_Y, COLUMN, AIM, createMatch, simulateShot, fire, resetMatch } from "./engine.mjs";
+import { WIDTH, HEIGHT, GROUND_Y, COLUMN, AIM, BOT_LEVELS, createMatch, simulateShot, fire, resetMatch, planBotShot } from "./engine.mjs";
 import { mountLocalRoom } from "./room.mjs";
 
 const el=id=>document.getElementById(id);
@@ -21,13 +21,15 @@ let charge=null,spaceHeld=false;
 let match=createMatch("practice");
 let roomPlayers=null;
 let onlineGame=null;
+let botLevel=null,botTimer;
 let aims=[baseAim(),baseAim()],animationId=0,busy=false,drawn=null,pending=null;
 arena.dataset.world=`0 0 ${WIDTH} ${HEIGHT}`;
 angleInput.min=String(AIM.minAngle);angleInput.max=String(AIM.maxAngle);
 powerInput.min=String(AIM.minPower);powerInput.max=String(AIM.maxPower);
 const activeAim=()=>charge?{...aims[match.turn],power:charge.power}:aims[match.turn];
-const canAim=()=>!busy&&match.winner===null&&(!onlineGame||onlineGame.canShoot);
+const canAim=()=>!busy&&match.winner===null&&(!onlineGame||onlineGame.canShoot)&&(!botLevel||match.turn===0);
 const sideNames=["Đội Lá","Đội Mây"];
+const sideName=id=>botLevel&&id===1?"Bot Mây":sideNames[id];
 const round=n=>Math.round(n*100)/100;
 const xy=([x,y])=>`${round(x)},${round(y)}`;
 const list=p=>p.map(xy).join(" ");
@@ -132,11 +134,12 @@ function judgeLesson(s){
 }
 
 function playerMarkup(p){
- const host=match.mode==="practice"&&p.id===1?"BIA":p.id===0?"A":"B";
+ const host=p.id===0?"A":match.mode==="practice"?"BIA":botLevel?"BOT":"B";
  const active=p.id===match.turn&&match.winner===null;
  const directory=p.id===0?(skin==="rang-dong"?"la-rang-dong":"la"):"may";
  const size=96,foot=56*(size/64);
- const pose=motionToggle.checked?"idle":busy&&pending?.lastShot.player===p.id&&drawn<20?"recoil":charge&&active?"anticipation":"idle";
+ const aiming=active&&(charge||(botLevel&&p.id===1&&!busy));
+ const pose=motionToggle.checked?"idle":busy&&pending?.lastShot.player===p.id&&drawn<20?"recoil":aiming?"anticipation":"idle";
  const labelColor=p.id===0?"#a1e5ce":"#ffe0a1";
  return rasterImage(`characters/${directory}/${pose}.png`,box(p.x-size/2,GROUND_Y-foot,size,size)+`transform:scaleX(${p.facing});opacity:${p.hp>0?1:.42};`,
   `data-player="${p.id}" data-skin="${directory}" data-pose="${pose}" data-world-x="${p.x}" data-feet-y="${GROUND_Y}"`)+
@@ -236,13 +239,13 @@ function drawArena(){
 function teamStatus(){
  const teams=el("teams");teams.replaceChildren();
  for(const person of match.players){
-  const label=match.mode==="practice"&&person.id===1?"Bia tập":sideNames[person.id];
+  const label=match.mode==="practice"&&person.id===1?"Bia tập":sideName(person.id);
   const slot=document.createElement("div");
   slot.className="team"+(person.id===1?" team-b":"")+(match.turn===person.id&&match.winner===null&&!busy?" active":"");
   slot.innerHTML='<div class="team-name"><span class="team-label"></span><span data-hp></span></div><div class="tank-hp" aria-hidden="true"><span></span></div>';
   const teamLabel=slot.querySelector(".team-label");
   const player=roomPlayers?.[person.id];
-  teamLabel.textContent=label+(player?` · P${player}`:match.mode==="local"?` · ${person.id===0?"A":"B"}`:"");
+  teamLabel.textContent=label+(player?` · P${player}`:match.mode==="local"&&!botLevel?` · ${person.id===0?"A":"B"}`:"");
   if(player)teamLabel.title=`Người chơi ${player}`;
   slot.querySelector("[data-hp]").textContent=`${person.hp}/${person.maxHp}`;
   slot.querySelector(".tank-hp>span").style.width=`${100*person.hp/person.maxHp}%`;
@@ -250,7 +253,7 @@ function teamStatus(){
  }
 }
 function consequence(s){
- if(s.outcome==="hit")return match.mode==="practice"?"Trúng bia.":`Trúng ${sideNames[s.hitIndex]}. −${s.damage} HP.`;
+ if(s.outcome==="hit")return match.mode==="practice"?"Trúng bia.":`Trúng ${sideName(s.hitIndex)}. −${s.damage} HP.`;
  if(s.outcome==="terrain")return s.impact[0]>=400&&s.impact[0]<=560?"Đạn chạm gò giữa.":"Đạn chạm sàn.";
  return s.outcome==="offboard"?"Đạn ra ngoài sân.":"Đã hết đường bay.";
 }
@@ -305,18 +308,19 @@ function render(){
  if(turnGlyph)turnGlyph.src=rasterAsset(`ui/turn-${busy||match.winner!==null?"wait":match.turn===0?"a":"b"}.png`);
  if(windGlyph)windGlyph.src=rasterAsset(`ui/wind-${match.wind===0?"calm":match.wind>0?"right":"left"}.png`);
  el("mode-practice").setAttribute("aria-pressed",String(practice));
- el("mode-local").setAttribute("aria-pressed",String(!practice&&!onlineGame));
+ el("mode-local").setAttribute("aria-pressed",String(!practice&&!onlineGame&&!botLevel));
  el("online-entry").toggleAttribute("data-active",Boolean(onlineGame));
- el("edition").textContent=onlineGame?"MỐC B · THỬ ONLINE":"MỐC A · CHƠI CỤC BỘ";
+ el("edition").textContent=onlineGame?"MỐC B · THỬ ONLINE":botLevel?`BOT · ${BOT_LEVELS[botLevel].label.toUpperCase()}`:"MỐC A · CHƠI CỤC BỘ";
  for(const id of ["mode-practice","mode-local","room-entry"])el(id).disabled=Boolean(onlineGame);
  el("restart").hidden=Boolean(onlineGame);
- roomReturn.hidden=!roomPlayers;
- el("turn-label").textContent=busy?"ĐẠN ĐANG BAY":match.winner!==null?`${sideNames[match.winner].toUpperCase()} THẮNG`:practice?`LẦN BẮN ${match.turnNumber} · LUYỆN`:`LƯỢT ${match.turnNumber} · ${sideNames[match.turn].toUpperCase()}`;
+ el("restart").textContent=botLevel?"Đấu lại":"Thử lại cùng điều kiện";
+ roomReturn.hidden=!roomPlayers&&!botLevel;
+ el("turn-label").textContent=busy?"ĐẠN ĐANG BAY":match.winner!==null?`${sideName(match.winner).toUpperCase()} THẮNG`:practice?`LẦN BẮN ${match.turnNumber} · LUYỆN`:`LƯỢT ${match.turnNumber} · ${sideName(match.turn).toUpperCase()}`;
  el("wind-label").textContent=`Gió: ${windText(match.wind)}`;
  const comparison=practice?comparisonRules[lesson]:undefined;
  el("mode-tip").textContent=practice
   ? comparison?"Đường đậm dùng điều kiện hiện tại. Hai đường dùng cùng góc và lực.":"Đường đậm là dự kiến. Đường nhạt so sánh khi bỏ gió và cột khí."
-  : onlineGame?"Lượt bắn và gió theo máy chủ. Chỉnh góc và lực khi đến lượt.":"Chuyền máy khi đổi lượt. Chỉ hiện đoạn đầu đường ngắm trước khi bắn.";
+  : onlineGame?"Lượt bắn và gió theo máy chủ. Chỉnh góc và lực khi đến lượt.":botLevel?"Chỉnh góc và lực khi đến lượt Đội Lá. Bot Mây tự ngắm và bắn.":"Chuyền máy khi đổi lượt. Chỉ hiện đoạn đầu đường ngắm trước khi bắn.";
  const legendPath=el("legend-path");
  legendPath.textContent=comparison?.legend??(practice?"Quỹ đạo dự kiến":"Đoạn đầu đường ngắm");
  legendPath.previousElementSibling.classList.toggle("legend-wind-reference",practice&&lesson==="wind");
@@ -342,18 +346,20 @@ function render(){
 }
 function resetShotMotion(){
  cancelCharge();
+ stopBotTurn();
  animationId++;busy=false;drawn=null;pending=null;clearImpact();launchFx=-1;
 }
-function mode(newMode,players=null){
+function mode(newMode,{players=null,bot=null}={}){
  if(onlineGame)return;
  cancelCharge();
- if(match.mode===newMode&&!players)return;
+ if(match.mode===newMode&&!players&&!bot&&!botLevel)return;
  clearLesson(true);
  clearRecapMessage();
  showPastPath=false;
  resetShotMotion();
- match=createMatch(newMode);aims=[baseAim(),baseAim()];roomPlayers=players;
- status.textContent=newMode==="practice"?"Thử góc 45° và lực 65%, rồi bấm Bắn.":`Đội Lá${players?` (P${players[0]})`:""} mở lượt. Chỉnh góc và lực, sau đó bấm Bắn.`;
+ match=createMatch(newMode);aims=[baseAim(),baseAim()];roomPlayers=players;botLevel=bot;
+ status.textContent=newMode==="practice"?"Thử góc 45° và lực 65%, rồi bấm Bắn.":
+  botLevel?`Bạn đi trước. Bot Mây · ${BOT_LEVELS[botLevel].label}.`:`Đội Lá${players?` (P${players[0]})`:""} mở lượt. Chỉnh góc và lực, sau đó bấm Bắn.`;
  render();
  // The keyboard shortcuts belong to the arena, not the mode button just activated.
  arena.focus({preventScroll:true});
@@ -367,6 +373,25 @@ function restart(){
  match=resetMatch(match);aims=[baseAim(),baseAim()];
  status.textContent="Đã về lượt đầu với cùng điều kiện.";
  render();
+}
+function stopBotTurn(){
+ if(botTimer!==undefined)globalThis.clearTimeout(botTimer);
+ botTimer=undefined;
+}
+function readyForBot(){
+ return botLevel&&match.turn===1&&match.winner===null&&!busy&&!document.hidden&&!document.querySelector("dialog[open]");
+}
+function scheduleBotTurn(){
+ if(botTimer!==undefined||!readyForBot())return;
+ const scheduled=match;
+ botTimer=globalThis.setTimeout(()=>{
+  botTimer=undefined;
+  if(match!==scheduled||!readyForBot())return;
+  const {wind,withColumn,seed,turnNumber}=scheduled;
+  const aim=planBotShot({wind,withColumn,seed,turnNumber},botLevel);
+  aims[1]=aim;
+  playShot(fire(scheduled,{...aim,turnNumber}));
+ },BOT_LEVELS[botLevel].aimMs);
 }
 function adjust(key,value){
  if(!canAim()||charge||!Number.isFinite(value))return;
@@ -391,9 +416,11 @@ function playShot(next){
   clearRecapMessage();
   runImpact(s,id);
   const handoff=roomPlayers?` (P${roomPlayers[match.turn]})`:"";
-  const turnText=onlineGame?`Đến lượt ${sideNames[match.turn]}.`:`Chuyền máy cho ${sideNames[match.turn]}${handoff}.`;
-  status.textContent=`${consequence(s)} ${match.winner!==null?`${sideNames[match.winner]}${handoff} thắng trận.`:match.mode==="practice"?"Chỉnh và bắn thử tiếp.":turnText}`;
+  const turnText=onlineGame?`Đến lượt ${sideNames[match.turn]}.`:
+   botLevel?match.turn===1?"Bot Mây đang ngắm…":"Đến lượt bạn.":`Chuyền máy cho ${sideNames[match.turn]}${handoff}.`;
+  status.textContent=`${consequence(s)} ${match.winner!==null?`${sideName(match.winner)}${handoff} thắng trận.`:match.mode==="practice"?"Chỉnh và bắn thử tiếp.":turnText}`;
   render();
+  scheduleBotTurn();
  };
  if(motionToggle.checked||!globalThis.requestAnimationFrame){complete();return;}
  busy=true;drawn=1;status.textContent="Đạn đang bay…";render();
@@ -415,7 +442,7 @@ export function updateOnlineMatch(next, game){
  if(previous?.id!==game.id){
   resetShotMotion();
   clearLesson(true);clearRecapMessage();showPastPath=false;
-  roomPlayers=null;match=next;aims=[baseAim(),baseAim()];
+  roomPlayers=null;botLevel=null;match=next;aims=[baseAim(),baseAim()];
   status.textContent=`Bạn đang chơi cho ${sideNames[game.side]}.`;
   render();
   return;
@@ -538,7 +565,11 @@ for(const kind of ["pointercancel","lostpointercapture"]){
  });
 }
 document.defaultView?.addEventListener("blur",()=>{spaceHeld=false;cancelCharge();});
-document.addEventListener("visibilitychange",()=>{if(document.hidden){spaceHeld=false;cancelCharge();}});
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden){spaceHeld=false;cancelCharge();stopBotTurn();}
+ else scheduleBotTurn();
+});
+document.addEventListener("close",scheduleBotTurn,true);
 lessonSelect.addEventListener("change",()=>{
  const value=lessonSelect.value;
  if(match.mode!=="practice"||busy||charge||(value!=="free"&&!Object.hasOwn(lessonHints,value))){
@@ -562,10 +593,15 @@ motionToggle.addEventListener("change",()=>{
 });
 el("mode-practice").addEventListener("click",()=>mode("practice"));
 el("mode-local").addEventListener("click",()=>mode("local"));
-const openRoom=mountLocalRoom(el("room-dialog"),players=>mode("local",players));
+const openRoom=mountLocalRoom(
+ el("room-dialog"),
+ players=>mode("local",{players}),
+ level=>{if(Object.hasOwn(BOT_LEVELS,level))mode("local",{bot:level});}
+);
 for(const button of [el("room-entry"),roomReturn])button.addEventListener("click",()=>{
  if(onlineGame)return;
  cancelCharge();
+ stopBotTurn();
  openRoom(button);
 });
 el("restart").addEventListener("click",restart);

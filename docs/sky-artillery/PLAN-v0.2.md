@@ -3,7 +3,7 @@
 
 **Đích sản phẩm:** game đấu pháo chibi theo lượt, hai đội bằng quân số từ **1v1 đến 4v4**, tối đa **8 người chơi tính cả chủ phòng**. Vào **Đấu nhanh** không xếp hạng hoặc **tạo phòng bạn bè**; có luyện bot, nhiều bản đồ, yếu tố tự nhiên, vũ khí có lối chơi khác nhau và tủ đồ trang trí. Đây là hướng của *Sky Artillery* trong backlog Arcade-X, không làm lại Tank Clash. Bản 1v1 chuyền máy của v0.1 chỉ là phép thử sớm cho cảm giác bắn, **không phải đích phát hành**.
 
-**Cập nhật 02/12/2026.** [Mốc A cục bộ](MILESTONE-A-QA.md) có bản HTML offline và phòng chờ chuyền máy. [Bản thử Mốc B](MILESTONE-B-QA.md) có phòng bằng mã, ghép nhanh, đấu 1v1 và kết nối lại trên máy chủ tách. Nghiệm thu Mốc A với 5 người mới và Mốc B trên hai thiết bị thật còn chờ.
+**Cập nhật 02/12/2026.** [Mốc A cục bộ](MILESTONE-A-QA.md) có bản HTML offline và phòng chờ chuyền máy. [Bản thử Mốc B](MILESTONE-B-QA.md) có phòng bằng mã, ghép nhanh, đấu 1v1 và kết nối lại trên máy chủ tách. Mốc C đã có [đấu bot offline](BOT-PRACTICE-QA.md) trên Xưởng Mái Nổi. Nghiệm thu Mốc A với 5 người mới và Mốc B trên hai thiết bị thật còn chờ.
 
 ## 1. Từ sảnh tới trận
 

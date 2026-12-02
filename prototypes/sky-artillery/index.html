@@ -106,7 +106,7 @@
   <header class="room-header">
     <div>
       <h2 id="room-title">Phòng chờ 1v1</h2>
-      <p id="room-intro">Hai người chơi trên cùng một máy.</p>
+      <p id="room-intro">Chuyền máy hoặc đấu tập với bot.</p>
     </div>
     <button id="room-close" type="button" autofocus>Đóng</button>
   </header>
@@ -123,6 +123,16 @@
         <p data-room-player></p>
         <button type="button" data-room-ready aria-pressed="false">Sẵn sàng</button>
       </section>
+    </div>
+    <div class="bot-settings">
+      <div>
+        <label for="bot-level">Độ khó bot</label>
+        <select id="bot-level">
+          <option value="easy">Dễ</option>
+          <option value="normal">Tiêu chuẩn</option>
+        </select>
+      </div>
+      <button id="bot-start" type="button">Đấu với bot</button>
     </div>
     <div class="room-map-preview" aria-hidden="true"></div>
   </div>
