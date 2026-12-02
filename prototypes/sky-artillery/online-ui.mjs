@@ -106,6 +106,8 @@ function roomText(snapshot) {
 
 function render() {
   const phase = state?.phase;
+  dialog.dataset.phase = phase ?? "setup";
+  dialog.toggleAttribute("data-countdown", phase === "countdown");
   const setup = !token;
   const room = Boolean(state?.code);
   const configuring = phase === "lobby" || phase === "countdown";
@@ -156,6 +158,7 @@ function render() {
   if (!clock.hidden) {
     const seconds = Math.ceil((state.deadline - Math.max(state.opensAt, state.serverNow)) / 1000);
     clock.textContent = `${Math.max(0, seconds)}s`;
+    clock.toggleAttribute("data-urgent", seconds <= 5);
   }
   const yourTurn = state.match.turn === state.side;
   const readyToShoot = phase === "playing" && yourTurn && state.serverNow >= state.opensAt && !disabled;

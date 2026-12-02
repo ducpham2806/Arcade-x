@@ -101,6 +101,7 @@ test("private invite, two browser sessions, reconnect, result and rematch", asyn
   for (const page of [host, guest]) {
     await expect(turn(page)).toHaveText("ĐỘI LÁ THẮNG");
     await expect(hp(page)).toHaveText(["32/100", "0/100"]);
+    await expect(page.locator(".arena-result")).toHaveText(page === host ? "Bạn thắng trận" : "Bạn thua trận");
     await button(page, "Phòng online").click();
   }
   await button(host, "Đấu lại").click();
@@ -117,6 +118,7 @@ test("quick queue can be canceled before the next two players are matched", asyn
   await Promise.all([open(host), open(guest)]);
   await button(host, "Ghép nhanh").click();
   await expect(host.locator("#online-state")).toHaveText("Đang tìm đối thủ 1v1…");
+  assert.equal(await host.locator("#online-state").evaluate(node => getComputedStyle(node, "::before").animationName), "room-search");
   await button(host, "Hủy tìm trận").click();
   await expect(button(host, "Tạo phòng")).toBeVisible();
   await button(guest, "Ghép nhanh").click();

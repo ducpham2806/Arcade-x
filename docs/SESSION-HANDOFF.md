@@ -1,5 +1,9 @@
 # Bàn giao · 02/12/2026
 
+## Pháo Đài Gió · Animation và VFX
+
+`codex/sky-artillery-vfx` từ `f1eee92`. VFX sân, giao tranh, HUD, kết quả và phòng chờ. Studio Game Feel, PixelFX và QA & Playtest, vai trò QA Lead. Graphify AST prototype, seed `runImpact`, `paintBurst` và `syncResultFx`, sâu 2. Kiểm Chromium/WebKit, còn thiết bị thật. [Chi tiết QA](sky-artillery/VFX-QA.md).
+
 ## Pháo Đài Gió · Đấu bot offline
 
 Nhánh `codex/sky-artillery-bot-practice` từ `8fb9ab6`. Phòng chờ mở đấu tập Dễ/Tiêu chuẩn, bot dùng bộ luật hiện có. Sửa tràn thanh chế độ ở 320 px. Chromium 13/13 ca sân và offline, 2/2 online, module 52/52. WebKit qua cửa phòng và đổi lượt bot. Studio Game AI và QA & Playtest, Graphify seed `planBotShot`, depth 1. Còn thử độ khó với người thật. [Kiểm thử](sky-artillery/BOT-PRACTICE-QA.md).

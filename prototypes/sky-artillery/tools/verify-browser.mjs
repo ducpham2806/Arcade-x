@@ -5,14 +5,16 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { after, before, test } from "node:test";
-import { expect, chromium } from "@playwright/test";
+import { chromium, expect, webkit } from "@playwright/test";
 
 const preview = process.env.SKY_PREVIEW ?? "http://127.0.0.1:3000/";
 const evidence = process.env.SKY_EVIDENCE_DIR;
 let browser;
 before(async () => {
-  browser = await chromium.launch({
-    executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
+  const useWebKit = process.env.SKY_BROWSER === "webkit";
+  const engine = useWebKit ? webkit : chromium;
+  browser = await engine.launch({
+    executablePath: useWebKit ? process.env.PLAYWRIGHT_WEBKIT_EXECUTABLE : process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
   });
 });
 after(() => browser?.close());
@@ -187,6 +189,8 @@ test("full motion is the default and the game remembers an explicit reduced-moti
   const projectile = page.locator("[data-projectile-raster]");
   const impact = page.locator('[data-vfx="dong-phach"]:not([data-vfx-frame="still"])');
   await expect(toggle).not.toBeChecked();
+  await expect(page.locator(".air-rise").first()).toHaveCSS("animation-name", "air-rise");
+  await expect(page.locator('[data-player="0"]')).toHaveCSS("animation-name", "actor-idle");
   await fire.click();
   await expect(projectile).toBeVisible();
   await expect(impact).toBeVisible();
@@ -199,6 +203,8 @@ test("full motion is the default and the game remembers an explicit reduced-moti
 
   await page.reload();
   await expect(toggle).toBeChecked();
+  await expect(page.locator(".arena-air")).toBeHidden();
+  await expect(page.locator('[data-player="0"]')).toHaveCSS("animation-name", "none");
   const shot = await fire.evaluate(button => {
     button.click();
     return {
@@ -207,12 +213,70 @@ test("full motion is the default and the game remembers an explicit reduced-moti
     };
   });
   assert.deepEqual(shot, { projectile: false, impact: "still" });
+  await expect(page.locator("[data-shot-fx]")).not.toHaveAttribute("data-event", /.+/);
 
   await toggle.uncheck();
   await page.reload();
   await expect(toggle).not.toBeChecked();
   await fire.click();
   await expect(projectile).toBeVisible();
+});
+
+test("airflow, charge, launch, damage and both miss effects follow the committed shot", async t => {
+  const page = await newPage(t, { viewport: { width: 1366, height: 768 } });
+  await page.clock.install();
+  await page.goto(preview);
+  const arena = page.locator("#arena");
+  const fire = page.getByRole("button", { name: "Bắn", exact: true });
+  const effect = arena.locator("[data-shot-fx]");
+  const health = page.locator(".team-b .tank-hp>span");
+  await expect(arena).toHaveAttribute("data-wind", "calm");
+  await expect(arena.locator(".air-rise").first()).toHaveCSS("animation-name", "air-rise");
+  await expect(arena.locator('[data-player="0"]')).toHaveCSS("animation-name", "actor-idle");
+  await health.evaluate(node => { node.dataset.qaIdentity = "before-hit"; });
+
+  await arena.focus();
+  await page.keyboard.down("Space");
+  await page.clock.runFor(285);
+  await expect(arena.locator(".arena-charge-fx")).toBeVisible();
+  if (evidence) await arena.screenshot({ path: join(evidence, "vfx-charge.png") });
+  await page.keyboard.press("Escape");
+  await page.keyboard.up("Space");
+  await expect(arena.locator(".arena-charge-fx")).toBeHidden();
+
+  await fire.click();
+  await expect(effect).toHaveAttribute("data-event", "muzzle");
+  await page.clock.runFor(350);
+  await expect(arena.locator(".projectile-wake").first()).toBeAttached();
+  if (evidence) await arena.screenshot({ path: join(evidence, "vfx-flight.png") });
+  await page.clock.runFor(500);
+  await expect(effect).toHaveAttribute("data-event", "hit");
+  await expect(effect.locator(".burst-damage")).toHaveText("−34");
+  await expect(arena.locator('[data-player="1"]')).toHaveAttribute("data-hit", "");
+  await expect(health).toHaveAttribute("data-qa-identity", "before-hit");
+  await expect(health).toHaveAttribute("style", "width: 66%;");
+  await expect(arena).toHaveAttribute("data-wind", "right");
+  await expect(arena.locator(".air-drift").first()).toHaveCSS("animation-name", "air-drift");
+  if (evidence) {
+    await expect(effect.locator(".burst-damage")).toHaveCSS("opacity", "1");
+    await arena.screenshot({ path: join(evidence, "vfx-hit.png") });
+  }
+
+  await page.locator("#restart").click();
+  await expect(effect).not.toHaveAttribute("data-event", /.+/);
+  await page.locator("#angle").fill("15");
+  await page.locator("#power").fill("15");
+  await fire.click();
+  await page.clock.runFor(820);
+  await expect(effect).toHaveAttribute("data-event", "terrain");
+  await expect(effect.locator(".burst-damage")).toHaveCount(0);
+
+  await page.locator("#restart").click();
+  await page.locator("#power").fill("100");
+  await fire.click();
+  await page.clock.runFor(820);
+  await expect(effect).toHaveAttribute("data-event", "offboard");
+  await expect(effect.locator(".burst-damage")).toHaveCount(0);
 });
 
 test("room requires both players, cancels stale countdowns and carries the selected teams into the match", async t => {
@@ -228,6 +292,7 @@ test("room requires both players, cancels stale countdowns and carries the selec
 
   await entry.focus();
   await page.keyboard.press("Enter");
+  await expect(room).toHaveCSS("animation-name", "room-in");
   await expect(room.getByRole("button", { name: "Đóng" })).toBeFocused();
   await expect(start).toBeInViewport({ ratio: 1 });
   await expect(start).toBeDisabled();
@@ -236,6 +301,7 @@ test("room requires both players, cancels stale countdowns and carries the selec
   await ready(2).tap();
   await start.tap();
   await expect(status).toHaveText("Vào trận sau 3 giây.");
+  await expect(status).toHaveCSS("animation-name", "countdown-pulse");
   await page.clock.runFor(1000);
   await expect(status).toHaveText("Vào trận sau 2 giây.");
   await ready(2).tap();
@@ -355,6 +421,9 @@ test("standalone HTML plays a whole bot duel with the network off", async t => {
   await expect(turn).toHaveText("ĐỘI LÁ THẮNG");
   await expect(fire).toBeDisabled();
   await expect(page.locator("[data-hp]")).toHaveText(["100/100", "0/100"]);
+  await expect(page.locator(".arena-result")).toHaveText("Bạn thắng trận");
+  await expect(page.locator(".arena-result strong")).toHaveCSS("animation-name", "result-in");
+  if (evidence) await page.locator("#arena").screenshot({ path: join(evidence, "vfx-result.png") });
   assert.deepEqual(network, []);
 });
 

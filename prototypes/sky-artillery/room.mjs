@@ -19,6 +19,7 @@ export function mountLocalRoom(dialog, onStart, onStartBot) {
       readyButtons[side].setAttribute("aria-pressed", String(ready[side]));
     }
     const count = Number(ready[0]) + Number(ready[1]);
+    dialog.toggleAttribute("data-countdown", remaining > 0);
     start.setAttribute("aria-disabled", String(count !== players.length || remaining > 0));
     const message = remaining > 0 ? `Vào trận sau ${remaining} giây.` : `${count}/2 người đã sẵn sàng.`;
     if (status.textContent !== message) status.textContent = message;
