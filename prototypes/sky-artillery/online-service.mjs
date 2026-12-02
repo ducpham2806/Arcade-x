@@ -8,6 +8,7 @@ const FLIGHT_MS = 750;
 const CONNECTED_MS = 3_000;
 const GRACE_MS = 30_000;
 const ROOM_LIMIT = 128;
+const QUICK_TEAM_SIZES = [2, 1]; // Prefer four seats when two groups share the oldest waiting player.
 
 export class OnlineError extends Error {
   constructor(status, message) {
@@ -21,6 +22,7 @@ function checkSecondary(secondary) {
 }
 
 const turnDuration = room => room.teamSize === 2 ? TEAM_TURN_MS : TURN_MS;
+const quickCountdown = room => room?.quick && room.round === 0 && room.phase === "countdown";
 
 export function createOnlineService(now = Date.now) {
   const rooms = new Map();
@@ -80,25 +82,37 @@ export function createOnlineService(now = Date.now) {
     room.opensAt = room.deadline = null;
   }
 
+  function enqueue(player) {
+    player.room = null;
+    player.ready = false;
+    queue.add(player);
+  }
+
+  function requeueRoom(room) {
+    rooms.delete(room.code);
+    for (const player of room.seats) if (player) enqueue(player);
+  }
+
+  function vacate(room, player) {
+    const side = room.seats.indexOf(player);
+    room.seats[side] = null;
+    player.room = null;
+    if (room.owner === player) room.owner = room.seats.reduce((first, seat) =>
+      seat && (!first || seat.joinOrder < first.joinOrder) ? seat : first, null);
+    if (!room.owner) rooms.delete(room.code);
+    return side;
+  }
+
   function remove(player, time) {
     sessions.delete(player.token);
     queue.delete(player);
     const room = player.room;
     if (!room) return;
 
-    const side = room.seats.indexOf(player);
-    room.seats[side] = null;
-    if (room.owner === player) room.owner = room.seats.reduce((first, seat) =>
-      seat && (!first || seat.joinOrder < first.joinOrder) ? seat : first, null);
-    if (!room.owner) {
-      rooms.delete(room.code);
-      return;
-    }
-    if (room.quick && room.round === 0) {
-      rooms.delete(room.code);
-      room.owner.room = null;
-      room.owner.ready = false;
-      queue.add(room.owner);
+    const side = vacate(room, player);
+    if (!room.owner) return;
+    if (room.quick && (room.phase === "lobby" || room.phase === "countdown")) {
+      requeueRoom(room);
       return;
     }
     if (room.phase === "playing") {
@@ -119,22 +133,33 @@ export function createOnlineService(now = Date.now) {
     return player !== null && time - player.seen < CONNECTED_MS;
   }
 
-  function pairQueue(time) {
-    if (rooms.size >= ROOM_LIMIT) return;
-    const pair = [];
-    for (const player of queue) {
-      if (connected(player, time)) pair.push(player);
-      if (pair.length === 2) break;
+  function findQuickGroup(waiting) {
+    let best;
+    for (const teamSize of QUICK_TEAM_SIZES) {
+      const seats = waiting.filter(player => player.teamSizes.includes(teamSize)).slice(0, teamSize * 2);
+      if (seats.length === teamSize * 2 && (!best || seats[0].joinOrder < best.seats[0].joinOrder)) {
+        best = { teamSize, seats };
+      }
     }
-    const [first, second] = pair;
-    if (!second) return;
-    const room = makeRoom(first, { quick: true });
-    room.seats[1] = second;
-    second.room = room;
-    first.ready = second.ready = true;
-    queue.delete(first);
-    queue.delete(second);
-    beginCountdown(room, time);
+    return best;
+  }
+
+  function matchQueue(time) {
+    if (queue.size < 2 || rooms.size >= ROOM_LIMIT) return;
+    let waiting = [...queue].filter(player => connected(player, time)).sort((a, b) => a.joinOrder - b.joinOrder);
+    while (waiting.length >= 2 && rooms.size < ROOM_LIMIT) {
+      const group = findQuickGroup(waiting);
+      if (!group) break;
+      const room = makeRoom(group.seats[0], { quick: true, teamSize: group.teamSize });
+      room.seats = group.seats;
+      for (const player of room.seats) {
+        player.room = room;
+        player.ready = true;
+        queue.delete(player);
+      }
+      beginCountdown(room, time);
+      waiting = waiting.filter(player => queue.has(player));
+    }
   }
 
   function tick(time = now()) {
@@ -143,6 +168,10 @@ export function createOnlineService(now = Date.now) {
     }
     for (const room of rooms.values()) {
       if (room.phase === "countdown" && !room.seats.every(player => connected(player, time))) {
+        if (quickCountdown(room)) {
+          requeueRoom(room);
+          continue;
+        }
         openLobby(room);
       }
       if (room.phase === "countdown" && time >= room.startsAt) beginMatch(room, time);
@@ -152,11 +181,18 @@ export function createOnlineService(now = Date.now) {
         room.deadline = time + turnDuration(room);
       }
     }
+    matchQueue(time);
   }
 
   function view(player, time) {
     const room = player.room;
-    if (!room) return { phase: "queue", serverNow: time };
+    if (!room) {
+      const waiting = [...queue].filter(other => connected(other, time));
+      const search = player.teamSizes.map(teamSize => ({
+        teamSize, connected: Math.min(teamSize * 2, waiting.filter(other => other.teamSizes.includes(teamSize)).length),
+      }));
+      return { phase: "queue", serverNow: time, teamSizes: player.teamSizes, search, secondary: player.secondary };
+    }
     return {
       phase: room.phase, serverNow: time, code: room.code, quick: room.quick, teamSize: room.teamSize,
       role: room.owner === player ? "host" : "guest", side: room.seats.indexOf(player),
@@ -165,6 +201,7 @@ export function createOnlineService(now = Date.now) {
       })),
       startsAt: room.startsAt, opensAt: room.opensAt, deadline: room.deadline,
       round: room.round, map: room.map, match: room.match, result: room.result,
+      ...(room.quick ? { teamSizes: player.teamSizes } : {}),
     };
   }
 
@@ -181,10 +218,16 @@ export function createOnlineService(now = Date.now) {
     const teamSize = action === "create" ? body.teamSize ?? 1 : 1;
     if (teamSize !== 1 && teamSize !== 2) throw new OnlineError(400, "Chọn phòng 1v1 hoặc 2v2.");
     checkSecondary(secondary);
+    const teamSizes = body.teamSizes === undefined ? [1] : body.teamSizes;
+    if (action === "queue" && (!Array.isArray(teamSizes) || !teamSizes.length ||
+        teamSizes.length !== new Set(teamSizes).size || ![...teamSizes].every(size => QUICK_TEAM_SIZES.includes(size)))) {
+      throw new OnlineError(400, "Chọn cỡ ghép nhanh 1v1, 2v2 hoặc cả hai.");
+    }
     const player = makePlayer(secondary);
     if (action === "queue") {
-      queue.add(player);
-      pairQueue(time);
+      player.teamSizes = [...teamSizes];
+      enqueue(player);
+      matchQueue(time);
     } else if (room) {
       room.seats[room.seats.indexOf(null)] = player;
       player.room = room;
@@ -204,17 +247,19 @@ export function createOnlineService(now = Date.now) {
     if (!player) throw new OnlineError(401, "Phiên đã hết. Hãy vào phòng lại.");
     player.seen = time;
     const room = player.room;
-    if (action === "leave") {
+    if (action === "cancel" || action === "leave") {
+      if (action === "cancel" && room && !quickCountdown(room)) throw new OnlineError(409, "Trận đã bắt đầu.");
       remove(player, time);
+      matchQueue(time);
       return { state: null };
     }
     if (action === "state") {
-      if (!room) pairQueue(time);
+      if (!room) matchQueue(time);
       return { state: view(player, time) };
     }
     if (!room) throw new OnlineError(409, "Đang chờ đối thủ.");
 
-    const beforeMatch = room.phase === "lobby" || room.phase === "countdown";
+    const beforeMatch = room.phase === "lobby" || (room.phase === "countdown" && !quickCountdown(room));
     if (beforeMatch && action === "ready" && typeof body.ready === "boolean") {
       if (room.phase === "countdown" && !body.ready) openLobby(room);
       player.ready = body.ready;
@@ -250,7 +295,13 @@ export function createOnlineService(now = Date.now) {
       }
       beginCountdown(room, time);
     } else if (action === "return" && room.phase === "finished") {
-      openLobby(room);
+      if (room.quick && room.seats.some(seat => !seat)) {
+        vacate(room, player);
+        enqueue(player);
+        matchQueue(time);
+      } else {
+        openLobby(room);
+      }
     } else if (action === "shot" && room.phase === "playing") {
       if (body.round !== room.round || body.turn !== room.match.turnNumber ||
           room.seats[room.match.turn] !== player || time < room.opensAt) {

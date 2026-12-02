@@ -32,7 +32,7 @@ async function newPage(t, options) {
   return page;
 }
 
-const room = page => page.getByRole("dialog", { name: "Đấu online 1v1" });
+const room = page => page.getByRole("dialog", { name: /^Đấu online(?: 1v1)?$/ });
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 const turn = page => page.locator("#turn-label");
 const hp = page => page.locator("[data-hp]");
@@ -129,6 +129,64 @@ test("quick queue can be canceled before the next two players are matched", asyn
   await expect(turn(host)).toHaveText("LƯỢT 1 · ĐỘI LÁ");
   await expect(button(guest, "Bắn")).toBeEnabled();
   await expect(button(host, "Bắn")).toBeDisabled();
+});
+
+test("quick 2v2 replaces a canceled player and starts only with four compatible sessions", async t => {
+  const first = await newPage(t, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+  const second = await newPage(t);
+  const third = await newPage(t);
+  const fourth = await newPage(t);
+  const waiting = [first, second, third];
+  const clients = [...waiting, fourth];
+  const quickSize = page => page.getByLabel("Cỡ ghép nhanh");
+  const search = page => button(page, "Ghép nhanh");
+  const cancel = page => button(page, "Hủy tìm trận");
+  const status = page => page.locator("#online-state");
+  await Promise.all(clients.map(open));
+  for (const control of [quickSize(first), search(first), first.getByLabel("Cỡ phòng riêng"), button(first, "Tạo phòng")]) {
+    await expect(control).toBeInViewport({ ratio: 1 });
+  }
+  const evidence = process.env.SKY_EVIDENCE_DIR;
+  await quickSize(first).selectOption("2");
+  if (evidence) await first.screenshot({ path: join(evidence, "quick-2v2-setup-320.png"), animations: "disabled" });
+  for (const [index, page] of waiting.entries()) {
+    await quickSize(page).selectOption("2");
+    await search(page).click();
+    await expect(status(page)).toHaveText(`Đang tìm 2v2 · ${index + 1}/4 người.`);
+  }
+  await search(fourth).click();
+  await expect(status(fourth)).toHaveText("Đang tìm đối thủ 1v1…");
+  await expect(status(first)).toHaveText("Đang tìm 2v2 · 3/4 người.");
+  await cancel(fourth).click();
+  await expect(search(fourth)).toBeFocused();
+
+  await first.reload();
+  await expect(first.locator("#online-dialog")).toBeVisible();
+  await expect(status(first)).toHaveText("Đang tìm 2v2 · 3/4 người.");
+  await expect(cancel(first)).toBeInViewport({ ratio: 1 });
+  if (evidence) await first.screenshot({ path: join(evidence, "quick-2v2-waiting-320.png"), animations: "disabled" });
+  await quickSize(fourth).selectOption("1,2");
+  await search(fourth).click();
+  await expect(status(fourth)).toContainText("Vào trận sau");
+  await expect(button(fourth, "Sẵn sàng")).toBeHidden();
+  await cancel(fourth).click();
+  for (const page of waiting) await expect(status(page)).toHaveText("Đang tìm 2v2 · 3/4 người.");
+  await expect(quickSize(fourth)).toHaveValue("1,2");
+
+  await search(fourth).click();
+  for (const page of clients) {
+    await expect(page.locator("#online-dialog")).toBeHidden({ timeout: 6000 });
+    await expect(turn(page)).toHaveText("LƯỢT 1 · ĐỘI LÁ 1");
+    await expect(hp(page)).toHaveText(["100/100", "100/100", "100/100", "100/100"]);
+  }
+  await expect(button(first, "Bắn")).toBeEnabled();
+  await expect(button(second, "Bắn")).toBeDisabled();
+  await first.locator("#angle").fill("35");
+  await shoot(first, 66);
+  for (const page of clients) {
+    await expect(turn(page)).toHaveText("LƯỢT 2 · ĐỘI MÂY 1");
+    await expect(hp(page)).toHaveText(["100/100", "66/100", "100/100", "100/100"]);
+  }
 });
 
 test("tactical damage, remaining turns and use limits sync to both players", async t => {

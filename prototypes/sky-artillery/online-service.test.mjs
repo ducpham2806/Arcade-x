@@ -338,3 +338,91 @@ test("queue cancellation and departure before the first match do not strand the 
   assert.equal(f.read(c.token).side, 1);
   assert.deepEqual(f.read(c.token).match.players.map(player => player.secondary), ["dart", "bolt"]);
 });
+
+test("quick search respects size choices and uses a flexible player only once", () => {
+  const f = fixture();
+  const queue = teamSizes => f.command(null, "queue", { teamSizes });
+  for (const invalid of [[], [3], [2, 2], [1, "2"], null]) {
+    assert.throws(() => queue(invalid), { status: 400 });
+  }
+  const duel = queue([1]);
+  const squad = [queue([2]), queue([2]), queue([2])];
+  assert.deepEqual(f.read(squad[0].token).search, [{ teamSize: 2, connected: 3 }]);
+  assert.equal(f.read(duel.token).phase, "queue");
+  assert.throws(() => f.command(squad[1].token, "queue", { teamSizes: [1, 2] }), { status: 409 });
+
+  const flexibleDuel = queue([2, 1]);
+  assert.equal(flexibleDuel.state.teamSize, 1);
+  assert.equal(f.read(duel.token).code, flexibleDuel.state.code);
+  for (const ticket of squad) assert.equal(f.read(ticket.token).phase, "queue");
+  const flexibleSquad = queue([1, 2]);
+  assert.equal(flexibleSquad.state.teamSize, 2);
+  assert.equal(flexibleSquad.state.phase, "countdown");
+  assert.equal(flexibleSquad.state.side, 3);
+  assert.ok(flexibleSquad.state.seats.every(seat => seat?.ready));
+  assert.notEqual(flexibleSquad.state.code, flexibleDuel.state.code);
+  for (const [index, ticket] of squad.entries()) {
+    const state = f.read(ticket.token);
+    assert.equal(state.code, flexibleSquad.state.code);
+    assert.equal(state.side, index);
+  }
+});
+
+test("canceling the quick 2v2 countdown returns all other players to search with their preferences", () => {
+  const f = fixture();
+  const queue = (teamSizes, secondary) => f.command(null, "queue", { teamSizes, secondary });
+  const a = queue([2], "dart"), b = queue([2], "bolt"), c = queue([2, 1], "cloud"), d = queue([2], "dart");
+  assert.equal(d.state.phase, "countdown");
+  assert.throws(() => f.command(a.token, "ready", { ready: false }), { status: 409 });
+  assert.throws(() => f.command(a.token, "loadout", { secondary: "cloud" }), { status: 409 });
+  assert.throws(() => f.join(d.state.code), { status: 404 });
+  f.command(d.token, "cancel");
+  assert.throws(() => f.read(d.token), { status: 401 });
+  assert.deepEqual(f.read(a.token).search, [{ teamSize: 2, connected: 3 }]);
+  assert.deepEqual(f.read(c.token).teamSizes, [2, 1]);
+  assert.equal(f.read(b.token).secondary, "bolt");
+
+  const replacement = queue([2], "cloud");
+  const players = [a, b, c, replacement];
+  f.advance(1500);
+  players.forEach(player => assert.equal(f.read(player.token).phase, "countdown"));
+  f.advance(1500);
+  const started = f.read(replacement.token);
+  assert.equal(started.phase, "playing");
+  assert.deepEqual(started.match.players.map(player => player.secondary), ["dart", "bolt", "cloud", "cloud"]);
+  assert.throws(() => f.command(replacement.token, "cancel"), { status: 409 });
+  assert.equal(f.read(replacement.token).side, 3);
+
+  f.command(replacement.token, "leave");
+  f.command(b.token, "leave");
+  assert.equal(f.read(a.token).match.winner, 0);
+  assert.equal(f.command(a.token, "return").state.phase, "queue");
+  assert.equal(f.read(c.token).phase, "finished");
+  assert.deepEqual(f.read(a.token).teamSizes, [2]);
+});
+
+test("a stale quick 2v2 seat cannot start a match and reconnecting preserves its search ticket", () => {
+  const f = fixture();
+  const players = Array.from({ length: 4 }, () => f.command(null, "queue", { teamSizes: [2] }));
+  f.advance(1500);
+  for (const player of players.slice(0, 3)) assert.equal(f.read(player.token).phase, "countdown");
+  f.advance(1500);
+  const waiting = f.read(players[0].token);
+  assert.equal(waiting.phase, "queue");
+  assert.equal(waiting.search[0].connected, 3);
+  const resumed = f.read(players[3].token);
+  assert.equal(resumed.phase, "countdown");
+  assert.equal(resumed.round, 0);
+  assert.deepEqual(resumed.teamSizes, [2]);
+  assert.equal(f.read(players[0].token).code, resumed.code);
+
+  for (let interval = 0; interval < 3; interval++) {
+    f.advance(10000);
+    for (const player of players.slice(0, 3)) assert.equal(f.read(player.token).phase, "queue");
+  }
+  assert.throws(() => f.read(players[3].token), { status: 401 });
+  assert.equal(f.read(players[0].token).search[0].connected, 3);
+  const replacement = f.command(null, "queue", { teamSizes: [2] });
+  assert.equal(replacement.state.phase, "countdown");
+  assert.equal(f.read(players[0].token).code, replacement.state.code);
+});

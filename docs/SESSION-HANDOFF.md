@@ -1,8 +1,8 @@
 # Bàn giao · 03/12/2026
 
-## Pháo Đài Gió · Phòng riêng 2v2
+## Pháo Đài Gió · Ghép nhanh 2v2
 
-`codex/sky-artillery-2v2` từ `00f41e7`. Phòng bốn ghế, Xưởng Mái Nổi, bỏ lượt pháo bị hạ. Studio Backend Architect, Game UI/UX, QA & Playtest (Backend Architect, QA Lead). Graphify prototype `beginMatch`/`nextTeamTurn`, sâu 1. Còn ghép nhanh 2v2, trần vòng và thử người thật. [QA](sky-artillery/PRIVATE-2V2-QA.md).
+`codex/sky-artillery-quick-2v2` từ `6c28186`. Ghép nhanh 1v1/2v2, giữ lựa chọn khi về hàng chờ. Studio Backend Architect, Game UI/UX, QA & Playtest (Backend Architect, QA Lead). Graphify `findQuickGroup`/`matchQueue`/`requeueRoom`, sâu 1. Còn trần vòng, 3v3/4v4 và thử người thật. [QA](sky-artillery/QUICK-2V2-QA.md).
 
 ## Pháo Đài Gió · Đấu bot offline
 
