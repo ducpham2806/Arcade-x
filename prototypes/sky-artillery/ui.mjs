@@ -4,7 +4,15 @@ const el=id=>document.getElementById(id);
 const arena=el("arena");
 const angleInput=el("angle"),powerInput=el("power"),fireButton=el("fire");
 const chargeTrack=el("charge-track"),chargeReading=el("charge-reading"),chargeStatus=el("charge-status");
-const status=el("shot-status"),motionQuery=globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
+const status=el("shot-status"),motionToggle=el("reduce-motion");
+const motionPreferenceKey="arcadex.sky-artillery.reduce-motion";
+try{
+ motionToggle.checked=document.defaultView.localStorage.getItem(motionPreferenceKey)==="true";
+}catch{
+ // The standalone HTML can run in contexts where storage is unavailable.
+ motionToggle.checked=false;
+}
+document.documentElement.toggleAttribute("data-reduced-motion",motionToggle.checked);
 const baseAim=()=>({angle:45,power:65});
 const CHARGE_RAMP_MS=1200, MIN_HOLD_MS=120, MIN_DRAG_PX=8;
 let charge=null,spaceHeld=false;
@@ -97,7 +105,7 @@ function playerMarkup(p){
  const active=p.id===match.turn&&match.winner===null;
  const directory=p.id===0?(skin==="rang-dong"?"la-rang-dong":"la"):"may";
  const size=96,foot=56*(size/64);
- const pose=motionQuery?.matches===true?"idle":busy&&pending?.lastShot.player===p.id&&drawn<20?"recoil":charge&&active?"anticipation":"idle";
+ const pose=motionToggle.checked?"idle":busy&&pending?.lastShot.player===p.id&&drawn<20?"recoil":charge&&active?"anticipation":"idle";
  const labelColor=p.id===0?"#a1e5ce":"#ffe0a1";
  return rasterImage(`characters/${directory}/${pose}.png`,box(p.x-size/2,GROUND_Y-foot,size,size)+`transform:scaleX(${p.facing});opacity:${p.hp>0?1:.42};`,
   `data-player="${p.id}" data-skin="${directory}" data-pose="${pose}" data-world-x="${p.x}" data-feet-y="${GROUND_Y}"`)+
@@ -120,14 +128,14 @@ function holdImpactStill(sprite,id){
 function runImpact(s,id){
  if(s.outcome==="offboard"||s.outcome==="limit"){clearImpact();return;}
  const name=s.outcome==="hit"?"dong-phach":"hat-gio";
- const sprite={name,point:s.impact,index:motionQuery?.matches===true||!globalThis.requestAnimationFrame?null:0};
+ const sprite={name,point:s.impact,index:motionToggle.checked||!globalThis.requestAnimationFrame?null:0};
  impactFx=sprite;
  if(sprite.index===null){holdImpactStill(sprite,id);return;}
  let started;
  const frame=now=>{
   if(id!==animationId||impactFx!==sprite)return;
   started??=now;
-  if(motionQuery?.matches===true){sprite.index=null;holdImpactStill(sprite,id);drawArena();return;}
+  if(motionToggle.checked){sprite.index=null;holdImpactStill(sprite,id);drawArena();return;}
   const index=frameAt(name,now-started);
   if(index!==sprite.index){sprite.index=index;drawArena();}
   if(index>=0)requestAnimationFrame(frame);
@@ -327,14 +335,14 @@ function shot(){
   status.textContent=`${consequence(s)} ${match.winner!==null?`${sideNames[match.winner]} thắng trận.`:match.mode==="practice"?"Chỉnh và bắn thử tiếp.":`Chuyền máy cho ${sideNames[match.turn]}.`}`;
   render();
  };
- if(motionQuery?.matches===true||!globalThis.requestAnimationFrame){complete();return;}
+ if(motionToggle.checked||!globalThis.requestAnimationFrame){complete();return;}
  busy=true;drawn=1;status.textContent="Đạn đang bay…";render();
  let start;
  const animate=now=>{
   if(id!==animationId)return;
   start??=now;
   const f=Math.min(1,(now-start)/720);
-  if(f>=1||motionQuery?.matches===true){complete();return;}
+  if(f>=1||motionToggle.checked){complete();return;}
   drawn=Math.max(1,Math.ceil(pending.lastShot.points.length*f));
   const launch=frameAt("hat-gio",now-start);launchFx=launch>=0&&launch<=3?launch:-1;drawArena();
   requestAnimationFrame(animate);
@@ -448,6 +456,16 @@ lessonSelect.addEventListener("change",()=>{
  render();
 });
 skinSelect?.addEventListener("change",()=>{skin=skinSelect.value==="rang-dong"?"rang-dong":"base";drawArena();});
+motionToggle.addEventListener("change",()=>{
+ const reduced=motionToggle.checked;
+ document.documentElement.toggleAttribute("data-reduced-motion",reduced);
+ try{
+  const storage=document.defaultView.localStorage;
+  if(reduced)storage.setItem(motionPreferenceKey,"true");
+  else storage.removeItem(motionPreferenceKey);
+ }catch{} // The setting still applies for this session.
+ drawArena();
+});
 el("mode-practice").addEventListener("click",()=>mode("practice"));
 el("mode-local").addEventListener("click",()=>mode("local"));
 el("restart").addEventListener("click",restart);

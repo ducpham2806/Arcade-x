@@ -140,6 +140,43 @@ test("a touch tap on the charge track cancels, a drag fires once", async t => {
   await expect(page.locator("#recap-detail")).toContainText("Lực 65%");
 });
 
+test("full motion is the default and the game remembers an explicit reduced-motion choice", async t => {
+  const page = await newPage(t, { reducedMotion: "reduce" });
+  await page.goto(preview);
+  assert.equal(await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches), true);
+  const toggle = page.getByRole("checkbox", { name: "Giảm chuyển động" });
+  const fire = page.locator("#fire");
+  const projectile = page.locator("[data-projectile-raster]");
+  const impact = page.locator('[data-vfx="dong-phach"]:not([data-vfx-frame="still"])');
+  await expect(toggle).not.toBeChecked();
+  await fire.click();
+  await expect(projectile).toBeVisible();
+  await expect(impact).toBeVisible();
+
+  await toggle.focus();
+  await page.keyboard.press("Space");
+  await expect(toggle).toBeChecked();
+  await expect(page.locator("html")).toHaveAttribute("data-reduced-motion", "");
+  if (evidence) await page.screenshot({ path: join(evidence, "motion-setting.png") });
+
+  await page.reload();
+  await expect(toggle).toBeChecked();
+  const shot = await fire.evaluate(button => {
+    button.click();
+    return {
+      projectile: Boolean(document.querySelector("[data-projectile-raster]")),
+      impact: document.querySelector("[data-vfx]")?.getAttribute("data-vfx-frame"),
+    };
+  });
+  assert.deepEqual(shot, { projectile: false, impact: "still" });
+
+  await toggle.uncheck();
+  await page.reload();
+  await expect(toggle).not.toBeChecked();
+  await fire.click();
+  await expect(projectile).toBeVisible();
+});
+
 test("standalone HTML plays a full 1v1 and restarts with the network off", async t => {
   const dir = await mkdtemp(join(tmpdir(), "arcadex-sky-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
@@ -160,6 +197,7 @@ test("standalone HTML plays a full 1v1 and restarts with the network off", async
   for (const [index, power] of [65, 65, 59, 74, 74].entries()) {
     await page.locator("#power").fill(String(power));
     await fire.click();
+    if (index === 0) await expect(page.locator("[data-projectile-raster]")).toBeVisible();
     if (index < 4) {
       const side = index % 2 === 0 ? "MÂY" : "LÁ";
       await expect(turn).toHaveText(`LƯỢT ${index + 2} · ĐỘI ${side}`);

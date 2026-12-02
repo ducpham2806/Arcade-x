@@ -11,8 +11,9 @@ async function boot(){
  const w=dom.window,d=w.document,id=x=>d.getElementById(x),focuses=[];
  const arena=id("arena"),focus=arena.focus.bind(arena);
  arena.focus=options=>{focuses.push(options);focus(options);};
- const save={document:globalThis.document,matchMedia:globalThis.matchMedia,requestAnimationFrame:globalThis.requestAnimationFrame};
- globalThis.document=d;globalThis.matchMedia=()=>({matches:true});
+ const save={document:globalThis.document,requestAnimationFrame:globalThis.requestAnimationFrame};
+ globalThis.document=d;
+ w.localStorage.setItem("arcadex.sky-artillery.reduce-motion","true");
  globalThis.requestAnimationFrame=()=>1;
  try{await import(`./ui.mjs?mode-focus=${++seq}`);}
  catch(e){w.close();Object.assign(globalThis,save);throw e;}

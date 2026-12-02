@@ -9,8 +9,9 @@ let roll=0;
 async function boot(reduced=true){
  const dom=new JSDOM(html,{url:"http://localhost/preview/index.html",pretendToBeVisual:true});
  const w=dom.window,d=w.document,q=[];
- const saved={document:globalThis.document,matchMedia:globalThis.matchMedia,requestAnimationFrame:globalThis.requestAnimationFrame};
- globalThis.document=d;globalThis.matchMedia=()=>({matches:reduced});
+ const saved={document:globalThis.document,requestAnimationFrame:globalThis.requestAnimationFrame};
+ globalThis.document=d;
+ if(reduced)w.localStorage.setItem("arcadex.sky-artillery.reduce-motion","true");
  globalThis.requestAnimationFrame=f=>(q.push(f),q.length);
  const get=id=>d.getElementById(id);
  const dispatch=(id,type,value)=>{

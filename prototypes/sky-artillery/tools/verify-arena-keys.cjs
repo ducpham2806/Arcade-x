@@ -6,8 +6,8 @@ const { JSDOM } = require(process.env.SKY_JSDOM || 'jsdom');
 const [, , source] = process.argv;
 const html = readFileSync(source, 'utf8');
 function boot() {
- const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual:true,
-  beforeParse(w) { w.matchMedia = () => ({ matches: true }); } });
+ const dom = new JSDOM(html, { url:"https://offline.arcadex.test/", runScripts: 'dangerously', pretendToBeVisual:true,
+  beforeParse(w) { w.localStorage.setItem("arcadex.sky-artillery.reduce-motion","true"); } });
  const w=dom.window,d=w.document,id=x=>d.getElementById(x);
  const key=(type,key,stamp,extra={})=>{
   const e=new w.KeyboardEvent(type,{key,code:key===' '?'Space':key,bubbles:true,cancelable:true,...extra});

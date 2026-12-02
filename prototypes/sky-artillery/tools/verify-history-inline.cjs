@@ -8,7 +8,7 @@ const consolePipe=new VirtualConsole();
 consolePipe.on('jsdomError',e=>errors.push(e));
 const dom=new JSDOM(html,{
  url:'file:///local/Choi-Thu.html',runScripts:'dangerously',
- virtualConsole:consolePipe,beforeParse(w){w.matchMedia=()=>({matches:true});}
+ virtualConsole:consolePipe
 });
 try {
  const {document:d,Event}=dom.window;

@@ -2,8 +2,8 @@ const fs=require("node:fs"),assert=require("node:assert/strict");
 const {JSDOM,VirtualConsole}=require(process.env.SKY_JSDOM||"jsdom");
 const errors=[];
 const vc=new VirtualConsole();vc.on("jsdomError",err=>errors.push(err));
-const dom=new JSDOM(fs.readFileSync(process.argv[2],"utf8"),{url:"file:///offline.html",runScripts:"dangerously",pretendToBeVisual:true,virtualConsole:vc,beforeParse(w){
- w.matchMedia=()=>({matches:true});
+const dom=new JSDOM(fs.readFileSync(process.argv[2],"utf8"),{url:"https://offline.arcadex.test/",runScripts:"dangerously",pretendToBeVisual:true,virtualConsole:vc,beforeParse(w){
+ w.localStorage.setItem("arcadex.sky-artillery.reduce-motion","true");
 }});
 try{
  const w=dom.window,d=w.document,id=s=>d.getElementById(s);

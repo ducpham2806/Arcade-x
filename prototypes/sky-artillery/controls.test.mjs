@@ -18,8 +18,9 @@ async function boot(){
   assert.equal(id,captured);captured=null;calls.push(["release",id]);
   pointer("lostpointercapture",id,0,0);
  };
- const save={document:globalThis.document,matchMedia:globalThis.matchMedia,requestAnimationFrame:globalThis.requestAnimationFrame};
- globalThis.document=d;globalThis.matchMedia=()=>({matches:true});
+ const save={document:globalThis.document,requestAnimationFrame:globalThis.requestAnimationFrame};
+ globalThis.document=d;
+ w.localStorage.setItem("arcadex.sky-artillery.reduce-motion","true");
  globalThis.requestAnimationFrame=fn=>(pending.push(fn),pending.length);
  function key(type,key,stamp,{target=p("arena"),repeat=false,...extra}={}){
   const e=new w.KeyboardEvent(type,{code:key===" "?"Space":key,key,repeat,bubbles:true,cancelable:true,...extra});

@@ -6,7 +6,7 @@ const html=fs.readFileSync(process.argv[2],'utf8');
 function boot() {
  const errors=[],vc=new VirtualConsole();
  vc.on('jsdomError',error=>errors.push(error));
- const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,beforeParse(w){w.matchMedia=()=>({matches:true});}});
+ const dom=new JSDOM(html,{url:"https://offline.arcadex.test/",runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,beforeParse(w){w.localStorage.setItem("arcadex.sky-artillery.reduce-motion","true");}});
  const w=dom.window,id=x=>w.document.getElementById(x),text=x=>id(x).textContent,click=x=>id(x).click();
  function aim(angle,power) {
   for(const [key,v] of [['angle',angle],['power',power]]) {

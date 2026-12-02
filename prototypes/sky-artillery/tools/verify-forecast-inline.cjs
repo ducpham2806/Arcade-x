@@ -2,9 +2,7 @@ const fs=require("node:fs"),assert=require("node:assert/strict");
 const {JSDOM,VirtualConsole}=require(process.env.SKY_JSDOM||"jsdom");
 const errors=[],vc=new VirtualConsole();
 vc.on("jsdomError",err=>errors.push(err));
-const dom=new JSDOM(fs.readFileSync(process.argv[2],"utf8"),{url:"file:///offline.html",runScripts:"dangerously",virtualConsole:vc,beforeParse(w){
- w.matchMedia=()=>({matches:true});
-}});
+const dom=new JSDOM(fs.readFileSync(process.argv[2],"utf8"),{url:"file:///offline.html",runScripts:"dangerously",virtualConsole:vc});
 try{
  const w=dom.window,d=w.document,id=s=>d.getElementById(s);
  const arena=id("arena"),readout=id("forecast-reader");

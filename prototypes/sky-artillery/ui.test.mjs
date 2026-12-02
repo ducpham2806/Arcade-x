@@ -13,9 +13,9 @@ let caseId=0;
 async function load(reduced=true,fakeTimers=false){
  const dom=new JSDOM(html,{url:"http://localhost/preview/index.html"});
  const host=dom.window,doc=host.document,raf=[];
- const motion={matches:reduced};
+ if(reduced)host.localStorage.setItem("arcadex.sky-artillery.reduce-motion","true");
  const style=doc.createElement("style");style.textContent=css;doc.head.append(style);
- const save={document:globalThis.document,matchMedia:globalThis.matchMedia,requestAnimationFrame:globalThis.requestAnimationFrame,setTimeout:globalThis.setTimeout,clearTimeout:globalThis.clearTimeout};
+ const save={document:globalThis.document,requestAnimationFrame:globalThis.requestAnimationFrame,setTimeout:globalThis.setTimeout,clearTimeout:globalThis.clearTimeout};
  let ms=0,timerKey=0;
  const timers=new Map();
  if(fakeTimers){
@@ -26,14 +26,14 @@ async function load(reduced=true,fakeTimers=false){
   ms+=elapsed;
   for(const [key,t] of timers)if(t.time<=ms){timers.delete(key);t.fn();}
  };
- globalThis.document=doc;globalThis.matchMedia=()=>motion;
+ globalThis.document=doc;
  globalThis.requestAnimationFrame=fn=>(raf.push(fn),raf.length);
  const at=id=>doc.getElementById(id);
  const tick=(now)=>{const fn=raf.shift();assert.ok(fn);fn(now);};
  try{await import(`./ui.mjs?test=${++caseId}`);}
  catch(e){host.close();Object.assign(globalThis,save);throw e;}
  return {
-  at,doc,host,raf,tick,motion,advance,timers,
+  at,doc,host,raf,tick,advance,timers,
   hp:()=>[...doc.querySelectorAll("[data-hp]")].map(n=>n.textContent),
   text:id=>at(id).textContent,
   click:id=>at(id).click(),
