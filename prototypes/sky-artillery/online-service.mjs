@@ -220,8 +220,10 @@ export function createOnlineService(now = Date.now) {
           room.seats[room.match.turn] !== player || time < room.opensAt) {
         throw new OnlineError(409, "Lượt bắn đã đổi hoặc chưa tới lượt của bạn.");
       }
-      const next = fire(room.match, { angle: body.angle, power: body.power, turnNumber: body.turn, tactic: body.tactic });
-      if (next === room.match) throw new OnlineError(400, "Góc, lực bắn hoặc hiệu ứng không hợp lệ.");
+      const next = fire(room.match, {
+        angle: body.angle, power: body.power, turnNumber: body.turn, tactic: body.tactic, weapon: body.weapon,
+      });
+      if (next === room.match) throw new OnlineError(400, "Góc, lực bắn, hiệu ứng hoặc vũ khí không hợp lệ.");
       room.match = next;
       if (next.winner !== null) finish(room, "hit");
       else {

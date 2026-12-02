@@ -47,8 +47,10 @@
     </div>
     <div class="launch-controls">
       <button class="fire" id="fire" type="button" aria-disabled="true">Bắn <kbd aria-hidden="true" title="Phím F khi sân đang được chọn">F</kbd></button>
+      <button id="weapon-toggle" type="button" aria-pressed="false" aria-describedby="weapon-help" hidden>Đạn mây · 2</button>
       <button id="tactic-picker" type="button" aria-haspopup="dialog" aria-controls="tactic-dialog" hidden>Hiệu ứng</button>
     </div>
+    <p class="sr-only" id="weapon-help">Bình Xung Mây nổ khi chạm sàn hoặc đối thủ. Bấm lần nữa để dùng đạn thường.</p>
     <p id="shot-status" role="status" aria-live="polite">Đang mở sân…</p>
     <section class="drill-panel" id="drill-panel" aria-labelledby="drill-title" hidden>
       <span id="drill-count"></span>

@@ -437,6 +437,70 @@ test("Hẻm Cánh Diều can be selected for offline hotseat and bot matches", a
   await expect(arena).toHaveAttribute("data-map", "ravine");
 });
 
+test("Bình Xung Mây shows a splash and spends each seat's two shots independently", async t => {
+  const page = await newPage(t, { offline: true, viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+  await page.clock.install();
+  await page.setContent(await standaloneHtml(t));
+  const toggle = page.locator("#weapon-toggle");
+  const fire = page.getByRole("button", { name: "Bắn", exact: true });
+  const setPower = power => page.locator("#power").fill(String(power));
+  const hp = page.locator("[data-hp]");
+  await expect(toggle).toBeHidden();
+  await page.getByRole("button", { name: "1v1 chuyền máy", exact: true }).tap();
+  await expect(toggle).toBeInViewport({ ratio: 1 });
+  await expect(fire).toBeInViewport({ ratio: 1 });
+  await expect(toggle).toHaveAccessibleName("Bình Xung Mây, còn 2 phát");
+  await toggle.tap();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await toggle.tap();
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await expect(toggle).toHaveText("Đạn mây · 2");
+  await toggle.tap();
+  await setPower(68);
+  await fire.tap();
+  await expect(page.locator('[data-projectile-raster][data-weapon="cloud"]')).toBeAttached();
+  await page.clock.runFor(800);
+  await expect(page.locator(".cloud-blast")).toBeAttached();
+  await expect(page.locator("#shot-status")).toContainText("Bình Xung Mây nổ sát Đội Mây. −7 HP.");
+  await expect(hp).toHaveText(["100/100", "93/100"]);
+  await expect(toggle).toHaveText("Đạn mây · 2");
+  if (evidence) {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.screenshot({ path: join(evidence, "cloud-burst-mobile.png") });
+  }
+
+  await setPower(15);
+  await fire.tap();
+  await page.clock.runFor(800);
+  await expect(toggle).toHaveText("Đạn mây · 1");
+  await toggle.tap();
+  await setPower(15);
+  await fire.tap();
+  await page.clock.runFor(800);
+  await expect(page.locator("#shot-status")).toContainText("nổ ngoài tầm");
+  await fire.tap();
+  await page.clock.runFor(800);
+  await expect(toggle).toHaveText("Đạn mây · 0");
+  await expect(toggle).toBeDisabled();
+  await expect(fire).toBeEnabled();
+  await page.getByRole("button", { name: "Thử lại cùng điều kiện" }).tap();
+  await expect(toggle).toHaveText("Đạn mây · 2");
+  await expect(toggle).toBeEnabled();
+  await page.locator("#reduce-motion").check();
+  await toggle.tap();
+  await setPower(68);
+  const reduced = await fire.evaluate(node => {
+    node.click();
+    return {
+      ring: !!document.querySelector(".cloud-blast[data-still]"),
+      projectile: !!document.querySelector("[data-projectile-raster]"),
+    };
+  });
+  assert.deepEqual(reduced, { ring: true, projectile: false });
+  await page.clock.runFor(170);
+  await expect(page.locator(".cloud-blast")).toHaveCount(0);
+});
+
 test("room requires both players, cancels stale countdowns and carries the selected teams into the match", async t => {
   const page = await newPage(t, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
   await page.clock.install();

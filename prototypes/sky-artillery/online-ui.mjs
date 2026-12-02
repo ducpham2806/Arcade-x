@@ -74,6 +74,7 @@ const storageKey = "arcadex.sky-artillery.online-token";
 let token;
 try { token = sessionStorage.getItem(storageKey); } catch {}
 let state, actionPending, pollController, timer;
+let pageActive = true;
 let connected = true;
 let feedback = "";
 
@@ -236,10 +237,18 @@ function showError(error, action) {
 }
 
 function schedulePoll() {
-  if (token && !actionPending) timer = setTimeout(poll, 450);
+  if (pageActive && token && !actionPending) timer = setTimeout(poll, 450);
+}
+
+function stopPolling() {
+  clearTimeout(timer);
+  const controller = pollController;
+  pollController = null;
+  controller?.abort();
 }
 
 async function poll() {
+  if (!pageActive || !token || actionPending || pollController) return;
   const controller = new AbortController();
   pollController = controller;
   try {
@@ -258,9 +267,7 @@ async function poll() {
 
 async function runAction(action, fields = {}) {
   if (actionPending) return;
-  clearTimeout(timer);
-  pollController?.abort();
-  pollController = null;
+  stopPolling();
   actionPending = action;
   feedback = "";
   render();
@@ -307,6 +314,17 @@ el("online-copy").addEventListener("click", async () => {
     feedback = "Link mời đã được chọn để sao chép.";
   }
   render();
+});
+
+window.addEventListener("pagehide", () => {
+  pageActive = false;
+  stopPolling();
+});
+window.addEventListener("pageshow", event => {
+  if (event.persisted) {
+    pageActive = true;
+    schedulePoll();
+  }
 });
 
 const invited = new URL(location.href).searchParams.get("room");

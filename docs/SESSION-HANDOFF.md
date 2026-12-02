@@ -1,8 +1,8 @@
 # Bàn giao · 02/12/2026
 
-## Pháo Đài Gió · Hẻm Cánh Diều
+## Pháo Đài Gió · Bình Xung Mây
 
-`codex/sky-artillery-kite-ravine` từ `a82b593`. Sân thứ hai cho 1v1 và bot. Studio Level Design, QA & Playtest. Graphify `simulateShot`/`beginMatch`/`mountLocalRoom`, sâu 1. Còn thử cân bằng với người thật. [QA](sky-artillery/KITE-RAVINE-QA.md), [Bài tập](sky-artillery/TRAINING-QA.md).
+`codex/sky-artillery-cloud-burst` từ `854db5f`. Đạn nổ vùng, hai phát mỗi đội. Studio Game Designer, Game Feel, QA & Playtest. Graphify `resolveTurn`/`runImpact`, sâu 1. Còn thử cân bằng với người thật. [QA](sky-artillery/CLOUD-BURST-QA.md), [Hẻm Cánh Diều](sky-artillery/KITE-RAVINE-QA.md).
 
 ## Pháo Đài Gió · Đấu bot offline
 

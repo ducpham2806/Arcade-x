@@ -160,6 +160,7 @@ test("a private host selects Hẻm Cánh Diều and both browsers resolve shots 
   const guest = await newPage(t, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await open(host);
   await button(host, "Tạo phòng").click();
+  await expect(host.locator("#online-state")).toHaveText("Đang chờ người thứ hai.");
   const invite = await host.getByLabel("Link mời").inputValue();
   await guest.goto(invite);
   await button(guest, "Vào phòng").click();
@@ -184,4 +185,25 @@ test("a private host selects Hẻm Cánh Diều and both browsers resolve shots 
   }
   const evidence = process.env.SKY_EVIDENCE_DIR;
   if (evidence) await host.screenshot({ path: join(evidence, "kite-ravine-online-desktop.png") });
+});
+
+test("Bình Xung Mây damage and remaining ammunition persist online and after reload", async t => {
+  const host = await newPage(t);
+  const guest = await newPage(t);
+  await Promise.all([open(host), open(guest)]);
+  await button(host, "Ghép nhanh").click();
+  await button(guest, "Ghép nhanh").click();
+  await expect(room(host)).toBeHidden({ timeout: 6000 });
+  const weapon = page => page.locator("#weapon-toggle");
+  await expect(weapon(guest)).toBeDisabled();
+  await weapon(host).click();
+  await shoot(host, 68);
+  for (const page of [host, guest]) {
+    await expect(hp(page)).toHaveText(["100/100", "93/100"]);
+    await expect(page.locator("#shot-status")).toContainText("Bình Xung Mây nổ sát Đội Mây");
+  }
+  await host.reload();
+  await expect(hp(host)).toHaveText(["100/100", "93/100"]);
+  await expect(weapon(host)).toHaveText("Đạn mây · 1");
+  await expect(weapon(guest)).toHaveText("Đạn mây · 2");
 });

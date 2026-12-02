@@ -116,6 +116,19 @@ test("changing a private room map clears countdown and locks the arena into both
   assert.deepEqual(f.read(guest.token).match, shot.match);
 });
 
+test("the server validates the cloud weapon and shares ammunition with both seats", () => {
+  const f = fixture();
+  const host = f.create(), guest = f.join(host.state.code);
+  f.start(host.token, guest.token);
+  const cmd = { round: 1, turn: 1, angle: 45, power: 68 };
+  assert.throws(() => f.command(host.token, "shot", { ...cmd, weapon: "unknown" }), { status: 400 });
+  const first = f.command(host.token, "shot", { ...cmd, weapon: "cloud", damage: 999, ammo: 99 }).state;
+  assert.equal(first.match.lastShot.damage, 7);
+  assert.deepEqual(first.match.players.map(player => player.ammo.cloud), [1, 2]);
+  assert.deepEqual(f.read(guest.token).match, first.match);
+  assert.throws(() => f.command(host.token, "shot", { ...cmd, weapon: "cloud" }), { status: 409 });
+});
+
 test("turn expiry keeps HP and a returning player reuses the same seat until the reconnect window ends", () => {
   const f = fixture();
   const a = f.create(), b = f.join(a.state.code);

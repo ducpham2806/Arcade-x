@@ -7,6 +7,8 @@
 
 Mốc C đã có sân thứ hai **Hẻm Cánh Diều** cho 1v1 chuyền máy, đấu bot và phòng riêng online. Hai sườn cao đối xứng, gió ngang dùng chung theo vòng. Cần người chơi thật thử cân bằng trong gió mạnh. [QA Hẻm Cánh Diều](KITE-RAVINE-QA.md).
 
+Vũ khí phụ đầu tiên **Bình Xung Mây** đã dùng được trong 1v1 và đấu bot trên cả hai sân. Mỗi đội có hai phát và đổi loại đạn khi đến lượt. [Luật và kiểm thử](CLOUD-BURST-QA.md).
+
 ## 1. Từ sảnh tới trận
 
 | Lối vào | Người chơi thấy gì | Quy tắc |
