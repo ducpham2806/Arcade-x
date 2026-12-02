@@ -10,6 +10,8 @@ Tiếp trên cùng nhánh, đạn bay và VFX mặc định chạy cả khi hệ
 
 Thêm bài Đọc gió ngang. Bắn 45°/65% từ lượt đầu để thấy trúng khi lặng và trượt khi gió phải. Chromium 10/10, WebKit qua bài, module 46/46. Studio Game Designer và QA & Playtest, Graphify seed `compareLastShot`, depth 1.
 
+Phòng chờ thử 1v1 trên cùng máy có đổi đội, hai xác nhận và đếm ngược. Vào trận giữ người ở đúng đội. Chromium 11/11, WebKit qua phòng, HTML chạy trọn ván khi tắt mạng. Studio Game UI/UX và QA & Playtest, Graphify seed `mountLocalRoom`, depth 1.
+
 ## Snake Legend · 27/11/2026 · Toàn hành trình
 
 `codex/snake-full-campaign` tiếp trên PR #51 tại `9d9ead0`. 20 màn chính qua Thảo Nguyên Xanh, Suối Hổ Phách và Đền Bình Minh. Có cổng mở chương, mốc giữa màn và đoạn kết. Hai vùng mới lưu theo hồ sơ trên máy. R01 dùng bản đồ, chữ ký và quy trình xác minh cũ. Sáu Đường thử vẫn có ở Hành trình. [Thẻ Snake](plans/SNAKE.md), [Thiết kế](snake/CAMPAIGN-LEVEL-DESIGN.md).

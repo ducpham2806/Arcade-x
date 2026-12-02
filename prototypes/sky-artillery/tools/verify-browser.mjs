@@ -40,7 +40,7 @@ test("arena keys are scoped to focus, and holding Space fires once", async t => 
   await page.goto(preview);
   const arena = page.locator("#arena");
   const turn = page.locator("#turn-label");
-  for (let i = 0; i < 3; i++) await page.keyboard.press("Tab");
+  for (let i = 0; i < 4; i++) await page.keyboard.press("Tab");
   await expect(arena).toBeFocused();
   await page.keyboard.press("ArrowDown");
   await expect(page.locator("#angle")).toHaveValue("44");
@@ -200,6 +200,75 @@ test("full motion is the default and the game remembers an explicit reduced-moti
   await expect(projectile).toBeVisible();
 });
 
+test("room requires both players, cancels stale countdowns and carries the selected teams into the match", async t => {
+  const page = await newPage(t, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+  await page.clock.install();
+  await page.goto(preview);
+  const entry = page.getByRole("button", { name: "Phòng chờ", exact: true });
+  const room = page.getByRole("dialog", { name: "Phòng chờ 1v1" });
+  const ready = player => room.getByRole("button", { name: `Người chơi ${player} sẵn sàng` });
+  const start = room.getByRole("button", { name: "Vào trận" });
+  const status = room.getByRole("status");
+  const turn = page.locator("#turn-label");
+
+  await entry.focus();
+  await page.keyboard.press("Enter");
+  await expect(room.getByRole("button", { name: "Đóng" })).toBeFocused();
+  await expect(start).toBeInViewport({ ratio: 1 });
+  await expect(start).toBeDisabled();
+  await ready(1).tap();
+  await expect(start).toBeDisabled();
+  await ready(2).tap();
+  await start.tap();
+  await expect(status).toHaveText("Vào trận sau 3 giây.");
+  await page.clock.runFor(1000);
+  await expect(status).toHaveText("Vào trận sau 2 giây.");
+  await ready(2).tap();
+  await expect(status).toHaveText("1/2 người đã sẵn sàng.");
+  await expect(start).toBeDisabled();
+  await page.clock.runFor(3200);
+  await expect(room).toBeVisible();
+  await ready(2).tap();
+  await start.tap();
+  await room.getByRole("button", { name: "Đổi đội" }).tap();
+  await expect(room.getByRole("region", { name: "Đội Lá" })).toContainText("Người chơi 2");
+  await expect(status).toHaveText("0/2 người đã sẵn sàng.");
+  await expect(start).toBeDisabled();
+  await page.clock.runFor(3200);
+  await expect(room).toBeVisible();
+
+  await ready(1).tap();
+  await ready(2).tap();
+  await start.tap();
+  await page.keyboard.press("Escape");
+  await expect(room).toBeHidden();
+  await expect(entry).toBeFocused();
+  await page.clock.runFor(3200);
+  await expect(turn).toHaveText(/LẦN BẮN 1/);
+
+  await entry.tap();
+  await ready(2).tap();
+  await ready(1).tap();
+  if (evidence) await page.screenshot({ path: join(evidence, "room-320x568.png") });
+  await start.tap();
+  await page.clock.runFor(3200);
+  await expect(room).toBeHidden();
+  await expect(page.locator("#arena")).toBeFocused();
+  await expect(turn).toHaveText("LƯỢT 1 · ĐỘI LÁ");
+  await expect(page.locator("#teams")).toContainText("Đội Lá · P2");
+  await page.getByRole("button", { name: "Bắn", exact: true }).tap();
+  await page.clock.runFor(1000);
+  await expect(turn).toHaveText("LƯỢT 2 · ĐỘI MÂY");
+  await expect(page.locator("#shot-status")).toContainText("Chuyền máy cho Đội Mây (P1).");
+
+  await page.getByRole("button", { name: "Về phòng chờ" }).tap();
+  await expect(status).toHaveText("0/2 người đã sẵn sàng.");
+  await room.getByRole("button", { name: "Đóng" }).tap();
+  await expect(turn).toHaveText("LƯỢT 2 · ĐỘI MÂY");
+  await page.getByRole("button", { name: "1v1 chuyền máy" }).tap();
+  await expect(turn).toHaveText("LƯỢT 2 · ĐỘI MÂY");
+});
+
 test("standalone HTML plays a full 1v1 and restarts with the network off", async t => {
   const dir = await mkdtemp(join(tmpdir(), "arcadex-sky-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
@@ -218,7 +287,12 @@ test("standalone HTML plays a full 1v1 and restarts with the network off", async
   await fire.click();
   await expect(page.locator('[data-aim-path="no-wind"]')).toBeAttached();
   await expect(page.locator("#forecast-reader")).toContainText("Gió ngang lặng, giữ cột khí: Trúng bia.");
-  await page.locator("#mode-local").click();
+  await page.getByRole("button", { name: "Phòng chờ", exact: true }).click();
+  const room = page.getByRole("dialog", { name: "Phòng chờ 1v1" });
+  await room.getByRole("button", { name: "Người chơi 1 sẵn sàng" }).click();
+  await room.getByRole("button", { name: "Người chơi 2 sẵn sàng" }).click();
+  await room.getByRole("button", { name: "Vào trận" }).click();
+  await expect(room).toBeHidden();
   const turn = page.locator("#turn-label");
   await expect(turn).toHaveText(/LƯỢT 1 · ĐỘI LÁ/);
   for (const [index, power] of [65, 65, 59, 74, 74].entries()) {
@@ -232,6 +306,10 @@ test("standalone HTML plays a full 1v1 and restarts with the network off", async
   }
   await expect(turn).toHaveText("ĐỘI LÁ THẮNG");
   await expect(fire).toBeDisabled();
+  await page.getByRole("button", { name: "Về phòng chờ" }).click();
+  await expect(room.getByRole("status")).toHaveText("0/2 người đã sẵn sàng.");
+  await room.getByRole("button", { name: "Đóng" }).click();
+  await expect(turn).toHaveText("ĐỘI LÁ THẮNG");
   await page.locator("#restart").click();
   await expect(turn).toHaveText(/LƯỢT 1 · ĐỘI LÁ/);
   await expect(page.locator("[data-hp]")).toHaveText(["100/100", "100/100"]);

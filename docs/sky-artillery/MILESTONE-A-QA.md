@@ -13,9 +13,9 @@ Phạm vi là sân Xưởng Mái Nổi trên nhánh `codex/sky-artillery-milesto
 | Kiểm tra | Kết quả |
 | --- | --- |
 | Bộ module | 46/46 với Node 24 và JSDOM 26.1 |
-| HTML độc lập | Hai lần đóng gói giống hệt từng byte. Một tệp 116.209 byte, nhúng 33 PNG. Qua cả năm script kiểm HTML. |
-| Chromium 156 | 10/10, gồm bàn phím, bốn khung cảm ứng, kéo lực, bài Đọc gió ngang, một ván 1v1 offline và hiệu ứng đầy đủ khi hệ thống báo giảm chuyển động. Bật/tắt tùy chọn trong game và tải lại đều khôi phục đúng chế độ. |
-| WebKit 27.2 | Qua ca đạn bay, VFX, lưu lựa chọn và bài Đọc gió ngang khi hệ thống báo giảm chuyển động. Chạy trên Linux, còn chờ Safari trên macOS thật. |
+| HTML độc lập | Hai lần đóng gói giống hệt từng byte. Một tệp 133.862 byte, nhúng 33 PNG. Qua cả năm script kiểm HTML. |
+| Chromium 156 | 11/11, gồm bàn phím, bốn khung cảm ứng, kéo lực, bài Đọc gió ngang, phòng chờ và một ván 1v1 offline. Hiệu ứng chạy khi hệ thống báo giảm chuyển động. Bật/tắt tùy chọn trong game và tải lại đều khôi phục đúng chế độ. |
+| WebKit 27.2 | Qua ca đạn bay, VFX, lưu lựa chọn, bài Đọc gió ngang và luồng phòng chờ vào trận. Chạy trên Linux, còn chờ Safari trên macOS thật. |
 | Firefox | Môi trường Cloud chặn khởi tạo tiến trình nội dung khi Firefox tạo namespace. Chưa kiểm được game. |
 | Ván ngoại tuyến | Nội dung HTML đóng gói chạy trong Chromium khi đặt ngữ cảnh offline, không có yêu cầu HTTP. Môi trường kiểm chặn mở trực tiếp qua `file://`. |
 | Mã và tài liệu | `npm run lint`, `npm run build`, `python3 scripts/check-docs.py` |
@@ -27,6 +27,12 @@ Chạy lại theo [README bản thử](../../prototypes/sky-artillery/README.md)
 Trong Luyện bắn, chọn bài 3. Đường sáng viền đậm mô phỏng gió ngang lặng với cùng góc, lực và cột khí. Khi đang lặng, chỉ vẽ một đường và báo hai dự báo trùng nhau. Phản hồi lấy điều kiện của phát vừa bắn. Bài đạt khi gió làm đổi giữa trúng và trượt. Với 45°/65% từ đầu sân tập, phát lặng trúng bia, phát gió phải 2 chạm sàn, trong khi dự báo lặng vẫn trúng bia. Hiệu ứng và phản hồi giữ nhịp bắn sẵn có.
 
 Game Studio Game Designer và QA & Playtest, vai trò QA Lead. Graphify AST dùng seed `compareLastShot`, độ sâu 1, để kiểm đường gọi từ phản hồi tới mô phỏng. Chromium kiểm bài cả trên khung 390×844 và trong HTML chạy với mạng tắt.
+
+## Phòng chờ thử 1v1
+
+Phòng cố định hai người và sân Xưởng Mái Nổi. Đổi đội xóa hai xác nhận. Khi cả hai sẵn sàng, nút Vào trận bắt đầu đếm ba giây. Bỏ sẵn sàng, đổi đội hoặc đóng phòng hủy lần bắt đầu đó. Sân gắn P1/P2 theo đội đã chọn. Mở lại phòng đặt hai người ở trạng thái chờ. Đóng phòng trong một ván đưa người chơi về đúng lượt hiện tại.
+
+Game Studio Game UI/UX và QA & Playtest, vai trò QA Lead. Graphify AST dùng seed `mountLocalRoom` và `mode`, độ sâu 1. Chromium kiểm trên khung 320×568, gồm tiêu điểm khi mở và đóng bằng Escape, các đường hủy đếm ngược và chuyển lượt đúng người. Chromium chạy HTML offline từ phòng đến khi có kết quả, về phòng rồi đặt lại trận. WebKit kiểm hai người xác nhận và vào ván trên desktop.
 
 ## Nghiệm thu còn chờ
 

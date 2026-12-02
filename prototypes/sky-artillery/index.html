@@ -17,7 +17,11 @@
 <main class="shell">
 <div class="headline">
   <div><p class="eyebrow">XƯỞNG MÁI NỔI</p><h1>Pháo Đài Gió</h1></div>
-  <div class="modes" role="group" aria-label="Chế độ"><button id="mode-practice" type="button" aria-pressed="true">Luyện bắn</button><button id="mode-local" type="button" aria-pressed="false">1v1 chuyền máy</button></div>
+  <div class="modes" role="group" aria-label="Chế độ">
+    <button id="mode-practice" type="button" aria-pressed="true">Luyện bắn</button>
+    <button id="mode-local" type="button" aria-pressed="false" aria-label="1v1 chuyền máy">1v1<span class="mode-local-detail"> chuyền máy</span></button>
+    <button id="room-entry" type="button" aria-haspopup="dialog" aria-controls="room-dialog">Phòng chờ</button>
+  </div>
 </div>
 <div class="layout">
   <section class="card play" aria-label="Sân pháo">
@@ -42,6 +46,7 @@
     </div>
     <button class="fire" id="fire" type="button" aria-disabled="true">Bắn <kbd aria-hidden="true" title="Phím F khi sân đang được chọn">F</kbd></button>
     <p id="shot-status" role="status" aria-live="polite">Đang mở sân…</p>
+    <button class="text-button" id="room-return" type="button" aria-haspopup="dialog" aria-controls="room-dialog" hidden>Về phòng chờ</button>
     <div class="charge">
       <div class="stat"><span id="charge-title">Kéo lực bắn</span><output id="charge-reading">65%</output></div>
       <div id="charge-track" aria-hidden="true"><span id="charge-fill"></span><span class="charge-knob"></span></div>
@@ -96,5 +101,37 @@
 </section>
 </main>
 <footer class="shell foot">Arcade-X Lab · Sân mẫu Mốc A · Không ghi điểm, thưởng hoặc xếp hạng.</footer>
+<dialog id="room-dialog" class="room-dialog card" aria-labelledby="room-title" aria-describedby="room-intro">
+  <header class="room-header">
+    <div>
+      <h2 id="room-title">Phòng chờ 1v1</h2>
+      <p id="room-intro">Hai người chơi trên cùng một máy.</p>
+    </div>
+    <button id="room-close" type="button" autofocus>Đóng</button>
+  </header>
+  <div class="room-content">
+    <p class="room-arena"><strong>Xưởng Mái Nổi</strong><span>Đội Lá mở lượt</span></p>
+    <div class="room-teams">
+      <section class="room-team" aria-labelledby="room-leaf">
+        <h3 id="room-leaf"><img src="./pixel/ui/turn-a.png" width="28" height="28" alt="" class="pixel-glyph">Đội Lá</h3>
+        <p data-room-player></p>
+        <button type="button" data-room-ready aria-pressed="false">Sẵn sàng</button>
+      </section>
+      <section class="room-team" aria-labelledby="room-cloud">
+        <h3 id="room-cloud"><img src="./pixel/ui/turn-b.png" width="28" height="28" alt="" class="pixel-glyph">Đội Mây</h3>
+        <p data-room-player></p>
+        <button type="button" data-room-ready aria-pressed="false">Sẵn sàng</button>
+      </section>
+    </div>
+    <div class="room-map-preview" aria-hidden="true"></div>
+  </div>
+  <div class="room-footer">
+    <p id="room-status" role="status" aria-atomic="true"></p>
+    <div class="room-actions">
+      <button id="room-swap" type="button">Đổi đội</button>
+      <button id="room-start" type="button" aria-disabled="true">Vào trận</button>
+    </div>
+  </div>
+</dialog>
 </body>
 </html>

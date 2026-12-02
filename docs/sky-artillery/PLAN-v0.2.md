@@ -3,7 +3,7 @@
 
 **Đích sản phẩm:** game đấu pháo chibi theo lượt, hai đội bằng quân số từ **1v1 đến 4v4**, tối đa **8 người chơi tính cả chủ phòng**. Vào **Đấu nhanh** không xếp hạng hoặc **tạo phòng bạn bè**; có luyện bot, nhiều bản đồ, yếu tố tự nhiên, vũ khí có lối chơi khác nhau và tủ đồ trang trí. Đây là hướng của *Sky Artillery* trong backlog Arcade-X, không làm lại Tank Clash. Bản 1v1 chuyền máy của v0.1 chỉ là phép thử sớm cho cảm giác bắn, **không phải đích phát hành**.
 
-**Cập nhật 02/12/2026.** [Mốc A cục bộ](../../prototypes/sky-artillery/README.md) đã qua kiểm bàn phím, cảm ứng mô phỏng và HTML ngoại tuyến bằng Chromium. Nghiệm thu trên thiết bị thật với 5 người mới còn chờ. [Kết quả và kịch bản thử](MILESTONE-A-QA.md).
+**Cập nhật 02/12/2026.** [Mốc A cục bộ](../../prototypes/sky-artillery/README.md) đã qua kiểm bàn phím, cảm ứng mô phỏng và HTML ngoại tuyến bằng Chromium. Phòng chờ thử chạy 1v1 trên cùng máy với đổi đội, sẵn sàng và đếm ngược. Nghiệm thu trên thiết bị thật với 5 người mới còn chờ. [Kết quả và kịch bản thử](MILESTONE-A-QA.md).
 
 ## 1. Từ sảnh tới trận
 

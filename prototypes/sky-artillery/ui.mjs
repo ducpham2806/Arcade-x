@@ -1,10 +1,12 @@
 import { WIDTH, HEIGHT, GROUND_Y, COLUMN, AIM, createMatch, simulateShot, fire, resetMatch } from "./engine.mjs";
+import { mountLocalRoom } from "./room.mjs";
 
 const el=id=>document.getElementById(id);
 const arena=el("arena");
 const angleInput=el("angle"),powerInput=el("power"),fireButton=el("fire");
 const chargeTrack=el("charge-track"),chargeReading=el("charge-reading"),chargeStatus=el("charge-status");
 const status=el("shot-status"),motionToggle=el("reduce-motion");
+const roomReturn=el("room-return");
 const motionPreferenceKey="arcadex.sky-artillery.reduce-motion";
 try{
  motionToggle.checked=document.defaultView.localStorage.getItem(motionPreferenceKey)==="true";
@@ -17,6 +19,7 @@ const baseAim=()=>({angle:45,power:65});
 const CHARGE_RAMP_MS=1200, MIN_HOLD_MS=120, MIN_DRAG_PX=8;
 let charge=null,spaceHeld=false;
 let match=createMatch("practice");
+let roomPlayers=null;
 let aims=[baseAim(),baseAim()],animationId=0,busy=false,drawn=null,pending=null;
 arena.dataset.world=`0 0 ${WIDTH} ${HEIGHT}`;
 angleInput.min=String(AIM.minAngle);angleInput.max=String(AIM.maxAngle);
@@ -235,7 +238,10 @@ function teamStatus(){
   const slot=document.createElement("div");
   slot.className="team"+(person.id===1?" team-b":"")+(match.turn===person.id&&match.winner===null&&!busy?" active":"");
   slot.innerHTML='<div class="team-name"><span class="team-label"></span><span data-hp></span></div><div class="tank-hp" aria-hidden="true"><span></span></div>';
-  slot.querySelector(".team-label").textContent=label+(match.mode==="local"?` · ${person.id===0?"A":"B"}`:"");
+  const teamLabel=slot.querySelector(".team-label");
+  const player=roomPlayers?.[person.id];
+  teamLabel.textContent=label+(player?` · P${player}`:match.mode==="local"?` · ${person.id===0?"A":"B"}`:"");
+  if(player)teamLabel.title=`Người chơi ${player}`;
   slot.querySelector("[data-hp]").textContent=`${person.hp}/${person.maxHp}`;
   slot.querySelector(".tank-hp>span").style.width=`${100*person.hp/person.maxHp}%`;
   teams.append(slot);
@@ -298,6 +304,7 @@ function render(){
  if(windGlyph)windGlyph.src=rasterAsset(`ui/wind-${match.wind===0?"calm":match.wind>0?"right":"left"}.png`);
  el("mode-practice").setAttribute("aria-pressed",String(practice));
  el("mode-local").setAttribute("aria-pressed",String(!practice));
+ roomReturn.hidden=!roomPlayers;
  el("turn-label").textContent=busy?"ĐẠN ĐANG BAY":match.winner!==null?`${sideNames[match.winner].toUpperCase()} THẮNG`:practice?`LẦN BẮN ${match.turnNumber} · LUYỆN`:`LƯỢT ${match.turnNumber} · ${sideNames[match.turn].toUpperCase()}`;
  el("wind-label").textContent=`Gió: ${windText(match.wind)}`;
  const comparison=practice?comparisonRules[lesson]:undefined;
@@ -327,15 +334,15 @@ function render(){
  el("wind-explain").textContent=windEffect+(compared&&compared.outcome!==latest.outcome?` ${ifText}, kết quả đổi: ${consequence(compared)}`:"");
  teamStatus();drawArena();
 }
-function mode(newMode){
+function mode(newMode,players=null){
  cancelCharge();
- if(match.mode===newMode)return;
+ if(match.mode===newMode&&!players)return;
  clearLesson(true);
  clearRecapMessage();
  showPastPath=false;
  animationId++;busy=false;drawn=null;pending=null;clearImpact();launchFx=-1;
- match=createMatch(newMode);aims=[baseAim(),baseAim()];
- status.textContent=newMode==="practice"?"Thử góc 45° và lực 65%, rồi bấm Bắn.":"Đội Lá mở lượt. Chỉnh góc và lực, sau đó bấm Bắn.";
+ match=createMatch(newMode);aims=[baseAim(),baseAim()];roomPlayers=players;
+ status.textContent=newMode==="practice"?"Thử góc 45° và lực 65%, rồi bấm Bắn.":`Đội Lá${players?` (P${players[0]})`:""} mở lượt. Chỉnh góc và lực, sau đó bấm Bắn.`;
  render();
  // The keyboard shortcuts belong to the arena, not the mode button just activated.
  arena.focus({preventScroll:true});
@@ -368,7 +375,8 @@ function shot(){
   judgeLesson(s);
   clearRecapMessage();
   runImpact(s,id);
-  status.textContent=`${consequence(s)} ${match.winner!==null?`${sideNames[match.winner]} thắng trận.`:match.mode==="practice"?"Chỉnh và bắn thử tiếp.":`Chuyền máy cho ${sideNames[match.turn]}.`}`;
+  const handoff=roomPlayers?` (P${roomPlayers[match.turn]})`:"";
+  status.textContent=`${consequence(s)} ${match.winner!==null?`${sideNames[match.winner]}${handoff} thắng trận.`:match.mode==="practice"?"Chỉnh và bắn thử tiếp.":`Chuyền máy cho ${sideNames[match.turn]}${handoff}.`}`;
   render();
  };
  if(motionToggle.checked||!globalThis.requestAnimationFrame){complete();return;}
@@ -504,6 +512,11 @@ motionToggle.addEventListener("change",()=>{
 });
 el("mode-practice").addEventListener("click",()=>mode("practice"));
 el("mode-local").addEventListener("click",()=>mode("local"));
+const openRoom=mountLocalRoom(el("room-dialog"),players=>mode("local",players));
+for(const button of [el("room-entry"),roomReturn])button.addEventListener("click",()=>{
+ cancelCharge();
+ openRoom(button);
+});
 el("restart").addEventListener("click",restart);
 for(const [key,node] of [["angle",angleInput],["power",powerInput]])node.addEventListener("input",()=>adjust(key,Number(node.value)));
 for(const button of document.querySelectorAll("[data-adjust]"))button.addEventListener("click",()=>{
