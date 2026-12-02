@@ -58,6 +58,37 @@ test("2v2 rooms need four connected ready seats, allow moves into empty opponent
   for (const player of [guest, opponent, second]) assert.deepEqual(f.read(player.token).match, next.match);
 });
 
+test("an accepted shot receipt is private and acknowledges resends without repeating the shot", () => {
+  const f = fixture();
+  const host = f.create();
+  const guest = f.join(host.state.code);
+  f.start(host.token, guest.token);
+  const shot = { round: 1, turn: 1, angle: 45, power: 65, shotId: "c0ffee0099abcdef" };
+  assert.throws(() => f.command(host.token, "shot", { ...shot, shotId: "too-short" }), { status: 400 });
+  const accepted = f.command(host.token, "shot", shot).state;
+  assert.equal(accepted.shotReceipt, shot.shotId);
+  assert.deepEqual(accepted.match.players.map(player => player.hp), [100, 66]);
+  assert.ok(!Object.hasOwn(f.read(guest.token), "shotReceipt"));
+  f.advance(750);
+  const current = f.command(guest.token, "shot", { round: 1, turn: 2, angle: 45, power: 1 }).state;
+  const replay = f.command(host.token, "shot", { ...shot, power: 99 }).state;
+  assert.equal(replay.shotReceipt, shot.shotId);
+  assert.deepEqual(replay.match, current.match);
+  assert.throws(() => f.command(host.token, "shot", { ...shot, turn: 3 }), { status: 409 });
+  assert.throws(() => f.command(host.token, "shot", { ...shot, shotId: "0000000000000001" }), { status: 409 });
+
+  f.command(guest.token, "leave");
+  const finished = f.command(host.token, "shot", shot).state;
+  assert.equal(finished.phase, "finished");
+  assert.equal(finished.shotReceipt, shot.shotId);
+  f.command(host.token, "return");
+  const replacement = f.join(host.state.code);
+  const rematch = f.start(host.token, replacement.token);
+  assert.equal(rematch.round, 2);
+  assert.ok(!Object.hasOwn(rematch, "shotReceipt"));
+  assert.throws(() => f.command(host.token, "shot", shot), { status: 409 });
+});
+
 test("2v2 keeps the surviving teammate active after a disconnect expires and transfers the host", () => {
   const f = fixture();
   const a = f.command(null, "create", { teamSize: 2 });

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { join } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 import { after, before, test } from "node:test";
 import { chromium, expect, webkit } from "@playwright/test";
 import { createOnlineServer } from "../online-server.mjs";
@@ -66,6 +67,72 @@ async function shoot(page, power) {
   await page.locator("#power").fill(String(power));
   await button(page, "Bắn").click();
 }
+
+for (const reachedServer of [true, false]) {
+  test(`shot recovery ${reachedServer ? "acknowledges a lost response" : "resends a dropped request once"}`, async t => {
+    const host = await newPage(t, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const guest = await newPage(t);
+    await open(host);
+    await button(host, "Tạo phòng").click();
+    await expect(host.getByLabel("Link mời")).toHaveValue(/room=/);
+    await guest.goto(await host.getByLabel("Link mời").inputValue());
+    await button(guest, "Vào phòng").click();
+    await start(host, guest);
+
+    const attempts = [];
+    await host.route("**/api/sky", async route => {
+      const body = route.request().postDataJSON();
+      if (body.action === "state" && attempts.length) await delay(650);
+      if (body.action !== "shot") return route.continue();
+      attempts.push(body);
+      if (attempts.length > 1) return route.continue();
+      if (!reachedServer) return route.abort("internetdisconnected");
+      await route.fetch();
+      return route.fulfill({ status: 502, json: { error: "Phản hồi bị mất" } });
+    });
+    await shoot(host, 65);
+    await expect(host.locator("#online-clock")).toHaveText("Nối lại…");
+    await expect(button(host, "Bắn")).toBeDisabled();
+    const evidence = process.env.SKY_EVIDENCE_DIR;
+    if (evidence && reachedServer) await host.screenshot({ path: join(evidence, "network-reconnecting-390.png"), animations: "disabled" });
+    await expect(host.locator("#online-turn")).toHaveText("Máy chủ đã nhận phát bắn.");
+    for (const page of [host, guest]) {
+      await expect(turn(page)).toHaveText("LƯỢT 2 · ĐỘI MÂY");
+      await expect(hp(page)).toHaveText(["100/100", "66/100"]);
+    }
+    await expect(host.locator("#online-clock")).toHaveText(/^\d+s$/);
+    await expect(button(guest, "Bắn")).toBeEnabled();
+    assert.equal(attempts.length, reachedServer ? 1 : 2);
+    if (!reachedServer) assert.deepEqual(attempts[1], attempts[0]);
+  });
+}
+
+test("shot recovery discards a dropped request after the turn has expired", async t => {
+  const host = await newPage(t);
+  const guest = await newPage(t);
+  await open(host);
+  await button(host, "Tạo phòng").click();
+  await expect(host.getByLabel("Link mời")).toHaveValue(/room=/);
+  await guest.goto(await host.getByLabel("Link mời").inputValue());
+  await button(guest, "Vào phòng").click();
+  await start(host, guest);
+
+  let attempts = 0;
+  let connected = false;
+  await host.route("**/api/sky", route => {
+    if (route.request().postDataJSON().action === "shot") attempts++;
+    return connected || !attempts ? route.continue() : route.abort("internetdisconnected");
+  });
+  await shoot(host, 65);
+  await expect(host.locator("#online-clock")).toHaveText("Nối lại…");
+  await expect(turn(guest)).toHaveText("LƯỢT 2 · ĐỘI MÂY", { timeout: 20_000 });
+  connected = true;
+  await expect(host.locator("#online-turn")).toHaveText("Lượt đã qua trong lúc mất kết nối.");
+  await expect(turn(host)).toHaveText("LƯỢT 2 · ĐỘI MÂY");
+  await expect(hp(host)).toHaveText(["100/100", "100/100"]);
+  await expect(button(host, "Bắn")).toBeDisabled();
+  assert.equal(attempts, 1);
+});
 
 test("private invite, two browser sessions, reconnect, result and rematch", async t => {
   const host = await newPage(t, { viewport: { width: 1366, height: 768 } });

@@ -11,7 +11,7 @@ Sân tập, 1v1 chuyền máy và đấu bot chạy offline. Máy chủ Node th�
 - Thử **phòng riêng 4v4** bằng tám phiên trình duyệt độc lập. Chủ phòng chọn **Cỡ phòng riêng → 4v4**, tạo phòng rồi gửi link cho bảy người. Đủ tám người **Sẵn sàng** thì vào trận. [Kịch bản online](../../docs/sky-artillery/ONLINE-FORMATS-QA.md).
 - Để thử **Ghép nhanh**, chọn vũ khí, mở **Cỡ ghép nhanh**, đánh dấu những cỡ chấp nhận rồi bấm **Ghép nhanh**. Đủ người tương thích thì trận tự bắt đầu. [Kiểm thử hàng chờ](../../docs/sky-artillery/ONLINE-FORMATS-QA.md).
 - 2v2–4v4 có tối đa **4 vòng**. Hạ hết pháo đối phương để thắng sớm hoặc dẫn tổng HP khi hết vòng cuối. Hai đội bằng HP sẽ hòa. Người chờ có thể chỉnh góc và lực cho lượt của mình. [Cách thử kết quả](../../docs/sky-artillery/ROUND-LIMIT-QA.md).
-- Phiên chơi giữ chỗ trong 30 giây khi mất kết nối. Phòng lưu trong RAM và kết thúc khi máy chủ khởi động lại. [Kiểm thử và hợp đồng máy chủ](../../docs/sky-artillery/MILESTONE-B-QA.md).
+- Phiên giữ chỗ 30 giây khi mất kết nối. Khi báo **Nối lại…**, game kiểm máy chủ đã nhận phát bắn chưa trước khi gửi lại. Phòng lưu trong RAM. [Kiểm thử mạng](../../docs/sky-artillery/NETWORK-RECOVERY-QA.md).
 
 ## Chơi cục bộ
 - Bấm **Vũ khí** cạnh **Bắn** để đổi đạn trong lượt. Trong trận qua phòng, mỗi đội có Pháo Hạt Gió và hai phát của vũ khí phụ đã chọn. Vào **1v1** trực tiếp từ **Luyện bắn** để thử mọi vũ khí. Ở Xưởng Mái Nổi lúc gió lặng, thử **45° / 68%** với Bình Xung Mây hoặc **45° / 56%** với Ống Mũi Diều. [Chọn vũ khí](../../docs/sky-artillery/LOADOUT-QA.md).

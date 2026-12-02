@@ -71,6 +71,8 @@ Art Lead chốt một cảnh mẫu, hai dáng chibi, một bộ mặc định v�
 
 **Tech:** mô phỏng TypeScript bước cố định, Canvas 2D hiển thị sân, React/DOM giữ HUD và phòng. Bản online máy chủ giữ ghế/đội, lượt, đồng hồ, dữ liệu thời tiết, kết quả và các luật giống bản local; client chỉ gửi lệnh. Kiểm ghế, phiên bản trận, nonce lượt và mã chống nhận trùng lệnh trước khi chấp nhận; gửi lại cùng lệnh không bắn hai lần. Reset trận tách khỏi token phòng; reconnect dùng snapshot và sự kiện thiếu. Khóa đội/map/vũ khí hợp lệ trước bắt đầu; skin chỉ là chọn hình đã sở hữu, không là tham số mô phỏng. Không dùng tài khoản thật hay hạ tầng sống để thử bản sớm.
 
+Bản thử hiện xác nhận phát bắn đã nhận qua mã lệnh riêng của ghế. Khi thiếu phản hồi, trình duyệt đọc lại trạng thái máy chủ trước khi gửi lại và chỉ gửi lại một lần trong đúng lượt. [QA mạng và mất phản hồi](NETWORK-RECOVERY-QA.md).
+
 | Mốc | Công việc được đề xuất | Qua mốc khi |
 | --- | --- | --- |
 | **A. Sân mẫu nhỏ** | Một sân, một pháo, gió hiện rõ; luyện bắn và 1v1 chuyền máy; greybox trước art đầy đủ. Có thể dựng phần mô phỏng độc lập song song với mẫu UI phòng chưa nối mạng. | 4/5 người mới bắn có chủ đích trong 30 giây vào sân tập và hiểu một cú lệch do gió; cùng seed/lệnh tái lập cùng kết quả; chưa gọi đây là game online. |

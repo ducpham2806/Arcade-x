@@ -99,7 +99,7 @@ document.body.insertAdjacentHTML("beforeend", `
   </dialog>
 `);
 document.getElementById("shot-status").insertAdjacentHTML("afterend", `
-  <div id="online-hud" hidden><p id="online-turn"></p><button id="online-open-room" type="button">Phòng online</button></div>
+  <div id="online-hud" hidden><p id="online-turn" role="status"></p><button id="online-open-room" type="button">Phòng online</button></div>
 `);
 document.getElementById("turn-label").insertAdjacentHTML("afterend", '<span id="online-clock" hidden></span>');
 
@@ -143,6 +143,7 @@ setProfileFields(localProfile);
 let pageActive = true;
 let connected = true;
 let feedback = "";
+let uncertainShot;
 
 const quickCountdown = snapshot => snapshot?.quick && snapshot.round === 0 && snapshot.phase === "countdown";
 const searching = snapshot => snapshot?.phase === "queue" || quickCountdown(snapshot);
@@ -357,18 +358,18 @@ function render() {
 
   el("online-hud").hidden = !state?.match;
   const clock = el("online-clock");
-  clock.hidden = !connected || phase !== "playing";
+  clock.hidden = phase !== "playing";
   if (!state?.match) {
     clearOnlineMatch();
     return;
   }
   if (!clock.hidden) {
     const seconds = Math.ceil((state.deadline - Math.max(state.opensAt, state.serverNow)) / 1000);
-    clock.textContent = `${Math.max(0, seconds)}s`;
-    clock.toggleAttribute("data-urgent", seconds <= 5);
+    clock.textContent = connected ? `${Math.max(0, seconds)}s` : "Nối lại…";
+    clock.toggleAttribute("data-urgent", connected && seconds <= 5);
   }
   const yourTurn = state.match.turn === state.side;
-  const readyToShoot = phase === "playing" && yourTurn && state.serverNow >= state.opensAt && !disabled;
+  const readyToShoot = phase === "playing" && yourTurn && state.serverNow >= state.opensAt && !disabled && !uncertainShot;
   let hudText = text;
   if (connected && phase === "playing") {
     const turn = yourTurn ? "Lượt của bạn" : teamSize > 1
@@ -376,10 +377,14 @@ function render() {
     const nickname = state.match.profiles?.[state.side]?.nickname;
     hudText = `Bạn · ${seatName(state.side, teamSize)}${nickname ? ` · ${nickname}` : ""} · ${turn}`;
   }
-  el("online-turn").textContent = feedback || hudText;
+  const turnStatus = el("online-turn");
+  if (turnStatus.textContent !== (feedback || hudText)) turnStatus.textContent = feedback || hudText;
   updateOnlineMatch(state.match, {
     id: `${state.code}/${state.round}`, side: state.side, canShoot: readyToShoot,
-    send: aim => runAction("shot", { ...aim, round: state.round, turn: state.match.turnNumber }),
+    send: aim => {
+      const shotId = Array.from(crypto.getRandomValues(new Uint8Array(8)), byte => byte.toString(16).padStart(2, "0")).join("");
+      runAction("shot", { ...aim, round: state.round, turn: state.match.turnNumber, shotId });
+    },
   });
 }
 
@@ -421,19 +426,40 @@ function accept(reply) {
   }
 }
 
+const connectionError = error => !error.status || error.status >= 500;
+
 function showError(error, action) {
-  if (error.status === 401 || (action === "leave" && !error.status)) {
+  if (error.status === 401 || (action === "leave" && connectionError(error))) {
     saveToken(null);
     state = null;
+    uncertainShot = undefined;
     connected = true;
     feedback = error.status === 401 ? error.message : "Đã thoát. Máy chủ sẽ giải phóng ghế khi hết thời gian kết nối lại.";
     openDialog();
-  } else if (error.status) {
+  } else if (!connectionError(error) || (!token && error.status)) {
     feedback = error.message;
   } else {
     connected = false;
     feedback = token ? "" : "Không kết nối được máy chủ. Thử lại.";
   }
+}
+
+function recoverShot() {
+  if (!uncertainShot) return;
+  const { code, fields, retried } = uncertainShot;
+  if (state?.shotReceipt === fields.shotId) {
+    feedback = "Máy chủ đã nhận phát bắn.";
+  } else {
+    const sameTurn = state?.phase === "playing" && state.code === code && state.round === fields.round &&
+      state.match.turnNumber === fields.turn && state.match.turn === state.side;
+    if (sameTurn && !retried) {
+      uncertainShot.retried = true;
+      runAction("shot", fields);
+      return;
+    }
+    feedback = sameTurn ? "Chưa gửi được phát bắn. Bạn có thể bắn lại." : "Lượt đã qua trong lúc mất kết nối.";
+  }
+  uncertainShot = undefined;
 }
 
 function schedulePoll() {
@@ -452,7 +478,10 @@ async function poll() {
   pendingPoll = current;
   try {
     const reply = await request("state", {});
-    if (pendingPoll === current) accept(reply);
+    if (pendingPoll === current) {
+      accept(reply);
+      recoverShot();
+    }
   } catch (error) {
     if (pendingPoll === current) showError(error, "state");
   } finally {
@@ -472,8 +501,19 @@ async function runAction(action, fields = {}) {
   render();
   try {
     accept(await request(action, fields));
-    if (action === "leave" || action === "cancel") saveToken(null);
+    if (action === "shot" && uncertainShot) {
+      uncertainShot = undefined;
+      feedback = "Máy chủ đã nhận phát bắn.";
+    }
+    if (action === "leave" || action === "cancel") {
+      saveToken(null);
+      uncertainShot = undefined;
+    }
   } catch (error) {
+    if (action === "shot") {
+      if (connectionError(error)) uncertainShot ??= { code: state?.code, fields, retried: false };
+      else uncertainShot = undefined;
+    }
     showError(error, action);
   } finally {
     actionPending = null;

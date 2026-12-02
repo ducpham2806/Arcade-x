@@ -227,6 +227,8 @@ export function createOnlineService(now = Date.now) {
       })),
       startsAt: room.startsAt, opensAt: room.opensAt, deadline: room.deadline,
       round: room.round, map: room.map, match: room.match, result: room.result,
+      ...(player.shotReceipt?.code === room.code && player.shotReceipt.round === room.round ?
+        { shotReceipt: player.shotReceipt.id } : {}),
       ...(room.quick ? { teamSizes: player.teamSizes } : {}),
     };
   }
@@ -284,6 +286,19 @@ export function createOnlineService(now = Date.now) {
       return { state: view(player, time) };
     }
     if (!room) throw new OnlineError(409, "Đang chờ đối thủ.");
+
+    if (action === "shot" && body.shotId !== undefined) {
+      if (typeof body.shotId !== "string" || !/^[a-f0-9]{16}$/.test(body.shotId)) {
+        throw new OnlineError(400, "Mã phát bắn không hợp lệ.");
+      }
+      const receipt = player.shotReceipt;
+      if (receipt?.id === body.shotId && receipt.code === room.code && receipt.round === room.round) {
+        if (body.round !== room.round || body.turn !== receipt.turn) {
+          throw new OnlineError(409, "Mã phát bắn thuộc lượt khác.");
+        }
+        return { state: view(player, time) };
+      }
+    }
 
     const beforeMatch = room.phase === "lobby" || (room.phase === "countdown" && !quickCountdown(room));
     if (beforeMatch && action === "ready" && typeof body.ready === "boolean") {
@@ -346,6 +361,8 @@ export function createOnlineService(now = Date.now) {
         angle: body.angle, power: body.power, turnNumber: body.turn, tactic: body.tactic, weapon: body.weapon,
       });
       if (next === room.match) throw new OnlineError(400, "Góc, lực bắn, hiệu ứng hoặc vũ khí không hợp lệ.");
+      player.shotReceipt = body.shotId === undefined ? undefined :
+        { id: body.shotId, code: room.code, round: room.round, turn: body.turn };
       room.match = next;
       if (isMatchOver(next)) finish(room, "hit");
       else {

@@ -1,8 +1,8 @@
 # Bàn giao · 03/12/2026
 
-## Pháo Đài Gió · Tủ đồ online
+## Pháo Đài Gió · Khôi phục cú bắn online
 
-`codex/sky-artillery-wardrobe` từ `471c036`. Tủ đồ 4 ô, xem trước và chốt theo trận. Studio Game UI/UX và QA & Playtest. Graphify prototype `normalizeMatchProfile`/`playerMarkup`/`renderSeats`, sâu 1. Tiếp theo kiểm thiết bị, mạng chậm và hồ sơ tài khoản. [QA](sky-artillery/WARDROBE-QA.md).
+`codex/sky-artillery-network-recovery` từ `fbabd09`. Khôi phục cú bắn sau mất mạng. Studio Backend Architect và QA & Playtest. Graphify prototype `runAction`/`poll`/`command`, sâu 1. Tiếp theo kiểm thiết bị thật, hồ sơ tài khoản và beta. [QA](sky-artillery/NETWORK-RECOVERY-QA.md).
 
 ## Pháo Đài Gió · Đấu bot offline
 
