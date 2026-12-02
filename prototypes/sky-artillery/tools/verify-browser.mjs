@@ -1,0 +1,174 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { after, before, test } from "node:test";
+import { expect, chromium } from "@playwright/test";
+
+const preview = process.env.SKY_PREVIEW ?? "http://127.0.0.1:3000/";
+const evidence = process.env.SKY_EVIDENCE_DIR;
+let browser;
+before(async () => {
+  browser = await chromium.launch({
+    executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
+  });
+});
+after(() => browser?.close());
+
+async function newPage(t, options) {
+  const page = await browser.newPage(options);
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  page.on("console", message => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  page.on("requestfailed", request => errors.push(request.url()));
+  page.on("response", response => {
+    if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
+  });
+  t.after(async () => {
+    await page.close();
+    assert.deepEqual(errors, []);
+  });
+  return page;
+}
+
+test("arena keys are scoped to focus, and holding Space fires once", async t => {
+  const page = await newPage(t);
+  await page.goto(preview);
+  const arena = page.locator("#arena");
+  const turn = page.locator("#turn-label");
+  for (let i = 0; i < 3; i++) await page.keyboard.press("Tab");
+  await expect(arena).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.locator("#angle")).toHaveValue("44");
+
+  await page.keyboard.down("Space");
+  await expect(page.locator("#charge-track")).toHaveAttribute("data-active", "true");
+  await page.keyboard.press("Escape");
+  await page.keyboard.up("Space");
+  await expect(turn).toHaveText(/LẦN BẮN 1/);
+
+  await page.keyboard.down("Space");
+  await page.keyboard.press("Tab");
+  await page.keyboard.up("Space");
+  await expect(arena).not.toBeFocused();
+  await page.keyboard.press("f");
+  await expect(turn).toHaveText(/LẦN BẮN 1/);
+
+  await arena.focus();
+  await page.keyboard.down("Space");
+  await page.waitForFunction(() => Number(document.querySelector("#power").value) >= 25);
+  await page.keyboard.up("Space");
+  await expect(turn).toHaveText(/LẦN BẮN 2/);
+  await page.keyboard.down("f");
+  await expect(turn).toHaveText(/LẦN BẮN 3/);
+  await page.keyboard.down("f");
+  await page.keyboard.up("f");
+  await expect(turn).toHaveText(/LẦN BẮN 3/);
+});
+
+test("Bắn keeps keyboard focus while busy and ignores held Enter", async t => {
+  const page = await newPage(t, { viewport: { width: 1366, height: 768 } });
+  await page.goto(preview);
+  const fire = page.locator("#fire");
+  const turn = page.locator("#turn-label");
+  await fire.focus();
+  await page.keyboard.down("Enter");
+  await expect(fire).toBeDisabled();
+  await expect(fire).toBeFocused();
+  await expect(turn).toHaveText(/LẦN BẮN 2/);
+  await expect(fire).toBeEnabled();
+  await expect(fire).toBeFocused();
+  await page.keyboard.down("Enter");
+  await page.keyboard.up("Enter");
+  await expect(turn).toHaveText(/LẦN BẮN 2/);
+  await page.keyboard.press("Enter");
+  await expect(turn).toHaveText(/LẦN BẮN 3/);
+  if (evidence) await page.screenshot({ path: join(evidence, "desktop-keyboard.png") });
+});
+
+for (const [width, height] of [[320, 568], [390, 844], [667, 375], [844, 390]]) {
+  test(`sân, nút chỉnh và Bắn cùng hiển thị ở ${width}×${height}`, async t => {
+    const page = await newPage(t, { viewport: { width, height }, isMobile: true, hasTouch: true });
+    const turn = page.locator("#turn-label");
+    await page.goto(preview);
+    for (const selector of ["#arena", "#fire", "[data-adjust]"]) {
+      for (const control of await page.locator(selector).all()) {
+        const bounds = await control.boundingBox();
+        assert.ok(bounds, selector);
+        assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width, selector);
+        assert.ok(bounds.y >= 0 && bounds.y + bounds.height <= height, selector);
+        assert.ok(bounds.width >= 44 && bounds.height >= 44, selector);
+      }
+    }
+    await page.getByRole("button", { name: "Tăng góc", exact: true }).tap();
+    await expect(page.locator("#angle")).toHaveValue("46");
+    await expect(turn).toHaveText(/LẦN BẮN 1/);
+    await page.locator("#fire").tap();
+    await expect(turn).toHaveText(/LẦN BẮN 2/);
+    await expect(page.locator("#arena")).toBeInViewport({ ratio: 1 });
+    await expect(page.locator("#fire")).toBeInViewport({ ratio: 1 });
+    if (evidence) await page.screenshot({ path: join(evidence, `touch-${width}x${height}.png`) });
+  });
+}
+
+test("a touch tap on the charge track cancels, a drag fires once", async t => {
+  const page = await newPage(t, {
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  });
+  await page.goto(preview);
+  const track = page.locator("#charge-track");
+  const turn = page.locator("#turn-label");
+  await track.tap();
+  await expect(turn).toHaveText(/LẦN BẮN 1/);
+  await expect(page.locator("#power")).toHaveValue("65");
+  const { x, y, width, height } = await track.boundingBox();
+  const client = await page.context().newCDPSession(page);
+  const touchY = Math.round(y + height / 2);
+  const touch = (type, fraction) => client.send("Input.dispatchTouchEvent", {
+    type,
+    touchPoints: fraction === undefined ? [] : [{ x: Math.round(x + fraction * width), y: touchY }],
+  });
+  await touch("touchStart", .2);
+  await touch("touchMove", .65);
+  await expect(track).toHaveAttribute("data-active", "true");
+  await touch("touchEnd");
+  await expect(turn).toHaveText(/LẦN BẮN 2/);
+  await expect(page.locator("#recap-detail")).toContainText("Lực 65%");
+});
+
+test("standalone HTML plays a full 1v1 and restarts with the network off", async t => {
+  const dir = await mkdtemp(join(tmpdir(), "arcadex-sky-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const file = join(dir, "phao-dai-gio.html");
+  const build = fileURLToPath(new URL("./build-pixel-offline.mjs", import.meta.url));
+  const source = fileURLToPath(new URL("../", import.meta.url));
+  execFileSync(process.execPath, [build, source, file]);
+  const page = await newPage(t, { offline: true, reducedMotion: "reduce" });
+  const network = [];
+  page.on("request", request => {
+    if (/^https?:/.test(request.url())) network.push(request.url());
+  });
+  await page.setContent(await readFile(file, "utf8"));
+  await page.locator("#mode-local").click();
+  const turn = page.locator("#turn-label");
+  await expect(turn).toHaveText(/LƯỢT 1 · ĐỘI LÁ/);
+  const fire = page.locator("#fire");
+  for (const [index, power] of [65, 65, 59, 74, 74].entries()) {
+    await page.locator("#power").fill(String(power));
+    await fire.click();
+    if (index < 4) {
+      const side = index % 2 === 0 ? "MÂY" : "LÁ";
+      await expect(turn).toHaveText(`LƯỢT ${index + 2} · ĐỘI ${side}`);
+    }
+  }
+  await expect(turn).toHaveText("ĐỘI LÁ THẮNG");
+  await expect(fire).toBeDisabled();
+  await page.locator("#restart").click();
+  await expect(turn).toHaveText(/LƯỢT 1 · ĐỘI LÁ/);
+  await expect(page.locator("[data-hp]")).toHaveText(["100/100", "100/100"]);
+  assert.deepEqual(network, []);
+});

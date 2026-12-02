@@ -260,7 +260,7 @@ function render(){
  el("mode-practice").setAttribute("aria-pressed",String(practice));
  el("mode-local").setAttribute("aria-pressed",String(!practice));
  el("turn-label").textContent=busy?"ĐẠN ĐANG BAY":match.winner!==null?`${sideNames[match.winner].toUpperCase()} THẮNG`:practice?`LẦN BẮN ${match.turnNumber} · LUYỆN`:`LƯỢT ${match.turnNumber} · ${sideNames[match.turn].toUpperCase()}`;
- el("wind-label").textContent=`Gió ngang: ${windText(match.wind)}`;
+ el("wind-label").textContent=`Gió: ${windText(match.wind)}`;
  const compareColumn=practice&&lesson==="column";
  el("mode-tip").textContent=compareColumn?"Đường đậm là dự kiến. Đường nhạt bỏ cột khí, giữ nguyên gió ngang.":practice?"Đường đậm là dự kiến. Đường nhạt so sánh khi bỏ gió và cột khí.":"Chuyền máy khi đổi lượt. Chỉ hiện đoạn đầu đường ngắm trước khi bắn.";
  el("legend-path").textContent=compareColumn?"Đường nhạt: bỏ cột khí, giữ gió ngang":practice?"Quỹ đạo dự kiến":"Đoạn đầu đường ngắm";
@@ -268,7 +268,10 @@ function render(){
  angleInput.value=String(currentAim.angle);powerInput.value=String(currentAim.power);
  angleInput.setAttribute("aria-valuetext",`${currentAim.angle} độ`);
  powerInput.setAttribute("aria-valuetext",`${currentAim.power} phần trăm`);
- for(const node of [fireButton,angleInput,powerInput,...document.querySelectorAll("[data-adjust]")])node.disabled=busy||Boolean(charge)||match.winner!==null;
+ const aimingBlocked=busy||Boolean(charge)||match.winner!==null;
+ // Keep focus on Bắn throughout flight so keyboard players can take the next shot.
+ fireButton.setAttribute("aria-disabled",String(aimingBlocked));
+ for(const node of [angleInput,powerInput,...document.querySelectorAll("[data-adjust]")])node.disabled=aimingBlocked;
  syncCharge();
  showLesson();
  renderRecap();
@@ -454,6 +457,9 @@ for(const button of document.querySelectorAll("[data-adjust]"))button.addEventLi
  adjust(key,aims[match.turn][key]+Number(button.dataset.step));
 });
 fireButton.addEventListener("click",shot);
+fireButton.addEventListener("keydown",event=>{
+ if(event.key==="Enter"&&event.repeat)event.preventDefault();
+});
 arena.addEventListener("focusout",()=>{if(charge?.kind==="space")cancelCharge();});
 document.addEventListener("keydown",event=>{
  if(event.key==="Escape"&&charge){if(!interactive(event.target))event.preventDefault();cancelCharge();return;}

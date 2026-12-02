@@ -50,7 +50,7 @@ test("Up/Down aims; Space charges visibly and releases exactly once; no repeat o
   assert.equal(p.text("power-value"),"65%");
   p.down(" ",100);assert.equal(p.active(),true);
   assert.equal(p.text("charge-reading"),"1%");
-  assert.equal(p.p("fire").disabled,true);
+  assert.equal(p.p("fire").getAttribute("aria-disabled"),"true");
   p.tick(100);p.tick(700);
   assert.equal(p.text("charge-reading"),"51%");
   assert.equal(p.text("power-value"),"51%");
@@ -118,7 +118,7 @@ test("pointer cancel, lost capture, Escape, blur, reset and mode changes cannot 
    assert.equal(p.active(),false);
    p.pointer("pointerup",id,380);
    assert.match(p.turn(),/LẦN BẮN 1|LƯỢT 1/);
-   assert.equal(p.p("fire").disabled,false);
+   assert.equal(p.p("fire").getAttribute("aria-disabled"),"false");
   }
  }finally{p.close();}
 });

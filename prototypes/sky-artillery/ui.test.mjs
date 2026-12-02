@@ -96,7 +96,7 @@ test("wind and HP stay with the shot in flight, double fire is blocked, restart 
  try{
   p.click("fire");
   assert.equal(p.raf.length,1);
-  assert.equal(p.at("fire").disabled,true);
+  assert.equal(p.at("fire").getAttribute("aria-disabled"),"true");
   assert.match(p.text("wind-label"),/lặng/);
   assert.match(p.text("turn-label"),/ĐẠN ĐANG BAY/);
   assert.deepEqual(p.hp(),["100/100","100/100"]);
@@ -104,11 +104,11 @@ test("wind and HP stay with the shot in flight, double fire is blocked, restart 
   p.tick(100);p.tick(900);
   assert.match(p.text("wind-label"),/phải 2/);
   assert.deepEqual(p.hp(),["100/100","66/100"]);
-  assert.equal(p.at("fire").disabled,false);
+  assert.equal(p.at("fire").getAttribute("aria-disabled"),"false");
   p.click("fire");p.tick(1000);p.click("restart");p.tick(2000);
   assert.match(p.text("turn-label"),/LẦN BẮN 1/);
   assert.deepEqual(p.hp(),["100/100","100/100"]);
-  assert.equal(p.at("fire").disabled,false);
+  assert.equal(p.at("fire").getAttribute("aria-disabled"),"false");
  }finally{p.close();}
 });
 test("a resolved winner stops firing and a restart restores the local sandbox",async()=>{
@@ -119,11 +119,11 @@ test("a resolved winner stops firing and a restart restores the local sandbox",a
    assert.ok(a);
    p.range("power",a);p.key("f");
   }
-  assert.equal(p.at("fire").disabled,true);
+  assert.equal(p.at("fire").getAttribute("aria-disabled"),"true");
   assert.match(p.text("turn-label"),/ĐỘI LÁ THẮNG/);
   assert.equal(p.at("arena").dataset.forecast,"none");
   p.click("restart");
-  assert.equal(p.at("fire").disabled,false);
+  assert.equal(p.at("fire").getAttribute("aria-disabled"),"false");
   assert.match(p.text("turn-label"),/LẦN BẮN 1/);
  }finally{p.close();}
 });
