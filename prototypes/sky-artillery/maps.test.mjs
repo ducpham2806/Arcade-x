@@ -55,3 +55,50 @@ test("the bot uses the ravine when planning and sends a legal shot", () => {
   assert.deepEqual(reply.lastShot.points,
     simulateShot({ ...plan, player: 1, wind: first.wind, map }).points);
 });
+
+test("Bến Mây Vỡ stops ordinary shots and cloud bursts remove exactly the struck cover", () => {
+  const field = createMatch("local", { map: "pier" });
+  for (const weapon of ["seed", "dart"]) {
+    const impact = fire(field, { angle: 25, power: 85, weapon });
+    assert.equal(impact.lastShot.outcome, "cover");
+    assert.equal(impact.lastShot.panel, "left");
+    assert.equal(impact.lastShot.damage, 0);
+    assert.deepEqual(impact.brokenPanels, []);
+  }
+  const demolition = { angle: 27, power: 93, weapon: "cloud" };
+  const first = fire(field, demolition);
+  assert.equal(first.lastShot.brokenPanel, "left");
+  assert.equal(first.lastShot.damage, 0);
+  assert.deepEqual(first.brokenPanels, ["left"]);
+  assert.deepEqual(first.players.map(player => player.hp), [100, 100]);
+  assert.equal(first.players[0].ammo.cloud, 1);
+  assert.deepEqual(field.brokenPanels, []);
+  assert.deepEqual(expireLocalTurn(first).brokenPanels, ["left"]);
+  assert.deepEqual(resetMatch(first).brokenPanels, []);
+
+  const clear = fire(first, demolition);
+  assert.equal(clear.lastShot.brokenPanel, "right");
+  assert.deepEqual(clear.brokenPanels, ["left", "right"]);
+  assert.equal(clear.wind, 1);
+  const next = fire(clear, { ...demolition, power: 88 });
+  assert.equal(next.lastShot.damage, 24);
+  assert.equal(next.lastShot.outcome, "hit");
+  assert.equal(simulateShot({ ...demolition, map: "pier", player: 0, power: 88, wind: 1 }).outcome, "cover");
+});
+
+test("dropping one pier panel opens the corresponding route with the same shot inputs", () => {
+  const launch = { map: "pier", angle: 27, power: 93, weapon: "cloud" };
+  for (const [player, panel] of [[0, "left"], [1, "right"]]) {
+    const covered = simulateShot({ ...launch, player });
+    assert.equal(covered.panel, panel);
+    const open = simulateShot({ ...launch, player, brokenPanels: [panel] });
+    assert.equal(open.outcome, "hit");
+    assert.equal(open.hitIndex, 1 - player);
+  }
+  const first = fire(createMatch("local", { map: "pier" }), launch);
+  const aim = planBotShot(first, "normal");
+  const next = fire(first, aim);
+  assert.equal(next.lastShot.outcome, "hit");
+  assert.deepEqual(next.lastShot.points,
+    simulateShot({ ...aim, player: 1, map: "pier", wind: first.wind, brokenPanels: first.brokenPanels }).points);
+});

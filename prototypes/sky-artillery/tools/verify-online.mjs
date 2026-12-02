@@ -229,3 +229,37 @@ test("Ống Mũi Diều resolves 39 damage and retains its separate ammunition o
   await expect(hp(host)).toHaveText(["100/100", "61/100"]);
   await expect(weapon(host)).toHaveAttribute("title", /Bình Xung Mây còn 2 phát · Ống Mũi Diều còn 1 phát/);
 });
+
+test("Bến Mây Vỡ keeps broken panels synchronized online and after reload", async t => {
+  const host = await newPage(t);
+  const guest = await newPage(t);
+  await open(host);
+  await button(host, "Tạo phòng").click();
+  await expect(host.locator("#online-state")).toHaveText("Đang chờ người thứ hai.");
+  await guest.goto(await host.getByLabel("Link mời").inputValue());
+  await button(guest, "Vào phòng").click();
+  await expect(host.locator("#online-state")).toHaveText("Hai người xác nhận sẵn sàng để bắt đầu.");
+  await room(host).getByLabel("Bản đồ").selectOption("pier");
+  await expect(guest.locator("#online-intro")).toContainText("Bến Mây Vỡ");
+  await start(host, guest);
+  const panels = page => page.locator("#arena [data-cover-panel]");
+  const cloudShot = async (page, power) => {
+    await page.locator("#weapon-toggle").click();
+    await page.getByRole("dialog", { name: "Chọn vũ khí" }).locator('button[data-weapon="cloud"]').click();
+    await page.locator("#angle").fill("27");
+    await shoot(page, power);
+  };
+  await expect(panels(host)).toHaveCount(2);
+  await expect(panels(guest)).toHaveCount(2);
+  await cloudShot(host, 93);
+  await expect(panels(host)).toHaveCount(1);
+  await expect(panels(guest)).toHaveCount(1);
+  await guest.reload();
+  await expect(guest.locator("#arena")).toHaveAttribute("data-map", "pier");
+  await expect(panels(guest)).toHaveCount(1);
+  await cloudShot(guest, 93);
+  await expect(panels(host)).toHaveCount(0);
+  await expect(panels(guest)).toHaveCount(0);
+  await cloudShot(host, 88);
+  for (const page of [host, guest]) await expect(hp(page)).toHaveText(["100/100", "76/100"]);
+});

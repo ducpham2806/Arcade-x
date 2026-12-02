@@ -47,6 +47,7 @@ const rasterAsset=path=>globalThis.SKY_RASTER_ASSETS?.[path]||`./pixel/${path}`;
 const arenaLayers={
  workshop:["01-copper-dawn-sky","02-kite-rooftops","03-draft-column","04-copper-bamboo-terrain","05-in-floor-inlay"],
  ravine:["kite-ravine"],
+ pier:["cloud-pier"],
 };
 const box=(x,y,w,h)=>`position:absolute;left:${x/WIDTH*100}%;top:${y/HEIGHT*100}%;width:${w/WIDTH*100}%;height:${h/HEIGHT*100}%;pointer-events:none;`;
 const pixel="image-rendering:pixelated;";
@@ -60,6 +61,7 @@ const crosswind=Array.from({length:7},(_,i)=>
 const victorySparks=Array.from({length:10},(_,i)=>
  `<i style="--x:${8+i*9}%;--y:${16+i%3*27}%;--phase:${i%4*.05}s"></i>`).join("");
 arena.innerHTML=`<div class="arena-backdrop" aria-hidden="true"></div>
+ <div class="arena-cover" aria-hidden="true"></div>
  <div class="arena-air" aria-hidden="true"></div>
  <div data-arena-dynamics aria-hidden="true"></div>
  <div data-arena-actors aria-hidden="true"></div>
@@ -70,6 +72,8 @@ arena.innerHTML=`<div class="arena-backdrop" aria-hidden="true"></div>
  <div class="arena-result" hidden aria-hidden="true">${victorySparks}<strong></strong></div>`;
 const dynamic=arena.querySelector("[data-arena-dynamics]");
 const backdrop=arena.querySelector(".arena-backdrop");
+const coverLayer=arena.querySelector(".arena-cover");
+const coverState=el("cover-state");
 const air=arena.querySelector(".arena-air");
 const arenaName=el("arena-name");
 const actors=arena.querySelector("[data-arena-actors]");
@@ -102,6 +106,20 @@ function renderArenaMap(){
  const updraft=column?Array.from({length:8},(_,i)=>
   `<i class="air-rise" style="${box(column.x+8+i%3*19,column.y+28+i*31,5,20)}--phase:-${i*.27}s"></i>`).join(""):"";
  air.innerHTML=updraft+crosswind;
+}
+let visibleCover="";
+function renderArenaCover(){
+ const {panels=[]}=getMap(match.map);
+ const intact=panels.filter(({id})=>!match.brokenPanels?.includes(id));
+ const markup=intact.map(({id,x,y,w,h})=>
+  `<i class="cover-panel" data-cover-panel="${id}" style="${box(x,y,w,h)}"></i>`).join("");
+ if(markup!==visibleCover){
+  coverLayer.innerHTML=markup;
+  visibleCover=markup;
+ }
+ coverState.hidden=!panels.length;
+ const remaining=panels.length?`Mái chắn: ${intact.length}/${panels.length}`:"";
+ if(coverState.textContent!==remaining)coverState.textContent=remaining;
 }
 const vfxTiming={
  "hat-gio":[65,55,55,50,75,60,55,55,58,63,72,80,88,100],
@@ -262,7 +280,8 @@ function cloudWave([x,y],still=false){
 function paintBurst(kind,[x,y],damage=0){
  if(motionToggle.checked)return;
  const cloud=kind==="cloud";
- const count=cloud?16:kind==="hit"?12:kind==="terrain"?8:6;
+ const shattered=kind==="cover-break";
+ const count=cloud||shattered?16:kind==="hit"?12:kind==="terrain"?8:6;
  const dust=kind==="terrain";
  const sparks=Array.from({length:count},(_,i)=>{
   const heading=2*Math.PI*i/count;
@@ -430,10 +449,10 @@ function holdImpactStill(sprite,id){
 function runImpact(s,id){
  clearShotFx();
  if(s.outcome==="limit")return;
- const cloud=s.weapon==="cloud"&&s.outcome!=="offboard";
- const effect=cloud?"cloud":s.weapon==="dart"&&s.outcome==="hit"?"dart-hit":s.outcome;
+ const cloud=s.weapon==="cloud"&&["hit","splash","terrain"].includes(s.outcome);
+ const effect=s.brokenPanel?"cover-break":cloud?"cloud":s.weapon==="dart"&&s.outcome==="hit"?"dart-hit":s.outcome;
  paintBurst(effect,s.impact,s.damage);
- if(s.outcome==="hit"||s.damage>0)replayCue(arena,"impact-kick");
+ if(s.outcome==="hit"||s.damage>0||s.brokenPanel)replayCue(arena,"impact-kick");
  if(s.outcome==="offboard")return;
  const name=s.hitIndex!==null?"dong-phach":"hat-gio";
  const sprite={name,cloud,point:s.impact,target:s.hitIndex,index:motionToggle.checked||!globalThis.requestAnimationFrame?null:0};
@@ -465,7 +484,8 @@ function trace(points,kind,color,interval){
 }
 function getForecast(settings={}){
  const {angle,power}=activeAim();
- return simulateShot({player:match.turn,angle,power:effectivePower(match.players[match.turn],power),wind:match.wind,withColumn:match.withColumn,map:match.map,weapon:armedWeapon,...settings});
+ return simulateShot({player:match.turn,angle,power:effectivePower(match.players[match.turn],power),wind:match.wind,
+  withColumn:match.withColumn,map:match.map,brokenPanels:match.brokenPanels,weapon:armedWeapon,...settings});
 }
 const forecastReader=el("forecast-reader");
 function describeForecast(forecast,comparisonDetail){
@@ -473,7 +493,8 @@ function describeForecast(forecast,comparisonDetail){
  if(forecastReader.textContent!==reading)forecastReader.textContent=reading;
  forecastReader.hidden=!reading;
  const context=drill?`drill-title ${drill.outcome?"drill-result":"drill-goal"} `:"";
- const description=context+(reading?"charge-help forecast-reader":"charge-help");
+ const cover=coverState.hidden?"":"cover-state ";
+ const description=context+cover+(reading?"charge-help forecast-reader":"charge-help");
  if(arena.getAttribute("aria-describedby")!==description)arena.setAttribute("aria-describedby",description);
 }
 function drawArena(){
@@ -496,7 +517,8 @@ function drawArena(){
    preview+=`<span style="${box(x-7,y-7,14,14)}border:2px solid #5b392b;"></span>`;
   }else if(drill)preview+=trace(forecast.points,"training","#57392a",3);
   else {
-   const color=match.map==="ravine"?(armedWeapon==="dart"?"#baffdf":"#ffe2a8"):(armedWeapon==="dart"?"#2f8576":"#57392a");
+   const dark=match.map==="ravine"||match.map==="pier";
+   const color=dark?(armedWeapon==="dart"?"#baffdf":"#ffe2a8"):(armedWeapon==="dart"?"#2f8576":"#57392a");
    preview+=trace(forecast.points.slice(0,13),"local",color,3);
   }
  }
@@ -563,6 +585,10 @@ function teamStatus(){
  }
 }
 function consequence(s){
+ if(s.outcome==="cover"){
+  const side=s.panel==="left"?"trái":"phải";
+  return s.brokenPanel?`Bình Xung Mây phá mái chắn ${side}.`:`Đạn bị mái chắn ${side} chặn lại.`;
+ }
  if(s.weapon==="dart"&&s.outcome==="hit")return `Ống Mũi Diều trúng ${sideName(s.hitIndex)}. −${s.damage} HP.`;
  if(s.weapon==="cloud"){
   if(s.outcome==="splash")return `Bình Xung Mây nổ sát ${sideName(s.hitIndex)}. ${s.damage?`−${s.damage} HP.`:"Đã chặn sát thương."}`;
@@ -570,7 +596,7 @@ function consequence(s){
   if(s.outcome==="terrain")return "Bình Xung Mây nổ ngoài tầm đối thủ.";
  }
  if(s.outcome==="hit")return match.mode==="practice"?"Trúng bia.":`Trúng ${sideName(s.hitIndex)}. −${s.damage} HP.`;
- if(s.outcome==="terrain")return s.impact[0]>=400&&s.impact[0]<=560?"Đạn chạm gò giữa.":"Đạn chạm sàn.";
+ if(s.outcome==="terrain")return (s.map??match.map??DEFAULT_MAP)===DEFAULT_MAP&&s.impact[0]>=400&&s.impact[0]<=560?"Đạn chạm gò giữa.":"Đạn chạm sàn.";
  return s.outcome==="offboard"?"Đạn ra ngoài sân.":"Đã hết đường bay.";
 }
 const recapPanel=el("shot-recap"),recapDetail=el("recap-detail"),retryAim=el("retry-aim"),recapMessage=el("recap-message");
@@ -619,6 +645,7 @@ pathHistoryToggle.addEventListener("click",()=>{
 });
 function render(){
  renderArenaMap();
+ renderArenaCover();
  const practice=match.mode==="practice";
  const currentAim=activeAim();
  const turnGlyph=el("turn-glyph"),windGlyph=el("wind-glyph");
@@ -668,6 +695,7 @@ function render(){
  const ifText=comparison?.ifText??"Nếu bỏ cả hai tác động mà giữ nguyên góc/lực";
  el("wind-explain").textContent=getMap(match.map).column?
   windEffect+(compared&&compared.outcome!==latest.outcome?` ${ifText}, kết quả đổi: ${consequence(compared)}`:""):
+  match.map==="pier"?"Bình Xung Mây phá mái chắn khi chạm trực tiếp. Đạn dừng tại điểm chạm. Phát sau có thể bay qua chỗ mái đã vỡ.":
   "Hẻm Cánh Diều có hai sườn cao và gió ngang đổi sau khi hai bên đã đi một lượt. Nhìn mũi tên gió trước khi chỉnh lực.";
  teamStatus();syncResultFx();drawArena();
 }

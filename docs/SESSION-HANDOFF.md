@@ -1,8 +1,8 @@
-# Bàn giao · 02/12/2026
+# Bàn giao · 03/12/2026
 
-## Pháo Đài Gió · Ống Mũi Diều
+## Pháo Đài Gió · Bến Mây Vỡ
 
-`codex/sky-artillery-kite-dart` từ `6714df7`. Có bộ chọn ba vũ khí và Mũi Diều góc tối đa 60°. Studio Game Designer, Game Feel, QA & Playtest. Graphify `weaponAngleLimit`/`renderWeapon`, sâu 1. Còn thử cân bằng và Bến Mây Vỡ. [QA](sky-artillery/KITE-DART-QA.md), [Hẻm Cánh Diều](sky-artillery/KITE-RAVINE-QA.md).
+`codex/sky-artillery-cloud-pier` từ `5be68c0`. Sân thứ ba có hai mái chắn phá bằng đạn mây. Studio Level Design, Game Feel, QA & Playtest. Graphify `resolveTurn`/`renderArenaCover`, sâu 1. Còn Bulông Tách Mái và thử người thật. [QA](sky-artillery/CLOUD-PIER-QA.md), [Vũ khí](sky-artillery/KITE-DART-QA.md).
 
 ## Pháo Đài Gió · Đấu bot offline
 

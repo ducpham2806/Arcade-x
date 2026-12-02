@@ -202,8 +202,12 @@ button:focus-visible::after{
   image-rendering: pixelated;
 }
 .room-map-preview[data-map=ravine] { background-image: url('./pixel/map/kite-ravine.png') }
+.room-map-preview[data-map=pier] { background-image: url('./pixel/map/cloud-pier.png') }
 .field:has(#arena[data-map=ravine]) {
   background: linear-gradient(#242b50, #81738d 67%, #332c49 67%);
+}
+.field:has(#arena[data-map=pier]) {
+  background: linear-gradient(#263853, #a6beab 81%, #344b55 81%);
 }
 .legend > [hidden] { display: none }
 .room-footer { border-top: 1px solid var(--line) }
@@ -311,7 +315,7 @@ button:focus-visible::after{
 }
 
 /* Pixel effects use separate layers so the map, hitboxes and controls stay in place. */
-.arena-backdrop, .arena-air, [data-arena-dynamics], [data-arena-actors], [data-arena-flight], [data-shot-fx], .arena-result {
+.arena-backdrop, .arena-cover, .arena-air, [data-arena-dynamics], [data-arena-actors], [data-arena-flight], [data-shot-fx], .arena-result {
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -778,6 +782,22 @@ button:not(:disabled, [aria-disabled=true]):active { transform: translateY(2px);
 }
 .projectile-wake[data-weapon=cloud] { background: #bf98f3; box-shadow: 0 0 5px #ca9bf3 }
 [data-event=cloud] .burst-anchor { --spark: #eac8ff; --spark-range: clamp(19px, 7vw, 83px) }
+[data-event=cover] .burst-anchor,
+[data-event=cover-break] .burst-anchor { --spark: #ffca9c }
+.cover-panel {
+  border: 2px solid #392c45;
+  border-top-color: #f2bc85;
+  background: repeating-linear-gradient(90deg, #ac7563 0 24%, #704f5a 24% 26%, #b9856a 26% 49%);
+  box-shadow: 0 2px #2d4557, inset 0 -2px #735b63;
+}
+.cover-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0 16%;
+  background: #443349;
+  clip-path: polygon(20% 0, 31% 0, 38% 34%, 63% 27%, 52% 55%, 82% 72%, 70% 100%, 60% 100%, 67% 75%, 40% 59%, 49% 42%, 29% 50%);
+}
+#cover-state { color: #f1c295; font-weight: 700 }
 .cloud-blast {
   border: 2px solid #eed3ff;
   border-radius: 50%;

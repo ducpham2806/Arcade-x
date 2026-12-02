@@ -559,6 +559,55 @@ test("Ống Mũi Diều caps the aim, flies faster and keeps ammunition separate
   await expect(menu).toBeHidden();
 });
 
+test("Bến Mây Vỡ opens routes as the two cover panels break in the offline build", async t => {
+  const page = await newPage(t, { offline: true, viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+  await page.clock.install();
+  await page.setContent(await standaloneHtml(t));
+  const room = page.getByRole("dialog", { name: "Phòng chờ 1v1" });
+  const weaponMenu = page.getByRole("dialog", { name: "Chọn vũ khí" });
+  const arena = page.locator("#arena");
+  const panels = arena.locator("[data-cover-panel]");
+  const fire = page.getByRole("button", { name: "Bắn", exact: true });
+  await page.getByRole("button", { name: "Phòng chờ", exact: true }).tap();
+  await room.getByLabel("Bản đồ").selectOption("pier");
+  await room.getByRole("button", { name: "Người chơi 1 sẵn sàng" }).tap();
+  await room.getByRole("button", { name: "Người chơi 2 sẵn sàng" }).tap();
+  await room.getByRole("button", { name: "Vào trận" }).tap();
+  await page.clock.runFor(3100);
+  await expect(room).toBeHidden();
+  await expect(arena).toHaveAccessibleName(/Bến Mây Vỡ/);
+  await expect(arena.locator('[data-map-raster="cloud-pier"]')).toBeVisible();
+  await expect(panels).toHaveCount(2);
+  await expect(page.locator("#cover-state")).toHaveText("Mái chắn: 2/2");
+  await expect(fire).toBeInViewport({ ratio: 1 });
+  if (evidence) await page.screenshot({ path: join(evidence, "cloud-pier-intact-320.png"), animations: "disabled" });
+
+  const cloudShot = async power => {
+    await page.locator("#weapon-toggle").tap();
+    await weaponMenu.locator('button[data-weapon="cloud"]').tap();
+    await page.locator("#angle").fill("27");
+    await page.locator("#power").fill(String(power));
+    await fire.tap();
+    await page.clock.runFor(800);
+  };
+  await cloudShot(93);
+  await expect(arena.locator('[data-cover-panel="left"]')).toHaveCount(0);
+  await expect(panels).toHaveCount(1);
+  await expect(arena.locator("[data-event=cover-break]")).toBeAttached();
+  await expect(page.locator("#shot-status")).toContainText("Bình Xung Mây phá mái chắn trái");
+  if (evidence) {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.screenshot({ path: join(evidence, "cloud-pier-break-320.png") });
+  }
+  await cloudShot(93);
+  await expect(panels).toHaveCount(0);
+  await expect(page.locator("#cover-state")).toHaveText("Mái chắn: 0/2");
+  await cloudShot(88);
+  await expect(page.locator("[data-hp]")).toHaveText(["100/100", "76/100"]);
+  await page.getByRole("button", { name: "Thử lại cùng điều kiện" }).tap();
+  await expect(panels).toHaveCount(2);
+});
+
 test("room requires both players, cancels stale countdowns and carries the selected teams into the match", async t => {
   const page = await newPage(t, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
   await page.clock.install();

@@ -142,6 +142,24 @@ test("the server rejects a kite dart above its angle cap with ammo and turn inta
   assert.deepEqual(f.read(guest.token).match.players[0].ammo, { cloud: 2, dart: 1 });
 });
 
+test("pier panels break only on the authoritative impact and persist across seat snapshots", () => {
+  const f = fixture();
+  const host = f.create(), guest = f.join(host.state.code);
+  f.command(host.token, "map", { map: "pier" });
+  const match = f.start(host.token, guest.token);
+  assert.deepEqual(match.match.brokenPanels, []);
+  const cmd = { round: match.round, turn: 1, angle: 27, power: 93, weapon: "cloud" };
+  const first = f.command(host.token, "shot", { ...cmd, brokenPanels: ["left", "right"] }).state;
+  assert.equal(first.match.lastShot.brokenPanel, "left");
+  assert.deepEqual(first.match.brokenPanels, ["left"]);
+  assert.deepEqual(f.read(guest.token).match, first.match);
+  f.advance(750);
+  const second = f.command(guest.token, "shot", { ...cmd, turn: 2 }).state;
+  assert.deepEqual(second.match.brokenPanels, ["left", "right"]);
+  assert.deepEqual(f.read(host.token).match, second.match);
+  assert.throws(() => f.command(host.token, "map", { map: "ravine" }), { status: 409 });
+});
+
 test("turn expiry keeps HP and a returning player reuses the same seat until the reconnect window ends", () => {
   const f = fixture();
   const a = f.create(), b = f.join(a.state.code);

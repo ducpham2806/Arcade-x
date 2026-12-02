@@ -38,8 +38,8 @@ try {
  assert.ok(trace('flight'));assert.equal(trace('past'),null);
  assert.equal(trace('local').getAttribute('points').split(' ').length,13);
  assert.equal(errors.length,0,errors.map(e=>e.message).join('; '));
- assert.equal(new Set(html.match(/data:image\/png;base64,[a-z0-9+/=]+/gi)).size,34);
+ assert.equal(new Set(html.match(/data:image\/png;base64,[a-z0-9+/=]+/gi)).size,35);
  assert.equal(/<svg\b/i.test(html),false);
- console.log('PASS inline history position, live/old wind split, same-wind comparison, frozen 1v1 and 34 unique PNGs');
+ console.log('PASS inline history position, live/old wind split, same-wind comparison, frozen 1v1 and 35 unique PNGs');
  console.log(`SHA256 ${createHash('sha256').update(html).digest('hex')}`);
 }finally{dom.window.close();}

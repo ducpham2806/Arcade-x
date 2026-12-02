@@ -17,6 +17,7 @@ Sân tập, 1v1 chuyền máy và đấu bot chạy offline. Máy chủ Node th�
 - Trong **Luyện bắn → Bài tập tự chọn → 3 · Đọc gió ngang**, giữ 45° và 65% rồi bắn hai lần từ đầu lượt. Đường xanh dự báo lúc gió ngang lặng với cùng góc, lực và cột khí.
 - Chọn **Phòng chờ** để thử luồng 1v1 trên cùng máy. Có thể đổi đội, xác nhận sẵn sàng cho từng người rồi bấm **Vào trận**. Khi xác nhận thay đổi trong lúc đếm ngược, phòng hủy lần bắt đầu đó.
 - Trong **Phòng chờ → Bản đồ**, chọn **Hẻm Cánh Diều** rồi vào trận chuyền máy hoặc đấu bot. Ở lượt mở màn gió lặng, thử 45° / 73%. [Kiểm đường bắn và bản đồ](../../docs/sky-artillery/KITE-RAVINE-QA.md).
+- Chọn **Bến Mây Vỡ** trong **Bản đồ** để thử mái chắn. Khi gió lặng, dùng Bình Xung Mây ở 27° / 93% để phá tấm gần bên bắn. [Cách thử và kiểm đồng bộ](../../docs/sky-artillery/CLOUD-PIER-QA.md).
 - Để chơi một mình, vào **Phòng chờ**, chọn **Dễ** hoặc **Tiêu chuẩn** rồi bấm **Đấu với bot**. Đội Lá đi trước và Bot Mây tự ngắm khi đến lượt. [Kiểm thử bot](../../docs/sky-artillery/BOT-PRACTICE-QA.md).
 - Mở bản thường qua máy chủ cục bộ `python3 -m http.server --bind 127.0.0.1 --directory prototypes/sky-artillery 3000`, rồi truy cập `http://127.0.0.1:3000/`.
 - Tạo bản HTML mang đi: `node prototypes/sky-artillery/tools/build-pixel-offline.mjs prototypes/sky-artillery /tmp/phao-dai-gio.html`.

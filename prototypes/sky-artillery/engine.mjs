@@ -25,6 +25,17 @@ export const MAPS = Object.freeze({
     column: null, startPower: 73,
     wind: Object.freeze([0, 3, -3, 2, -2]),
   }),
+  pier: Object.freeze({
+    name: 'Bến Mây Vỡ', description: 'Hai mái chắn giữa sân. Đạn mây chạm trực tiếp sẽ phá tấm đó.',
+    terrain: Object.freeze([[0,392],[235,392],[300,410],[660,410],[725,392],[960,392]].map(Object.freeze)),
+    spawns: Object.freeze([{ x: 144, y: 372, facing: 1 }, { x: 816, y: 372, facing: -1 }].map(Object.freeze)),
+    column: null, startPower: 73,
+    wind: Object.freeze([0, 1, -1, 2, -2]),
+    panels: Object.freeze([
+      Object.freeze({ id: 'left', x: 344, y: 294, w: 72, h: 34 }),
+      Object.freeze({ id: 'right', x: 544, y: 294, w: 72, h: 34 }),
+    ]),
+  }),
 });
 
 export function getMap(id = DEFAULT_MAP) {
@@ -138,11 +149,15 @@ const segmentOffset = (component, part, parts) =>
   Math.sign(component) * Math.round(Math.abs(component) * part / parts);
 
 export function simulateShot(aim = {}) {
-  const { player, angle, power, wind = 0, withColumn = true, map, weapon = DEFAULT_WEAPON } = aim ?? {};
+  const { player, angle, power, wind = 0, withColumn = true, map,
+    brokenPanels = [], weapon = DEFAULT_WEAPON } = aim ?? {};
   if (!validWeapon(weapon) || !validAim(angle, power) || angle > weaponAngleLimit(weapon) ||
       !validWind(wind) || typeof withColumn !== 'boolean')
     throw new RangeError('Aim, wind or weapon is outside the prototype controls');
-  const { spawns, terrain, column } = getMap(map);
+  const { spawns, terrain, column, panels = [] } = getMap(map);
+  const covers = panels.filter(panel => !brokenPanels.includes(panel.id)).map(({ id, x, y, w, h }) => ({
+    id, left: x * SCALE, right: (x + w) * SCALE, top: y * SCALE, bottom: (y + h) * SCALE,
+  }));
   const shooter = playerIndex(player, spawns);
   const start = spawns[shooter], opponent = spawns[1 - shooter];
   const [cos, sin] = ANGLES.get(angle);
@@ -178,6 +193,10 @@ export function simulateShot(aim = {}) {
       const dx = px - opponent.x * SCALE, dy = py - opponent.y * SCALE;
       if (dx * dx + dy * dy <= hitRadius * hitRadius)
         return finish('hit', px, py, 1 - shooter);
+      if (covers.length) {
+        const cover = covers.find(p => px >= p.left && px <= p.right && py >= p.top && py <= p.bottom);
+        if (cover) return { ...finish('cover', px, py), panel: cover.id };
+      }
       if (py >= fixedGroundYAt(px, terrain)) {
         if (profile.radius) {
           const distance = Math.hypot(dx, dy) / SCALE;
@@ -214,6 +233,7 @@ export function createMatch(mode = 'practice', { seed = 0, map = DEFAULT_MAP } =
   return {
     version: VERSION, mode, seed, map, players, turn: 0, turnNumber: 1,
     wind: windFor(seed, mode, 1, map), withColumn: Boolean(arena.column), lastShot: null, winner: null, effectEvents: [],
+    ...(arena.panels ? { brokenPanels: [] } : {}),
   };
 }
 
@@ -223,6 +243,7 @@ function resolveTurn(state, command, path) {
   const own = { ...shooter.effects }, other = { ...target.effects };
   const tactic = command?.tactic;
   const weapon = command?.weapon ?? DEFAULT_WEAPON;
+  const brokenPanel = weapon === 'cloud' ? path?.panel : undefined;
   const events = [];
   const event = (id, type, player, amount) => events.push({ id, type, player, amount });
   const heal = tactic === 'resin' ? Math.min(TACTICS.resin.value, shooter.maxHp - shooter.hp) : 0;
@@ -263,9 +284,11 @@ function resolveTurn(state, command, path) {
   const winner = targetHp === 0 ? from : null;
   return {
     ...state, players, effectEvents: events, winner, turnNumber,
+    ...(brokenPanel ? { brokenPanels: [...(state.brokenPanels ?? []), brokenPanel] } : {}),
     turn: winner !== null || state.mode === 'practice' ? from : to,
     wind: winner === null ? windFor(state.seed, state.mode, turnNumber, state.map) : state.wind,
     lastShot: path ? { ...path, ...command, player: from, wind: state.wind,
+      ...(brokenPanel ? { brokenPanel } : {}),
       map: state.map ?? DEFAULT_MAP, withColumn: state.withColumn, turnNumber: state.turnNumber, damage } : null,
   };
 }
@@ -280,7 +303,8 @@ export function fire(state, shot = {}) {
       angle > weaponAngleLimit(weapon) ||
       (tactic !== undefined && (typeof tactic !== 'string' || !canUseTactic(state, tactic)))) return state;
   const actualPower = effectivePower(state.players[state.turn], power);
-  const path = simulateShot({ player: state.turn, angle, power: actualPower, wind: state.wind, withColumn: state.withColumn, map: state.map, weapon });
+  const path = simulateShot({ player: state.turn, angle, power: actualPower, wind: state.wind,
+    withColumn: state.withColumn, map: state.map, brokenPanels: state.brokenPanels, weapon });
   return resolveTurn(state, { angle, power, actualPower, weapon, ...(tactic ? { tactic } : {}) }, path);
 }
 
@@ -299,14 +323,14 @@ export const BOT_LEVELS = Object.freeze({
 });
 
 function searchBotAim(state, weapon) {
-  const { wind, withColumn, players, map } = state;
+  const { wind, withColumn, players, map, brokenPanels } = state;
   const { spawns: [target], startPower } = getMap(map);
   let bestAngle = 45;
   let bestPower = startPower;
   let bestScore = Infinity;
   for (let angle = 30; angle <= Math.min(65, weaponAngleLimit(weapon)); angle += 5) {
     for (let power = 31; power <= 94; power += 3) {
-      const shot = simulateShot({ player: 1, angle, power: effectivePower(players?.[1], power), wind, withColumn, map, weapon });
+      const shot = simulateShot({ player: 1, angle, power: effectivePower(players?.[1], power), wind, withColumn, map, weapon, brokenPanels });
       const [x, y] = shot.impact;
       const aimChange = Math.abs(angle - 45) + Math.abs(power - startPower) / 10;
       const score = shot.outcome === 'hit' ? aimChange :
@@ -324,7 +348,7 @@ function searchBotAim(state, weapon) {
 export function planBotShot(state, level) {
   if (!Object.hasOwn(BOT_LEVELS, level)) throw new RangeError('Unknown bot difficulty');
   const profile = BOT_LEVELS[level];
-  const { wind, withColumn, seed, turnNumber, players, map } = state;
+  const { wind, withColumn, seed, turnNumber, players, map, brokenPanels } = state;
   const bot = players?.[1], opponent = players?.[0];
   const preferred = searchBotAim(state, DEFAULT_WEAPON);
 
@@ -345,7 +369,7 @@ export function planBotShot(state, level) {
     weaponAmmo(opponent, id) < WEAPONS[id].capacity && weaponAmmo(bot, id) > 0);
   if (level === 'normal' && state.mode === 'local' && state.turn === 1 && available.length) {
     const predict = ({ angle, power }, weapon) =>
-      simulateShot({ player: 1, angle, power: effectivePower(bot, power), wind, withColumn, map, weapon });
+      simulateShot({ player: 1, angle, power: effectivePower(bot, power), wind, withColumn, map, weapon, brokenPanels });
     const shield = opponent.effects?.bamboo ? TACTICS.bamboo.value : 0;
     const standardHits = predict(aim, DEFAULT_WEAPON).outcome === 'hit';
     for (const weapon of available) {

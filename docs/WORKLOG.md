@@ -2,7 +2,7 @@
 
 Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước kiểm Pháo Đài Gió trên trình duyệt](archive/WORKLOG-2026-12-02-before-sky-artillery-browser-qa.md).
 
-## 02/12/2026 · Pháo Đài Gió · Mốc A, 1v1 online, đấu bot và VFX
+## 02–03/12/2026 · Pháo Đài Gió · 1v1, bot, sân và vũ khí
 
 - Nhánh `codex/sky-artillery-milestone-a-browser-qa`. Đưa góc, lực và Bắn lên gần sân, giữ tiêu điểm khi đạn bay và chặn lặp Enter. Qua 8/8 Chromium, 45/45 module và năm script HTML. Bản HTML một tệp chơi được hết ván 1v1 trong ngữ cảnh offline. [QA và kịch bản thử](sky-artillery/MILESTONE-A-QA.md). Còn 5 người mới và thiết bị thật trước Mốc B.
 - Đổi mặc định sang đạn bay và VFX đầy đủ. Chế độ giảm trong game lưu theo trình duyệt. Chromium 9/9, gồm mô phỏng hệ thống báo giảm và kiểm cả hai lựa chọn sau tải lại.
@@ -16,6 +16,7 @@ Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước kiểm 
 - Nhánh `codex/sky-artillery-kite-ravine` từ `a82b593`. Thêm Hẻm Cánh Diều, khóa sân trong phòng 1v1, bot đọc địa hình mới và gió đổi theo vòng. [QA](sky-artillery/KITE-RAVINE-QA.md).
 - Nhánh `codex/sky-artillery-cloud-burst` từ `854db5f`. Thêm Bình Xung Mây, sóng nổ, giới hạn hai phát, tương tác hiệu ứng và đồng bộ đạn khi vào lại. [QA](sky-artillery/CLOUD-BURST-QA.md).
 - Nhánh `codex/sky-artillery-kite-dart` từ `6714df7`. Thêm Ống Mũi Diều và bộ chọn ba vũ khí, kiểm góc 60°, giới hạn đạn riêng, hai bản đồ và kết nối lại. [QA](sky-artillery/KITE-DART-QA.md).
+- Nhánh `codex/sky-artillery-cloud-pier` từ `5be68c0`. Bến Mây Vỡ có hai mái chắn phá được, đường bắn đổi sau khi vỡ và đồng bộ qua tải lại. [QA](sky-artillery/CLOUD-PIER-QA.md).
 
 ## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
 
