@@ -57,6 +57,23 @@ export const TEAM_ROUND_LIMIT = 4;
 export const DIRECT_DAMAGE = 34;
 export const DEFAULT_WEAPON = 'seed';
 export const DEFAULT_SECONDARY = 'cloud';
+export const MAX_NICKNAME_LENGTH = 18;
+export const MATCH_TRAILS = Object.freeze({
+  base: Object.freeze({ name: 'Mặc định', color: '' }),
+  amber: Object.freeze({ name: 'Hổ Phách', color: '#ffb057' }),
+  jade: Object.freeze({ name: 'Lam Ngọc', color: '#7ee8ff' }),
+});
+
+export function normalizeMatchProfile(profile = {}) {
+  if (!profile || typeof profile !== 'object' || Array.isArray(profile)) return null;
+  const { nickname: raw = '', trail = 'base' } = profile;
+  if (typeof raw !== 'string' || typeof trail !== 'string' || !Object.hasOwn(MATCH_TRAILS, trail)) return null;
+  const nickname = raw.trim().normalize('NFC').replace(/ +/g, ' ');
+  if ([...nickname].length > MAX_NICKNAME_LENGTH ||
+      (nickname && !/^[\p{L}\p{N}][\p{L}\p{M}\p{N} ._-]*$/u.test(nickname))) return null;
+  return { nickname, trail };
+}
+
 export const WEAPONS = Object.freeze({
   seed: Object.freeze({
     name: 'Pháo Hạt Gió', speedPercent: 100, damage: DIRECT_DAMAGE,

@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { DEFAULT_MAP, MAPS, DEFAULT_SECONDARY, ONLINE_TEAM_SIZES, SECONDARY_WEAPONS, createMatch, expireLocalTurn, fire, forfeitTeamSeat, isMatchOver, teamFor } from "./engine.mjs";
+import { DEFAULT_MAP, MAPS, DEFAULT_SECONDARY, ONLINE_TEAM_SIZES, SECONDARY_WEAPONS, createMatch, expireLocalTurn, fire, forfeitTeamSeat, isMatchOver, normalizeMatchProfile, teamFor } from "./engine.mjs";
 
 const COUNTDOWN_MS = 3_000;
 const TURN_MS = Object.freeze([0, 18_000, 15_000, 12_000, 12_000]);
@@ -20,6 +20,12 @@ function checkSecondary(secondary) {
   if (!SECONDARY_WEAPONS.includes(secondary)) throw new OnlineError(400, "Vũ khí phụ không hợp lệ.");
 }
 
+function checkProfile(value) {
+  const profile = normalizeMatchProfile(value);
+  if (!profile) throw new OnlineError(400, "Tên hiển thị hoặc màu vệt đạn không hợp lệ.");
+  return Object.freeze(profile);
+}
+
 const turnDuration = room => TURN_MS[room.teamSize];
 const quickCountdown = room => room?.quick && room.round === 0 && room.phase === "countdown";
 
@@ -29,10 +35,10 @@ export function createOnlineService(now = Date.now) {
   const queue = new Set();
   let playerSequence = 0;
 
-  function makePlayer(secondary) {
+  function makePlayer(secondary, profile) {
     if (sessions.size >= ROOM_LIMIT * ONLINE_TEAM_SIZES.at(-1) * 2) throw new OnlineError(503, "Máy chủ thử nghiệm đã đầy.");
     const player = { token: randomBytes(24).toString("hex"), room: null, ready: false,
-      seen: now(), secondary, joinOrder: playerSequence++ };
+      seen: now(), secondary, profile, joinOrder: playerSequence++ };
     sessions.set(player.token, player);
     return player;
   }
@@ -82,7 +88,10 @@ export function createOnlineService(now = Date.now) {
   function beginMatch(room, time) {
     room.round += 1;
     const loadout = room.seats.map(player => player.secondary);
-    room.match = createMatch("local", { map: room.map, loadout, teamSize: room.teamSize, opener: (room.round - 1) % 2 });
+    room.match = {
+      ...createMatch("local", { map: room.map, loadout, teamSize: room.teamSize, opener: (room.round - 1) % 2 }),
+      profiles: room.seats.map(player => player.profile),
+    };
     room.startsAt = null;
     room.phase = "playing";
     room.opensAt = time;
@@ -207,13 +216,14 @@ export function createOnlineService(now = Date.now) {
       const search = player.teamSizes.map(teamSize => ({
         teamSize, connected: Math.min(teamSize * 2, waiting.filter(other => other.teamSizes.includes(teamSize)).length),
       }));
-      return { phase: "queue", serverNow: time, teamSizes: player.teamSizes, search, secondary: player.secondary };
+      return { phase: "queue", serverNow: time, teamSizes: player.teamSizes, search, secondary: player.secondary, profile: player.profile };
     }
     return {
       phase: room.phase, serverNow: time, code: room.code, quick: room.quick, teamSize: room.teamSize,
       role: room.owner === player ? "host" : "guest", side: room.seats.indexOf(player),
       seats: room.seats.map(guest => guest && ({
         host: room.owner === guest, ready: guest.ready, connected: connected(guest, time), secondary: guest.secondary,
+        profile: guest.profile,
       })),
       startsAt: room.startsAt, opensAt: room.opensAt, deadline: room.deadline,
       round: room.round, map: room.map, match: room.match, result: room.result,
@@ -239,7 +249,7 @@ export function createOnlineService(now = Date.now) {
         teamSizes.length !== new Set(teamSizes).size || ![...teamSizes].every(size => QUICK_TEAM_SIZES.includes(size)))) {
       throw new OnlineError(400, "Chọn cỡ ghép nhanh từ 1v1 đến 4v4.");
     }
-    const player = makePlayer(secondary);
+    const player = makePlayer(secondary, checkProfile(body.profile));
     if (action === "queue") {
       player.teamSizes = [...teamSizes];
       enqueue(player);
@@ -279,6 +289,14 @@ export function createOnlineService(now = Date.now) {
     if (beforeMatch && action === "ready" && typeof body.ready === "boolean") {
       if (room.phase === "countdown" && !body.ready) openLobby(room);
       player.ready = body.ready;
+    } else if (beforeMatch && action === "profile") {
+      if (body.profile === undefined) throw new OnlineError(400, "Thiếu hồ sơ trận.");
+      const profile = checkProfile(body.profile);
+      if (profile.nickname !== player.profile.nickname || profile.trail !== player.profile.trail) {
+        player.profile = profile;
+        player.ready = false;
+        if (room.phase === "countdown") openLobby(room, false);
+      }
     } else if (beforeMatch && action === "loadout" && !(room.quick && room.phase === "countdown")) {
       checkSecondary(body.secondary);
       if (body.secondary !== player.secondary) {

@@ -65,6 +65,7 @@ button:focus-visible::after{
 }
 .skin-control{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);align-items:center;gap:4px 8px;margin-top:8px}
 .skin-control label{font-size:.83rem;font-weight:700}
+.skin-control[hidden] { display: none }
 .skin-control select{min-height:44px;max-width:100%;width:100%;border-radius:8px;border:1px solid #a96354;padding:4px 8px;background:#151d30;color:var(--text);font:inherit;font-size:.82rem}
 #skin-help{grid-column:1/-1;font-size:.72rem;color:var(--quiet)}
 .motion-control{grid-column:1/-1;display:flex;align-items:center;gap:8px;min-height:44px;margin-top:4px;font-size:.83rem;font-weight:700;cursor:pointer}
@@ -169,6 +170,37 @@ button:focus-visible::after{
 .room-team .secondary-field select { font-size: .8rem; padding-inline: 4px }
 .online-entry-options button { width: 100%; margin-top: 6px }
 .online-entry-options select { padding-inline: 4px }
+#online-profile { margin-bottom: 12px }
+#online-profile summary {
+  min-height: 44px;
+  padding: 10px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-deep);
+  cursor: pointer;
+}
+#online-profile summary:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px }
+#online-profile-form { display: grid; gap: 5px; margin-top: 8px }
+#online-profile-form label { margin-bottom: 0 }
+#online-profile-form :is(input, select) { margin-bottom: 3px }
+#online-nickname {
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--text);
+  background: var(--base);
+}
+#online-trail-preview {
+  width: 56px;
+  height: 4px;
+  margin: 4px 5px;
+  border-radius: 5px;
+  background: var(--trail);
+  box-shadow: 0 0 6px var(--trail);
+}
+#online-profile-error { color: var(--amber) }
 .quick-size-label { display: block; margin-bottom: 5px; font-size: .85rem; font-weight: 750 }
 #online-quick-size { position: relative }
 #online-quick-size summary {
@@ -200,6 +232,7 @@ button:focus-visible::after{
 }
 #online-quick-size input { accent-color: var(--mint) }
 .room-team [data-online-secondary] { margin-top: 2px; color: var(--amber) }
+.room-team [data-online-trail] { color: var(--trail) }
 #online-teams .room-team { grid-template-rows: none; align-content: start }
 #online-teams [data-online-seat] + [data-online-seat] {
   padding-top: 6px;
@@ -341,6 +374,7 @@ button:focus-visible::after{
 #teams[data-dense] { grid-template-columns: repeat(4, minmax(0, 1fr)) }
 #teams[data-dense] .team-name { display: grid; gap: 0 }
 #teams[data-dense] [data-hp] { white-space: nowrap; font-variant-numeric: tabular-nums }
+.team-nickname { color: var(--quiet); font-size: .72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 #teams .team[data-defeated] .team-name { color: var(--quiet) }
 @media (max-width: 760px) {
   .modes:has(#online-entry:not([hidden])) button { padding-inline: 7px }
@@ -679,6 +713,8 @@ button:not(:disabled, [aria-disabled=true]):active { transform: translateY(2px);
   main:has(#teams[data-dense]) #online-entry { padding-inline: 10px }
   .layout:has(#tactic-picker:not([hidden])) .teams { padding-block: 4px }
   .layout:has(#tactic-picker:not([hidden])) .team { padding: 4px 5px }
+  #teams[data-dense]:has(.team-nickname:not([hidden])) .team { padding-block: 2px }
+  #teams[data-dense]:has(.team-nickname:not([hidden])) :is(.team-name, .team-nickname) { line-height: 1.1 }
 }
 .tactic-dialog #tactic-options { display: grid; gap: 12px }
 #tactic-intro { margin-top: 3px; color: var(--quiet); font-size: .85rem }
@@ -876,6 +912,7 @@ button:not(:disabled, [aria-disabled=true]):active { transform: translateY(2px);
   box-shadow: 0 0 0 1px #784db1, 0 0 10px 3px #b683ec;
 }
 .projectile-wake[data-weapon=cloud] { background: #bf98f3; box-shadow: 0 0 5px #ca9bf3 }
+.projectile-wake[data-trail] { background: var(--shot-trail); box-shadow: 0 0 6px var(--shot-trail) }
 [data-event=cloud] .burst-anchor { --spark: #eac8ff; --spark-range: clamp(19px, 7vw, 83px) }
 [data-event=bolt-burst] .burst-anchor { --spark: #ffcb9c; --spark-range: clamp(15px, 6vw, 66px) }
 [data-event=cover] .burst-anchor,

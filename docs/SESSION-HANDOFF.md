@@ -1,8 +1,8 @@
 # Bàn giao · 03/12/2026
 
-## Pháo Đài Gió · Online đến 4v4
+## Pháo Đài Gió · Hồ sơ trận online
 
-`codex/sky-artillery-online-formats` từ `49d7f01`. Phòng riêng và ghép nhanh 1v1–4v4. Studio Backend Architect, Game UI/UX, QA & Playtest. Graphify prototype `resizeRoom`/`matchQueue`/`nextTeamTurn`, sâu 1. Còn thử thiết bị, tài khoản, tủ đồ và duyệt phát hành. [QA](sky-artillery/ONLINE-FORMATS-QA.md).
+`codex/sky-artillery-match-profiles` từ `16d5810`. Tên và màu vệt đạn cho 1v1–4v4. Studio Backend Architect, Game UI/UX, QA & Playtest. Graphify prototype `normalizeMatchProfile`/`beginMatch`/`renderSeats`, sâu 1. Tiếp theo làm tủ đồ và thử trên thiết bị thật. [QA](sky-artillery/MATCH-PROFILES-QA.md).
 
 ## Pháo Đài Gió · Đấu bot offline
 

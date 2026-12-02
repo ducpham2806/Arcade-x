@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createOnlineService } from "./online-service.mjs";
+import { fire } from "./engine.mjs";
 
 function fixture() {
   let time = 1_000;
@@ -206,6 +207,51 @@ test("a shared 3v3 and 4v4 preference is matched once when both groups fill", ()
   assert.equal(sixth.state.teamSize, 3);
   for (const player of small) assert.equal(f.read(player.token).code, sixth.state.code);
   assert.notEqual(f.read(flexible.token).code, sixth.state.code);
+});
+
+test("a profile follows its seat, cancels a changed countdown and leaves shot physics identical", () => {
+  const f = fixture();
+  for (const profile of [null, { nickname: "<tag>" }, { nickname: "Tên\u202e đảo" }, { nickname: "a".repeat(19) }, { trail: "other" }]) {
+    assert.throws(() => f.command(null, "create", { profile }), { status: 400 });
+  }
+  const host = f.command(null, "create", { profile: { nickname: "  Gió   Sớm ", trail: "jade" } });
+  const guest = f.join(host.state.code);
+  const hostProfile = { nickname: "Gió Sớm", trail: "jade" };
+  assert.deepEqual(guest.state.seats[0].profile, hostProfile);
+  f.ready(host.token);
+  f.ready(guest.token);
+  f.command(host.token, "start");
+  const unchanged = f.command(host.token, "profile", { profile: hostProfile }).state;
+  assert.equal(unchanged.phase, "countdown");
+  const guestProfile = { nickname: "Mây Nhỏ", trail: "amber" };
+  const changed = f.command(guest.token, "profile", { profile: guestProfile, side: 0 }).state;
+  assert.equal(changed.phase, "lobby");
+  assert.deepEqual(changed.seats.map(seat => seat.ready), [true, false]);
+  assert.deepEqual(f.read(host.token).seats.map(seat => seat.profile), [hostProfile, guestProfile]);
+  f.command(host.token, "swap");
+  const initial = f.start(host.token, guest.token);
+  assert.deepEqual(initial.match.profiles, [guestProfile, hostProfile]);
+  assert.throws(() => f.command(guest.token, "profile", { profile: { nickname: "Mây tối" } }), { status: 409 });
+  const aim = { round: 1, turn: 1, angle: 45, power: 65 };
+  const played = f.command(guest.token, "shot", { ...aim, profile: hostProfile }).state.match;
+  const { profiles, ...baseline } = initial.match;
+  assert.deepEqual(played, { ...fire(baseline, aim), profiles });
+  assert.deepEqual(f.read(host.token).match.profiles, [guestProfile, hostProfile]);
+});
+
+test("quick requeue keeps the same profile attached to its search ticket", () => {
+  const f = fixture();
+  const profile = { nickname: "Mây Nhỏ", trail: "amber" };
+  const first = f.command(null, "queue", { profile });
+  const second = f.command(null, "queue");
+  assert.equal(second.state.phase, "countdown");
+  f.command(second.token, "cancel");
+  const requeued = f.read(first.token);
+  assert.equal(requeued.phase, "queue");
+  assert.deepEqual(requeued.profile, profile);
+  const replacement = f.command(null, "queue");
+  assert.equal(replacement.state.phase, "countdown");
+  assert.deepEqual(replacement.state.seats[0].profile, profile);
 });
 
 test("private room authorizes two seats and moves host by identity across swaps and departures", () => {

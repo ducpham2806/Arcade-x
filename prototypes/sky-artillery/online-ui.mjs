@@ -1,5 +1,5 @@
 import { clearOnlineMatch, updateOnlineMatch, roundLimitSummary } from "./ui.mjs";
-import { DEFAULT_MAP, DEFAULT_SECONDARY, ONLINE_TEAM_SIZES, TEAM_ROUND_LIMIT, WEAPONS, getMap, teamFor } from "./engine.mjs";
+import { DEFAULT_MAP, DEFAULT_SECONDARY, MATCH_TRAILS, MAX_NICKNAME_LENGTH, ONLINE_TEAM_SIZES, TEAM_ROUND_LIMIT, WEAPONS, getMap, normalizeMatchProfile, teamFor } from "./engine.mjs";
 import { populateMapSelect, populateSecondarySelect } from "./room.mjs";
 
 const entry = document.getElementById("online-entry");
@@ -17,6 +17,19 @@ document.body.insertAdjacentHTML("beforeend", `
         <select id="online-secondary" aria-describedby="online-secondary-detail"></select>
         <p id="online-secondary-detail"></p>
       </div>
+      <details id="online-profile">
+        <summary><span id="online-profile-title">Hồ sơ trận</span></summary>
+        <form id="online-profile-form" class="secondary-field">
+          <label for="online-nickname">Tên hiển thị</label>
+          <input id="online-nickname" maxlength="${MAX_NICKNAME_LENGTH}" placeholder="Tên trên sân" aria-describedby="online-profile-help" autocomplete="off">
+          <label for="online-trail">Màu vệt đạn</label>
+          <select id="online-trail">${Object.entries(MATCH_TRAILS).map(([id, { name }]) => `<option value="${id}">${name}</option>`).join("")}</select>
+          <span id="online-trail-preview" aria-hidden="true"></span>
+          <p id="online-profile-help">Tên và màu vệt đạn sẽ hiện với người trong phòng.</p>
+          <p id="online-profile-error" role="alert" hidden></p>
+          <button id="online-profile-save" type="submit">Lưu hồ sơ</button>
+        </form>
+      </details>
       <div id="online-setup">
         <div class="room-actions online-entry-options">
           <div class="secondary-field">
@@ -87,6 +100,9 @@ const mapInput = el("online-map");
 const roomSize = el("online-size");
 const activeRoomSize = el("online-room-size");
 const quickSize = el("online-quick-size");
+const profileDetails = el("online-profile");
+const nicknameInput = el("online-nickname");
+const trailInput = el("online-trail");
 const quickChecks = [...quickSize.querySelectorAll("input")];
 const selectedQuickSizes = () => quickChecks.filter(check => check.checked).map(check => Number(check.value));
 const secondaryInput = el("online-secondary");
@@ -105,16 +121,43 @@ quickSize.addEventListener("keydown", event => {
 const onlineTeams = el("online-teams");
 const sideNames = ["Đội Lá", "Đội Mây"];
 const storageKey = "arcadex.sky-artillery.online-token";
+const profileKey = "arcadex.sky-artillery.match-profile";
 let token;
 try { token = sessionStorage.getItem(storageKey); } catch {}
 let state, actionPending, pendingPoll, timer;
 let entrySecondary = DEFAULT_SECONDARY;
+let localProfile = normalizeMatchProfile();
+try { localProfile = normalizeMatchProfile(JSON.parse(localStorage.getItem(profileKey))) ?? localProfile; } catch {}
+nicknameInput.value = localProfile.nickname;
+trailInput.value = localProfile.trail;
 let pageActive = true;
 let connected = true;
 let feedback = "";
 
 const quickCountdown = snapshot => snapshot?.quick && snapshot.round === 0 && snapshot.phase === "countdown";
 const searching = snapshot => snapshot?.phase === "queue" || quickCountdown(snapshot);
+
+function readProfileFields() {
+  const profile = normalizeMatchProfile({ nickname: nicknameInput.value, trail: trailInput.value });
+  const error = el("online-profile-error");
+  error.hidden = Boolean(profile);
+  if (!profile) {
+    error.textContent = `Dùng tối đa ${MAX_NICKNAME_LENGTH} ký tự gồm chữ, số, dấu cách, chấm hoặc gạch.`;
+    profileDetails.open = true;
+    nicknameInput.focus();
+  }
+  return profile;
+}
+
+function rememberProfile(profile) {
+  if (localProfile.nickname !== profile.nickname || localProfile.trail !== profile.trail) {
+    localProfile = profile;
+    try { localStorage.setItem(profileKey, JSON.stringify(profile)); } catch {}
+  }
+  nicknameInput.value = profile.nickname;
+  trailInput.value = profile.trail;
+  el("online-profile-error").hidden = true;
+}
 
 function seatName(seat, teamSize) {
   return sideNames[teamFor(seat)] + (teamSize > 1 ? ` ${Math.floor(seat / 2) + 1}` : "");
@@ -125,7 +168,7 @@ function renderSeats(teamSize) {
     onlineTeams.dataset.size = String(teamSize);
     onlineTeams.innerHTML = sideNames.map((name, team) => {
       const seats = Array.from({ length: teamSize }, (_, index) =>
-        `<div data-online-seat="${index * 2 + team}"><p data-online-side></p><p data-online-secondary></p></div>`);
+        `<div data-online-seat="${index * 2 + team}"><p data-online-side></p><p data-online-secondary></p><p data-online-trail hidden></p></div>`);
       return `<div class="room-team" role="group" aria-label="${name}"><h3>${name}</h3>${seats.join("")}</div>`;
     }).join("");
   }
@@ -133,15 +176,22 @@ function renderSeats(teamSize) {
     const node = onlineTeams.querySelector(`[data-online-seat="${index}"]`);
     const sideLabel = node.querySelector("[data-online-side]");
     const secondaryLabel = node.querySelector("[data-online-secondary]");
+    const trailLabel = node.querySelector("[data-online-trail]");
     const player = index === state.side ? "Bạn" : teamFor(index) === teamFor(state.side) ? "Đồng đội" : "Đối thủ";
     const readiness = seat?.ready ? "Sẵn sàng" : "Chưa sẵn sàng";
     const identity = teamSize > 1 ? `${seatName(index, teamSize)} · ` : "";
     const status = seat?.connected ? (state.match ? state.match.players[index].hp ? "Đang đấu" : "Đã bị hạ" : readiness) : "Đang kết nối lại";
-    const text = seat ? `${identity}${player}${seat.host ? " · Chủ phòng" : ""} · ${status}` : `${identity}Ghế trống`;
+    const nickname = seat?.profile?.nickname;
+    const text = seat ? `${identity}${nickname ? `${nickname} · ` : ""}${player}${seat.host ? " · Chủ phòng" : ""} · ${status}` : `${identity}Ghế trống`;
     if (sideLabel.textContent !== text) sideLabel.textContent = text;
     const weapon = WEAPONS[seat?.secondary]?.name ?? "";
     if (secondaryLabel.textContent !== weapon) secondaryLabel.textContent = weapon;
     secondaryLabel.hidden = !weapon;
+    const trail = MATCH_TRAILS[seat?.profile?.trail];
+    const painted = trail?.color ? `Vệt ${trail.name}` : "";
+    if (trailLabel.textContent !== painted) trailLabel.textContent = painted;
+    trailLabel.hidden = !painted;
+    if (painted) trailLabel.style.setProperty("--trail", trail.color);
   }
 }
 
@@ -209,6 +259,12 @@ function render() {
   const configuring = phase === "lobby" || (phase === "countdown" && !quickCountdown(state));
   const disabled = Boolean(actionPending) || !connected;
   el("online-setup").hidden = !setup;
+  profileDetails.hidden = !setup && !configuring;
+  const ownProfile = state?.seats?.[state.side]?.profile ?? localProfile;
+  const profileSummary = ownProfile.nickname ? `Hồ sơ trận · ${ownProfile.nickname}` : "Hồ sơ trận";
+  if (el("online-profile-title").textContent !== profileSummary) el("online-profile-title").textContent = profileSummary;
+  for (const input of [nicknameInput, trailInput, el("online-profile-save")]) input.disabled = disabled;
+  el("online-trail-preview").style.setProperty("--trail", MATCH_TRAILS[trailInput.value]?.color || "#fff6d4");
   const hasSize = room || state?.teamSizes?.length === 1;
   el("online-title").textContent = hasSize ? `Đấu online ${teamSize}v${teamSize}` : "Đấu online";
   el("online-room").hidden = !room;
@@ -289,7 +345,8 @@ function render() {
   if (connected && phase === "playing") {
     const turn = yourTurn ? "Lượt của bạn" : teamSize > 1
       ? (state.match.players[state.side].hp ? `Lượt ${seatName(state.match.turn, teamSize)}` : "Đã bị loại") : "Lượt đối thủ";
-    hudText = `Bạn · ${seatName(state.side, teamSize)} · ${turn}`;
+    const nickname = state.match.profiles?.[state.side]?.nickname;
+    hudText = `Bạn · ${seatName(state.side, teamSize)}${nickname ? ` · ${nickname}` : ""} · ${turn}`;
   }
   el("online-turn").textContent = feedback || hudText;
   updateOnlineMatch(state.match, {
@@ -320,6 +377,11 @@ function accept(reply) {
   if (reply.token) saveToken(reply.token);
   state = reply.state;
   connected = true;
+  const profile = state?.profile ?? state?.seats?.[state.side]?.profile;
+  if (profile && (reply.token || restoring || actionPending === "profile")) {
+    rememberProfile(profile);
+    profileDetails.open = false;
+  }
   if (state?.teamSizes) {
     for (const check of quickChecks) check.checked = state.teamSizes.includes(Number(check.value));
     entrySecondary = state.secondary ?? state.seats[state.side].secondary;
@@ -389,6 +451,9 @@ async function runAction(action, fields = {}) {
     actionPending = null;
     render();
     if (action === "cancel" && !token && dialog.open) el("online-queue").focus({ preventScroll: true });
+    if (action === "profile" && !profileDetails.open && !profileDetails.hidden && dialog.open) {
+      profileDetails.querySelector("summary").focus({ preventScroll: true });
+    }
     schedulePoll();
   }
 }
@@ -397,6 +462,21 @@ entry.hidden = false;
 entry.addEventListener("click", openDialog);
 el("online-open-room").addEventListener("click", openDialog);
 el("online-close").addEventListener("click", () => dialog.close());
+trailInput.addEventListener("change", render);
+nicknameInput.addEventListener("input", () => { el("online-profile-error").hidden = true; });
+el("online-profile-form").addEventListener("submit", event => {
+  event.preventDefault();
+  if (actionPending) return;
+  const profile = readProfileFields();
+  if (!profile) return;
+  if (token) runAction("profile", { profile });
+  else {
+    rememberProfile(profile);
+    profileDetails.open = false;
+    profileDetails.querySelector("summary").focus();
+    render();
+  }
+});
 secondaryInput.addEventListener("change", () => {
   const secondary = secondaryInput.value;
   if (token) runAction("loadout", { secondary });
@@ -405,14 +485,18 @@ secondaryInput.addEventListener("change", () => {
     render();
   }
 });
-el("online-create").addEventListener("click", () => runAction("create", { secondary: entrySecondary, teamSize: Number(roomSize.value) }));
+function enterOnline(action, fields) {
+  const profile = readProfileFields();
+  if (profile) runAction(action, { ...fields, secondary: entrySecondary, profile });
+}
+el("online-create").addEventListener("click", () => enterOnline("create", { teamSize: Number(roomSize.value) }));
 el("online-queue").addEventListener("click", () => {
   quickSize.open = false;
-  runAction("queue", { secondary: entrySecondary, teamSizes: selectedQuickSizes() });
+  enterOnline("queue", { teamSizes: selectedQuickSizes() });
 });
 el("online-join").addEventListener("submit", event => {
   event.preventDefault();
-  runAction("join", { code: el("online-code").value, secondary: entrySecondary });
+  enterOnline("join", { code: el("online-code").value });
 });
 el("online-ready").addEventListener("click", event => {
   if (event.currentTarget.getAttribute("aria-disabled") !== "true") {

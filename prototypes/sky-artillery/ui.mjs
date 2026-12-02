@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT, PLAYER_FOOT_OFFSET, DEFAULT_MAP, getMap, AIM, BOT_LEVELS, TACTICS, WEAPONS, DEFAULT_WEAPON, weaponAmmo, weaponAngleLimit, canUseTactic, effectivePower, createMatch, simulateShot, fire, resetMatch, planBotShot, teamFor, isMatchOver, teamHealth } from "./engine.mjs";
+import { WIDTH, HEIGHT, PLAYER_FOOT_OFFSET, DEFAULT_MAP, getMap, AIM, BOT_LEVELS, MATCH_TRAILS, TACTICS, WEAPONS, DEFAULT_WEAPON, weaponAmmo, weaponAngleLimit, canUseTactic, effectivePower, createMatch, simulateShot, fire, resetMatch, planBotShot, teamFor, isMatchOver, teamHealth } from "./engine.mjs";
 import { mountLocalRoom } from "./room.mjs";
 import { TACTIC_DRILLS, createDrillMatch, drillInstruction, judgeDrill } from "./training.mjs";
 
@@ -95,10 +95,10 @@ function addTeamSlot(id){
  const slot=document.createElement("div");
  slot.className=teamFor(id)===1?"team team-b":"team";
  slot.dataset.seat=String(id);
- slot.innerHTML='<div class="team-name"><span class="team-label"></span><span data-hp></span></div><div class="tank-hp" aria-hidden="true"><span></span></div><div class="team-effects" hidden></div>';
+ slot.innerHTML='<div class="team-name"><span class="team-label"></span><span data-hp></span></div><div class="team-nickname" hidden></div><div class="tank-hp" aria-hidden="true"><span></span></div><div class="team-effects" hidden></div>';
  el("teams").append(slot);
  return {
-  slot,label:slot.querySelector(".team-label"),hp:slot.querySelector("[data-hp]"),
+  slot,label:slot.querySelector(".team-label"),nick:slot.querySelector(".team-nickname"),hp:slot.querySelector("[data-hp]"),
   fill:slot.querySelector(".tank-hp>span"),effects:slot.querySelector(".team-effects"),
  };
 }
@@ -442,7 +442,7 @@ function playerMarkup(p){
  const host=match.teamSize>1?`${leaf?"L":"M"}${Math.floor(p.id/2)+1}`:
   leaf?"A":match.mode==="practice"?"BIA":hasBot()?"BOT":"B";
  const active=p.id===match.turn&&!isMatchOver(match)&&!drill?.outcome;
- const directory=leaf?(skin==="rang-dong"?"la-rang-dong":"la"):"may";
+ const directory=leaf?(!onlineGame&&skin==="rang-dong"?"la-rang-dong":"la"):"may";
  const size=match.teamSize>=3?70:96,foot=56*(size/64);
  const floor=p.y+PLAYER_FOOT_OFFSET;
  const aiming=active&&(charge||(hasBot()&&p.id===1&&!busy));
@@ -563,12 +563,17 @@ function drawArena(){
  const dart=s?.weapon==="dart";
  const bolt=s?.weapon==="bolt";
  const weaponMark=cloud||dart||bolt?` data-weapon="${s.weapon}"`:"";
- let flight=history?"":trace(traveled,"flight",cloud?"#e2c5ff":dart?"#adf8da":bolt?"#ffcb9c":"#fff6d4",3);
+ const trail=s&&match.profiles?.[s.player]?.trail;
+ const tint=Object.hasOwn(MATCH_TRAILS,trail)?MATCH_TRAILS[trail].color:"";
+ const trailMark=tint?` data-trail="${trail}"`:"";
+ const trailStyle=tint?`--shot-trail:${tint};`:"";
+ const weaponColor=cloud?"#e2c5ff":dart?"#adf8da":bolt?"#ffcb9c":"#fff6d4";
+ let flight=history?"":trace(traveled,"flight",tint||weaponColor,3);
  if(tail&&busy){
   const wake=traveled.slice(-12,-1).filter((_,index)=>index%2===0);
   flight+=wake.map(([x,y],index)=>{
    const size=5+index;
-   return `<span class="projectile-wake"${weaponMark} style="${box(x-size/2,y-size/2,size,size)}opacity:${(index+2)/10}"></span>`;
+   return `<span class="projectile-wake"${weaponMark}${trailMark} style="${box(x-size/2,y-size/2,size,size)}${trailStyle}opacity:${(index+2)/10}"></span>`;
   }).join("");
   const width=bolt?18:cloud?16:dart?24:12;
   const height=cloud?16:dart?9:12;
@@ -598,7 +603,7 @@ function teamStatus(){
  teams.toggleAttribute("data-dense",match.teamSize>=3);
  while(teamSlots.length>match.players.length)teamSlots.pop().slot.remove();
  for(const person of match.players){
-  const {slot,label,hp,fill,effects}=teamSlots[person.id]??(teamSlots[person.id]=addTeamSlot(person.id));
+  const {slot,label,nick,hp,fill,effects}=teamSlots[person.id]??(teamSlots[person.id]=addTeamSlot(person.id));
   const name=match.mode==="practice"&&person.id===1?"Bia tập":sideName(person.id);
   slot.classList.toggle("active",match.turn===person.id&&!isMatchOver(match)&&!busy&&!drill?.outcome);
   slot.dataset.outcome=match.winner===null?"":match.winner===teamFor(person.id)?"winner":"loser";
@@ -609,6 +614,9 @@ function teamStatus(){
    name+(player?` · P${player}`:match.mode==="local"&&!hasBot()?` · ${person.id===0?"A":"B"}`:"");
   if(label.textContent!==labelText)label.textContent=labelText;
   label.title=player?`Người chơi ${player}`:"";
+  const nickname=match.profiles?.[person.id]?.nickname??"";
+  if(nick.textContent!==nickname)nick.textContent=nick.title=nickname;
+  nick.hidden=!nickname;
   const badges=Object.entries(person.effects??{}).map(([id,remaining])=>
    `<span data-tactic="${id}">${tacticIcon(id)}${TACTICS[id].label}${id==="ember"?` · ${remaining} lượt`:""}</span>`).join("");
   if(effects.innerHTML!==badges)effects.innerHTML=badges;
@@ -699,6 +707,7 @@ function render(){
  el("mode-practice").setAttribute("aria-pressed",String(practice));
  el("mode-local").setAttribute("aria-pressed",String(!practice&&!onlineGame&&!hasBot()));
  el("online-entry").toggleAttribute("data-active",Boolean(onlineGame));
+ skinSelect?.closest(".skin-control")?.toggleAttribute("hidden",Boolean(onlineGame));
  el("edition").textContent=onlineGame?match.teamSize>1?`MỐC C · ONLINE ${match.teamSize}v${match.teamSize}`:"MỐC B · THỬ ONLINE":drill?"LUYỆN HIỆU ỨNG":botLevel?`BOT · ${BOT_LEVELS[botLevel].label.toUpperCase()}`:"MỐC A · CHƠI CỤC BỘ";
  for(const id of ["mode-practice","mode-local","room-entry"])el(id).disabled=Boolean(onlineGame);
  el("restart").hidden=Boolean(onlineGame||drill);
@@ -835,7 +844,8 @@ function playShot(next){
   runImpact(s,id);
   paintTacticEvents(match.effectEvents);
   const handoff=roomPlayers?` (P${roomPlayers[match.turn]})`:"";
-  const turnText=onlineGame?`Đến lượt ${sideName(match.turn)}.`:
+  const nickname=match.profiles?.[match.turn]?.nickname;
+  const turnText=onlineGame?`Đến lượt ${sideName(match.turn)}${nickname?` · ${nickname}`:""}.`:
    drill?.outcome?"":hasBot()?match.turn===1?"Bot Mây đang ngắm…":"Đến lượt bạn.":`Chuyền máy cho ${sideNames[match.turn]}${handoff}.`;
   const report=[consequence(s),tacticReport(match.effectEvents),isMatchOver(match)?matchResultText(match,handoff):match.mode==="practice"?"Chỉnh và bắn thử tiếp.":turnText].filter(Boolean).join(" ");
   cueText(status,report,"status-cue");

@@ -59,6 +59,8 @@ Các số là gợi ý tuning; chọn một công cụ phụ trước trận, m�
 
 ## 4. Chibi và tủ đồ
 
+Máy chủ thử đã khóa tên và màu vệt đạn theo từng ghế lúc vào trận. Cả phòng thấy cùng tên và màu, kể cả khi vào lại. Tùy chọn ban đầu lưu trên trình duyệt. Bốn ô trang trí và liên kết tài khoản còn trong lộ trình. [Hồ sơ trận](MATCH-PROFILES-QA.md).
+
 **Bản sắc gốc:** xóm thợ gió thân tròn, khăn lớn, mái giấy cắt; pháo tre bọc đồng, cánh như diều vải, pet chim giấy/hạt bông. Tham khảo tinh thần chibi, không lấy nhân vật, xe, UI hoặc asset của Gunbound. Bốn ô trang trí phối riêng: **cánh, pet, skin vũ khí, trang phục**. Xem trước bộ đồ trong tủ và thẻ nhân vật phòng chờ; không đổi đồ giữa trận. Cùng một điểm neo chân và nòng pháo; không đổi hitbox, điểm bắn, trọng lực, quỹ đạo, sát thương, lượt hay tầm nhìn đối thủ. Mất asset tải về thì hiện đồ mặc định, không chặn vào trận.
 
 Art Lead chốt một cảnh mẫu, hai dáng chibi, một bộ mặc định và một biến thể thử phối cho cả bốn ô trước sản xuất thêm. Trong trận tách lớp cánh/thân/pháo/pet khỏi HP và dấu lượt; dùng phù hiệu/số chứ không chỉ màu. Giảm hoặc tắt hiệu ứng trang trí khi ngắm trên mobile; vẫn đọc được đội, lượt, gió và đạn ở chế độ tắt tiếng/giảm chuyển động. Duyệt tám bộ khác nhau trong cùng trận dọc/ngang. Mục tiêu thử ≥30 FPS trên Android tầm thấp và ≤1 MB art+SFX tải ban đầu, đo mới xác nhận. Ghi nguồn/chấp thuận sử dụng, kích thước, layer/pivot, giới hạn tràn và byte. Tủ đồ có thể mở khóa từ chơi hoặc mua trực tiếp về sau; chưa thiết kế shop/giá, không tăng sức mạnh bằng trang trí.

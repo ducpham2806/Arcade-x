@@ -537,7 +537,14 @@ test("quick 3v3 starts with six players and preserves the match on reconnect", a
 test("private 4v4 plays four rounds on Bến Mây Vỡ with eight browser sessions", async t => {
   const host = await newPage(t, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
   const players = [host];
+  const names = ["Gió Sớm", "Mây Nâu", "Lá Đỏ", "Mây Sáng", "Lá Hạ", "Mây Chiều", "Lá Tre", "Mây Nhỏ"];
+  const setName = async (page, index) => {
+    await page.locator("#online-profile summary").click();
+    await page.getByLabel("Tên hiển thị").fill(names[index]);
+    await button(page, "Lưu hồ sơ").click();
+  };
   await open(host);
+  await setName(host, 0);
   await host.getByLabel("Cỡ phòng riêng").selectOption("3");
   await button(host, "Tạo phòng").click();
   await expect(host.locator("#online-state")).toHaveText("Đang chờ người chơi · 1/6.");
@@ -550,6 +557,7 @@ test("private 4v4 plays four rounds on Bến Mây Vỡ with eight browser sessio
     const page = await newPage(t);
     players.push(page);
     await page.goto(invite);
+    await setName(page, seat);
     await button(page, "Vào phòng").click();
     await expect(page.locator(`[data-online-seat="${seat}"]`)).toContainText("Bạn");
   }
@@ -563,6 +571,7 @@ test("private 4v4 plays four rounds on Bến Mây Vỡ with eight browser sessio
   await expect(turn(host)).toHaveText("LƯỢT 1 · ĐỘI LÁ 1", { timeout: 6000 });
   await expect(host.locator("#arena [data-player]")).toHaveCount(8);
   await expect(hp(host)).toHaveCount(8);
+  await expect(host.locator("#teams .team-nickname")).toHaveText(names);
   if (evidence) await host.screenshot({ path: join(evidence, "online-4v4-arena-320.png"), animations: "disabled" });
   await expect(button(host, "Bắn")).toBeInViewport({ ratio: 1 });
   await host.locator("#angle").fill("30");
@@ -574,4 +583,61 @@ test("private 4v4 plays four rounds on Bến Mây Vỡ with eight browser sessio
     await expect(page.locator(".arena-result strong")).toHaveText(seat % 2 === 0 ? "Bạn thắng trận" : "Bạn thua trận");
   }
   if (evidence) await host.screenshot({ path: join(evidence, "online-4v4-result-320.png"), animations: "disabled" });
+});
+
+test("match profiles sync names, lock trail colors and restore them after reload", async t => {
+  const host = await newPage(t, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+  const guest = await newPage(t);
+  const profile = page => page.locator("#online-profile summary");
+  const setProfile = async (page, nickname, trail) => {
+    await profile(page).click();
+    await page.getByLabel("Tên hiển thị").fill(nickname);
+    await page.getByLabel("Màu vệt đạn").selectOption(trail);
+    await button(page, "Lưu hồ sơ").click();
+    await expect(profile(page)).toContainText(nickname);
+  };
+  await open(host);
+  await setProfile(host, "Gió Sớm", "jade");
+  await host.reload();
+  await open(host);
+  await expect(profile(host)).toContainText("Gió Sớm");
+  await button(host, "Tạo phòng").click();
+  await expect(host.locator("#online-state")).toHaveText("Đang chờ người thứ hai.");
+  await guest.goto(await host.getByLabel("Link mời").inputValue());
+  await setProfile(guest, "Mây Nhỏ", "amber");
+  await button(guest, "Vào phòng").click();
+  await expect(host.locator('[data-online-seat="1"]')).toContainText("Mây Nhỏ");
+  await expect(guest.locator('[data-online-seat="0"]')).toContainText("Vệt Lam Ngọc");
+  await button(guest, "Sẵn sàng").click();
+  await setProfile(guest, "Mây Nâu", "amber");
+  await expect(button(guest, "Sẵn sàng")).toHaveAttribute("aria-pressed", "false");
+  await expect(host.locator('[data-online-seat="1"]')).toContainText("Mây Nâu");
+  await expect(button(host, "Vào trận")).toBeInViewport({ ratio: 1 });
+  const evidence = process.env.SKY_EVIDENCE_DIR;
+  if (evidence) {
+    await host.locator("#online-teams").scrollIntoViewIfNeeded();
+    await host.screenshot({ path: join(evidence, "profiles-room-320.png"), animations: "disabled" });
+  }
+  await start(host, guest);
+  await guest.evaluate(() => {
+    const arena = document.getElementById("arena");
+    const observer = new MutationObserver(() => {
+      const wake = arena.querySelector('.projectile-wake[data-trail="jade"]');
+      if (!wake) return;
+      arena.dataset.testTrailColor = getComputedStyle(wake).backgroundColor;
+      observer.disconnect();
+    });
+    observer.observe(arena, { childList: true, subtree: true });
+  });
+  await shoot(host, 65);
+  await expect(guest.locator("#arena")).toHaveAttribute("data-test-trail-color", "rgb(126, 232, 255)");
+  await expect(hp(guest)).toHaveText(["100/100", "66/100"]);
+  const guestName = host.locator('#teams [data-seat="1"] .team-nickname');
+  await expect(guestName).toHaveText("Mây Nâu");
+  assert.ok(await guestName.evaluate(name => name.scrollWidth <= name.clientWidth));
+  await guest.reload();
+  await expect(guest.locator("#online-turn")).toContainText("Mây Nâu");
+  await expect(hp(guest)).toHaveText(["100/100", "66/100"]);
+  await expect(guest.locator("#online-profile")).toHaveAttribute("hidden", "");
+  if (evidence) await host.screenshot({ path: join(evidence, "profiles-arena-320.png"), animations: "disabled" });
 });
