@@ -11,6 +11,7 @@ Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước kiểm 
 - Nhánh `codex/sky-artillery-online-1v1` tiếp từ `39b8966`. Node giữ lượt, đồng hồ, HP và kết quả. Có mã/link mời, ghép nhanh, đổi đội, giữ ghế 30 giây và đấu lại. Qua hai ca online mỗi engine Chromium và WebKit. [QA](sky-artillery/MILESTONE-B-QA.md).
 - Nhánh `codex/sky-artillery-bot-practice` tiếp từ `8fb9ab6`. Đấu bot Dễ/Tiêu chuẩn qua phòng chờ, chơi trọn ván từ HTML khi tắt mạng. Sửa tràn dãy nút ở 320 px. Chromium 13/13 ca cục bộ, 2/2 online, module 52/52. [QA](sky-artillery/BOT-PRACTICE-QA.md).
 - Nhánh `codex/sky-artillery-vfx` tiếp từ `f1eee92`. Thêm gió, nhịp nhân vật, nạp lực, vệt đạn, ba kiểu va chạm, số sát thương, thanh HP, kết quả và phòng chờ. Chromium 14/14 ca sân và HTML offline, 2/2 ca online trên cả Chromium và WebKit, module 52/52. [QA](sky-artillery/VFX-QA.md).
+- Nhánh `codex/sky-artillery-status-effects` tiếp từ `b4babe6`. Học cách báo vật phẩm và tác động lên phát bắn của Gunbound. Thêm sáu hiệu ứng, VFX, giới hạn lượt dùng và đồng bộ trạng thái trong bản online. [Luật, tuning và QA](sky-artillery/TACTICS-QA.md).
 
 ## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
 

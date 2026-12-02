@@ -111,6 +111,26 @@ test("turn expiry keeps HP and a returning player reuses the same seat until the
   assert.throws(() => f.read(a.token), { status: 401 });
 });
 
+test("the server resolves tactics, rejects repeated use and restores effects from the same snapshot", () => {
+  const f = fixture();
+  const a = f.create(), b = f.join(a.state.code);
+  f.start(a.token, b.token);
+  const aim = { round: 1, turn: 1, angle: 45, power: 65 };
+  assert.throws(() => f.command(a.token, "shot", { ...aim, tactic: "extra-damage" }), { status: 400 });
+  assert.throws(() => f.command(b.token, "shot", { ...aim, tactic: "ember" }), { status: 409 });
+  const shot = f.command(a.token, "shot", { ...aim, tactic: "ember", damage: 999 }).state;
+  assert.equal(shot.match.lastShot.damage, 34);
+  assert.deepEqual(shot.match.players[1].effects, { ember: 2 });
+  assert.deepEqual(f.read(b.token).match, shot.match);
+  f.advance(18_751);
+  const afterTimeout = f.read(a.token).match;
+  assert.deepEqual(f.read(b.token).match, afterTimeout);
+  assert.equal(afterTimeout.players[1].hp, 60);
+  assert.deepEqual(afterTimeout.players[1].effects, { ember: 1 });
+  assert.throws(() => f.command(a.token, "shot", { ...aim, turn: 3, tactic: "ember" }), { status: 400 });
+  assert.equal(f.read(a.token).match.turnNumber, 3);
+});
+
 test("queue cancellation and departure before the first match do not strand the other player", () => {
   const f = fixture();
   const gone = f.command(null, "queue");

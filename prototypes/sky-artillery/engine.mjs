@@ -13,6 +13,24 @@ export const TERRAIN = Object.freeze(
 export const AIM = Object.freeze({ minAngle: 15, maxAngle: 85, minPower: 1, maxPower: 100 });
 export const MAX_HP = 100;
 export const DIRECT_DAMAGE = 34;
+export const TACTICS = Object.freeze(Object.fromEntries([
+  ['bamboo', 'Giáp Tre', '◇', 'buff', 18, 'Giảm tối đa 18 sát thương từ phát đáp trả.'],
+  ['resin', 'Nhựa Lá', '+', 'buff', 18, 'Hồi tối đa 18 HP khi bắn, kể cả bắn trượt.'],
+  ['amber', 'Tụ Lực', '✦', 'buff', 12, 'Phát này gây thêm 12 sát thương nếu trúng.'],
+  ['rust', 'Rỉ Đồng', '⌁', 'debuff', 10, 'Nếu trúng, phát tiếp theo của bạn có thể gây thêm 10 sát thương.'],
+  ['ember', 'Tàn Hồng', '▲', 'debuff', 6, 'Nếu trúng, đối thủ mất tối đa 6 HP cuối mỗi lượt của họ, trong 2 lượt. Chừa ít nhất 1 HP.'],
+  ['drag', 'Nặng Nòng', '▼', 'debuff', 8, 'Nếu trúng, lực thực tế ở phát tiếp theo của đối thủ giảm 8 điểm.'],
+].map(([id, label, icon, tone, value, description]) => [id, Object.freeze({ label, icon, tone, value, description })])));
+export const EMBER_TURNS = 2;
+
+export function effectivePower(player, power) {
+  return Math.max(AIM.minPower, power - (player?.effects?.drag ? TACTICS.drag.value : 0));
+}
+
+export function canUseTactic(state, id) {
+  return state.mode === 'local' && state.winner === null && Object.hasOwn(TACTICS, id) &&
+    !state.players[state.turn]?.usedTactics?.includes(id);
+}
 
 const VERSION = 1;
 const SCALE = 1000; // Integer position units within the fictional canvas coordinate system.
@@ -125,35 +143,75 @@ export function createMatch(mode = 'practice', { seed = 0 } = {}) {
   if (!Number.isSafeInteger(seed) || seed < 0) throw new RangeError('Seed must be a nonnegative safe integer');
   const players = SPAWNS.map((spawn, id) => ({
     ...spawn, id, name: id === 0 ? 'Đội A' : mode === 'practice' ? 'Bia tập' : 'Đội B',
-    hp: MAX_HP, maxHp: MAX_HP,
+    hp: MAX_HP, maxHp: MAX_HP, effects: {}, usedTactics: [],
   }));
   return {
     version: VERSION, mode, seed, players, turn: 0, turnNumber: 1,
-    wind: windFor(seed, mode, 1), withColumn: true, lastShot: null, winner: null,
+    wind: windFor(seed, mode, 1), withColumn: true, lastShot: null, winner: null, effectEvents: [],
+  };
+}
+
+function resolveTurn(state, command, path) {
+  const from = state.turn, to = 1 - from;
+  const shooter = state.players[from], target = state.players[to];
+  const own = { ...shooter.effects }, other = { ...target.effects };
+  const tactic = command?.tactic;
+  const events = [];
+  const event = (id, type, player, amount) => events.push({ id, type, player, amount });
+  const heal = tactic === 'resin' ? Math.min(TACTICS.resin.value, shooter.maxHp - shooter.hp) : 0;
+  if (tactic) event(tactic, 'used', from, tactic === 'resin' ? heal : 0);
+  let damage = 0;
+  if (path?.hitIndex === to) {
+    const boost = tactic === 'amber' ? TACTICS.amber.value : 0;
+    const exposed = other.rust ? TACTICS.rust.value : 0;
+    const blocked = other.bamboo ? TACTICS.bamboo.value : 0;
+    damage = Math.min(DIRECT_DAMAGE + boost + exposed - blocked, target.hp);
+    if (blocked) event('bamboo', 'blocked', to, blocked);
+    if (exposed) event('rust', 'exposed', to, exposed);
+  }
+  // These effects cover one turn by the relevant player, even if that turn is skipped.
+  delete other.rust;
+  delete other.bamboo;
+  delete own.drag;
+  const remaining = own.ember ?? 0;
+  const burn = remaining ? Math.min(TACTICS.ember.value, shooter.hp + heal - 1) : 0;
+  if (remaining > 1) own.ember = remaining - 1;
+  else delete own.ember;
+  if (burn) event('ember', 'burn', from, burn);
+  if (tactic === 'bamboo') own.bamboo = 1;
+  const targetHp = target.hp - damage;
+  if (path?.hitIndex === to && targetHp > 0 && TACTICS[tactic]?.tone === 'debuff') {
+    other[tactic] = tactic === 'ember' ? EMBER_TURNS : 1;
+    event(tactic, 'applied', to, 0);
+  }
+  const players = [...state.players];
+  if (tactic || burn || remaining || shooter.effects?.drag)
+    players[from] = { ...shooter, hp: shooter.hp + heal - burn, effects: own,
+      usedTactics: tactic ? [...(shooter.usedTactics ?? []), tactic] : shooter.usedTactics };
+  if (damage || target.effects?.rust || target.effects?.bamboo)
+    players[to] = { ...target, hp: targetHp, effects: other };
+  const turnNumber = state.turnNumber + 1;
+  const winner = targetHp === 0 ? from : null;
+  return {
+    ...state, players, effectEvents: events, winner, turnNumber,
+    turn: winner !== null || state.mode === 'practice' ? from : to,
+    wind: winner === null ? windFor(state.seed, state.mode, turnNumber) : state.wind,
+    lastShot: path ? { ...path, ...command, player: from, wind: state.wind,
+      withColumn: state.withColumn, turnNumber: state.turnNumber, damage } : null,
   };
 }
 
 export function fire(state, shot = {}) {
-  const { angle, power, turnNumber } = shot ?? {};
+  const { angle, power, turnNumber, tactic } = shot ?? {};
   if (!state || state.version !== VERSION || !VALID_MODES.has(state.mode) ||
       state.winner !== null || (state.turn !== 0 && state.turn !== 1) ||
       !Number.isSafeInteger(state.turnNumber) || state.turnNumber >= Number.MAX_SAFE_INTEGER ||
       (turnNumber !== undefined && turnNumber !== state.turnNumber) ||
-      !validAim(angle, power) || !validWind(state.wind)) return state;
-  const from = state.turn;
-  const path = simulateShot({ player: from, angle, power, wind: state.wind, withColumn: state.withColumn });
-  const hit = path.hitIndex;
-  const damage = hit === null ? 0 : Math.min(DIRECT_DAMAGE, state.players[hit].hp);
-  const players = hit === null ? state.players : state.players.map((p, i) =>
-    i === hit ? { ...p, hp: p.hp - damage } : p);
-  const winner = hit !== null && players[hit].hp === 0 ? from : null;
-  const nextNumber = state.turnNumber + 1;
-  return {
-    ...state, players, turn: winner !== null || state.mode === 'practice' ? from : 1 - from,
-    turnNumber: nextNumber, wind: winner === null ? windFor(state.seed, state.mode, nextNumber) : state.wind,
-    lastShot: { ...path, player: from, angle, power, wind: state.wind, withColumn: state.withColumn, turnNumber: state.turnNumber, damage },
-    winner,
-  };
+      !validAim(angle, power) || !validWind(state.wind) ||
+      (tactic !== undefined && (typeof tactic !== 'string' || !canUseTactic(state, tactic)))) return state;
+  const actualPower = effectivePower(state.players[state.turn], power);
+  const path = simulateShot({ player: state.turn, angle, power: actualPower, wind: state.wind, withColumn: state.withColumn });
+  return resolveTurn(state, { angle, power, actualPower, ...(tactic ? { tactic } : {}) }, path);
 }
 
 export function resetMatch(state) {
@@ -162,8 +220,7 @@ export function resetMatch(state) {
 
 export function expireLocalTurn(state) {
   if (state.mode !== 'local' || state.winner !== null) return state;
-  const turnNumber = state.turnNumber + 1;
-  return { ...state, turn: 1 - state.turn, turnNumber, wind: windFor(state.seed, state.mode, turnNumber), lastShot: null };
+  return resolveTurn(state);
 }
 
 export const BOT_LEVELS = Object.freeze({
@@ -171,9 +228,11 @@ export const BOT_LEVELS = Object.freeze({
   normal: Object.freeze({ label: 'Tiêu chuẩn', aimMs: 800, angleError: 2, powerError: 3 }),
 });
 
-export function planBotShot({ wind, withColumn, seed, turnNumber }, level) {
+export function planBotShot(state, level) {
   if (!Object.hasOwn(BOT_LEVELS, level)) throw new RangeError('Unknown bot difficulty');
   const profile = BOT_LEVELS[level];
+  const { wind, withColumn, seed, turnNumber, players } = state;
+  const bot = players?.[1];
 
   const target = SPAWNS[0];
   let bestAngle = 45;
@@ -181,7 +240,7 @@ export function planBotShot({ wind, withColumn, seed, turnNumber }, level) {
   let bestScore = Infinity;
   for (let angle = 30; angle <= 65; angle += 5) {
     for (let power = 31; power <= 94; power += 3) {
-      const shot = simulateShot({ player: 1, angle, power, wind, withColumn });
+      const shot = simulateShot({ player: 1, angle, power: effectivePower(bot, power), wind, withColumn });
       const [x, y] = shot.impact;
       const aimChange = Math.abs(angle - 45) + Math.abs(power - 65) / 10;
       const score = shot.outcome === 'hit' ? aimChange : 1000 + Math.hypot(x - target.x, y - target.y);
@@ -199,8 +258,20 @@ export function planBotShot({ wind, withColumn, seed, turnNumber }, level) {
     const mixed = Math.imul(sample ^ (sample >>> 16), 0x45d9f3b);
     return ((mixed ^ (mixed >>> 16)) >>> 0) % (radius * 2 + 1) - radius;
   }
-  return {
+  const aim = {
     angle: Math.max(AIM.minAngle, Math.min(AIM.maxAngle, bestAngle + error(profile.angleError))),
     power: Math.max(AIM.minPower, Math.min(AIM.maxPower, bestPower + error(profile.powerError))),
   };
+  // The bot joins the tactics exchange after the player introduces it.
+  if (!players?.[0].usedTactics?.length) return aim;
+  const opponent = players[0];
+  const choices = [];
+  if (bot.hp <= bot.maxHp - TACTICS.resin.value) choices.push('resin');
+  if (bot.hp <= DIRECT_DAMAGE) choices.push('bamboo');
+  if (level === 'normal' && bestScore < 1000) {
+    if (opponent.hp > DIRECT_DAMAGE && opponent.hp <= DIRECT_DAMAGE + TACTICS.amber.value) choices.push('amber');
+    choices.push('ember', 'drag', 'rust');
+  }
+  const tactic = choices.find(id => canUseTactic(state, id));
+  return tactic ? { ...aim, tactic } : aim;
 }

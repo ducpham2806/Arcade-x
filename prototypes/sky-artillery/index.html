@@ -42,10 +42,13 @@
       <div class="stepper"><button type="button" data-adjust="angle" data-step="-1" aria-label="Giảm góc">−</button><input id="angle" type="range" min="15" max="85" value="45" step="1"><button type="button" data-adjust="angle" data-step="1" aria-label="Tăng góc">+</button></div>
     </div>
     <div class="control">
-      <div class="stat"><label for="power">Lực bắn</label><output id="power-value" for="power">65%</output></div>
-      <div class="stepper"><button type="button" data-adjust="power" data-step="-1" aria-label="Giảm lực bắn">−</button><input id="power" type="range" min="1" max="100" value="65" step="1"><button type="button" data-adjust="power" data-step="1" aria-label="Tăng lực bắn">+</button></div>
+      <div class="stat"><label for="power">Lực bắn</label><span class="power-display"><output id="power-value" for="power">65%</output><span id="tactic-aim" hidden></span></span></div>
+      <div class="stepper"><button type="button" data-adjust="power" data-step="-1" aria-label="Giảm lực bắn">−</button><input id="power" type="range" min="1" max="100" value="65" step="1" aria-describedby="tactic-aim"><button type="button" data-adjust="power" data-step="1" aria-label="Tăng lực bắn">+</button></div>
     </div>
-    <button class="fire" id="fire" type="button" aria-disabled="true">Bắn <kbd aria-hidden="true" title="Phím F khi sân đang được chọn">F</kbd></button>
+    <div class="launch-controls">
+      <button class="fire" id="fire" type="button" aria-disabled="true">Bắn <kbd aria-hidden="true" title="Phím F khi sân đang được chọn">F</kbd></button>
+      <button id="tactic-picker" type="button" aria-haspopup="dialog" aria-controls="tactic-dialog" hidden>Hiệu ứng</button>
+    </div>
     <p id="shot-status" role="status" aria-live="polite">Đang mở sân…</p>
     <button class="text-button" id="room-return" type="button" aria-haspopup="dialog" aria-controls="room-dialog" hidden>Về phòng chờ</button>
     <div class="charge">
@@ -98,7 +101,7 @@
 </div>
 <section class="card explain" aria-label="Hướng dẫn đọc sân">
   <div><p class="eyebrow">ĐỌC SÂN</p><h2>Gió đổi đường đạn thế nào?</h2><p id="wind-explain">Mũi gió báo hướng đẩy ngang; sọc đứng đánh dấu vùng nâng đạn.</p></div>
-  <div class="keys"><p class="eyebrow">BÀN PHÍM</p><p>Dùng Tab để chọn sân, rồi dùng <kbd>↑</kbd> <kbd>↓</kbd> đổi góc &nbsp; <kbd>Space</kbd> giữ lực, thả bắn &nbsp; <kbd>F</kbd> bắn theo lực đã chỉnh</p><p>Thanh góc/lực thường không tự bắn. Esc hủy đang canh lực. Hai người dùng chung máy; chưa có bot hay phòng online.</p></div>
+  <div class="keys"><p class="eyebrow">BÀN PHÍM</p><p>Dùng Tab để chọn sân, rồi dùng <kbd>↑</kbd> <kbd>↓</kbd> đổi góc &nbsp; <kbd>Space</kbd> giữ lực, thả bắn &nbsp; <kbd>F</kbd> bắn theo lực đã chỉnh</p><p>Esc hủy đang canh lực. Trong đấu bot hoặc 1v1, mở Hiệu ứng để chọn một hiệu ứng cho phát tiếp theo.</p></div>
 </section>
 </main>
 <footer class="shell foot">Arcade-X Lab · Không ghi điểm, thưởng hoặc xếp hạng.</footer>
@@ -143,6 +146,14 @@
       <button id="room-start" type="button" aria-disabled="true">Vào trận</button>
     </div>
   </div>
+</dialog>
+<dialog id="tactic-dialog" class="room-dialog card tactic-dialog" aria-labelledby="tactic-title" aria-describedby="tactic-intro">
+  <header class="room-header">
+    <div><h2 id="tactic-title">Hiệu ứng phát bắn</h2><p id="tactic-intro">Chọn một hiệu ứng cho phát tiếp theo. Mỗi đội dùng mỗi loại một lần mỗi trận.</p></div>
+    <button id="tactic-close" type="button" autofocus>Đóng</button>
+  </header>
+  <div id="tactic-options" class="room-content"></div>
+  <div class="room-footer"><button id="tactic-clear" type="button">Dùng đạn thường</button></div>
 </dialog>
 </body>
 </html>

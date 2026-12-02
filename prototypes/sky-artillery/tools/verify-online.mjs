@@ -130,3 +130,27 @@ test("quick queue can be canceled before the next two players are matched", asyn
   await expect(button(guest, "Bắn")).toBeEnabled();
   await expect(button(host, "Bắn")).toBeDisabled();
 });
+
+test("tactical damage, remaining turns and use limits sync to both players", async t => {
+  const host = await newPage(t);
+  const guest = await newPage(t);
+  await Promise.all([open(host), open(guest)]);
+  await button(host, "Ghép nhanh").click();
+  await button(guest, "Ghép nhanh").click();
+  await expect(room(host)).toBeHidden({ timeout: 6000 });
+  await button(host, "Hiệu ứng").click();
+  await host.getByRole("button", { name: /^Tàn Hồng/ }).click();
+  await expect(button(guest, "Hiệu ứng")).toBeDisabled();
+  await shoot(host, 65);
+  const status = page => page.locator(".team-b .team-effects");
+  await expect(status(guest)).toContainText("Tàn Hồng · 2 lượt");
+  await guest.reload();
+  await expect(status(guest)).toContainText("Tàn Hồng · 2 lượt");
+  await shoot(guest, 65);
+  for (const page of [host, guest]) {
+    await expect(status(page)).toContainText("Tàn Hồng · 1 lượt");
+    await expect(hp(page)).toHaveText(["66/100", "60/100"]);
+  }
+  await button(host, "Hiệu ứng").click();
+  await expect(host.getByRole("button", { name: /^Tàn Hồng/ })).toBeDisabled();
+});

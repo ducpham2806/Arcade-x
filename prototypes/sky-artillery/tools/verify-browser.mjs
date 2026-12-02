@@ -279,6 +279,51 @@ test("airflow, charge, launch, damage and both miss effects follow the committed
   await expect(effect.locator(".burst-damage")).toHaveCount(0);
 });
 
+test("offline tactics select, cancel, travel with the shot and change the next turn at 320px", async t => {
+  const page = await newPage(t, { offline: true, viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+  await page.clock.install();
+  await page.setContent(await standaloneHtml(t));
+  const picker = page.locator("#tactic-picker");
+  const dialog = page.getByRole("dialog", { name: "Hiệu ứng phát bắn" });
+  const fire = page.getByRole("button", { name: "Bắn", exact: true });
+  const team = page.locator(".team-b .team-effects");
+  await expect(picker).toBeHidden();
+  await page.getByRole("button", { name: "1v1 chuyền máy" }).tap();
+  await expect(picker).toBeInViewport({ ratio: 1 });
+  await picker.tap();
+  await expect(dialog.getByRole("button", { name: "Đóng", exact: true })).toBeFocused();
+  await expect(dialog.locator("#tactic-options button")).toHaveCount(6);
+  if (evidence) await page.screenshot({ path: join(evidence, "tactic-picker-320.png"), animations: "disabled" });
+  await dialog.getByRole("button", { name: /^Tụ Lực/ }).tap();
+  await expect(picker).toBeFocused();
+  await expect(picker).toHaveText("Tụ Lực");
+  await picker.tap();
+  await dialog.getByRole("button", { name: "Dùng đạn thường" }).tap();
+  await expect(picker).toHaveText("Hiệu ứng");
+  await picker.tap();
+  await dialog.getByRole("button", { name: /^Nặng Nòng/ }).tap();
+  await fire.tap();
+  await page.clock.runFor(280);
+  await expect(page.locator("[data-projectile-raster]")).toHaveAttribute("data-tactic", "drag");
+  await page.clock.runFor(520);
+  await expect(team).toHaveText("▼Nặng Nòng");
+  await expect(page.locator("#tactic-aim")).toHaveText("→ 57%");
+  await expect(page.locator("#tactic-aim")).toHaveAttribute("title", "Nặng Nòng · Lực thực tế 57%");
+  await expect(page.locator("#tactic-aim")).toBeInViewport({ ratio: 1 });
+  await expect(fire).toBeInViewport({ ratio: 1 });
+  if (evidence) await page.screenshot({ path: join(evidence, "tactic-drag-320.png") });
+  await fire.tap();
+  await page.clock.runFor(820);
+  await expect(team).toBeHidden();
+  await expect(page.locator("#tactic-aim")).toBeHidden();
+  await picker.tap();
+  await expect(dialog.getByRole("button", { name: /^Nặng Nòng/ })).toBeDisabled();
+  await dialog.getByRole("button", { name: "Đóng", exact: true }).tap();
+  await page.getByRole("button", { name: "Thử lại cùng điều kiện" }).tap();
+  await picker.tap();
+  await expect(dialog.getByRole("button", { name: /^Nặng Nòng/ })).toBeEnabled();
+});
+
 test("room requires both players, cancels stale countdowns and carries the selected teams into the match", async t => {
   const page = await newPage(t, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
   await page.clock.install();

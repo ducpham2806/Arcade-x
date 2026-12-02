@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT, GROUND_Y, COLUMN, AIM, BOT_LEVELS, createMatch, simulateShot, fire, resetMatch, planBotShot } from "./engine.mjs";
+import { WIDTH, HEIGHT, GROUND_Y, COLUMN, AIM, BOT_LEVELS, TACTICS, canUseTactic, effectivePower, createMatch, simulateShot, fire, resetMatch, planBotShot } from "./engine.mjs";
 import { mountLocalRoom } from "./room.mjs";
 
 const el=id=>document.getElementById(id);
@@ -7,6 +7,9 @@ const angleInput=el("angle"),powerInput=el("power"),fireButton=el("fire");
 const chargeTrack=el("charge-track"),chargeReading=el("charge-reading"),chargeStatus=el("charge-status");
 const status=el("shot-status"),motionToggle=el("reduce-motion");
 const roomReturn=el("room-return");
+const tacticPicker=el("tactic-picker"),tacticAim=el("tactic-aim");
+const tacticDialog=el("tactic-dialog"),tacticOptions=el("tactic-options");
+let armedTactic;
 const motionPreferenceKey="arcadex.sky-artillery.reduce-motion";
 try{
  motionToggle.checked=document.defaultView.localStorage.getItem(motionPreferenceKey)==="true";
@@ -58,6 +61,7 @@ arena.innerHTML=arenaLayers.map(n=>rasterImage(`map/${n}.png`,box(0,0,WIDTH,HEIG
  <div data-arena-actors aria-hidden="true"></div>
  <div data-arena-flight aria-hidden="true"></div>
  <div data-shot-fx aria-hidden="true"></div>
+ <div data-tactic-fx aria-hidden="true"></div>
  <div class="arena-charge-fx" hidden aria-hidden="true"><i></i></div>
  <div class="arena-result" hidden aria-hidden="true">${victorySparks}<strong></strong></div>`;
 const dynamic=arena.querySelector("[data-arena-dynamics]");
@@ -65,17 +69,18 @@ const actors=arena.querySelector("[data-arena-actors]");
 const flightLayer=arena.querySelector("[data-arena-flight]");
 let previousActors="";
 const shotFx=arena.querySelector("[data-shot-fx]");
+const tacticFx=arena.querySelector("[data-tactic-fx]");
 const chargeFx=arena.querySelector(".arena-charge-fx");
 const resultFx=arena.querySelector(".arena-result");
 const resultTitle=resultFx.querySelector("strong");
 const teamSlots=match.players.map(person=>{
  const slot=document.createElement("div");
  slot.className=person.id===1?"team team-b":"team";
- slot.innerHTML='<div class="team-name"><span class="team-label"></span><span data-hp></span></div><div class="tank-hp" aria-hidden="true"><span></span></div>';
+ slot.innerHTML='<div class="team-name"><span class="team-label"></span><span data-hp></span></div><div class="tank-hp" aria-hidden="true"><span></span></div><div class="team-effects" hidden></div>';
  el("teams").append(slot);
  return {
   slot,label:slot.querySelector(".team-label"),hp:slot.querySelector("[data-hp]"),
-  fill:slot.querySelector(".tank-hp>span"),
+  fill:slot.querySelector(".tank-hp>span"),effects:slot.querySelector(".team-effects"),
  };
 });
 const vfxTiming={
@@ -120,7 +125,69 @@ function cueText(node,text,cue){
 function clearShotFx(){
  shotFx.replaceChildren();
  delete shotFx.dataset.event;
+ tacticFx.replaceChildren();
 }
+function tacticIcon(id){
+ return `<i class="tactic-icon" data-tactic="${id}" aria-hidden="true">${TACTICS[id].icon}</i>`;
+}
+function renderTactics(){
+ const blocked=!canAim()||Boolean(charge);
+ tacticPicker.hidden=match.mode!=="local";
+ tacticPicker.disabled=blocked;
+ if(tacticDialog.open&&blocked)tacticDialog.close();
+ const label=armedTactic?TACTICS[armedTactic].label:"Hiệu ứng";
+ if(tacticPicker.textContent!==label)tacticPicker.textContent=label;
+ if(armedTactic)tacticPicker.dataset.tactic=armedTactic;
+ else delete tacticPicker.dataset.tactic;
+}
+function paintTacticEvents(events=[]){
+ if(motionToggle.checked)return;
+ const eventsByPlayer=match.players.map(player=>{
+  const icons=events.filter(event=>event.player===player.id).map(({id,type,amount})=>{
+   const text=type==="burn"?`−${amount}`:id==="resin"&&amount?`+${amount}`:TACTICS[id].icon;
+   return `<i data-tactic="${id}" data-tactic-event="${type}">${text}</i>`;
+  }).join("");
+  return icons?`<span class="tactic-burst" style="left:${player.x/WIDTH*100}%;top:${(GROUND_Y-97)/HEIGHT*100}%">${icons}</span>`:"";
+ });
+ tacticFx.innerHTML=eventsByPlayer.join("");
+}
+function tacticReport(events=[]){
+ return events.map(({id,type,player,amount})=>{
+  const name=sideName(player);
+  switch(type){
+   case "used": return id==="resin"?`${name} hồi ${amount} HP.`:`${name} dùng ${TACTICS[id].label}.`;
+   case "applied": return `${name} chịu ${TACTICS[id].label}.`;
+   case "blocked": return `Giáp Tre giảm ${amount} sát thương.`;
+   case "exposed": return `Rỉ Đồng tăng ${amount} sát thương.`;
+   case "burn": return `${name} mất ${amount} HP vì Tàn Hồng.`;
+  }
+ }).join(" ");
+}
+tacticPicker.addEventListener("click",()=>{
+ if(tacticPicker.disabled)return;
+ tacticOptions.innerHTML=[["buff","Có lợi"],["debuff","Bất lợi cho đối thủ"]].map(([tone,label])=>
+  `<section><h3>${label}</h3>${Object.entries(TACTICS).filter(([,effect])=>effect.tone===tone).map(([id,effect])=>
+   `<button type="button" data-tactic="${id}" aria-pressed="${id===armedTactic}"${canUseTactic(match,id)?"":" disabled"}>
+    ${tacticIcon(id)}<span><strong>${effect.label}</strong><small>${effect.description}</small></span>
+    ${canUseTactic(match,id)?"":"<small class=\"tactic-spent\">Đã dùng</small>"}</button>`).join("")}</section>`).join("");
+ tacticDialog.showModal();
+});
+tacticOptions.addEventListener("click",event=>{
+ const option=event.target.closest("button[data-tactic]");
+ if(option&&!option.disabled&&canAim()&&canUseTactic(match,option.dataset.tactic)){
+  armedTactic=option.dataset.tactic;
+  tacticDialog.close();
+  render();
+  tacticPicker.focus({preventScroll:true});
+ }
+});
+el("tactic-close").addEventListener("click",()=>tacticDialog.close());
+el("tactic-clear").addEventListener("click",()=>{
+ armedTactic=undefined;
+ tacticDialog.close();
+ render();
+ tacticPicker.focus({preventScroll:true});
+});
 function paintBurst(kind,[x,y],damage=0){
  if(motionToggle.checked)return;
  const count=kind==="hit"?12:kind==="terrain"?8:6;
@@ -229,10 +296,14 @@ function playerMarkup(p){
  const aiming=active&&(charge||(botLevel&&p.id===1&&!busy));
  const pose=motionToggle.checked?"idle":busy&&pending?.lastShot.player===p.id&&drawn<20?"recoil":aiming?"anticipation":"idle";
  const takingHit=impactFx?.target===p.id&&impactFx.index!==-1;
+ const effectIcons=Object.keys(p.effects??{}).map(tacticIcon).join("");
+ const prepared=busy?pending?.lastShot.player===p.id&&pending.lastShot.tactic:active&&armedTactic;
+ const icons=effectIcons+(prepared?tacticIcon(prepared):"");
  const labelColor=p.id===0?"#a1e5ce":"#ffe0a1";
  return rasterImage(`characters/${directory}/${pose}.png`,box(p.x-size/2,GROUND_Y-foot,size,size)+`transform:scaleX(${p.facing});opacity:${p.hp>0?1:.42};`,
   `data-player="${p.id}" data-skin="${directory}" data-pose="${pose}" data-world-x="${p.x}" data-feet-y="${GROUND_Y}"${takingHit?" data-hit":""}`)+
- `<span class="actor-tag"${active?" data-current":""} style="${box(p.x-28,GROUND_Y-110,56,20)}color:${labelColor};border-color:${labelColor}">${host}</span>`;
+ `<span class="actor-tag"${active?" data-current":""} style="${box(p.x-28,GROUND_Y-110,56,20)}color:${labelColor};border-color:${labelColor}">${host}</span>`+
+ (icons?`<span class="actor-effects" style="left:${p.x/WIDTH*100}%;top:${(GROUND_Y-113)/HEIGHT*100}%">${icons}</span>`:"");
 }
 function clearImpact(){
  impactFx=null;
@@ -284,7 +355,8 @@ function trace(points,kind,color,interval){
  return `<span data-aim-path="${kind}" points="${list(points)}">${marks.join("")}</span>`;
 }
 function getForecast(settings={}){
- return simulateShot({player:match.turn,...activeAim(),wind:match.wind,withColumn:match.withColumn,...settings});
+ const {angle,power}=activeAim();
+ return simulateShot({player:match.turn,angle,power:effectivePower(match.players[match.turn],power),wind:match.wind,withColumn:match.withColumn,...settings});
 }
 const forecastReader=el("forecast-reader");
 function describeForecast(forecast,comparisonDetail){
@@ -327,7 +399,7 @@ function drawArena(){
    const size=5+index;
    return `<span class="projectile-wake" style="${box(x-size/2,y-size/2,size,size)}opacity:${(index+2)/10}"></span>`;
   }).join("");
-  flight+=`<span data-projectile-raster style="${box(tail[0]-6,tail[1]-6,12,12)}"></span>`;
+  flight+=`<span data-projectile-raster${s.tactic?` data-tactic="${s.tactic}"`:""} style="${box(tail[0]-6,tail[1]-6,12,12)}"></span>`;
   if(launchFx>=0)flight+=effectSprite("hat-gio",traveled[0],launchFx,true);
  }
  if(impactFx&&impactFx.index!==-1)flight+=effectSprite(impactFx.name,impactFx.point,impactFx.index);
@@ -343,7 +415,7 @@ function drawArena(){
 }
 function teamStatus(){
  for(const person of match.players){
-  const {slot,label,hp,fill}=teamSlots[person.id];
+  const {slot,label,hp,fill,effects}=teamSlots[person.id];
   const name=match.mode==="practice"&&person.id===1?"Bia tập":sideName(person.id);
   slot.classList.toggle("active",match.turn===person.id&&match.winner===null&&!busy);
   slot.dataset.outcome=match.winner===null?"":match.winner===person.id?"winner":"loser";
@@ -351,6 +423,10 @@ function teamStatus(){
   const labelText=name+(player?` · P${player}`:match.mode==="local"&&!botLevel?` · ${person.id===0?"A":"B"}`:"");
   if(label.textContent!==labelText)label.textContent=labelText;
   label.title=player?`Người chơi ${player}`:"";
+  const badges=Object.entries(person.effects??{}).map(([id,remaining])=>
+   `<span data-tactic="${id}">${tacticIcon(id)}${TACTICS[id].label}${id==="ember"?` · ${remaining} lượt`:""}</span>`).join("");
+  if(effects.innerHTML!==badges)effects.innerHTML=badges;
+  effects.hidden=!badges;
   const previousHp=Number(hp.textContent.split("/")[0]);
   const newHp=`${person.hp}/${person.maxHp}`;
   if(hp.textContent===newHp)continue;
@@ -444,6 +520,7 @@ function render(){
  const aimingBlocked=!canAim()||Boolean(charge);
  // Keep focus on Bắn throughout flight so keyboard players can take the next shot.
  fireButton.setAttribute("aria-disabled",String(aimingBlocked));
+ renderTactics();
  for(const node of [angleInput,powerInput,...document.querySelectorAll("[data-adjust]")])node.disabled=aimingBlocked;
  syncCharge();
  showLesson();
@@ -459,6 +536,8 @@ function render(){
 }
 function resetShotMotion(){
  cancelCharge();
+ armedTactic=undefined;
+ if(tacticDialog.open)tacticDialog.close();
  stopBotTurn();
  animationId++;busy=false;drawn=null;pending=null;clearImpact();launchFx=-1;
  arena.classList.remove("impact-kick");
@@ -504,10 +583,9 @@ function scheduleBotTurn(){
  botTimer=globalThis.setTimeout(()=>{
   botTimer=undefined;
   if(match!==scheduled||!readyForBot())return;
-  const {wind,withColumn,seed,turnNumber}=scheduled;
-  const aim=planBotShot({wind,withColumn,seed,turnNumber},botLevel);
+  const aim=planBotShot(scheduled,botLevel);
   aims[1]=aim;
-  playShot(fire(scheduled,{...aim,turnNumber}));
+  playShot(fire(scheduled,{...aim,turnNumber:scheduled.turnNumber}));
  },BOT_LEVELS[botLevel].aimMs);
 }
 function adjust(key,value){
@@ -518,12 +596,14 @@ function adjust(key,value){
 }
 function shot(){
  if(!canAim()||charge)return;
- if(onlineGame){onlineGame.send(aims[match.turn]);return;}
- const next=fire(match,{...aims[match.turn],turnNumber:match.turnNumber});
+ const aim={...aims[match.turn],tactic:armedTactic};
+ if(onlineGame){onlineGame.send(aim);return;}
+ const next=fire(match,{...aim,turnNumber:match.turnNumber});
  if(next===match)return;
  playShot(next);
 }
 function playShot(next){
+ armedTactic=undefined;
  pending=next;drawn=null;clearImpact();launchFx=-1;
  const id=++animationId,complete=()=>{
   if(id!==animationId)return;
@@ -532,10 +612,11 @@ function playShot(next){
   judgeLesson(s);
   clearRecapMessage();
   runImpact(s,id);
+  paintTacticEvents(next.effectEvents);
   const handoff=roomPlayers?` (P${roomPlayers[match.turn]})`:"";
   const turnText=onlineGame?`Đến lượt ${sideNames[match.turn]}.`:
    botLevel?match.turn===1?"Bot Mây đang ngắm…":"Đến lượt bạn.":`Chuyền máy cho ${sideNames[match.turn]}${handoff}.`;
-  const report=`${consequence(s)} ${match.winner!==null?`${sideName(match.winner)}${handoff} thắng trận.`:match.mode==="practice"?"Chỉnh và bắn thử tiếp.":turnText}`;
+  const report=[consequence(s),tacticReport(next.effectEvents),match.winner!==null?`${sideName(match.winner)}${handoff} thắng trận.`:match.mode==="practice"?"Chỉnh và bắn thử tiếp.":turnText].filter(Boolean).join(" ");
   cueText(status,report,"status-cue");
   render();
   scheduleBotTurn();
@@ -543,6 +624,7 @@ function playShot(next){
  if(motionToggle.checked||!globalThis.requestAnimationFrame){complete();return;}
  busy=true;drawn=1;cueText(status,"Đạn đang bay…","status-cue");render();
  paintBurst("muzzle",next.lastShot.points[0]);
+ if(next.lastShot.tactic)paintTacticEvents([{id:next.lastShot.tactic,type:"used",player:next.lastShot.player}]);
  let start;
  const animate=now=>{
   if(id!==animationId)return;
@@ -582,7 +664,8 @@ export function updateOnlineMatch(next, game){
  }
  resetShotMotion();
  match=next;
- status.textContent=next.winner===null?`Đến lượt ${sideNames[next.turn]}.`:`${sideNames[next.winner]} thắng trận.`;
+ paintTacticEvents(next.effectEvents);
+ status.textContent=[tacticReport(next.effectEvents),next.winner===null?`Đến lượt ${sideNames[next.turn]}.`:`${sideNames[next.winner]} thắng trận.`].filter(Boolean).join(" ");
  render();
 }
 export function clearOnlineMatch(){
@@ -596,6 +679,13 @@ function syncCharge(){
  chargeTrack.dataset.blocked=String(!enabled);
  chargeTrack.style.setProperty("--fill",`${power}%`);
  chargeReading.textContent=`${power}%`;
+ const actual=effectivePower(match.players[match.turn],power);
+ const weakened=Boolean(match.players[match.turn]?.effects?.drag);
+ const reading=weakened?`→ ${actual}%`:"";
+ if(tacticAim.textContent!==reading)tacticAim.textContent=reading;
+ tacticAim.setAttribute("aria-label",weakened?`Nặng Nòng, lực thực tế ${actual}%`:"");
+ tacticAim.title=weakened?`Nặng Nòng · Lực thực tế ${actual}%`:"";
+ tacticAim.hidden=!weakened;
  syncChargeFx(power);
 }
 function chargePower(elapsed){
