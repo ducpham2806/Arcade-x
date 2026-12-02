@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { createMatch, expireLocalTurn, fire } from "./engine.mjs";
+import { DEFAULT_MAP, MAPS, createMatch, expireLocalTurn, fire } from "./engine.mjs";
 
 const COUNTDOWN_MS = 3_000;
 const TURN_MS = 18_000;
@@ -34,7 +34,7 @@ export function createOnlineService(now = Date.now) {
       code = randomBytes(3).toString("hex").toUpperCase();
     } while (rooms.has(code));
     const room = {
-      code, quick, owner: player, seats: [player, null], phase: "lobby",
+      code, quick, owner: player, seats: [player, null], phase: "lobby", map: DEFAULT_MAP,
       startsAt: null, opensAt: null, deadline: null, round: 0, match: null, result: null,
     };
     player.room = room;
@@ -56,7 +56,7 @@ export function createOnlineService(now = Date.now) {
 
   function beginMatch(room, time) {
     room.round += 1;
-    room.match = { ...createMatch("local"), turn: (room.round - 1) % 2 };
+    room.match = { ...createMatch("local", { map: room.map }), turn: (room.round - 1) % 2 };
     room.startsAt = null;
     room.phase = "playing";
     room.opensAt = time;
@@ -147,7 +147,7 @@ export function createOnlineService(now = Date.now) {
         host: room.owner === guest, ready: guest.ready, connected: connected(guest, time),
       })),
       startsAt: room.startsAt, opensAt: room.opensAt, deadline: room.deadline,
-      round: room.round, match: room.match, result: room.result,
+      round: room.round, map: room.map, match: room.match, result: room.result,
     };
   }
 
@@ -197,6 +197,14 @@ export function createOnlineService(now = Date.now) {
     if (beforeMatch && action === "ready" && typeof body.ready === "boolean") {
       if (room.phase === "countdown" && !body.ready) openLobby(room);
       player.ready = body.ready;
+    } else if (beforeMatch && action === "map" && room.owner === player && !room.quick) {
+      if (typeof body.map !== "string" || !Object.hasOwn(MAPS, body.map)) {
+        throw new OnlineError(400, "Bản đồ không hợp lệ.");
+      }
+      if (body.map !== room.map) {
+        room.map = body.map;
+        openLobby(room);
+      }
     } else if (beforeMatch && action === "swap" && room.owner === player && room.seats.every(Boolean)) {
       room.seats.reverse();
       openLobby(room);

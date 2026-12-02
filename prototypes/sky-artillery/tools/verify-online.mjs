@@ -154,3 +154,34 @@ test("tactical damage, remaining turns and use limits sync to both players", asy
   await button(host, "Hiệu ứng").click();
   await expect(host.getByRole("button", { name: /^Tàn Hồng/ })).toBeDisabled();
 });
+
+test("a private host selects Hẻm Cánh Diều and both browsers resolve shots on its terrain", async t => {
+  const host = await newPage(t, { viewport: { width: 1366, height: 768 } });
+  const guest = await newPage(t, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await open(host);
+  await button(host, "Tạo phòng").click();
+  const invite = await host.getByLabel("Link mời").inputValue();
+  await guest.goto(invite);
+  await button(guest, "Vào phòng").click();
+  await expect(host.locator("#online-state")).toHaveText("Hai người xác nhận sẵn sàng để bắt đầu.");
+  await room(host).getByLabel("Bản đồ").selectOption("ravine");
+  await expect(guest.locator("#online-intro")).toContainText("Hẻm Cánh Diều");
+  await expect(room(guest).getByLabel("Bản đồ")).toBeHidden();
+  await expect(guest.locator(".online-dialog .room-map-preview")).toHaveAttribute("data-map", "ravine");
+  await start(host, guest);
+  for (const page of [host, guest]) {
+    await expect(page.locator("#arena")).toHaveAttribute("data-map", "ravine");
+    await expect(page.locator("#power")).toHaveValue("73");
+  }
+  await shoot(host, 73);
+  await expect(hp(guest)).toHaveText(["100/100", "66/100"]);
+  await guest.reload();
+  await expect(guest.locator("#arena")).toHaveAttribute("data-map", "ravine");
+  await shoot(guest, 73);
+  for (const page of [host, guest]) {
+    await expect(hp(page)).toHaveText(["66/100", "66/100"]);
+    await expect(page.locator("#wind-label")).toContainText("→ phải 3");
+  }
+  const evidence = process.env.SKY_EVIDENCE_DIR;
+  if (evidence) await host.screenshot({ path: join(evidence, "kite-ravine-online-desktop.png") });
+});

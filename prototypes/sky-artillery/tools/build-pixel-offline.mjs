@@ -25,7 +25,7 @@ let h=replace(get('index.html').toString('utf8')), css=replace(get('style.css').
 h=once(h,/<link\s+rel="stylesheet"\s+href="\.\/style\.css"\s*\/?>/g,()=>'<style>\n'+css+'\n</style>');
 h=once(h,/<script\s+type="module"\s+src="\.\/ui\.mjs"\s*>\s*<\/script>/g,()=>'');
 const engine=get('engine.mjs').toString('utf8').replace(/^export (?=(?:const|function)\b)/gm,'');
-const room=get('room.mjs').toString('utf8').replace(/^export (?=function\b)/gm,'');
+const room=once(get('room.mjs').toString('utf8'),/^import\s+\{[^}]+\}\s+from\s+['"]\.\/engine\.mjs['"];?\s*$/gm,()=>'').replace(/^export (?=function\b)/gm,'');
 const training=once(get('training.mjs').toString('utf8'),/^import\s+\{[^}]+\}\s+from\s+['"]\.\/engine\.mjs['"];?\s*$/gm,()=>'').replace(/^export (?=(?:const|function)\b)/gm,'');
 const uiWithRoom=once(get('ui.mjs').toString('utf8'),/^import\s+\{[^}]+\}\s+from\s+['"]\.\/engine\.mjs['"];?\s*$/gm,()=>'');
 const uiWithTraining=once(uiWithRoom,/^import\s+\{ mountLocalRoom \}\s+from\s+['"]\.\/room\.mjs['"];?\s*$/gm,()=>'');

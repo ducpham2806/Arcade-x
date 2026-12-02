@@ -6,6 +6,7 @@ Sân tập, 1v1 chuyền máy và đấu bot chạy offline. Máy chủ Node th�
 
 - Chạy `node prototypes/sky-artillery/online-server.mjs` rồi mở `http://127.0.0.1:3000/` trong hai phiên trình duyệt độc lập.
 - Chọn **Online → Tạo phòng** ở phiên thứ nhất. Mở link mời hoặc nhập mã trong phiên còn lại. Cả hai bấm **Sẵn sàng**, sau đó chủ phòng bấm **Vào trận**. Hai người cũng có thể bấm **Ghép nhanh** để thử hàng chờ.
+- Chủ phòng riêng chọn sân tại **Bản đồ**. Khi đổi sân, cả hai xác nhận sẵn sàng lại. Ghép nhanh hiện chơi tại Xưởng Mái Nổi.
 - Phiên chơi giữ chỗ trong 30 giây khi mất kết nối. Phòng lưu trong RAM và kết thúc khi máy chủ khởi động lại. [Kiểm thử và hợp đồng máy chủ](../../docs/sky-artillery/MILESTONE-B-QA.md).
 
 ## Chơi cục bộ
@@ -14,6 +15,7 @@ Sân tập, 1v1 chuyền máy và đấu bot chạy offline. Máy chủ Node th�
 - Gió, nhân vật, VFX khi bắn và hiệu ứng phòng chờ chạy đầy đủ mặc định, kể cả khi hệ điều hành bật giảm chuyển động. Muốn giảm hiệu ứng riêng trong game, bật **Giảm chuyển động** dưới mục Ngoại hình Lá. Bản web nhớ lựa chọn trong trình duyệt. [QA hiệu ứng](../../docs/sky-artillery/VFX-QA.md).
 - Trong **Luyện bắn → Bài tập tự chọn → 3 · Đọc gió ngang**, giữ 45° và 65% rồi bắn hai lần từ đầu lượt. Đường xanh dự báo lúc gió ngang lặng với cùng góc, lực và cột khí.
 - Chọn **Phòng chờ** để thử luồng 1v1 trên cùng máy. Có thể đổi đội, xác nhận sẵn sàng cho từng người rồi bấm **Vào trận**. Khi xác nhận thay đổi trong lúc đếm ngược, phòng hủy lần bắt đầu đó.
+- Trong **Phòng chờ → Bản đồ**, chọn **Hẻm Cánh Diều** rồi vào trận chuyền máy hoặc đấu bot. Ở lượt mở màn gió lặng, thử 45° / 73%. [Kiểm đường bắn và bản đồ](../../docs/sky-artillery/KITE-RAVINE-QA.md).
 - Để chơi một mình, vào **Phòng chờ**, chọn **Dễ** hoặc **Tiêu chuẩn** rồi bấm **Đấu với bot**. Đội Lá đi trước và Bot Mây tự ngắm khi đến lượt. [Kiểm thử bot](../../docs/sky-artillery/BOT-PRACTICE-QA.md).
 - Mở bản thường qua máy chủ cục bộ `python3 -m http.server --bind 127.0.0.1 --directory prototypes/sky-artillery 3000`, rồi truy cập `http://127.0.0.1:3000/`.
 - Tạo bản HTML mang đi: `node prototypes/sky-artillery/tools/build-pixel-offline.mjs prototypes/sky-artillery /tmp/phao-dai-gio.html`.

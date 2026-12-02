@@ -10,6 +10,27 @@ export const COLUMN = Object.freeze({ x: 448, y: 120, w: 64, h: 280 });
 export const TERRAIN = Object.freeze(
   [[0,400],[400,400],[460,342],[500,342],[560,400],[960,400]].map(Object.freeze),
 );
+export const DEFAULT_MAP = 'workshop';
+export const MAPS = Object.freeze({
+  workshop: Object.freeze({
+    name: 'Xưởng Mái Nổi', description: 'Sàn phẳng, gò giữa và cột khí nâng đạn.',
+    terrain: TERRAIN, spawns: SPAWNS, column: COLUMN, startPower: 65,
+    wind: Object.freeze([0, 2, -2, 1, -1]),
+  }),
+  ravine: Object.freeze({
+    name: 'Hẻm Cánh Diều', description: 'Hai sườn cao, hẻm thấp và gió ngang mạnh theo vòng.',
+    terrain: Object.freeze([[0,326],[208,326],[288,376],[344,376],[416,426],
+      [544,426],[616,376],[672,376],[752,326],[960,326]].map(Object.freeze)),
+    spawns: Object.freeze([{ x: 144, y: 306, facing: 1 }, { x: 816, y: 306, facing: -1 }].map(Object.freeze)),
+    column: null, startPower: 73,
+    wind: Object.freeze([0, 3, -3, 2, -2]),
+  }),
+});
+
+export function getMap(id = DEFAULT_MAP) {
+  if (typeof id !== 'string' || !Object.hasOwn(MAPS, id)) throw new RangeError('Unknown arena');
+  return MAPS[id];
+}
 export const AIM = Object.freeze({ minAngle: 15, maxAngle: 85, minPower: 1, maxPower: 100 });
 export const MAX_HP = 100;
 export const DIRECT_DAMAGE = 34;
@@ -36,7 +57,6 @@ const VERSION = 1;
 const SCALE = 1000; // Integer position units within the fictional canvas coordinate system.
 const STEPS = 260;
 const RADIUS = 19 * SCALE;
-const WIND_CYCLE = Object.freeze([0, 2, -2, 1, -1]);
 const VALID_MODES = new Set(['practice', 'local']);
 const ANGLES = new Map(
   Array.from({ length: AIM.maxAngle - AIM.minAngle + 1 }, (_, offset) => {
@@ -50,48 +70,50 @@ const validAim = (angle, power) => ANGLES.has(angle) &&
   Number.isInteger(power) && power >= AIM.minPower && power <= AIM.maxPower;
 const validWind = wind => Number.isInteger(wind) && Math.abs(wind) <= 3;
 
-export function groundYAt(x) {
+export function groundYAt(x, map) {
   if (!Number.isFinite(x)) throw new RangeError('Invalid canvas position');
-  if (x <= TERRAIN[0][0]) return TERRAIN[0][1];
-  for (let i = 1; i < TERRAIN.length; i++) {
-    const [b, end] = TERRAIN[i];
-    const [a, start] = TERRAIN[i - 1];
+  const { terrain } = getMap(map);
+  if (x <= terrain[0][0]) return terrain[0][1];
+  for (let i = 1; i < terrain.length; i++) {
+    const [b, end] = terrain[i];
+    const [a, start] = terrain[i - 1];
     if (x <= b) return start + (end - start) * ((x - a) / (b - a));
   }
-  return TERRAIN.at(-1)[1];
+  return terrain.at(-1)[1];
 }
 
-function playerIndex(player) {
+function playerIndex(player, spawns) {
   if (player === 0 || player === 1) return player;
   if (player && typeof player === 'object') {
-    const index = SPAWNS.findIndex(s =>
+    const index = spawns.findIndex(s =>
       s.x === player.x && s.y === player.y && s.facing === player.facing);
     if (index >= 0) return index;
   }
   throw new RangeError('Choose one of the two map spawns');
 }
 
-function fixedGroundYAt(x) {
-  for (let i = 1; i < TERRAIN.length; i++) {
-    const [b, end] = TERRAIN[i];
-    const [a, start] = TERRAIN[i - 1];
+function fixedGroundYAt(x, terrain) {
+  for (let i = 1; i < terrain.length; i++) {
+    const [b, end] = terrain[i];
+    const [a, start] = terrain[i - 1];
     if (x <= b * SCALE) {
       const span = (b - a) * SCALE;
       return Math.round((start * SCALE * span + (end - start) * SCALE * (x - a * SCALE)) / span);
     }
   }
-  return GROUND_Y * SCALE;
+  return terrain.at(-1)[1] * SCALE;
 }
 
 const segmentOffset = (component, part, parts) =>
   Math.sign(component) * Math.round(Math.abs(component) * part / parts);
 
 export function simulateShot(aim = {}) {
-  const { player, angle, power, wind = 0, withColumn = true } = aim ?? {};
+  const { player, angle, power, wind = 0, withColumn = true, map } = aim ?? {};
   if (!validAim(angle, power) || !validWind(wind) || typeof withColumn !== 'boolean')
     throw new RangeError('Aim or wind is outside the prototype controls');
-  const shooter = playerIndex(player);
-  const start = SPAWNS[shooter], opponent = SPAWNS[1 - shooter];
+  const { spawns, terrain, column } = getMap(map);
+  const shooter = playerIndex(player, spawns);
+  const start = spawns[shooter], opponent = spawns[1 - shooter];
   const [cos, sin] = ANGLES.get(angle);
   const speed = 1600 + power * 110;
   let x = (start.x + start.facing * 22) * SCALE, y = (start.y - 9) * SCALE;
@@ -105,9 +127,9 @@ export function simulateShot(aim = {}) {
     return { points, hitIndex, outcome, impact, usedColumn };
   }
   for (let tick = 0; tick < STEPS; tick++) {
-    const inColumn = withColumn &&
-      x >= COLUMN.x * SCALE && x <= (COLUMN.x + COLUMN.w) * SCALE &&
-      y >= COLUMN.y * SCALE && y <= (COLUMN.y + COLUMN.h) * SCALE;
+    const inColumn = Boolean(withColumn && column &&
+      x >= column.x * SCALE && x <= (column.x + column.w) * SCALE &&
+      y >= column.y * SCALE && y <= (column.y + column.h) * SCALE);
     usedColumn ||= inColumn;
     vx += wind * 12;
     vy += inColumn ? -80 : 140;
@@ -123,7 +145,7 @@ export function simulateShot(aim = {}) {
       const dx = px - opponent.x * SCALE, dy = py - opponent.y * SCALE;
       if (dx * dx + dy * dy <= RADIUS * RADIUS)
         return finish('hit', px, py, 1 - shooter);
-      if (py >= fixedGroundYAt(px))
+      if (py >= fixedGroundYAt(px, terrain))
         return finish('terrain', px, py);
     }
     x += vx;
@@ -133,21 +155,23 @@ export function simulateShot(aim = {}) {
   return finish('limit', x, y);
 }
 
-function windFor(seed, mode, turnNumber) {
+function windFor(seed, mode, turnNumber, map) {
   const round = mode === 'local' ? Math.floor((turnNumber - 1) / 2) : turnNumber - 1;
-  return WIND_CYCLE[(seed % WIND_CYCLE.length + round % WIND_CYCLE.length) % WIND_CYCLE.length];
+  const { wind } = getMap(map);
+  return wind[(seed % wind.length + round % wind.length) % wind.length];
 }
 
-export function createMatch(mode = 'practice', { seed = 0 } = {}) {
+export function createMatch(mode = 'practice', { seed = 0, map = DEFAULT_MAP } = {}) {
   if (!VALID_MODES.has(mode)) throw new RangeError('Mode is practice or local');
   if (!Number.isSafeInteger(seed) || seed < 0) throw new RangeError('Seed must be a nonnegative safe integer');
-  const players = SPAWNS.map((spawn, id) => ({
+  const arena = getMap(map);
+  const players = arena.spawns.map((spawn, id) => ({
     ...spawn, id, name: id === 0 ? 'Đội A' : mode === 'practice' ? 'Bia tập' : 'Đội B',
     hp: MAX_HP, maxHp: MAX_HP, effects: {}, usedTactics: [],
   }));
   return {
-    version: VERSION, mode, seed, players, turn: 0, turnNumber: 1,
-    wind: windFor(seed, mode, 1), withColumn: true, lastShot: null, winner: null, effectEvents: [],
+    version: VERSION, mode, seed, map, players, turn: 0, turnNumber: 1,
+    wind: windFor(seed, mode, 1, map), withColumn: Boolean(arena.column), lastShot: null, winner: null, effectEvents: [],
   };
 }
 
@@ -195,9 +219,9 @@ function resolveTurn(state, command, path) {
   return {
     ...state, players, effectEvents: events, winner, turnNumber,
     turn: winner !== null || state.mode === 'practice' ? from : to,
-    wind: winner === null ? windFor(state.seed, state.mode, turnNumber) : state.wind,
+    wind: winner === null ? windFor(state.seed, state.mode, turnNumber, state.map) : state.wind,
     lastShot: path ? { ...path, ...command, player: from, wind: state.wind,
-      withColumn: state.withColumn, turnNumber: state.turnNumber, damage } : null,
+      map: state.map ?? DEFAULT_MAP, withColumn: state.withColumn, turnNumber: state.turnNumber, damage } : null,
   };
 }
 
@@ -210,12 +234,12 @@ export function fire(state, shot = {}) {
       !validAim(angle, power) || !validWind(state.wind) ||
       (tactic !== undefined && (typeof tactic !== 'string' || !canUseTactic(state, tactic)))) return state;
   const actualPower = effectivePower(state.players[state.turn], power);
-  const path = simulateShot({ player: state.turn, angle, power: actualPower, wind: state.wind, withColumn: state.withColumn });
+  const path = simulateShot({ player: state.turn, angle, power: actualPower, wind: state.wind, withColumn: state.withColumn, map: state.map });
   return resolveTurn(state, { angle, power, actualPower, ...(tactic ? { tactic } : {}) }, path);
 }
 
 export function resetMatch(state) {
-  return createMatch(state.mode, { seed: state.seed });
+  return createMatch(state.mode, { seed: state.seed, map: state.map });
 }
 
 export function expireLocalTurn(state) {
@@ -231,18 +255,18 @@ export const BOT_LEVELS = Object.freeze({
 export function planBotShot(state, level) {
   if (!Object.hasOwn(BOT_LEVELS, level)) throw new RangeError('Unknown bot difficulty');
   const profile = BOT_LEVELS[level];
-  const { wind, withColumn, seed, turnNumber, players } = state;
+  const { wind, withColumn, seed, turnNumber, players, map } = state;
   const bot = players?.[1];
 
-  const target = SPAWNS[0];
+  const { spawns: [target], startPower } = getMap(map);
   let bestAngle = 45;
-  let bestPower = 65;
+  let bestPower = startPower;
   let bestScore = Infinity;
   for (let angle = 30; angle <= 65; angle += 5) {
     for (let power = 31; power <= 94; power += 3) {
-      const shot = simulateShot({ player: 1, angle, power: effectivePower(bot, power), wind, withColumn });
+      const shot = simulateShot({ player: 1, angle, power: effectivePower(bot, power), wind, withColumn, map });
       const [x, y] = shot.impact;
-      const aimChange = Math.abs(angle - 45) + Math.abs(power - 65) / 10;
+      const aimChange = Math.abs(angle - 45) + Math.abs(power - startPower) / 10;
       const score = shot.outcome === 'hit' ? aimChange : 1000 + Math.hypot(x - target.x, y - target.y);
       if (score >= bestScore) continue;
       bestScore = score;

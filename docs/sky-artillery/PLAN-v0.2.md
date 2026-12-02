@@ -5,6 +5,8 @@
 
 **Cập nhật 02/12/2026.** [Mốc A cục bộ](MILESTONE-A-QA.md) có bản HTML offline và phòng chờ chuyền máy. [Bản thử Mốc B](MILESTONE-B-QA.md) có phòng bằng mã, ghép nhanh, đấu 1v1 và kết nối lại trên máy chủ tách. Mốc C đã có [đấu bot offline](BOT-PRACTICE-QA.md) trên Xưởng Mái Nổi. Nghiệm thu Mốc A với 5 người mới và Mốc B trên hai thiết bị thật còn chờ.
 
+Mốc C đã có sân thứ hai **Hẻm Cánh Diều** cho 1v1 chuyền máy, đấu bot và phòng riêng online. Hai sườn cao đối xứng, gió ngang dùng chung theo vòng. Cần người chơi thật thử cân bằng trong gió mạnh. [QA Hẻm Cánh Diều](KITE-RAVINE-QA.md).
+
 ## 1. Từ sảnh tới trận
 
 | Lối vào | Người chơi thấy gì | Quy tắc |

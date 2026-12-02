@@ -1,4 +1,6 @@
 import { clearOnlineMatch, updateOnlineMatch } from "./ui.mjs";
+import { DEFAULT_MAP, getMap } from "./engine.mjs";
+import { populateMapSelect } from "./room.mjs";
 
 const entry = document.getElementById("online-entry");
 document.body.insertAdjacentHTML("beforeend", `
@@ -23,6 +25,11 @@ document.body.insertAdjacentHTML("beforeend", `
         </form>
       </div>
       <section id="online-room" aria-label="Hai đội trong phòng" hidden>
+        <div class="room-arena" id="online-map-control" hidden>
+          <label for="online-map">Bản đồ</label>
+          <select id="online-map" aria-describedby="online-map-detail"></select>
+          <p id="online-map-detail"></p>
+        </div>
         <div class="room-teams">
           <div class="room-team"><h3>Đội Lá</h3><p data-online-side></p></div>
           <div class="room-team"><h3>Đội Mây</h3><p data-online-side></p></div>
@@ -57,6 +64,10 @@ document.getElementById("turn-label").insertAdjacentHTML("afterend", '<span id="
 
 const el = id => document.getElementById(id);
 const dialog = el("online-dialog");
+const mapInput = el("online-map");
+const mapPreview = dialog.querySelector(".room-map-preview");
+populateMapSelect(mapInput);
+mapInput.addEventListener("change", () => runAction("map", { map: mapInput.value }));
 const sideLabels = document.querySelectorAll("[data-online-side]");
 const sideNames = ["Đội Lá", "Đội Mây"];
 const storageKey = "arcadex.sky-artillery.online-token";
@@ -129,7 +140,14 @@ function render() {
   disable("online-start", disabled || phase !== "lobby" || !state?.seats?.every(seat => seat?.ready && seat.connected));
   el("online-return").hidden = phase !== "finished";
   el("online-return").disabled = disabled;
-  el("online-intro").textContent = room && !state.quick ? `Xưởng Mái Nổi · Phòng ${state.code}` : "Xưởng Mái Nổi · Bản thử nghiệm";
+  const map = state?.map ?? DEFAULT_MAP;
+  const { name, description } = getMap(map);
+  el("online-intro").textContent = `${name} · ${room && !state.quick ? `Phòng ${state.code}` : "Bản thử nghiệm"}`;
+  el("online-map-control").hidden = !configuring || !host || Boolean(state?.quick);
+  mapInput.disabled = disabled;
+  if (mapInput.value !== map) mapInput.value = map;
+  el("online-map-detail").textContent = description;
+  mapPreview.dataset.map = map;
   const text = roomText(state);
   if (el("online-state").textContent !== text) el("online-state").textContent = text;
   if (el("online-feedback").textContent !== feedback) el("online-feedback").textContent = feedback;

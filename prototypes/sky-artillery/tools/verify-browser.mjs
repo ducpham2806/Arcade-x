@@ -383,6 +383,60 @@ test("the standalone training course teaches six tactics, retries a miss and exi
   await expect(page.getByRole("button", { name: "Bài tập hiệu ứng", exact: true })).toBeFocused();
 });
 
+test("Hẻm Cánh Diều can be selected for offline hotseat and bot matches", async t => {
+  const page = await newPage(t, { offline: true, viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+  await page.clock.install();
+  await page.setContent(await standaloneHtml(t));
+  const dialog = page.getByRole("dialog", { name: "Phòng chờ 1v1" });
+  const map = dialog.getByLabel("Bản đồ");
+  const ready = player => dialog.getByRole("button", { name: `Người chơi ${player} sẵn sàng` });
+  const start = dialog.getByRole("button", { name: "Vào trận" });
+  const fire = page.getByRole("button", { name: "Bắn", exact: true });
+  const arena = page.locator("#arena");
+  const hp = page.locator("[data-hp]");
+  await page.getByRole("button", { name: "Phòng chờ", exact: true }).tap();
+  await ready(1).tap();
+  await ready(2).tap();
+  await start.tap();
+  await expect(dialog).toHaveAttribute("data-countdown", "");
+  await map.selectOption("ravine");
+  await expect(start).toBeDisabled();
+  await expect(dialog.locator(".room-map-preview")).toHaveAttribute("data-map", "ravine");
+  await page.clock.runFor(3100);
+  await expect(dialog).toBeVisible();
+
+  await ready(1).tap();
+  await ready(2).tap();
+  await start.tap();
+  await page.clock.runFor(3100);
+  await expect(dialog).toBeHidden();
+  await expect(arena).toHaveAccessibleName(/Hẻm Cánh Diều/);
+  await expect(arena.locator("[data-map-raster]")).toHaveAttribute("data-map-raster", "kite-ravine");
+  await expect(arena.locator("[data-player]").first()).toHaveAttribute("data-feet-y", "326");
+  await expect(page.locator("#legend-column")).toBeHidden();
+  await expect(fire).toBeInViewport({ ratio: 1 });
+  await expect(page.locator("#power")).toHaveValue("73");
+  for (const expected of [["100/100", "66/100"], ["66/100", "66/100"]]) {
+    await fire.tap();
+    await page.clock.runFor(830);
+    await expect(hp).toHaveText(expected);
+  }
+  await expect(page.locator("#wind-label")).toHaveText("Gió: → phải 3");
+  if (evidence) await page.screenshot({ path: join(evidence, "kite-ravine-mobile.png") });
+  await page.getByRole("button", { name: "Thử lại cùng điều kiện" }).tap();
+  await expect(arena).toHaveAttribute("data-map", "ravine");
+  await expect(hp).toHaveText(["100/100", "100/100"]);
+
+  await page.getByRole("button", { name: "Về phòng chờ" }).tap();
+  await expect(map).toHaveValue("ravine");
+  await dialog.getByLabel("Độ khó bot").selectOption("normal");
+  await dialog.getByRole("button", { name: "Đấu với bot" }).tap();
+  await fire.tap();
+  await page.clock.runFor(2530);
+  await expect(page.locator("#turn-label")).toHaveText("LƯỢT 3 · ĐỘI LÁ");
+  await expect(arena).toHaveAttribute("data-map", "ravine");
+});
+
 test("room requires both players, cancels stale countdowns and carries the selected teams into the match", async t => {
   const page = await newPage(t, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
   await page.clock.install();

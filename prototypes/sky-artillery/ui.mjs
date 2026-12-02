@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT, GROUND_Y, COLUMN, AIM, BOT_LEVELS, TACTICS, canUseTactic, effectivePower, createMatch, simulateShot, fire, resetMatch, planBotShot } from "./engine.mjs";
+import { WIDTH, HEIGHT, DEFAULT_MAP, getMap, groundYAt, AIM, BOT_LEVELS, TACTICS, canUseTactic, effectivePower, createMatch, simulateShot, fire, resetMatch, planBotShot } from "./engine.mjs";
 import { mountLocalRoom } from "./room.mjs";
 import { TACTIC_DRILLS, createDrillMatch, drillInstruction, judgeDrill } from "./training.mjs";
 
@@ -19,7 +19,7 @@ try{
  motionToggle.checked=false;
 }
 document.documentElement.toggleAttribute("data-reduced-motion",motionToggle.checked);
-const baseAim=()=>({angle:45,power:65});
+const baseAim=()=>({angle:45,power:getMap(match.map).startPower});
 const CHARGE_RAMP_MS=1200, MIN_HOLD_MS=120, MIN_DRAG_PX=8;
 let charge=null,spaceHeld=false;
 let match=createMatch("practice");
@@ -41,10 +41,10 @@ const xy=([x,y])=>`${round(x)},${round(y)}`;
 const list=p=>p.map(xy).join(" ");
 const windText=n=>n===0?"lặng":`${n>0?"→ phải":"← trái"} ${Math.abs(n)}`;
 const rasterAsset=path=>globalThis.SKY_RASTER_ASSETS?.[path]||`./pixel/${path}`;
-const arenaLayers=[
- "01-copper-dawn-sky","02-kite-rooftops","03-draft-column",
- "04-copper-bamboo-terrain","05-in-floor-inlay",
-];
+const arenaLayers={
+ workshop:["01-copper-dawn-sky","02-kite-rooftops","03-draft-column","04-copper-bamboo-terrain","05-in-floor-inlay"],
+ ravine:["kite-ravine"],
+};
 const box=(x,y,w,h)=>`position:absolute;left:${x/WIDTH*100}%;top:${y/HEIGHT*100}%;width:${w/WIDTH*100}%;height:${h/HEIGHT*100}%;pointer-events:none;`;
 const pixel="image-rendering:pixelated;";
 function rasterImage(path,css="",attr=""){
@@ -52,14 +52,12 @@ function rasterImage(path,css="",attr=""){
 }
 arena.style.position="relative";
 arena.style.overflow="hidden";
-const updraft=Array.from({length:8},(_,i)=>
- `<i class="air-rise" style="${box(COLUMN.x+8+i%3*19,COLUMN.y+28+i*31,5,20)}--phase:-${i*.27}s"></i>`).join("");
 const crosswind=Array.from({length:7},(_,i)=>
  `<i class="air-drift" style="${box(75+i*125,60+i%3*61,24,3)}--phase:-${i*.36}s"></i>`).join("");
 const victorySparks=Array.from({length:10},(_,i)=>
  `<i style="--x:${8+i*9}%;--y:${16+i%3*27}%;--phase:${i%4*.05}s"></i>`).join("");
-arena.innerHTML=arenaLayers.map(n=>rasterImage(`map/${n}.png`,box(0,0,WIDTH,HEIGHT),`data-map-raster="${n}"`)).join("")+
- `<div class="arena-air" aria-hidden="true">${updraft}${crosswind}</div>
+arena.innerHTML=`<div class="arena-backdrop" aria-hidden="true"></div>
+ <div class="arena-air" aria-hidden="true"></div>
  <div data-arena-dynamics aria-hidden="true"></div>
  <div data-arena-actors aria-hidden="true"></div>
  <div data-arena-flight aria-hidden="true"></div>
@@ -68,6 +66,9 @@ arena.innerHTML=arenaLayers.map(n=>rasterImage(`map/${n}.png`,box(0,0,WIDTH,HEIG
  <div class="arena-charge-fx" hidden aria-hidden="true"><i></i></div>
  <div class="arena-result" hidden aria-hidden="true">${victorySparks}<strong></strong></div>`;
 const dynamic=arena.querySelector("[data-arena-dynamics]");
+const backdrop=arena.querySelector(".arena-backdrop");
+const air=arena.querySelector(".arena-air");
+const arenaName=el("arena-name");
 const actors=arena.querySelector("[data-arena-actors]");
 const flightLayer=arena.querySelector("[data-arena-flight]");
 let previousActors="";
@@ -86,6 +87,19 @@ const teamSlots=match.players.map(person=>{
   fill:slot.querySelector(".tank-hp>span"),effects:slot.querySelector(".team-effects"),
  };
 });
+function renderArenaMap(){
+ const id=match.map??DEFAULT_MAP;
+ if(arena.dataset.map===id)return;
+ const {name,description,column}=getMap(id);
+ arena.dataset.map=id;
+ arenaName.textContent=name.toUpperCase();
+ arena.setAttribute("aria-label",`Sân ${name}. ${description}`);
+ el("legend-column").hidden=!column;
+ backdrop.innerHTML=arenaLayers[id].map(n=>rasterImage(`map/${n}.png`,box(0,0,WIDTH,HEIGHT),`data-map-raster="${n}"`)).join("");
+ const updraft=column?Array.from({length:8},(_,i)=>
+  `<i class="air-rise" style="${box(column.x+8+i%3*19,column.y+28+i*31,5,20)}--phase:-${i*.27}s"></i>`).join(""):"";
+ air.innerHTML=updraft+crosswind;
+}
 const vfxTiming={
  "hat-gio":[65,55,55,50,75,60,55,55,58,63,72,80,88,100],
  "dong-phach":[65,60,48,90,68,58,58,60,62,64,72,82,90,105],
@@ -150,7 +164,7 @@ function paintTacticEvents(events=[]){
    const text=type==="burn"?`−${amount}`:id==="resin"&&amount?`+${amount}`:TACTICS[id].icon;
    return `<i data-tactic="${id}" data-tactic-event="${type}">${text}</i>`;
   }).join("");
-  return icons?`<span class="tactic-burst" style="left:${player.x/WIDTH*100}%;top:${(GROUND_Y-97)/HEIGHT*100}%">${icons}</span>`:"";
+  return icons?`<span class="tactic-burst" style="left:${player.x/WIDTH*100}%;top:${(groundYAt(player.x,match.map)-97)/HEIGHT*100}%">${icons}</span>`:"";
  });
  tacticFx.innerHTML=eventsByPlayer.join("");
 }
@@ -283,7 +297,7 @@ const comparisonRules={
 };
 const noWindOrColumn={withColumn:false,wind:0};
 function compareLastShot(s,settings){
- return simulateShot({player:s.player,angle:s.angle,power:s.power,wind:s.wind,withColumn:s.withColumn,...settings});
+ return simulateShot({player:s.player,angle:s.angle,power:s.actualPower??s.power,wind:s.wind,withColumn:s.withColumn,map:s.map,...settings});
 }
 let lesson="free";
 function clearLesson(leave=false){
@@ -330,6 +344,7 @@ function playerMarkup(p){
  const active=p.id===match.turn&&match.winner===null&&!drill?.outcome;
  const directory=p.id===0?(skin==="rang-dong"?"la-rang-dong":"la"):"may";
  const size=96,foot=56*(size/64);
+ const floor=groundYAt(p.x,match.map);
  const aiming=active&&(charge||(hasBot()&&p.id===1&&!busy));
  const pose=motionToggle.checked?"idle":busy&&pending?.lastShot.player===p.id&&drawn<20?"recoil":aiming?"anticipation":"idle";
  const takingHit=impactFx?.target===p.id&&impactFx.index!==-1;
@@ -337,10 +352,10 @@ function playerMarkup(p){
  const prepared=busy?pending?.lastShot.player===p.id&&pending.lastShot.tactic:active&&armedTactic;
  const icons=effectIcons+(prepared?tacticIcon(prepared):"");
  const labelColor=p.id===0?"#a1e5ce":"#ffe0a1";
- return rasterImage(`characters/${directory}/${pose}.png`,box(p.x-size/2,GROUND_Y-foot,size,size)+`transform:scaleX(${p.facing});opacity:${p.hp>0?1:.42};`,
-  `data-player="${p.id}" data-skin="${directory}" data-pose="${pose}" data-world-x="${p.x}" data-feet-y="${GROUND_Y}"${takingHit?" data-hit":""}`)+
- `<span class="actor-tag"${active?" data-current":""} style="${box(p.x-28,GROUND_Y-110,56,20)}color:${labelColor};border-color:${labelColor}">${host}</span>`+
- (icons?`<span class="actor-effects" style="left:${p.x/WIDTH*100}%;top:${(GROUND_Y-113)/HEIGHT*100}%">${icons}</span>`:"");
+ return rasterImage(`characters/${directory}/${pose}.png`,box(p.x-size/2,floor-foot,size,size)+`transform:scaleX(${p.facing});opacity:${p.hp>0?1:.42};`,
+  `data-player="${p.id}" data-skin="${directory}" data-pose="${pose}" data-world-x="${p.x}" data-feet-y="${floor}"${takingHit?" data-hit":""}`)+
+ `<span class="actor-tag"${active?" data-current":""} style="${box(p.x-28,floor-110,56,20)}color:${labelColor};border-color:${labelColor}">${host}</span>`+
+ (icons?`<span class="actor-effects" style="left:${p.x/WIDTH*100}%;top:${(floor-113)/HEIGHT*100}%">${icons}</span>`:"");
 }
 function clearImpact(){
  impactFx=null;
@@ -393,7 +408,7 @@ function trace(points,kind,color,interval){
 }
 function getForecast(settings={}){
  const {angle,power}=activeAim();
- return simulateShot({player:match.turn,angle,power:effectivePower(match.players[match.turn],power),wind:match.wind,withColumn:match.withColumn,...settings});
+ return simulateShot({player:match.turn,angle,power:effectivePower(match.players[match.turn],power),wind:match.wind,withColumn:match.withColumn,map:match.map,...settings});
 }
 const forecastReader=el("forecast-reader");
 function describeForecast(forecast,comparisonDetail){
@@ -423,7 +438,7 @@ function drawArena(){
    const [x,y]=forecast.impact;
    preview+=`<span style="${box(x-7,y-7,14,14)}border:2px solid #5b392b;"></span>`;
   }else if(drill)preview+=trace(forecast.points,"training","#57392a",3);
-  else preview+=trace(forecast.points.slice(0,13),"local","#57392a",3);
+  else preview+=trace(forecast.points.slice(0,13),"local",match.map==="ravine"?"#ffe2a8":"#57392a",3);
  }
  describeForecast(match.mode==="practice"||drill?forecast:undefined,comparisonDetail);
  const s=(busy?pending:match)?.lastShot;
@@ -442,8 +457,9 @@ function drawArena(){
   if(launchFx>=0)flight+=effectSprite("hat-gio",traveled[0],launchFx,true);
  }
  if(impactFx&&impactFx.index!==-1)flight+=effectSprite(impactFx.name,impactFx.point,impactFx.index);
- dynamic.innerHTML=`<span style="${box(COLUMN.x-28,COLUMN.y-32,COLUMN.w+56,26)}display:grid;place-items:center;color:#fff4c7;background:#2a515d;border:1px solid #abd6c1;font-size:clamp(.55rem,1.5vw,.79rem);font-weight:850;white-space:nowrap">CỘT KHÍ ↑</span>`+
-  past+preview;
+ const {column}=getMap(match.map);
+ const sign=column?`<span style="${box(column.x-28,column.y-32,column.w+56,26)}display:grid;place-items:center;color:#fff4c7;background:#2a515d;border:1px solid #abd6c1;font-size:clamp(.55rem,1.5vw,.79rem);font-weight:850;white-space:nowrap">CỘT KHÍ ↑</span>`:"";
+ dynamic.innerHTML=sign+past+preview;
  const nextActors=match.players.map(playerMarkup).join("");
  if(previousActors!==nextActors){
   actors.innerHTML=nextActors;
@@ -526,6 +542,7 @@ pathHistoryToggle.addEventListener("click",()=>{
  renderPathHistory();drawArena();
 });
 function render(){
+ renderArenaMap();
  const practice=match.mode==="practice";
  const currentAim=activeAim();
  const turnGlyph=el("turn-glyph"),windGlyph=el("wind-glyph");
@@ -571,7 +588,9 @@ function render(){
  const windEffect=latest?(latest.usedColumn?"Đạn vừa đi qua vùng sọc và được đẩy lên. ":"Đạn vừa không đi qua vùng nâng. ")+
   (latest.wind===0?"Lần vừa rồi gió ngang lặng.":`Lần vừa rồi gió đẩy sang ${latest.wind>0?"phải":"trái"}.`):"Gió ngang đẩy đạn lúc bay. Trong vùng sọc, cột khí nâng đạn lên.";
  const ifText=comparison?.ifText??"Nếu bỏ cả hai tác động mà giữ nguyên góc/lực";
- el("wind-explain").textContent=windEffect+(compared&&compared.outcome!==latest.outcome?` ${ifText}, kết quả đổi: ${consequence(compared)}`:"");
+ el("wind-explain").textContent=getMap(match.map).column?
+  windEffect+(compared&&compared.outcome!==latest.outcome?` ${ifText}, kết quả đổi: ${consequence(compared)}`:""):
+  "Hẻm Cánh Diều có hai sườn cao và gió ngang đổi sau khi hai bên đã đi một lượt. Nhìn mũi tên gió trước khi chỉnh lực.";
  teamStatus();syncResultFx();drawArena();
 }
 function resetShotMotion(){
@@ -583,16 +602,16 @@ function resetShotMotion(){
  arena.classList.remove("impact-kick");
  for(const {slot} of teamSlots)slot.classList.remove("hp-cue");
 }
-function mode(newMode,{players=null,bot=null}={}){
+function mode(newMode,{players=null,bot=null,map=DEFAULT_MAP}={}){
  if(onlineGame)return;
  cancelCharge();
- if(match.mode===newMode&&!players&&!bot&&!hasBot())return;
+ if(match.mode===newMode&&match.map===map&&!players&&!bot&&!hasBot())return;
  clearLesson(true);
  clearRecapMessage();
  showPastPath=false;
  resetShotMotion();
  drill=null;
- match=createMatch(newMode);aims=[baseAim(),baseAim()];roomPlayers=players;botLevel=bot;
+ match=createMatch(newMode,{map});aims=[baseAim(),baseAim()];roomPlayers=players;botLevel=bot;
  status.textContent=newMode==="practice"?"Thử góc 45° và lực 65%, rồi bấm Bắn.":
   botLevel?`Bạn đi trước. Bot Mây · ${BOT_LEVELS[botLevel].label}.`:`Đội Lá${players?` (P${players[0]})`:""} mở lượt. Chỉnh góc và lực, sau đó bấm Bắn.`;
  render();
@@ -851,7 +870,7 @@ lessonSelect.addEventListener("change",()=>{
 skinSelect?.addEventListener("change",()=>{
  skin=skinSelect.value==="rang-dong"?"rang-dong":"base";
  drawArena();
- if(!busy&&!charge&&match.winner===null)paintBurst("skin",[match.players[0].x,GROUND_Y-42]);
+ if(!busy&&!charge&&match.winner===null)paintBurst("skin",[match.players[0].x,groundYAt(match.players[0].x,match.map)-42]);
 });
 motionToggle.addEventListener("change",()=>{
  const reduced=motionToggle.checked;
@@ -876,8 +895,8 @@ el("mode-practice").addEventListener("click",()=>mode("practice"));
 el("mode-local").addEventListener("click",()=>mode("local"));
 const openRoom=mountLocalRoom(
  el("room-dialog"),
- players=>mode("local",{players}),
- level=>{if(Object.hasOwn(BOT_LEVELS,level))mode("local",{bot:level});}
+ (players,map)=>mode("local",{players,map}),
+ (level,map)=>{if(Object.hasOwn(BOT_LEVELS,level))mode("local",{bot:level,map});}
 );
 for(const button of [el("room-entry"),roomReturn])button.addEventListener("click",()=>{
  if(onlineGame)return;

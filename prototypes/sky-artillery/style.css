@@ -139,13 +139,14 @@ button:focus-visible::after{
   padding: 16px;
 }
 .room-arena {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 3px 12px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 5px 10px;
   margin-bottom: 12px;
 }
-.room-arena span { color: var(--quiet); font-size: .86rem }
+.room-arena label { font-size: .83rem; font-weight: 700 }
+.room-arena p { grid-column: 1/-1; color: var(--quiet); font-size: .82rem }
 .room-teams, .room-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -175,7 +176,7 @@ button:focus-visible::after{
   margin-top: 12px;
 }
 .bot-settings label { display: block; margin-bottom: 4px; font-size: .83rem; font-weight: 700 }
-.bot-settings select {
+:is(.bot-settings, .room-arena) select {
   width: 100%;
   min-height: 44px;
   padding: 4px 8px;
@@ -200,6 +201,11 @@ button:focus-visible::after{
   background-size: 100% 100%;
   image-rendering: pixelated;
 }
+.room-map-preview[data-map=ravine] { background-image: url('./pixel/map/kite-ravine.png') }
+.field:has(#arena[data-map=ravine]) {
+  background: linear-gradient(#242b50, #81738d 67%, #332c49 67%);
+}
+.legend > [hidden] { display: none }
 .room-footer { border-top: 1px solid var(--line) }
 #room-status { margin-bottom: 8px; font-size: .86rem }
 #room-start[aria-disabled=false] { border-color: var(--amber) }
@@ -305,7 +311,7 @@ button:focus-visible::after{
 }
 
 /* Pixel effects use separate layers so the map, hitboxes and controls stay in place. */
-.arena-air, [data-arena-dynamics], [data-arena-actors], [data-arena-flight], [data-shot-fx], .arena-result {
+.arena-backdrop, .arena-air, [data-arena-dynamics], [data-arena-actors], [data-arena-flight], [data-shot-fx], .arena-result {
   position: absolute;
   inset: 0;
   pointer-events: none;

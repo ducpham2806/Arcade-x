@@ -90,6 +90,32 @@ test("authoritative game accepts one shot per turn, settles both clients equally
   assert.deepEqual(next.match.players.map(player => player.hp), [100, 100]);
 });
 
+test("changing a private room map clears countdown and locks the arena into both match snapshots", () => {
+  const f = fixture();
+  const host = f.create(), guest = f.join(host.state.code);
+  assert.throws(() => f.command(guest.token, "map", { map: "ravine" }), { status: 409 });
+  assert.throws(() => f.command(host.token, "map", { map: "missing" }), { status: 400 });
+  f.ready(host.token);
+  f.ready(guest.token);
+  f.command(host.token, "start");
+  const changed = f.command(host.token, "map", { map: "ravine" }).state;
+  assert.equal(changed.phase, "lobby");
+  assert.equal(changed.startsAt, null);
+  assert.ok(changed.seats.every(seat => !seat.ready));
+  assert.equal(f.read(guest.token).map, "ravine");
+
+  f.ready(host.token);
+  const noChange = f.command(host.token, "map", { map: "ravine" }).state;
+  assert.equal(noChange.seats[0].ready, true);
+  const initial = f.start(host.token, guest.token);
+  assert.equal(initial.match.map, "ravine");
+  assert.throws(() => f.command(host.token, "map", { map: "workshop" }), { status: 409 });
+  const shot = f.command(host.token, "shot", { round: 1, turn: 1, angle: 45, power: 73, map: "workshop" }).state;
+  assert.equal(shot.match.lastShot.map, "ravine");
+  assert.equal(shot.match.lastShot.damage, 34);
+  assert.deepEqual(f.read(guest.token).match, shot.match);
+});
+
 test("turn expiry keeps HP and a returning player reuses the same seat until the reconnect window ends", () => {
   const f = fixture();
   const a = f.create(), b = f.join(a.state.code);

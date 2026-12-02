@@ -1,8 +1,8 @@
 # Bàn giao · 02/12/2026
 
-## Pháo Đài Gió · Bài tập hiệu ứng
+## Pháo Đài Gió · Hẻm Cánh Diều
 
-`codex/sky-artillery-tactics-training` từ `5342206`. Sáu bài tập dùng luật trận và Bot Mây. Studio Game Designer, Game Feel, QA & Playtest. Graphify `judgeDrill`/`startDrill`, sâu 1. Còn thử người mới, tiếp theo là bản đồ Mốc C. [QA](sky-artillery/TRAINING-QA.md), [Luật](sky-artillery/TACTICS-QA.md).
+`codex/sky-artillery-kite-ravine` từ `a82b593`. Sân thứ hai cho 1v1 và bot. Studio Level Design, QA & Playtest. Graphify `simulateShot`/`beginMatch`/`mountLocalRoom`, sâu 1. Còn thử cân bằng với người thật. [QA](sky-artillery/KITE-RAVINE-QA.md), [Bài tập](sky-artillery/TRAINING-QA.md).
 
 ## Pháo Đài Gió · Đấu bot offline
 
