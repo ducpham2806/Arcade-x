@@ -40,7 +40,8 @@ test("arena keys are scoped to focus, and holding Space fires once", async t => 
   await page.goto(preview);
   const arena = page.locator("#arena");
   const turn = page.locator("#turn-label");
-  for (let i = 0; i < 4; i++) await page.keyboard.press("Tab");
+  const stepsToArena = await page.locator(".modes").getByRole("button").count() + 1;
+  for (let i = 0; i < stepsToArena; i++) await page.keyboard.press("Tab");
   await expect(arena).toBeFocused();
   await page.keyboard.press("ArrowDown");
   await expect(page.locator("#angle")).toHaveValue("44");

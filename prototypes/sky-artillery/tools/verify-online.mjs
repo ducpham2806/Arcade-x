@@ -1,0 +1,130 @@
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import { join } from "node:path";
+import { after, before, test } from "node:test";
+import { chromium, expect, webkit } from "@playwright/test";
+import { createOnlineServer } from "../online-server.mjs";
+
+let server, browser, url;
+before(async () => {
+  server = createOnlineServer().listen(0, "127.0.0.1");
+  await once(server, "listening");
+  url = `http://127.0.0.1:${server.address().port}/`;
+  const engine = process.env.SKY_BROWSER === "webkit" ? webkit : chromium;
+  browser = await engine.launch({
+    executablePath: engine === webkit ? process.env.PLAYWRIGHT_WEBKIT_EXECUTABLE : process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
+  });
+});
+after(async () => {
+  await browser?.close();
+  server?.closeAllConnections();
+  server?.close();
+});
+
+async function newPage(t, options) {
+  const page = await browser.newPage(options);
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  t.after(async () => {
+    await page.close();
+    assert.deepEqual(errors, []);
+  });
+  return page;
+}
+
+const room = page => page.getByRole("dialog", { name: "Đấu online 1v1" });
+const button = (page, name) => page.getByRole("button", { name, exact: true });
+const turn = page => page.locator("#turn-label");
+const hp = page => page.locator("[data-hp]");
+
+async function open(page) {
+  await page.goto(url);
+  await button(page, "Online").click();
+  await expect(room(page)).toBeVisible();
+}
+
+async function start(host, guest) {
+  await button(host, "Sẵn sàng").click();
+  await expect(button(host, "Vào trận")).toBeDisabled();
+  await button(guest, "Sẵn sàng").click();
+  await button(host, "Vào trận").click();
+  await expect(room(host)).toBeHidden({ timeout: 6000 });
+  await expect(room(guest)).toBeHidden({ timeout: 6000 });
+}
+
+async function shoot(page, power) {
+  await expect(button(page, "Bắn")).toBeEnabled();
+  await page.locator("#power").fill(String(power));
+  await button(page, "Bắn").click();
+}
+
+test("private invite, two browser sessions, reconnect, result and rematch", async t => {
+  const host = await newPage(t, { viewport: { width: 1366, height: 768 } });
+  const guest = await newPage(t, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+  await open(host);
+  await button(host, "Tạo phòng").click();
+  await expect(host.locator("#online-state")).toHaveText("Đang chờ người thứ hai.");
+  const invite = await host.getByLabel("Link mời").inputValue();
+  const code = new URL(invite).searchParams.get("room");
+  assert.match(code, /^[A-F0-9]{6}$/);
+  await guest.goto(invite);
+  await expect(room(guest)).toBeVisible();
+  await expect(guest.getByLabel("Mã phòng")).toHaveValue(code);
+  await button(guest, "Vào phòng").click();
+  await expect(guest.locator("#online-state")).toHaveText("Hai người xác nhận sẵn sàng để bắt đầu.");
+  const evidence = process.env.SKY_EVIDENCE_DIR;
+  if (evidence) await guest.screenshot({ path: join(evidence, "online-room-mobile.png") });
+  await start(host, guest);
+  await expect(turn(host)).toHaveText("LƯỢT 1 · ĐỘI LÁ");
+  await expect(host.locator("#online-clock")).toHaveText(/^\d+s$/);
+  await expect(guest.locator("#online-clock")).toBeInViewport({ ratio: 1 });
+  await expect(button(guest, "Bắn")).toBeInViewport({ ratio: 1 });
+  await expect(button(guest, "Bắn")).toBeDisabled();
+
+  await shoot(host, 65);
+  await expect(turn(guest)).toHaveText("LƯỢT 2 · ĐỘI MÂY");
+  await expect(hp(host)).toHaveText(["100/100", "66/100"]);
+  await expect(hp(guest)).toHaveText(["100/100", "66/100"]);
+  await guest.context().setOffline(true);
+  await expect(guest.locator("#online-turn")).toHaveText("Đang kết nối lại…");
+  await expect(button(guest, "Bắn")).toBeDisabled();
+  await guest.context().setOffline(false);
+  await guest.reload();
+  await expect(turn(guest)).toHaveText("LƯỢT 2 · ĐỘI MÂY");
+  await expect(hp(guest)).toHaveText(["100/100", "66/100"]);
+  if (evidence) await host.screenshot({ path: join(evidence, "online-match-desktop.png") });
+
+  await shoot(guest, 65);
+  await shoot(host, 59);
+  await shoot(guest, 74);
+  await shoot(host, 74);
+  for (const page of [host, guest]) {
+    await expect(turn(page)).toHaveText("ĐỘI LÁ THẮNG");
+    await expect(hp(page)).toHaveText(["32/100", "0/100"]);
+    await button(page, "Phòng online").click();
+  }
+  await button(host, "Đấu lại").click();
+  await expect(guest.locator("#online-state")).toHaveText("Hai người xác nhận sẵn sàng để bắt đầu.");
+  await start(host, guest);
+  await expect(turn(guest)).toHaveText("LƯỢT 1 · ĐỘI MÂY");
+  await expect(hp(guest)).toHaveText(["100/100", "100/100"]);
+  await expect(button(guest, "Bắn")).toBeEnabled();
+});
+
+test("quick queue can be canceled before the next two players are matched", async t => {
+  const host = await newPage(t);
+  const guest = await newPage(t);
+  await Promise.all([open(host), open(guest)]);
+  await button(host, "Ghép nhanh").click();
+  await expect(host.locator("#online-state")).toHaveText("Đang tìm đối thủ 1v1…");
+  await button(host, "Hủy tìm trận").click();
+  await expect(button(host, "Tạo phòng")).toBeVisible();
+  await button(guest, "Ghép nhanh").click();
+  await expect(guest.locator("#online-state")).toHaveText("Đang tìm đối thủ 1v1…");
+  await button(host, "Ghép nhanh").click();
+  await expect(room(host)).toBeHidden({ timeout: 6000 });
+  await expect(room(guest)).toBeHidden({ timeout: 6000 });
+  await expect(turn(host)).toHaveText("LƯỢT 1 · ĐỘI LÁ");
+  await expect(button(guest, "Bắn")).toBeEnabled();
+  await expect(button(host, "Bắn")).toBeDisabled();
+});

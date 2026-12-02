@@ -1,16 +1,12 @@
 # Bàn giao · 02/12/2026
 
-## Pháo Đài Gió · Mốc A
+## Pháo Đài Gió · Bản thử online 1v1
 
-Nhánh `codex/sky-artillery-milestone-a-browser-qa` từ `878cc54`. Sân và điều khiển chính cùng hiện trên bốn khung di động. Nút Bắn giữ tiêu điểm sau Enter. Qua 8/8 ca Chromium, 45/45 module và năm script HTML. Ván 1v1 chơi hết và đặt lại từ nội dung HTML với mạng tắt. [Bản thử](../prototypes/sky-artillery/README.md), [QA](sky-artillery/MILESTONE-A-QA.md).
+Nhánh `codex/sky-artillery-online-1v1` từ `39b8966`. Máy chủ Node có phòng riêng, ghép nhanh, đổi đội, đồng hồ, kết quả, đấu lại và giữ ghế 30 giây. Chromium 2/2 và WebKit 2/2 ca online, 11/11 ca Chromium cục bộ, 50/50 module. Chạy trên máy chủ thử nghiệm, trạng thái phòng lưu trong RAM. [QA và cách chạy](sky-artillery/MILESTONE-B-QA.md).
 
-Studio QA & Playtest, Input Systems, vai trò QA Lead. Graphify AST trong prototype, seed `shot`, depth 1. Chờ thử trên thiết bị thật với 5 người mới, mục tiêu 4/5 bắn có chủ đích trong 30 giây và hiểu một cú lệch do gió. Sau đó mới xét [Mốc B](sky-artillery/PLAN-v0.2.md).
+Studio Backend Architect và QA & Playtest, vai trò Backend Architect/QA Lead. Graphify trong prototype, seed `shot` và `createOnlineService`, depth 1. Còn kiểm hai thiết bị thật và mạng chậm trước khi phát hành. [Lộ trình](sky-artillery/PLAN-v0.2.md).
 
-Tiếp trên cùng nhánh, đạn bay và VFX mặc định chạy cả khi hệ thống báo giảm chuyển động. Tùy chọn trong game lưu theo trình duyệt. Chromium 9/9, WebKit qua ca hiệu ứng. Studio Accessibility Auditor và QA & Playtest, Graphify seed `runImpact`, depth 1.
-
-Thêm bài Đọc gió ngang. Bắn 45°/65% từ lượt đầu để thấy trúng khi lặng và trượt khi gió phải. Chromium 10/10, WebKit qua bài, module 46/46. Studio Game Designer và QA & Playtest, Graphify seed `compareLastShot`, depth 1.
-
-Phòng chờ thử 1v1 trên cùng máy có đổi đội, hai xác nhận và đếm ngược. Vào trận giữ người ở đúng đội. Chromium 11/11, WebKit qua phòng, HTML chạy trọn ván khi tắt mạng. Studio Game UI/UX và QA & Playtest, Graphify seed `mountLocalRoom`, depth 1.
+Mốc A có bản offline, sân tập gió ngang và phòng chờ chuyền máy. Vẫn chờ năm người mới, mục tiêu 4/5 bắn có chủ đích trong 30 giây và hiểu một cú lệch do gió. [QA Mốc A](sky-artillery/MILESTONE-A-QA.md).
 
 ## Snake Legend · 27/11/2026 · Toàn hành trình
 

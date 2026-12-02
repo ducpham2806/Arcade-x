@@ -159,3 +159,9 @@ export function fire(state, shot = {}) {
 export function resetMatch(state) {
   return createMatch(state.mode, { seed: state.seed });
 }
+
+export function expireLocalTurn(state) {
+  if (state.mode !== 'local' || state.winner !== null) return state;
+  const turnNumber = state.turnNumber + 1;
+  return { ...state, turn: 1 - state.turn, turnNumber, wind: windFor(state.seed, state.mode, turnNumber), lastShot: null };
+}

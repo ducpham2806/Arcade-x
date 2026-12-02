@@ -1,5 +1,14 @@
-# Pháo Đài Gió · Mốc A cục bộ
-Không đăng ký sảnh, không dùng tài khoản/dịch vụ, chưa có online. Tài liệu: [mục tiêu và giới hạn](../../docs/sky-artillery/PLAN-v0.2.md).
+# Pháo Đài Gió · Bản thử
+
+Sân tập và 1v1 chuyền máy chạy offline. Máy chủ Node thử nghiệm mở thêm phòng online 1v1 và ghép nhanh. [Mục tiêu và giới hạn](../../docs/sky-artillery/PLAN-v0.2.md).
+
+## Chạy 1v1 online
+
+- Chạy `node prototypes/sky-artillery/online-server.mjs` rồi mở `http://127.0.0.1:3000/` trong hai phiên trình duyệt độc lập.
+- Chọn **Online → Tạo phòng** ở phiên thứ nhất. Mở link mời hoặc nhập mã trong phiên còn lại. Cả hai bấm **Sẵn sàng**, sau đó chủ phòng bấm **Vào trận**. Hai người cũng có thể bấm **Ghép nhanh** để thử hàng chờ.
+- Phiên chơi giữ chỗ trong 30 giây khi mất kết nối. Phòng lưu trong RAM và kết thúc khi máy chủ khởi động lại. [Kiểm thử và hợp đồng máy chủ](../../docs/sky-artillery/MILESTONE-B-QA.md).
+
+## Chơi cục bộ
 - Đạn bay và hiệu ứng va chạm mặc định chạy đầy đủ. Muốn giảm hiệu ứng, bật **Giảm chuyển động** dưới mục Ngoại hình Lá. Bản web nhớ lựa chọn trong trình duyệt.
 - Trong **Luyện bắn → Bài tập tự chọn → 3 · Đọc gió ngang**, giữ 45° và 65% rồi bắn hai lần từ đầu lượt. Đường xanh dự báo lúc gió ngang lặng với cùng góc, lực và cột khí.
 - Chọn **Phòng chờ** để thử luồng 1v1 trên cùng máy. Có thể đổi đội, xác nhận sẵn sàng cho từng người rồi bấm **Vào trận**. Khi xác nhận thay đổi trong lúc đếm ngược, phòng hủy lần bắt đầu đó.
@@ -7,4 +16,5 @@ Không đăng ký sảnh, không dùng tài khoản/dịch vụ, chưa có onlin
 - Tạo bản HTML mang đi: `node prototypes/sky-artillery/tools/build-pixel-offline.mjs prototypes/sky-artillery /tmp/phao-dai-gio.html`.
 - Kiểm module: `SKY_JSDOM=/đường/dẫn/jsdom/lib/api.js node --test prototypes/sky-artillery/*.test.mjs`. Bộ local dùng jsdom 26.1.0 từ môi trường kiểm tách biệt; không đổi dependency ứng dụng. Có thể chạy `SKY_JSDOM=/đường/dẫn/jsdom/lib/api.js node prototypes/sky-artillery/tools/verify-miss-feedback.cjs /tmp/phao-dai-gio.html`.
 - Kiểm Chromium khi máy chủ đang chạy bằng `node --test prototypes/sky-artillery/tools/verify-browser.mjs`. Dùng `PLAYWRIGHT_CHROMIUM_EXECUTABLE` nếu chọn Chromium đã cài trên máy.
+- Kiểm 1v1 online bằng `node --test prototypes/sky-artillery/tools/verify-online.mjs`. Bộ kiểm tự khởi động máy chủ trên cổng riêng.
 - [Kết quả kiểm trình duyệt và kịch bản cho 5 người chơi mới](../../docs/sky-artillery/MILESTONE-A-QA.md).

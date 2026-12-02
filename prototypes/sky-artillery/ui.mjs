@@ -20,11 +20,13 @@ const CHARGE_RAMP_MS=1200, MIN_HOLD_MS=120, MIN_DRAG_PX=8;
 let charge=null,spaceHeld=false;
 let match=createMatch("practice");
 let roomPlayers=null;
+let onlineGame=null;
 let aims=[baseAim(),baseAim()],animationId=0,busy=false,drawn=null,pending=null;
 arena.dataset.world=`0 0 ${WIDTH} ${HEIGHT}`;
 angleInput.min=String(AIM.minAngle);angleInput.max=String(AIM.maxAngle);
 powerInput.min=String(AIM.minPower);powerInput.max=String(AIM.maxPower);
 const activeAim=()=>charge?{...aims[match.turn],power:charge.power}:aims[match.turn];
+const canAim=()=>!busy&&match.winner===null&&(!onlineGame||onlineGame.canShoot);
 const sideNames=["Đội Lá","Đội Mây"];
 const round=n=>Math.round(n*100)/100;
 const xy=([x,y])=>`${round(x)},${round(y)}`;
@@ -196,7 +198,7 @@ function describeForecast(forecast,comparisonDetail){
  if(arena.getAttribute("aria-describedby")!==description)arena.setAttribute("aria-describedby",description);
 }
 function drawArena(){
- const forecast=match.winner===null&&!busy?getForecast():undefined;
+ const forecast=canAim()?getForecast():undefined;
  let comparisonDetail="";
  let preview="";
  if(forecast){
@@ -303,14 +305,18 @@ function render(){
  if(turnGlyph)turnGlyph.src=rasterAsset(`ui/turn-${busy||match.winner!==null?"wait":match.turn===0?"a":"b"}.png`);
  if(windGlyph)windGlyph.src=rasterAsset(`ui/wind-${match.wind===0?"calm":match.wind>0?"right":"left"}.png`);
  el("mode-practice").setAttribute("aria-pressed",String(practice));
- el("mode-local").setAttribute("aria-pressed",String(!practice));
+ el("mode-local").setAttribute("aria-pressed",String(!practice&&!onlineGame));
+ el("online-entry").toggleAttribute("data-active",Boolean(onlineGame));
+ el("edition").textContent=onlineGame?"MỐC B · THỬ ONLINE":"MỐC A · CHƠI CỤC BỘ";
+ for(const id of ["mode-practice","mode-local","room-entry"])el(id).disabled=Boolean(onlineGame);
+ el("restart").hidden=Boolean(onlineGame);
  roomReturn.hidden=!roomPlayers;
  el("turn-label").textContent=busy?"ĐẠN ĐANG BAY":match.winner!==null?`${sideNames[match.winner].toUpperCase()} THẮNG`:practice?`LẦN BẮN ${match.turnNumber} · LUYỆN`:`LƯỢT ${match.turnNumber} · ${sideNames[match.turn].toUpperCase()}`;
  el("wind-label").textContent=`Gió: ${windText(match.wind)}`;
  const comparison=practice?comparisonRules[lesson]:undefined;
  el("mode-tip").textContent=practice
   ? comparison?"Đường đậm dùng điều kiện hiện tại. Hai đường dùng cùng góc và lực.":"Đường đậm là dự kiến. Đường nhạt so sánh khi bỏ gió và cột khí."
-  : "Chuyền máy khi đổi lượt. Chỉ hiện đoạn đầu đường ngắm trước khi bắn.";
+  : onlineGame?"Lượt bắn và gió theo máy chủ. Chỉnh góc và lực khi đến lượt.":"Chuyền máy khi đổi lượt. Chỉ hiện đoạn đầu đường ngắm trước khi bắn.";
  const legendPath=el("legend-path");
  legendPath.textContent=comparison?.legend??(practice?"Quỹ đạo dự kiến":"Đoạn đầu đường ngắm");
  legendPath.previousElementSibling.classList.toggle("legend-wind-reference",practice&&lesson==="wind");
@@ -318,7 +324,7 @@ function render(){
  angleInput.value=String(currentAim.angle);powerInput.value=String(currentAim.power);
  angleInput.setAttribute("aria-valuetext",`${currentAim.angle} độ`);
  powerInput.setAttribute("aria-valuetext",`${currentAim.power} phần trăm`);
- const aimingBlocked=busy||Boolean(charge)||match.winner!==null;
+ const aimingBlocked=!canAim()||Boolean(charge);
  // Keep focus on Bắn throughout flight so keyboard players can take the next shot.
  fireButton.setAttribute("aria-disabled",String(aimingBlocked));
  for(const node of [angleInput,powerInput,...document.querySelectorAll("[data-adjust]")])node.disabled=aimingBlocked;
@@ -334,13 +340,18 @@ function render(){
  el("wind-explain").textContent=windEffect+(compared&&compared.outcome!==latest.outcome?` ${ifText}, kết quả đổi: ${consequence(compared)}`:"");
  teamStatus();drawArena();
 }
+function resetShotMotion(){
+ cancelCharge();
+ animationId++;busy=false;drawn=null;pending=null;clearImpact();launchFx=-1;
+}
 function mode(newMode,players=null){
+ if(onlineGame)return;
  cancelCharge();
  if(match.mode===newMode&&!players)return;
  clearLesson(true);
  clearRecapMessage();
  showPastPath=false;
- animationId++;busy=false;drawn=null;pending=null;clearImpact();launchFx=-1;
+ resetShotMotion();
  match=createMatch(newMode);aims=[baseAim(),baseAim()];roomPlayers=players;
  status.textContent=newMode==="practice"?"Thử góc 45° và lực 65%, rồi bấm Bắn.":`Đội Lá${players?` (P${players[0]})`:""} mở lượt. Chỉnh góc và lực, sau đó bấm Bắn.`;
  render();
@@ -348,25 +359,29 @@ function mode(newMode,players=null){
  arena.focus({preventScroll:true});
 }
 function restart(){
- cancelCharge();
+ if(onlineGame)return;
  clearLesson();
  clearRecapMessage();
  showPastPath=false;
- animationId++;busy=false;drawn=null;pending=null;clearImpact();launchFx=-1;
+ resetShotMotion();
  match=resetMatch(match);aims=[baseAim(),baseAim()];
  status.textContent="Đã về lượt đầu với cùng điều kiện.";
  render();
 }
 function adjust(key,value){
- if(busy||charge||match.winner!==null||!Number.isFinite(value))return;
+ if(!canAim()||charge||!Number.isFinite(value))return;
  const [min,max]=key==="angle"?[AIM.minAngle,AIM.maxAngle]:[AIM.minPower,AIM.maxPower];
  aims[match.turn][key]=Math.max(min,Math.min(max,Math.round(value)));
  render();
 }
 function shot(){
- if(busy||charge||match.winner!==null)return;
+ if(!canAim()||charge)return;
+ if(onlineGame){onlineGame.send(aims[match.turn]);return;}
  const next=fire(match,{...aims[match.turn],turnNumber:match.turnNumber});
  if(next===match)return;
+ playShot(next);
+}
+function playShot(next){
  pending=next;drawn=null;clearImpact();launchFx=-1;
  const id=++animationId,complete=()=>{
   if(id!==animationId)return;
@@ -376,7 +391,8 @@ function shot(){
   clearRecapMessage();
   runImpact(s,id);
   const handoff=roomPlayers?` (P${roomPlayers[match.turn]})`:"";
-  status.textContent=`${consequence(s)} ${match.winner!==null?`${sideNames[match.winner]}${handoff} thắng trận.`:match.mode==="practice"?"Chỉnh và bắn thử tiếp.":`Chuyền máy cho ${sideNames[match.turn]}${handoff}.`}`;
+  const turnText=onlineGame?`Đến lượt ${sideNames[match.turn]}.`:`Chuyền máy cho ${sideNames[match.turn]}${handoff}.`;
+  status.textContent=`${consequence(s)} ${match.winner!==null?`${sideNames[match.winner]}${handoff} thắng trận.`:match.mode==="practice"?"Chỉnh và bắn thử tiếp.":turnText}`;
   render();
  };
  if(motionToggle.checked||!globalThis.requestAnimationFrame){complete();return;}
@@ -393,8 +409,42 @@ function shot(){
  };
  requestAnimationFrame(animate);
 }
+export function updateOnlineMatch(next, game){
+ const previous=onlineGame;
+ onlineGame=game;
+ if(previous?.id!==game.id){
+  resetShotMotion();
+  clearLesson(true);clearRecapMessage();showPastPath=false;
+  roomPlayers=null;match=next;aims=[baseAim(),baseAim()];
+  status.textContent=`Bạn đang chơi cho ${sideNames[game.side]}.`;
+  render();
+  return;
+ }
+ if(pending?.turnNumber===next.turnNumber&&pending.winner===next.winner)return;
+ if(match.turnNumber===next.turnNumber&&match.winner===next.winner){
+  if(previous.canShoot!==game.canShoot){
+   if(!game.canShoot&&charge)cancelCharge();
+   else render();
+  }
+  return;
+ }
+ if(!busy&&next.lastShot?.turnNumber===match.turnNumber){
+  cancelCharge();
+  playShot(next);
+  return;
+ }
+ resetShotMotion();
+ match=next;
+ status.textContent=next.winner===null?`Đến lượt ${sideNames[next.turn]}.`:`${sideNames[next.winner]} thắng trận.`;
+ render();
+}
+export function clearOnlineMatch(){
+ if(!onlineGame)return;
+ onlineGame=null;
+ mode("practice");
+}
 function syncCharge(){
- const power=activeAim().power,enabled=match.winner===null&&!busy;
+ const power=activeAim().power,enabled=canAim();
  chargeTrack.dataset.active=String(Boolean(charge));
  chargeTrack.dataset.blocked=String(!enabled);
  chargeTrack.style.setProperty("--fill",`${power}%`);
@@ -433,7 +483,7 @@ function commitCharge(active,power){
  shot();
 }
 function startSpace(event){
- if(busy||charge||match.winner!==null||event.repeat||document.hidden)return;
+ if(!canAim()||charge||event.repeat||document.hidden)return;
  const active={kind:"space",match,power:AIM.minPower,pressedAt:event.timeStamp,rafAt:null,elapsed:0};
  charge=active;
  chargeStatus.textContent="Đang canh lực. Thả Space để bắn, Esc để hủy.";
@@ -457,7 +507,7 @@ function pointerPower(clientX){
 const interactive=target=>Boolean(target?.closest?.("input,textarea,select,button,a[href],summary,[contenteditable]:not([contenteditable=false]),[role=button],[role=slider]"));
 const isSpace=event=>event.code==="Space"||event.key===" "||event.key==="Spacebar";
 chargeTrack.addEventListener("pointerdown",event=>{
- if(busy||charge||match.winner!==null||document.hidden||event.button!==0||event.isPrimary===false)return;
+ if(!canAim()||charge||document.hidden||event.button!==0||event.isPrimary===false)return;
  const rect=chargeTrack.getBoundingClientRect();
  if(rect.width<=0||!Number.isFinite(event.clientX)||typeof chargeTrack.setPointerCapture!=="function")return;
  const active={kind:"pointer",match,power:aims[match.turn].power,pointerId:event.pointerId,initialX:event.clientX,moved:false};
@@ -514,6 +564,7 @@ el("mode-practice").addEventListener("click",()=>mode("practice"));
 el("mode-local").addEventListener("click",()=>mode("local"));
 const openRoom=mountLocalRoom(el("room-dialog"),players=>mode("local",players));
 for(const button of [el("room-entry"),roomReturn])button.addEventListener("click",()=>{
+ if(onlineGame)return;
  cancelCharge();
  openRoom(button);
 });

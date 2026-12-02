@@ -1,0 +1,297 @@
+import { clearOnlineMatch, updateOnlineMatch } from "./ui.mjs";
+
+const entry = document.getElementById("online-entry");
+document.body.insertAdjacentHTML("beforeend", `
+  <dialog id="online-dialog" class="room-dialog card online-dialog" aria-labelledby="online-title">
+    <header class="room-header">
+      <div><h2 id="online-title">Đấu online 1v1</h2><p id="online-intro">Xưởng Mái Nổi · Bản thử nghiệm</p></div>
+      <button id="online-close" type="button" autofocus>Đóng</button>
+    </header>
+    <div class="room-content">
+      <div id="online-setup">
+        <div class="room-actions">
+          <button id="online-create" type="button">Tạo phòng</button>
+          <button id="online-queue" type="button">Ghép nhanh</button>
+        </div>
+        <form id="online-join">
+          <label for="online-code">Mã phòng</label>
+          <div class="online-input-row">
+            <input id="online-code" name="code" placeholder="ABC123" maxlength="6" autocomplete="off"
+              autocapitalize="characters" spellcheck="false" pattern="[0-9A-Fa-f]{6}" required>
+            <button type="submit">Vào phòng</button>
+          </div>
+        </form>
+      </div>
+      <section id="online-room" aria-label="Hai đội trong phòng" hidden>
+        <div class="room-teams">
+          <div class="room-team"><h3>Đội Lá</h3><p data-online-side></p></div>
+          <div class="room-team"><h3>Đội Mây</h3><p data-online-side></p></div>
+        </div>
+        <div id="online-invite" hidden>
+          <label for="online-link">Link mời</label>
+          <div class="online-input-row">
+            <input id="online-link" readonly>
+            <button id="online-copy" type="button">Sao chép</button>
+          </div>
+        </div>
+        <div class="room-map-preview" aria-hidden="true"></div>
+      </section>
+      <p id="online-feedback" role="status" hidden></p>
+    </div>
+    <div class="room-footer">
+      <p id="online-state" role="status"></p>
+      <div class="online-actions">
+        <button id="online-ready" type="button" aria-pressed="false" hidden>Sẵn sàng</button>
+        <button id="online-swap" type="button" hidden>Đổi đội</button>
+        <button id="online-start" type="button" hidden>Vào trận</button>
+        <button id="online-return" type="button" hidden>Đấu lại</button>
+        <button id="online-leave" type="button" hidden>Rời phòng</button>
+      </div>
+    </div>
+  </dialog>
+`);
+document.getElementById("shot-status").insertAdjacentHTML("afterend", `
+  <div id="online-hud" hidden><p id="online-turn"></p><button id="online-open-room" type="button">Phòng online</button></div>
+`);
+document.getElementById("turn-label").insertAdjacentHTML("afterend", '<span id="online-clock" hidden></span>');
+
+const el = id => document.getElementById(id);
+const dialog = el("online-dialog");
+const sideLabels = document.querySelectorAll("[data-online-side]");
+const sideNames = ["Đội Lá", "Đội Mây"];
+const storageKey = "arcadex.sky-artillery.online-token";
+let token;
+try { token = sessionStorage.getItem(storageKey); } catch {}
+let state, actionPending, pollController, timer;
+let connected = true;
+let feedback = "";
+
+function saveToken(value) {
+  token = value;
+  try {
+    if (value) sessionStorage.setItem(storageKey, value);
+    else sessionStorage.removeItem(storageKey);
+  } catch {}
+}
+
+function openDialog() {
+  if (!dialog.open) dialog.showModal();
+}
+function disable(id, disabled) {
+  el(id).setAttribute("aria-disabled", String(disabled));
+}
+
+function inviteLink(code) {
+  const url = new URL(location.href);
+  url.search = "";
+  url.searchParams.set("room", code);
+  url.hash = "";
+  return url.href;
+}
+
+function roomText(snapshot) {
+  if (!connected) return "Đang kết nối lại…";
+  if (!snapshot) return "Tạo phòng riêng hoặc ghép nhanh 1v1.";
+  if (snapshot.phase === "queue") return "Đang tìm đối thủ 1v1…";
+  if (snapshot.phase === "countdown") {
+    return `Vào trận sau ${Math.max(1, Math.ceil((snapshot.startsAt - snapshot.serverNow) / 1000))} giây.`;
+  }
+  if (snapshot.phase === "finished") {
+    const winner = snapshot.match.winner === snapshot.side ? "Bạn thắng trận." : "Đối thủ thắng trận.";
+    return snapshot.result === "forfeit" ? `${winner} Trận kết thúc do một người rời phòng.` : winner;
+  }
+  if (snapshot.phase === "playing") return "Trận đang diễn ra.";
+  return snapshot.seats.every(Boolean) ? "Hai người xác nhận sẵn sàng để bắt đầu." : "Đang chờ người thứ hai.";
+}
+
+function render() {
+  const phase = state?.phase;
+  const setup = !token;
+  const room = Boolean(state?.code);
+  const configuring = phase === "lobby" || phase === "countdown";
+  const disabled = Boolean(actionPending) || !connected;
+  el("online-setup").hidden = !setup;
+  el("online-room").hidden = !room;
+  el("online-invite").hidden = !room || state.quick || !configuring;
+  el("online-leave").hidden = setup;
+  el("online-leave").textContent = phase === "queue" ? "Hủy tìm trận" : "Rời phòng";
+  el("online-leave").disabled = Boolean(actionPending);
+  for (const button of document.querySelectorAll("#online-setup button")) button.disabled = Boolean(actionPending);
+  el("online-ready").hidden = !configuring;
+  el("online-ready").setAttribute("aria-pressed", String(Boolean(state?.seats?.[state.side]?.ready)));
+  disable("online-ready", disabled);
+  const host = state?.role === "host";
+  el("online-swap").hidden = !configuring || !host || !state.seats.every(Boolean);
+  disable("online-swap", disabled);
+  el("online-start").hidden = !configuring || !host;
+  disable("online-start", disabled || phase !== "lobby" || !state?.seats?.every(seat => seat?.ready && seat.connected));
+  el("online-return").hidden = phase !== "finished";
+  el("online-return").disabled = disabled;
+  el("online-intro").textContent = room && !state.quick ? `Xưởng Mái Nổi · Phòng ${state.code}` : "Xưởng Mái Nổi · Bản thử nghiệm";
+  const text = roomText(state);
+  if (el("online-state").textContent !== text) el("online-state").textContent = text;
+  if (el("online-feedback").textContent !== feedback) el("online-feedback").textContent = feedback;
+  el("online-feedback").hidden = !feedback;
+
+  if (room) {
+    if (!state.quick && configuring) {
+      const link = inviteLink(state.code);
+      if (el("online-link").value !== link) el("online-link").value = link;
+    }
+    for (const [index, seat] of state.seats.entries()) {
+      const player = index === state.side ? "Bạn" : "Đối thủ";
+      const readiness = seat?.ready ? "Sẵn sàng" : "Chưa sẵn sàng";
+      sideLabels[index].textContent = seat
+        ? `${player}${seat.host ? " · Chủ phòng" : ""} · ${seat.connected ? readiness : "Đang kết nối lại"}` : "Ghế trống";
+    }
+  }
+
+  el("online-hud").hidden = !state?.match;
+  const clock = el("online-clock");
+  clock.hidden = !connected || phase !== "playing";
+  if (!state?.match) {
+    clearOnlineMatch();
+    return;
+  }
+  if (!clock.hidden) {
+    const seconds = Math.ceil((state.deadline - Math.max(state.opensAt, state.serverNow)) / 1000);
+    clock.textContent = `${Math.max(0, seconds)}s`;
+  }
+  const yourTurn = state.match.turn === state.side;
+  const readyToShoot = phase === "playing" && yourTurn && state.serverNow >= state.opensAt && !disabled;
+  let hudText = text;
+  if (connected && phase === "playing") {
+    const turn = yourTurn ? "Lượt của bạn" : "Lượt đối thủ";
+    hudText = `Bạn · ${sideNames[state.side]} · ${turn}`;
+  }
+  el("online-turn").textContent = feedback || hudText;
+  updateOnlineMatch(state.match, {
+    id: `${state.code}/${state.round}`, side: state.side, canShoot: readyToShoot,
+    send: aim => runAction("shot", { ...aim, round: state.round, turn: state.match.turnNumber }),
+  });
+}
+
+async function request(action, fields, signal) {
+  const headers = { "Content-Type": "application/json" };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const timeout = AbortSignal.timeout(4000);
+  const response = await fetch("/api/sky", {
+    method: "POST", headers, body: JSON.stringify({ action, ...fields }),
+    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+  });
+  const reply = await response.json();
+  if (!response.ok) {
+    const error = new Error(reply.error);
+    error.status = response.status;
+    throw error;
+  }
+  return reply;
+}
+
+function accept(reply) {
+  const wasPlaying = state?.phase === "playing";
+  if (reply.token) saveToken(reply.token);
+  state = reply.state;
+  connected = true;
+  if (!wasPlaying && state?.phase === "playing" && dialog.open) {
+    dialog.close();
+    document.getElementById("arena").focus({ preventScroll: true });
+  }
+}
+
+function showError(error, action) {
+  if (error.status === 401 || (action === "leave" && !error.status)) {
+    saveToken(null);
+    state = null;
+    connected = true;
+    feedback = error.status === 401 ? error.message : "Đã thoát. Máy chủ sẽ giải phóng ghế khi hết thời gian kết nối lại.";
+    openDialog();
+  } else if (error.status) {
+    feedback = error.message;
+  } else {
+    connected = false;
+    feedback = token ? "" : "Không kết nối được máy chủ. Thử lại.";
+  }
+}
+
+function schedulePoll() {
+  if (token && !actionPending) timer = setTimeout(poll, 450);
+}
+
+async function poll() {
+  const controller = new AbortController();
+  pollController = controller;
+  try {
+    const reply = await request("state", {}, controller.signal);
+    if (pollController === controller) accept(reply);
+  } catch (error) {
+    if (pollController === controller) showError(error, "state");
+  } finally {
+    if (pollController === controller) {
+      pollController = null;
+      render();
+      schedulePoll();
+    }
+  }
+}
+
+async function runAction(action, fields = {}) {
+  if (actionPending) return;
+  clearTimeout(timer);
+  pollController?.abort();
+  pollController = null;
+  actionPending = action;
+  feedback = "";
+  render();
+  try {
+    accept(await request(action, fields));
+    if (action === "leave") saveToken(null);
+  } catch (error) {
+    showError(error, action);
+  } finally {
+    actionPending = null;
+    render();
+    schedulePoll();
+  }
+}
+
+entry.hidden = false;
+entry.addEventListener("click", openDialog);
+el("online-open-room").addEventListener("click", openDialog);
+el("online-close").addEventListener("click", () => dialog.close());
+el("online-create").addEventListener("click", () => runAction("create"));
+el("online-queue").addEventListener("click", () => runAction("queue"));
+el("online-join").addEventListener("submit", event => {
+  event.preventDefault();
+  runAction("join", { code: el("online-code").value });
+});
+el("online-ready").addEventListener("click", event => {
+  if (event.currentTarget.getAttribute("aria-disabled") !== "true") {
+    runAction("ready", { ready: !state.seats[state.side].ready });
+  }
+});
+for (const action of ["swap", "start", "return", "leave"]) {
+  el(`online-${action}`).addEventListener("click", event => {
+    if (event.currentTarget.getAttribute("aria-disabled") !== "true") runAction(action);
+  });
+}
+el("online-copy").addEventListener("click", async () => {
+  const link = el("online-link");
+  try {
+    await navigator.clipboard.writeText(link.value);
+    feedback = "Đã sao chép link mời.";
+  } catch {
+    link.focus();
+    link.select();
+    feedback = "Link mời đã được chọn để sao chép.";
+  }
+  render();
+});
+
+const invited = new URL(location.href).searchParams.get("room");
+if (/^[0-9a-f]{6}$/i.test(invited ?? "")) {
+  el("online-code").value = invited.toUpperCase();
+  openDialog();
+}
+render();
+if (token) poll();

@@ -12,7 +12,7 @@
 <body>
 <header class="topbar"><div class="shell top-inner">
   <div class="identity"><img class="mark pixel-glyph" src="./pixel/ui/turn-a.png" width="40" height="40" alt=""><span>Arcade-X <i>Lab</i></span></div>
-  <span class="edition">MỐC A · CHƠI CỤC BỘ</span>
+  <span class="edition" id="edition">MỐC A · CHƠI CỤC BỘ</span>
 </div></header>
 <main class="shell">
 <div class="headline">
@@ -21,6 +21,7 @@
     <button id="mode-practice" type="button" aria-pressed="true">Luyện bắn</button>
     <button id="mode-local" type="button" aria-pressed="false" aria-label="1v1 chuyền máy">1v1<span class="mode-local-detail"> chuyền máy</span></button>
     <button id="room-entry" type="button" aria-haspopup="dialog" aria-controls="room-dialog">Phòng chờ</button>
+    <button id="online-entry" type="button" aria-haspopup="dialog" aria-controls="online-dialog" hidden>Online</button>
   </div>
 </div>
 <div class="layout">
@@ -100,7 +101,7 @@
   <div class="keys"><p class="eyebrow">BÀN PHÍM</p><p>Dùng Tab để chọn sân, rồi dùng <kbd>↑</kbd> <kbd>↓</kbd> đổi góc &nbsp; <kbd>Space</kbd> giữ lực, thả bắn &nbsp; <kbd>F</kbd> bắn theo lực đã chỉnh</p><p>Thanh góc/lực thường không tự bắn. Esc hủy đang canh lực. Hai người dùng chung máy; chưa có bot hay phòng online.</p></div>
 </section>
 </main>
-<footer class="shell foot">Arcade-X Lab · Sân mẫu Mốc A · Không ghi điểm, thưởng hoặc xếp hạng.</footer>
+<footer class="shell foot">Arcade-X Lab · Không ghi điểm, thưởng hoặc xếp hạng.</footer>
 <dialog id="room-dialog" class="room-dialog card" aria-labelledby="room-title" aria-describedby="room-intro">
   <header class="room-header">
     <div>

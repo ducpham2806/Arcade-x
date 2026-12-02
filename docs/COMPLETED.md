@@ -4,10 +4,10 @@
 
 [Bản nguyên văn trước khi gom Pháo Đài Gió](archive/COMPLETED-2026-11-29-before-offline-sky-artillery.md).
 
-## 02/12/2026 · Pháo Đài Gió · Kiểm trình duyệt
+## 02/12/2026 · Pháo Đài Gió
 
-- Sân và nút Bắn cùng hiện ở bốn khung di động. Nút Bắn giữ tiêu điểm khi đạn bay. Chromium 8/8, module 45/45, bản HTML qua kiểm offline. Chờ thử với 5 người mới trên thiết bị thật trước Mốc B. [QA](sky-artillery/MILESTONE-A-QA.md).
-- VFX bật mặc định. Bài Đọc gió ngang giữ góc, lực và cột khí. Phòng thử 1v1 có đổi đội, sẵn sàng và hủy đếm ngược. Chromium 11/11, module 46/46.
+- Mốc A có hỗ trợ khung nhỏ, giữ tiêu điểm, VFX bật mặc định, bài Đọc gió ngang và phòng chờ chuyền máy. [QA](sky-artillery/MILESTONE-A-QA.md).
+- Bản thử online 1v1 có phòng riêng, ghép nhanh, giữ ghế và đấu lại. Chromium và WebKit chơi hết trận trong hai phiên. Nghiệm thu thiết bị thật còn chờ. [QA](sky-artillery/MILESTONE-B-QA.md).
 
 ## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
 

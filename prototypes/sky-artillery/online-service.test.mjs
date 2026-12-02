@@ -1,0 +1,135 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createOnlineService } from "./online-service.mjs";
+
+function fixture() {
+  let time = 1_000;
+  const service = createOnlineService(() => time);
+  const command = (token, action, fields = {}) => service.command({ action, ...fields }, token);
+  const create = () => command(null, "create");
+  const read = token => command(token, "state").state;
+  const ready = (token, value = true) => command(token, "ready", { ready: value }).state;
+  const advance = ms => { time += ms; service.tick(); };
+  const join = code => command(null, "join", { code });
+
+  function start(host, guest) {
+    ready(host);
+    ready(guest);
+    command(host, "start");
+    advance(1500);
+    read(host);
+    read(guest);
+    advance(1500);
+    return read(host);
+  }
+  return { command, create, read, ready, advance, join, start };
+}
+
+test("private room authorizes two seats and moves host by identity across swaps and departures", () => {
+  const f = fixture();
+  const a = f.create();
+  assert.match(a.state.code, /^[A-F0-9]{6}$/);
+  const b = f.join(a.state.code.toLowerCase());
+  assert.deepEqual(b.state.seats.map(seat => seat.host), [true, false]);
+  assert.ok(!JSON.stringify(b.state).includes(a.token));
+  assert.throws(() => f.join(a.state.code), { status: 409 });
+  assert.throws(() => f.read("not-a-session"), { status: 401 });
+  assert.throws(() => f.command(b.token, "start"), { status: 409 });
+  assert.throws(() => f.command(a.token, "start"), { status: 409 });
+
+  f.ready(a.token);
+  f.ready(b.token);
+  const countdown = f.command(a.token, "start").state;
+  assert.equal(countdown.phase, "countdown");
+  const swapped = f.command(a.token, "swap").state;
+  assert.equal(swapped.phase, "lobby");
+  assert.equal(swapped.side, 1);
+  assert.deepEqual(swapped.seats.map(seat => seat.ready), [false, false]);
+  f.ready(a.token);
+  f.ready(b.token);
+  f.command(a.token, "start");
+  assert.equal(f.ready(b.token, false).phase, "lobby");
+  f.ready(a.token);
+  f.ready(b.token);
+  f.command(a.token, "start");
+  f.command(a.token, "leave");
+  assert.equal(f.read(b.token).phase, "lobby");
+  assert.equal(f.read(b.token).role, "host");
+  assert.equal(f.join(a.state.code).state.side, 1);
+});
+
+test("authoritative game accepts one shot per turn, settles both clients equally and alternates the opener", () => {
+  const f = fixture();
+  const a = f.create(), b = f.join(a.state.code);
+  const initial = f.start(a.token, b.token);
+  assert.equal(initial.round, 1);
+  assert.equal(initial.match.turn, 0);
+  const shot = { round: 1, turn: 1, angle: 45, power: 65 };
+  assert.throws(() => f.command(b.token, "shot", shot), { status: 409 });
+  assert.throws(() => f.command(a.token, "shot", { ...shot, power: 999 }), { status: 400 });
+  assert.throws(() => f.command(a.token, "shot", { ...shot, round: 0 }), { status: 409 });
+  const first = f.command(a.token, "shot", shot).state;
+  assert.throws(() => f.command(a.token, "shot", shot), { status: 409 });
+  assert.throws(() => f.command(b.token, "shot", { ...shot, turn: 2 }), { status: 409 });
+  assert.deepEqual(f.read(b.token).match, first.match);
+
+  for (const [index, power] of [65, 59, 74, 74].entries()) {
+    f.advance(750);
+    const player = index % 2 === 0 ? b : a;
+    f.command(player.token, "shot", { ...shot, turn: index + 2, power });
+  }
+  const result = f.read(b.token);
+  assert.equal(result.phase, "finished");
+  assert.equal(result.match.winner, 0);
+  assert.deepEqual(result.match.players.map(player => player.hp), [32, 0]);
+  f.command(b.token, "return");
+  assert.ok(f.read(a.token).seats.every(seat => !seat.ready));
+  const next = f.start(a.token, b.token);
+  assert.equal(next.round, 2);
+  assert.equal(next.match.turn, 1);
+  assert.deepEqual(next.match.players.map(player => player.hp), [100, 100]);
+});
+
+test("turn expiry keeps HP and a returning player reuses the same seat until the reconnect window ends", () => {
+  const f = fixture();
+  const a = f.create(), b = f.join(a.state.code);
+  const initial = f.start(a.token, b.token);
+  f.advance(18_001);
+  const skipped = f.read(b.token);
+  assert.equal(skipped.match.turnNumber, 2);
+  assert.equal(skipped.match.turn, 1);
+  assert.deepEqual(skipped.match.players, initial.match.players);
+  assert.equal(skipped.seats[0].connected, false);
+  assert.deepEqual(f.read(a.token).match, skipped.match);
+  f.advance(15_000);
+  f.read(b.token);
+  f.advance(15_001);
+  const result = f.read(b.token);
+  assert.equal(result.result, "forfeit");
+  assert.equal(result.match.winner, 1);
+  assert.equal(result.role, "host");
+  assert.throws(() => f.read(a.token), { status: 401 });
+});
+
+test("queue cancellation and departure before the first match do not strand the other player", () => {
+  const f = fixture();
+  const gone = f.command(null, "queue");
+  assert.equal(gone.state.phase, "queue");
+  f.command(gone.token, "leave");
+  const a = f.command(null, "queue");
+  assert.equal(a.state.phase, "queue");
+  const b = f.command(null, "queue");
+  assert.equal(b.state.phase, "countdown");
+  assert.equal(f.read(a.token).code, b.state.code);
+  assert.throws(() => f.join(b.state.code), { status: 404 });
+  f.command(b.token, "leave");
+  assert.equal(f.read(a.token).phase, "queue");
+  const c = f.command(null, "queue");
+  assert.equal(c.state.phase, "countdown");
+  f.advance(1500);
+  f.read(a.token);
+  f.read(c.token);
+  f.advance(1500);
+  assert.equal(f.read(a.token).phase, "playing");
+  assert.equal(f.read(c.token).side, 1);
+});

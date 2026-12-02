@@ -203,6 +203,52 @@ button:focus-visible::after{
 @media (min-width: 1024px) {
   .room-dialog { max-width: 64rem }
 }
+.online-dialog [hidden], #online-hud[hidden] { display: none }
+#online-intro { margin-top: 3px; font-size: .86rem; color: var(--quiet) }
+#online-join, #online-invite { margin-top: 14px }
+.online-dialog label { display: block; margin-bottom: 5px; font-size: .85rem; font-weight: 750 }
+.online-input-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px }
+.online-input-row input {
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--text);
+  background: var(--base);
+}
+#online-code { text-transform: uppercase }
+.online-input-row button { padding: 0 10px }
+#online-state, #online-feedback { font-size: .86rem }
+#online-feedback { margin: 10px 0; color: var(--amber) }
+.online-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px }
+.online-actions button { flex: 1 1 auto; padding-inline: 8px }
+#online-ready[aria-pressed=true] { --button-art: url('./pixel/ui/button-pressed.png'); border-color: var(--mint); color: var(--mint) }
+#online-hud {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: .8rem;
+}
+#online-open-room { flex: none; padding-inline: 8px; font-size: .8rem }
+#online-clock {
+  flex: none;
+  padding: 2px 4px;
+  border-radius: 4px;
+  color: var(--amber);
+  background: var(--base);
+  font-variant-numeric: tabular-nums;
+}
+#online-entry[data-active] {
+  --button-art: url('./pixel/ui/button-pressed.png');
+  border-color: var(--mint);
+}
+@media (max-width: 760px) {
+  .modes:has(#online-entry:not([hidden])) button { padding-inline: 7px }
+}
 
 @media (max-width: 450px) {
   .identity { white-space: nowrap }
