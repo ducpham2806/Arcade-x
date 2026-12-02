@@ -1,8 +1,8 @@
 # Bàn giao · 02/12/2026
 
-## Pháo Đài Gió · Bình Xung Mây
+## Pháo Đài Gió · Ống Mũi Diều
 
-`codex/sky-artillery-cloud-burst` từ `854db5f`. Đạn nổ vùng, hai phát mỗi đội. Studio Game Designer, Game Feel, QA & Playtest. Graphify `resolveTurn`/`runImpact`, sâu 1. Còn thử cân bằng với người thật. [QA](sky-artillery/CLOUD-BURST-QA.md), [Hẻm Cánh Diều](sky-artillery/KITE-RAVINE-QA.md).
+`codex/sky-artillery-kite-dart` từ `6714df7`. Có bộ chọn ba vũ khí và Mũi Diều góc tối đa 60°. Studio Game Designer, Game Feel, QA & Playtest. Graphify `weaponAngleLimit`/`renderWeapon`, sâu 1. Còn thử cân bằng và Bến Mây Vỡ. [QA](sky-artillery/KITE-DART-QA.md), [Hẻm Cánh Diều](sky-artillery/KITE-RAVINE-QA.md).
 
 ## Pháo Đài Gió · Đấu bot offline
 

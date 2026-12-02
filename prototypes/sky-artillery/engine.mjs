@@ -36,17 +36,34 @@ export const MAX_HP = 100;
 export const DIRECT_DAMAGE = 34;
 export const DEFAULT_WEAPON = 'seed';
 export const WEAPONS = Object.freeze({
-  seed: Object.freeze({ name: 'Pháo Hạt Gió', speedPercent: 100, damage: DIRECT_DAMAGE }),
-  cloud: Object.freeze({ name: 'Bình Xung Mây', speedPercent: 91, damage: 24, radius: 72, capacity: 2 }),
+  seed: Object.freeze({
+    name: 'Pháo Hạt Gió', speedPercent: 100, damage: DIRECT_DAMAGE,
+    description: 'Đạn thường. Gây 34 sát thương khi trúng.',
+  }),
+  cloud: Object.freeze({
+    name: 'Bình Xung Mây', shortName: 'Đạn mây', speedPercent: 91, damage: 24, radius: 72, capacity: 2,
+    description: 'Đạn chậm. Nổ lan khi chạm sàn gần mục tiêu.',
+  }),
+  dart: Object.freeze({
+    name: 'Ống Mũi Diều', shortName: 'Mũi diều', speedPercent: 114, damage: 39,
+    hitRadius: 12, maxAngle: 60, capacity: 2,
+    description: 'Đạn nhanh, vùng trúng nhỏ. Gây 39 sát thương, góc tối đa 60°.',
+  }),
 });
+const secondaryWeapons = Object.keys(WEAPONS).filter(id => id !== DEFAULT_WEAPON);
+const validWeapon = weapon => typeof weapon === 'string' && Object.hasOwn(WEAPONS, weapon);
 
 export function weaponAmmo(player, weapon) {
-  return player?.ammo?.[weapon] ?? WEAPONS[weapon].capacity;
+  return player?.ammo?.[weapon] ?? WEAPONS[weapon].capacity ?? Infinity;
+}
+
+export function weaponAngleLimit(weapon) {
+  return WEAPONS[weapon].maxAngle ?? AIM.maxAngle;
 }
 
 function canUseWeapon(state, weapon) {
   return weapon === DEFAULT_WEAPON ||
-    (weapon === 'cloud' && state.mode === 'local' && weaponAmmo(state.players[state.turn], weapon) > 0);
+    (validWeapon(weapon) && state.mode === 'local' && weaponAmmo(state.players[state.turn], weapon) > 0);
 }
 export const TACTICS = Object.freeze(Object.fromEntries([
   ['bamboo', 'Giáp Tre', '◇', 'buff', 18, 'Giảm tối đa 18 sát thương từ phát đáp trả.'],
@@ -70,7 +87,6 @@ export function canUseTactic(state, id) {
 const VERSION = 1;
 const SCALE = 1000; // Integer position units within the fictional canvas coordinate system.
 const STEPS = 260;
-const RADIUS = 19 * SCALE;
 const VALID_MODES = new Set(['practice', 'local']);
 const ANGLES = new Map(
   Array.from({ length: AIM.maxAngle - AIM.minAngle + 1 }, (_, offset) => {
@@ -123,14 +139,15 @@ const segmentOffset = (component, part, parts) =>
 
 export function simulateShot(aim = {}) {
   const { player, angle, power, wind = 0, withColumn = true, map, weapon = DEFAULT_WEAPON } = aim ?? {};
-  if (!validAim(angle, power) || !validWind(wind) || typeof withColumn !== 'boolean' ||
-      typeof weapon !== 'string' || !Object.hasOwn(WEAPONS, weapon))
+  if (!validWeapon(weapon) || !validAim(angle, power) || angle > weaponAngleLimit(weapon) ||
+      !validWind(wind) || typeof withColumn !== 'boolean')
     throw new RangeError('Aim, wind or weapon is outside the prototype controls');
   const { spawns, terrain, column } = getMap(map);
   const shooter = playerIndex(player, spawns);
   const start = spawns[shooter], opponent = spawns[1 - shooter];
   const [cos, sin] = ANGLES.get(angle);
   const profile = WEAPONS[weapon];
+  const hitRadius = (profile.hitRadius ?? 19) * SCALE;
   const speed = Math.round((1600 + power * 110) * profile.speedPercent / 100);
   let x = (start.x + start.facing * 22) * SCALE, y = (start.y - 9) * SCALE;
   let vx = Math.round(speed * cos / 1e6) * start.facing, vy = -Math.round(speed * sin / 1e6);
@@ -159,7 +176,7 @@ export function simulateShot(aim = {}) {
         return finish('offboard', px, py);
       // Direct contact takes precedence over a terrain burst.
       const dx = px - opponent.x * SCALE, dy = py - opponent.y * SCALE;
-      if (dx * dx + dy * dy <= RADIUS * RADIUS)
+      if (dx * dx + dy * dy <= hitRadius * hitRadius)
         return finish('hit', px, py, 1 - shooter);
       if (py >= fixedGroundYAt(px, terrain)) {
         if (profile.radius) {
@@ -192,7 +209,7 @@ export function createMatch(mode = 'practice', { seed = 0, map = DEFAULT_MAP } =
   const players = arena.spawns.map((spawn, id) => ({
     ...spawn, id, name: id === 0 ? 'Đội A' : mode === 'practice' ? 'Bia tập' : 'Đội B',
     hp: MAX_HP, maxHp: MAX_HP, effects: {}, usedTactics: [],
-    ...(mode === 'local' ? { ammo: { cloud: WEAPONS.cloud.capacity } } : {}),
+    ...(mode === 'local' ? { ammo: Object.fromEntries(secondaryWeapons.map(id => [id, WEAPONS[id].capacity])) } : {}),
   }));
   return {
     version: VERSION, mode, seed, map, players, turn: 0, turnNumber: 1,
@@ -239,7 +256,7 @@ function resolveTurn(state, command, path) {
   if (tactic || burn || remaining || shooter.effects?.drag || weapon !== DEFAULT_WEAPON)
     players[from] = { ...shooter, hp: shooter.hp + heal - burn, effects: own,
       usedTactics: tactic ? [...(shooter.usedTactics ?? []), tactic] : shooter.usedTactics,
-      ...(weapon === 'cloud' ? { ammo: { ...shooter.ammo, cloud: weaponAmmo(shooter, weapon) - 1 } } : {}) };
+      ...(weapon !== DEFAULT_WEAPON ? { ammo: { ...shooter.ammo, [weapon]: weaponAmmo(shooter, weapon) - 1 } } : {}) };
   if (damage || target.effects?.rust || target.effects?.bamboo)
     players[to] = { ...target, hp: targetHp, effects: other };
   const turnNumber = state.turnNumber + 1;
@@ -260,6 +277,7 @@ export function fire(state, shot = {}) {
       !Number.isSafeInteger(state.turnNumber) || state.turnNumber >= Number.MAX_SAFE_INTEGER ||
       (turnNumber !== undefined && turnNumber !== state.turnNumber) ||
       !validAim(angle, power) || !validWind(state.wind) || !canUseWeapon(state, weapon) ||
+      angle > weaponAngleLimit(weapon) ||
       (tactic !== undefined && (typeof tactic !== 'string' || !canUseTactic(state, tactic)))) return state;
   const actualPower = effectivePower(state.players[state.turn], power);
   const path = simulateShot({ player: state.turn, angle, power: actualPower, wind: state.wind, withColumn: state.withColumn, map: state.map, weapon });
@@ -286,13 +304,13 @@ function searchBotAim(state, weapon) {
   let bestAngle = 45;
   let bestPower = startPower;
   let bestScore = Infinity;
-  for (let angle = 30; angle <= 65; angle += 5) {
+  for (let angle = 30; angle <= Math.min(65, weaponAngleLimit(weapon)); angle += 5) {
     for (let power = 31; power <= 94; power += 3) {
       const shot = simulateShot({ player: 1, angle, power: effectivePower(players?.[1], power), wind, withColumn, map, weapon });
       const [x, y] = shot.impact;
       const aimChange = Math.abs(angle - 45) + Math.abs(power - startPower) / 10;
       const score = shot.outcome === 'hit' ? aimChange :
-        shot.splashDamage ? 100 + WEAPONS.cloud.damage - shot.splashDamage + aimChange :
+        shot.splashDamage ? 100 + WEAPONS[weapon].damage - shot.splashDamage + aimChange :
         1000 + Math.hypot(x - target.x, y - target.y);
       if (score >= bestScore) continue;
       bestScore = score;
@@ -318,21 +336,24 @@ export function planBotShot(state, level) {
     return ((mixed ^ (mixed >>> 16)) >>> 0) % (radius * 2 + 1) - radius;
   }
   const angleError = error(profile.angleError), powerError = error(profile.powerError);
-  const applyError = ({ angle, power }) => ({
-    angle: Math.max(AIM.minAngle, Math.min(AIM.maxAngle, angle + angleError)),
+  const applyError = ({ angle, power }, weapon = DEFAULT_WEAPON) => ({
+    angle: Math.max(AIM.minAngle, Math.min(weaponAngleLimit(weapon), angle + angleError)),
     power: Math.max(AIM.minPower, Math.min(AIM.maxPower, power + powerError)),
   });
   const aim = applyError(preferred);
-  if (level === 'normal' && state.mode === 'local' && state.turn === 1 &&
-      weaponAmmo(opponent, 'cloud') < WEAPONS.cloud.capacity && weaponAmmo(bot, 'cloud') > 0) {
+  const available = secondaryWeapons.filter(id =>
+    weaponAmmo(opponent, id) < WEAPONS[id].capacity && weaponAmmo(bot, id) > 0);
+  if (level === 'normal' && state.mode === 'local' && state.turn === 1 && available.length) {
     const predict = ({ angle, power }, weapon) =>
       simulateShot({ player: 1, angle, power: effectivePower(bot, power), wind, withColumn, map, weapon });
-    if (predict(aim, DEFAULT_WEAPON).outcome !== 'hit') {
-      const alternative = applyError(searchBotAim(state, 'cloud'));
-      const shot = predict(alternative, 'cloud');
-      const shield = opponent?.effects?.bamboo ? TACTICS.bamboo.value : 0;
-      if (shot.hitIndex === 0 && (shot.splashDamage ?? WEAPONS.cloud.damage) > shield) {
-        return { ...alternative, weapon: 'cloud' };
+    const shield = opponent.effects?.bamboo ? TACTICS.bamboo.value : 0;
+    const standardHits = predict(aim, DEFAULT_WEAPON).outcome === 'hit';
+    for (const weapon of available) {
+      if (standardHits && (opponent.hp <= DIRECT_DAMAGE - shield || opponent.hp > WEAPONS[weapon].damage - shield)) continue;
+      const alternative = applyError(searchBotAim(state, weapon), weapon);
+      const shot = predict(alternative, weapon);
+      if (shot.hitIndex === 0 && (shot.splashDamage ?? WEAPONS[weapon].damage) > shield) {
+        return { ...alternative, weapon };
       }
     }
   }

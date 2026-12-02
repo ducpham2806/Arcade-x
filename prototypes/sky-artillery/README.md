@@ -10,7 +10,7 @@ Sân tập, 1v1 chuyền máy và đấu bot chạy offline. Máy chủ Node th�
 - Phiên chơi giữ chỗ trong 30 giây khi mất kết nối. Phòng lưu trong RAM và kết thúc khi máy chủ khởi động lại. [Kiểm thử và hợp đồng máy chủ](../../docs/sky-artillery/MILESTONE-B-QA.md).
 
 ## Chơi cục bộ
-- Trong 1v1 và đấu bot, bấm **Đạn mây** cạnh **Bắn** để đổi sang Bình Xung Mây. Mỗi đội có hai phát. Trên Xưởng Mái Nổi lúc gió lặng, góc 45° và lực 68% cho một phát nổ sát mục tiêu. [Luật nổ vùng](../../docs/sky-artillery/CLOUD-BURST-QA.md).
+- Trong 1v1 và đấu bot, bấm **Vũ khí** cạnh **Bắn** để chọn Bình Xung Mây hoặc Ống Mũi Diều. Mỗi đội có hai phát mỗi loại. Trên Xưởng Mái Nổi lúc gió lặng, thử 45° / 68% với đạn mây hoặc 45° / 56% với mũi diều. [Nổ vùng](../../docs/sky-artillery/CLOUD-BURST-QA.md), [Mũi diều](../../docs/sky-artillery/KITE-DART-QA.md).
 - Chọn **Luyện bắn → Bài tập hiệu ứng** để tập cả sáu hiệu ứng với Bot Mây. Có gợi ý góc/lực và phản hồi sau mỗi bài. [Các bài và kiểm thử](../../docs/sky-artillery/TRAINING-QA.md).
 - Trong 1v1 và đấu bot, nút **Hiệu ứng** cạnh **Bắn** chọn Giáp Tre, Nhựa Lá, Tụ Lực, Rỉ Đồng, Tàn Hồng hoặc Nặng Nòng. Mỗi đội có một lần dùng mỗi loại mỗi trận. Nút **Dùng đạn thường** bỏ lựa chọn trước khi bắn. [Luật và VFX](../../docs/sky-artillery/TACTICS-QA.md).
 - Gió, nhân vật, VFX khi bắn và hiệu ứng phòng chờ chạy đầy đủ mặc định, kể cả khi hệ điều hành bật giảm chuyển động. Muốn giảm hiệu ứng riêng trong game, bật **Giảm chuyển động** dưới mục Ngoại hình Lá. Bản web nhớ lựa chọn trong trình duyệt. [QA hiệu ứng](../../docs/sky-artillery/VFX-QA.md).

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createMatch, expireLocalTurn, fire, planBotShot, resetMatch, simulateShot, weaponAmmo } from "./engine.mjs";
+import { MAPS, createMatch, expireLocalTurn, fire, planBotShot, resetMatch, simulateShot, weaponAmmo } from "./engine.mjs";
 
 const cloud = (power, extra) => ({ angle: 45, power, weapon: "cloud", ...extra });
 const ammo = state => state.players.map(player => weaponAmmo(player, "cloud"));
@@ -75,4 +75,54 @@ test("the normal bot uses the same ammunition and shot rules for a viable cloud 
   const reply = fire(first, planned);
   assert.equal(reply.lastShot.damage, 17);
   assert.deepEqual(ammo(reply), [1, 1]);
+});
+
+test("Ống Mũi Diều deals 39 on contact, misses near the target and spends independent ammunition", () => {
+  const field = createMatch("local");
+  const command = { weapon: "dart", angle: 45, power: 56 };
+  assert.equal(fire(field, { ...command, angle: 61 }), field);
+  assert.throws(() => simulateShot({ ...command, angle: 61, player: 0 }), RangeError);
+  const hit = fire(field, command);
+  assert.equal(hit.lastShot.outcome, "hit");
+  assert.equal(hit.lastShot.damage, 39);
+  assert.equal(hit.players[1].hp, 61);
+  assert.deepEqual(hit.players[0].ammo, { cloud: 2, dart: 1 });
+  const ordinary = simulateShot({ ...command, weapon: "seed", player: 0 });
+  assert.ok(hit.lastShot.points[1][0] > ordinary.points[1][0]);
+
+  const near = fire(field, { ...command, power: 54 });
+  assert.equal(near.lastShot.outcome, "terrain");
+  assert.equal(near.lastShot.damage, 0);
+  const target = field.players[1];
+  const closest = Math.min(...near.lastShot.points.map(([x, y]) => Math.hypot(x - target.x, y - target.y)));
+  assert.ok(closest > 12 && closest < 19);
+  const spent = expireLocalTurn(fire(expireLocalTurn(hit), command));
+  assert.equal(weaponAmmo(spent.players[0], "dart"), 0);
+  assert.equal(fire(spent, command), spent);
+  assert.equal(fire(spent, cloud(68)).lastShot.weapon, "cloud");
+  assert.deepEqual(resetMatch(spent).players[0].ammo, { cloud: 2, dart: 2 });
+});
+
+test("both seats can hit with Ống Mũi Diều in every wind on each map", () => {
+  for (const [map, arena] of Object.entries(MAPS)) {
+    for (const wind of arena.wind) {
+      for (const player of [0, 1]) {
+        let hits = 0;
+        for (let power = 35; power <= 92; power++) {
+          if (simulateShot({ map, player, wind, weapon: "dart", angle: 45, power }).outcome === "hit") hits++;
+        }
+        assert.ok(hits, `${map}, ${wind}, seat ${player}`);
+      }
+    }
+  }
+});
+
+test("the normal bot selects a viable kite dart with the same per-weapon limit", () => {
+  const next = fire(createMatch("local", { seed: 16 }), { weapon: "dart", angle: 45, power: 63 });
+  const plan = planBotShot(next, "normal");
+  assert.equal(plan.weapon, "dart");
+  assert.ok(plan.angle <= 60);
+  const shot = fire(next, plan);
+  assert.equal(shot.lastShot.damage, 39);
+  assert.deepEqual(shot.players[1].ammo, { cloud: 2, dart: 1 });
 });

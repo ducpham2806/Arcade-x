@@ -9,6 +9,8 @@ Mốc C đã có sân thứ hai **Hẻm Cánh Diều** cho 1v1 chuyền máy, đ
 
 Vũ khí phụ đầu tiên **Bình Xung Mây** đã dùng được trong 1v1 và đấu bot trên cả hai sân. Mỗi đội có hai phát và đổi loại đạn khi đến lượt. [Luật và kiểm thử](CLOUD-BURST-QA.md).
 
+**Ống Mũi Diều** là vũ khí phụ thứ hai. Bộ chọn trong lượt hiển thị cả hai kho đạn độc lập. Tùy chọn chọn một vũ khí phụ trước trận vẫn nằm trong lộ trình. [Luật và kiểm thử](KITE-DART-QA.md).
+
 ## 1. Từ sảnh tới trận
 
 | Lối vào | Người chơi thấy gì | Quy tắc |

@@ -129,6 +129,19 @@ test("the server validates the cloud weapon and shares ammunition with both seat
   assert.throws(() => f.command(host.token, "shot", { ...cmd, weapon: "cloud" }), { status: 409 });
 });
 
+test("the server rejects a kite dart above its angle cap with ammo and turn intact", () => {
+  const f = fixture();
+  const host = f.create(), guest = f.join(host.state.code);
+  const round = f.start(host.token, guest.token);
+  const cmd = { round: round.round, turn: 1, angle: 45, power: 56, weapon: "dart" };
+  assert.throws(() => f.command(host.token, "shot", { ...cmd, angle: 61 }), { status: 400 });
+  assert.equal(f.read(host.token).match.turnNumber, 1);
+  assert.deepEqual(f.read(host.token).match.players[0].ammo, { cloud: 2, dart: 2 });
+  const first = f.command(host.token, "shot", cmd).state;
+  assert.equal(first.match.lastShot.damage, 39);
+  assert.deepEqual(f.read(guest.token).match.players[0].ammo, { cloud: 2, dart: 1 });
+});
+
 test("turn expiry keeps HP and a returning player reuses the same seat until the reconnect window ends", () => {
   const f = fixture();
   const a = f.create(), b = f.join(a.state.code);

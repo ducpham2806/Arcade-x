@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT, DEFAULT_MAP, getMap, groundYAt, AIM, BOT_LEVELS, TACTICS, WEAPONS, DEFAULT_WEAPON, weaponAmmo, canUseTactic, effectivePower, createMatch, simulateShot, fire, resetMatch, planBotShot } from "./engine.mjs";
+import { WIDTH, HEIGHT, DEFAULT_MAP, getMap, groundYAt, AIM, BOT_LEVELS, TACTICS, WEAPONS, DEFAULT_WEAPON, weaponAmmo, weaponAngleLimit, canUseTactic, effectivePower, createMatch, simulateShot, fire, resetMatch, planBotShot } from "./engine.mjs";
 import { mountLocalRoom } from "./room.mjs";
 import { TACTIC_DRILLS, createDrillMatch, drillInstruction, judgeDrill } from "./training.mjs";
 
@@ -10,6 +10,7 @@ const status=el("shot-status"),motionToggle=el("reduce-motion");
 const roomReturn=el("room-return");
 const tacticPicker=el("tactic-picker"),tacticAim=el("tactic-aim");
 const weaponToggle=el("weapon-toggle");
+const weaponDialog=el("weapon-dialog"),weaponOptions=el("weapon-options");
 const tacticDialog=el("tactic-dialog"),tacticOptions=el("tactic-options");
 let armedTactic;
 let armedWeapon=DEFAULT_WEAPON;
@@ -161,14 +162,50 @@ function renderTactics(){
 }
 function renderWeapon(blocked){
  const player=match.players[onlineGame?.side??(botLevel?0:match.turn)];
- const ammo=weaponAmmo(player,"cloud");
  weaponToggle.hidden=match.mode!=="local"||Boolean(drill)||(Boolean(onlineGame)&&!player.ammo);
- weaponToggle.disabled=blocked||ammo===0;
- weaponToggle.setAttribute("aria-pressed",String(armedWeapon==="cloud"));
- const label=`Đạn mây · ${ammo}`;
+ weaponToggle.disabled=blocked;
+ if((blocked||weaponToggle.hidden)&&weaponDialog.open)weaponDialog.close();
+ const active=armedWeapon!==DEFAULT_WEAPON;
+ const label=active?`${WEAPONS[armedWeapon].shortName} · ${weaponAmmo(player,armedWeapon)}`:"Vũ khí";
  if(weaponToggle.textContent!==label)weaponToggle.textContent=label;
- weaponToggle.setAttribute("aria-label",`${WEAPONS.cloud.name}, còn ${ammo} phát`);
+ weaponToggle.title=availableWeapons(player).slice(1).map(([id,{name}])=>
+  `${name} còn ${weaponAmmo(player,id)} phát`).join(" · ");
+ if(active)weaponToggle.dataset.weapon=armedWeapon;
+ else delete weaponToggle.dataset.weapon;
 }
+function availableWeapons(player){
+ return Object.entries(WEAPONS).filter(([id])=>
+  id===DEFAULT_WEAPON||!onlineGame||Object.hasOwn(player.ammo??{},id));
+}
+weaponToggle.addEventListener("click",()=>{
+ if(weaponToggle.hidden||weaponToggle.disabled)return;
+ const player=match.players[match.turn];
+ weaponOptions.innerHTML=availableWeapons(player).map(([weapon,profile])=>{
+   const ammo=weaponAmmo(player,weapon);
+   const label=Number.isFinite(ammo)?`Còn ${ammo}/${profile.capacity} phát`:"Không giới hạn";
+   return `<button type="button" data-weapon="${weapon}" aria-pressed="${armedWeapon===weapon}"${ammo===0?" disabled":""}>
+    <span class="weapon-glyph" aria-hidden="true"></span>
+    <span><strong>${profile.name}</strong><small>${profile.description}</small></span>
+    <span class="weapon-count">${label}</span>
+   </button>`;
+  }).join("");
+ weaponDialog.showModal();
+});
+el("weapon-close").addEventListener("click",()=>weaponDialog.close());
+weaponOptions.addEventListener("click",event=>{
+ const option=event.target.closest("button[data-weapon]");
+ if(!option||option.disabled||!canAim()||charge)return;
+ armedWeapon=option.dataset.weapon;
+ const limit=weaponAngleLimit(armedWeapon);
+ const aim=aims[match.turn];
+ const capped=aim.angle>limit;
+ if(capped)aim.angle=limit;
+ weaponDialog.close();
+ const hint=capped?` Góc đã hạ xuống ${limit}°.`:"";
+ cueText(status,`Đã chọn ${WEAPONS[armedWeapon].name}.${hint}`,"status-cue");
+ render();
+ weaponToggle.focus({preventScroll:true});
+});
 function paintTacticEvents(events=[]){
  if(motionToggle.checked)return;
  const eventsByPlayer=match.players.map(player=>{
@@ -394,7 +431,8 @@ function runImpact(s,id){
  clearShotFx();
  if(s.outcome==="limit")return;
  const cloud=s.weapon==="cloud"&&s.outcome!=="offboard";
- paintBurst(cloud?"cloud":s.outcome,s.impact,s.damage);
+ const effect=cloud?"cloud":s.weapon==="dart"&&s.outcome==="hit"?"dart-hit":s.outcome;
+ paintBurst(effect,s.impact,s.damage);
  if(s.outcome==="hit"||s.damage>0)replayCue(arena,"impact-kick");
  if(s.outcome==="offboard")return;
  const name=s.hitIndex!==null?"dong-phach":"hat-gio";
@@ -457,7 +495,10 @@ function drawArena(){
    const [x,y]=forecast.impact;
    preview+=`<span style="${box(x-7,y-7,14,14)}border:2px solid #5b392b;"></span>`;
   }else if(drill)preview+=trace(forecast.points,"training","#57392a",3);
-  else preview+=trace(forecast.points.slice(0,13),"local",match.map==="ravine"?"#ffe2a8":"#57392a",3);
+  else {
+   const color=match.map==="ravine"?(armedWeapon==="dart"?"#baffdf":"#ffe2a8"):(armedWeapon==="dart"?"#2f8576":"#57392a");
+   preview+=trace(forecast.points.slice(0,13),"local",color,3);
+  }
  }
  describeForecast(match.mode==="practice"||drill?forecast:undefined,comparisonDetail);
  const s=(busy?pending:match)?.lastShot;
@@ -466,16 +507,20 @@ function drawArena(){
  const history=!busy&&match.mode==="practice";
  const past=history&&showPastPath?trace(traveled,"past","",4):"";
  const cloud=s?.weapon==="cloud";
- const weaponMark=cloud?' data-weapon="cloud"':"";
- let flight=history?"":trace(traveled,"flight",cloud?"#e2c5ff":"#fff6d4",3);
+ const dart=s?.weapon==="dart";
+ const weaponMark=cloud||dart?` data-weapon="${s.weapon}"`:"";
+ let flight=history?"":trace(traveled,"flight",cloud?"#e2c5ff":dart?"#adf8da":"#fff6d4",3);
  if(tail&&busy){
   const wake=traveled.slice(-12,-1).filter((_,index)=>index%2===0);
   flight+=wake.map(([x,y],index)=>{
    const size=5+index;
    return `<span class="projectile-wake"${weaponMark} style="${box(x-size/2,y-size/2,size,size)}opacity:${(index+2)/10}"></span>`;
   }).join("");
-  const size=cloud?16:12;
-  flight+=`<span data-projectile-raster${weaponMark}${s.tactic?` data-tactic="${s.tactic}"`:""} style="${box(tail[0]-size/2,tail[1]-size/2,size,size)}"></span>`;
+  const width=cloud?16:dart?24:12;
+  const height=cloud?16:dart?9:12;
+  const [x,y]=traveled.at(-2)??[tail[0]-match.players[s.player].facing,tail[1]];
+  const bearing=dart?`transform:rotate(${Math.atan2(tail[1]-y,tail[0]-x)}rad)`:"";
+  flight+=`<span data-projectile-raster${weaponMark}${s.tactic?` data-tactic="${s.tactic}"`:""} style="${box(tail[0]-width/2,tail[1]-height/2,width,height)}${bearing}"></span>`;
   if(launchFx>=0)flight+=effectSprite("hat-gio",traveled[0],launchFx,true);
  }
  if(impactFx&&impactFx.index!==-1){
@@ -518,6 +563,7 @@ function teamStatus(){
  }
 }
 function consequence(s){
+ if(s.weapon==="dart"&&s.outcome==="hit")return `Ống Mũi Diều trúng ${sideName(s.hitIndex)}. −${s.damage} HP.`;
  if(s.weapon==="cloud"){
   if(s.outcome==="splash")return `Bình Xung Mây nổ sát ${sideName(s.hitIndex)}. ${s.damage?`−${s.damage} HP.`:"Đã chặn sát thương."}`;
   if(s.outcome==="hit")return `Bình Xung Mây trúng ${sideName(s.hitIndex)}. −${s.damage} HP.`;
@@ -600,6 +646,7 @@ function render(){
  legendPath.textContent=comparison?.legend??(practice||drill?"Quỹ đạo dự kiến":"Đoạn đầu đường ngắm");
  legendPath.previousElementSibling.classList.toggle("legend-wind-reference",practice&&lesson==="wind");
  el("angle-value").textContent=`${currentAim.angle}°`;el("power-value").textContent=`${currentAim.power}%`;
+ angleInput.max=String(weaponAngleLimit(armedWeapon));
  angleInput.value=String(currentAim.angle);powerInput.value=String(currentAim.power);
  angleInput.setAttribute("aria-valuetext",`${currentAim.angle} độ`);
  powerInput.setAttribute("aria-valuetext",`${currentAim.power} phần trăm`);
@@ -629,6 +676,7 @@ function resetShotMotion(){
  armedTactic=undefined;
  armedWeapon=DEFAULT_WEAPON;
  if(tacticDialog.open)tacticDialog.close();
+ if(weaponDialog.open)weaponDialog.close();
  stopBotTurn();
  animationId++;busy=false;drawn=null;pending=null;clearImpact();launchFx=-1;
  arena.classList.remove("impact-kick");
@@ -682,7 +730,7 @@ function scheduleBotTurn(){
 }
 function adjust(key,value){
  if(!canAim()||charge||!Number.isFinite(value))return;
- const [min,max]=key==="angle"?[AIM.minAngle,AIM.maxAngle]:[AIM.minPower,AIM.maxPower];
+ const [min,max]=key==="angle"?[AIM.minAngle,weaponAngleLimit(armedWeapon)]:[AIM.minPower,AIM.maxPower];
  aims[match.turn][key]=Math.max(min,Math.min(max,Math.round(value)));
  render();
 }
@@ -723,7 +771,8 @@ function playShot(next){
  const animate=now=>{
   if(id!==animationId)return;
   start??=now;
-  const f=Math.min(1,(now-start)/720);
+  const duration=next.lastShot.weapon==="dart"?540:720;
+  const f=Math.min(1,(now-start)/duration);
   if(f>=1||motionToggle.checked){complete();return;}
   drawn=Math.max(1,Math.ceil(pending.lastShot.points.length*f));
   const launch=frameAt("hat-gio",now-start);launchFx=launch>=0&&launch<=3?launch:-1;drawArena();
@@ -938,15 +987,6 @@ for(const button of [el("room-entry"),roomReturn])button.addEventListener("click
  openRoom(button);
 });
 el("restart").addEventListener("click",restart);
-weaponToggle.addEventListener("click",()=>{
- if(weaponToggle.hidden||weaponToggle.disabled||!canAim()||charge)return;
- armedWeapon=armedWeapon==="cloud"?DEFAULT_WEAPON:"cloud";
- const label=armedWeapon==="cloud"
-  ?"Đã chọn Bình Xung Mây. Bắn để tạo một vùng nổ tại điểm chạm."
-  :"Đã chọn Pháo Hạt Gió.";
- cueText(status,label,"status-cue");
- render();
-});
 for(const [key,node] of [["angle",angleInput],["power",powerInput]])node.addEventListener("input",()=>adjust(key,Number(node.value)));
 for(const button of document.querySelectorAll("[data-adjust]"))button.addEventListener("click",()=>{
  const key=button.dataset.adjust;

@@ -10,11 +10,11 @@
 - Phòng riêng, ghép nhanh, giữ ghế và đấu lại. [QA online 1v1](sky-artillery/MILESTONE-B-QA.md).
 - Đấu bot offline mức Dễ/Tiêu chuẩn, qua Chromium và WebKit. [QA](sky-artillery/BOT-PRACTICE-QA.md).
 - [VFX](sky-artillery/VFX-QA.md), [hiệu ứng](sky-artillery/TACTICS-QA.md) và [sáu bài tập](sky-artillery/TRAINING-QA.md).
-- [Hẻm Cánh Diều](sky-artillery/KITE-RAVINE-QA.md) và [Bình Xung Mây](sky-artillery/CLOUD-BURST-QA.md).
+- [Hẻm Cánh Diều](sky-artillery/KITE-RAVINE-QA.md), [Bình Xung Mây](sky-artillery/CLOUD-BURST-QA.md), [Ống Mũi Diều](sky-artillery/KITE-DART-QA.md).
 
 ## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
 
-- Gom Xưởng Mái Nổi, luyện bắn/1v1 chuyền máy, 33 PNG, so gió/cột khí, lịch sử điểm chạm và phím theo tiêu điểm. 45/45 ca module, hai bản HTML khớp byte. [Bản thử](../prototypes/sky-artillery/README.md).
+- Xưởng Mái Nổi, luyện bắn/1v1, 33 PNG, so gió/cột khí và lịch sử điểm chạm. 45/45 ca module và HTML lặp lại. [Bản thử](../prototypes/sky-artillery/README.md).
 
 ## Blossom Blast · 26/11/2026
 

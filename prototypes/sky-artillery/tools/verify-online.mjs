@@ -197,6 +197,7 @@ test("Bình Xung Mây damage and remaining ammunition persist online and after r
   const weapon = page => page.locator("#weapon-toggle");
   await expect(weapon(guest)).toBeDisabled();
   await weapon(host).click();
+  await host.getByRole("dialog", { name: "Chọn vũ khí" }).locator('button[data-weapon="cloud"]').click();
   await shoot(host, 68);
   for (const page of [host, guest]) {
     await expect(hp(page)).toHaveText(["100/100", "93/100"]);
@@ -204,6 +205,27 @@ test("Bình Xung Mây damage and remaining ammunition persist online and after r
   }
   await host.reload();
   await expect(hp(host)).toHaveText(["100/100", "93/100"]);
-  await expect(weapon(host)).toHaveText("Đạn mây · 1");
-  await expect(weapon(guest)).toHaveText("Đạn mây · 2");
+  await expect(weapon(host)).toHaveAttribute("title", /Bình Xung Mây còn 1 phát/);
+  await expect(weapon(guest)).toHaveAttribute("title", /Bình Xung Mây còn 2 phát/);
+});
+
+test("Ống Mũi Diều resolves 39 damage and retains its separate ammunition online", async t => {
+  const host = await newPage(t);
+  const guest = await newPage(t);
+  await Promise.all([open(host), open(guest)]);
+  await button(host, "Ghép nhanh").click();
+  await button(guest, "Ghép nhanh").click();
+  await expect(room(host)).toBeHidden({ timeout: 6000 });
+  const weapon = page => page.locator("#weapon-toggle");
+  await weapon(host).click();
+  await host.getByRole("dialog", { name: "Chọn vũ khí" }).locator('button[data-weapon="dart"]').click();
+  await expect(host.locator("#angle")).toHaveAttribute("max", "60");
+  await shoot(host, 56);
+  for (const page of [host, guest]) {
+    await expect(hp(page)).toHaveText(["100/100", "61/100"]);
+    await expect(page.locator("#shot-status")).toContainText("Ống Mũi Diều trúng Đội Mây");
+  }
+  await host.reload();
+  await expect(hp(host)).toHaveText(["100/100", "61/100"]);
+  await expect(weapon(host)).toHaveAttribute("title", /Bình Xung Mây còn 2 phát · Ống Mũi Diều còn 1 phát/);
 });

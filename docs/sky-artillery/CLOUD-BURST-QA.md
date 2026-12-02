@@ -1,6 +1,6 @@
 # Pháo Đài Gió · Bình Xung Mây · 02/12/2026
 
-Nhánh `codex/sky-artillery-cloud-burst` tiếp từ `854db5f`. Dùng **Đạn mây** cạnh **Bắn** trong 1v1 chuyền máy, đấu bot hoặc online. Bấm lần nữa để về Pháo Hạt Gió. Mỗi đội có hai phát mỗi trận. Bắn được máy chủ hoặc luật sân chấp nhận thì trừ một phát, kể cả trượt. Hết giờ khi chưa bắn giữ số đạn. Đấu lại cấp đủ hai phát. Luyện bắn và khóa hiệu ứng dùng Pháo Hạt Gió.
+Nhánh `codex/sky-artillery-cloud-burst` tiếp từ `854db5f`. Từ bản có Ống Mũi Diều, chọn **Vũ khí → Bình Xung Mây** cạnh **Bắn** trong 1v1 chuyền máy, đấu bot hoặc online. Mỗi đội có hai phát mỗi trận. Bắn được máy chủ hoặc luật sân chấp nhận thì trừ một phát, kể cả trượt. Hết giờ khi chưa bắn giữ số đạn. Đấu lại cấp đủ hai phát. Luyện bắn và khóa hiệu ứng dùng Pháo Hạt Gió. [Bộ chọn vũ khí](KITE-DART-QA.md).
 
 ## Luật bản thử
 

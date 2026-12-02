@@ -47,10 +47,9 @@
     </div>
     <div class="launch-controls">
       <button class="fire" id="fire" type="button" aria-disabled="true">Bắn <kbd aria-hidden="true" title="Phím F khi sân đang được chọn">F</kbd></button>
-      <button id="weapon-toggle" type="button" aria-pressed="false" aria-describedby="weapon-help" hidden>Đạn mây · 2</button>
+      <button id="weapon-toggle" type="button" aria-haspopup="dialog" aria-controls="weapon-dialog" hidden>Vũ khí</button>
       <button id="tactic-picker" type="button" aria-haspopup="dialog" aria-controls="tactic-dialog" hidden>Hiệu ứng</button>
     </div>
-    <p class="sr-only" id="weapon-help">Bình Xung Mây nổ khi chạm sàn hoặc đối thủ. Bấm lần nữa để dùng đạn thường.</p>
     <p id="shot-status" role="status" aria-live="polite">Đang mở sân…</p>
     <section class="drill-panel" id="drill-panel" aria-labelledby="drill-title" hidden>
       <span id="drill-count"></span>
@@ -168,6 +167,14 @@
   </header>
   <div id="tactic-options" class="room-content"></div>
   <div class="room-footer"><button id="tactic-clear" type="button">Dùng đạn thường</button></div>
+</dialog>
+<dialog id="weapon-dialog" class="room-dialog card weapon-dialog" aria-labelledby="weapon-title">
+  <header class="room-header">
+    <h2 id="weapon-title">Chọn vũ khí</h2>
+    <button id="weapon-close" type="button" autofocus>Đóng</button>
+  </header>
+  <div id="weapon-options" class="room-content"></div>
+  <div class="room-footer weapon-footer">Đạn được trừ khi bắn. Lượt mới bắt đầu với Pháo Hạt Gió.</div>
 </dialog>
 </body>
 </html>

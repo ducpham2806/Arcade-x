@@ -442,6 +442,13 @@ test("Bình Xung Mây shows a splash and spends each seat's two shots independen
   await page.clock.install();
   await page.setContent(await standaloneHtml(t));
   const toggle = page.locator("#weapon-toggle");
+  const menu = page.getByRole("dialog", { name: "Chọn vũ khí" });
+  const option = id => menu.locator(`button[data-weapon="${id}"]`);
+  const choose = async id => {
+    await toggle.tap();
+    await option(id).tap();
+    await expect(menu).toBeHidden();
+  };
   const fire = page.getByRole("button", { name: "Bắn", exact: true });
   const setPower = power => page.locator("#power").fill(String(power));
   const hp = page.locator("[data-hp]");
@@ -449,13 +456,13 @@ test("Bình Xung Mây shows a splash and spends each seat's two shots independen
   await page.getByRole("button", { name: "1v1 chuyền máy", exact: true }).tap();
   await expect(toggle).toBeInViewport({ ratio: 1 });
   await expect(fire).toBeInViewport({ ratio: 1 });
-  await expect(toggle).toHaveAccessibleName("Bình Xung Mây, còn 2 phát");
-  await toggle.tap();
-  await expect(toggle).toHaveAttribute("aria-pressed", "true");
-  await toggle.tap();
-  await expect(toggle).toHaveAttribute("aria-pressed", "false");
-  await expect(toggle).toHaveText("Đạn mây · 2");
-  await toggle.tap();
+  await expect(toggle).toHaveAccessibleName("Vũ khí");
+  await choose("cloud");
+  await expect(toggle).toHaveAttribute("data-weapon", "cloud");
+  await choose("seed");
+  await expect(toggle).toHaveText("Vũ khí");
+  await expect(toggle).toHaveAttribute("title", /Bình Xung Mây còn 2 phát/);
+  await choose("cloud");
   await setPower(68);
   await fire.tap();
   await expect(page.locator('[data-projectile-raster][data-weapon="cloud"]')).toBeAttached();
@@ -463,7 +470,7 @@ test("Bình Xung Mây shows a splash and spends each seat's two shots independen
   await expect(page.locator(".cloud-blast")).toBeAttached();
   await expect(page.locator("#shot-status")).toContainText("Bình Xung Mây nổ sát Đội Mây. −7 HP.");
   await expect(hp).toHaveText(["100/100", "93/100"]);
-  await expect(toggle).toHaveText("Đạn mây · 2");
+  await expect(toggle).toHaveAttribute("title", /Bình Xung Mây còn 2 phát/);
   if (evidence) {
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path: join(evidence, "cloud-burst-mobile.png") });
@@ -472,22 +479,25 @@ test("Bình Xung Mây shows a splash and spends each seat's two shots independen
   await setPower(15);
   await fire.tap();
   await page.clock.runFor(800);
-  await expect(toggle).toHaveText("Đạn mây · 1");
-  await toggle.tap();
+  await expect(toggle).toHaveAttribute("title", /Bình Xung Mây còn 1 phát/);
+  await choose("cloud");
   await setPower(15);
   await fire.tap();
   await page.clock.runFor(800);
   await expect(page.locator("#shot-status")).toContainText("nổ ngoài tầm");
   await fire.tap();
   await page.clock.runFor(800);
-  await expect(toggle).toHaveText("Đạn mây · 0");
-  await expect(toggle).toBeDisabled();
+  await expect(toggle).toHaveAttribute("title", /Bình Xung Mây còn 0 phát/);
+  await toggle.tap();
+  await expect(option("cloud")).toBeDisabled();
+  await expect(option("dart")).toBeEnabled();
+  await menu.getByRole("button", { name: "Đóng" }).tap();
   await expect(fire).toBeEnabled();
   await page.getByRole("button", { name: "Thử lại cùng điều kiện" }).tap();
-  await expect(toggle).toHaveText("Đạn mây · 2");
+  await expect(toggle).toHaveAttribute("title", /Bình Xung Mây còn 2 phát/);
   await expect(toggle).toBeEnabled();
   await page.locator("#reduce-motion").check();
-  await toggle.tap();
+  await choose("cloud");
   await setPower(68);
   const reduced = await fire.evaluate(node => {
     node.click();
@@ -499,6 +509,54 @@ test("Bình Xung Mây shows a splash and spends each seat's two shots independen
   assert.deepEqual(reduced, { ring: true, projectile: false });
   await page.clock.runFor(170);
   await expect(page.locator(".cloud-blast")).toHaveCount(0);
+});
+
+test("Ống Mũi Diều caps the aim, flies faster and keeps ammunition separate", async t => {
+  const page = await newPage(t, { offline: true, viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+  await page.clock.install();
+  await page.setContent(await standaloneHtml(t));
+  await page.getByRole("button", { name: "1v1 chuyền máy", exact: true }).tap();
+  const toggle = page.locator("#weapon-toggle");
+  const menu = page.getByRole("dialog", { name: "Chọn vũ khí" });
+  const dart = menu.locator('button[data-weapon="dart"]');
+  const angle = page.locator("#angle");
+  const power = page.locator("#power");
+  const status = page.locator("#shot-status");
+  const fire = page.getByRole("button", { name: "Bắn", exact: true });
+  await angle.fill("82");
+  await toggle.tap();
+  await expect(dart).toBeInViewport({ ratio: 1 });
+  await expect(dart).toContainText("Còn 2/2 phát");
+  if (evidence) await page.screenshot({ path: join(evidence, "kite-dart-picker-320.png"), animations: "disabled" });
+  await dart.tap();
+  await expect(toggle).toBeFocused();
+  await expect(angle).toHaveAttribute("max", "60");
+  await expect(angle).toHaveValue("60");
+  await expect(status).toContainText("Góc đã hạ xuống 60°.");
+  await page.getByRole("button", { name: "Tăng góc" }).tap();
+  await expect(angle).toHaveValue("60");
+  await angle.fill("45");
+  await power.fill("56");
+  await fire.tap();
+  await page.clock.runFor(220);
+  await expect(page.locator('[data-projectile-raster][data-weapon="dart"]')).toBeAttached();
+  await page.clock.runFor(360);
+  await expect(page.locator("[data-hp]")).toHaveText(["100/100", "61/100"]);
+  await expect(status).toContainText("Ống Mũi Diều trúng Đội Mây. −39 HP.");
+  await expect(page.locator("[data-event=dart-hit]")).toBeAttached();
+  if (evidence) {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.screenshot({ path: join(evidence, "kite-dart-impact-320.png") });
+  }
+  await expect(angle).toHaveAttribute("max", "85");
+  await power.fill("15");
+  await fire.tap();
+  await page.clock.runFor(800);
+  await toggle.tap();
+  await expect(dart).toContainText("Còn 1/2 phát");
+  await expect(menu.locator('button[data-weapon="cloud"]')).toContainText("Còn 2/2 phát");
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
 });
 
 test("room requires both players, cancels stale countdowns and carries the selected teams into the match", async t => {

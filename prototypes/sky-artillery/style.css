@@ -723,16 +723,53 @@ button:not(:disabled, [aria-disabled=true]):active { transform: translateY(2px);
 #weapon-toggle {
   flex: none;
   padding: 5px 8px;
-  color: #e2c8ff;
   font-size: .8rem;
 }
-#weapon-toggle[aria-pressed=true] {
+[data-weapon=seed] { --weapon-color: #ffe0a0 }
+[data-weapon=cloud] { --weapon-color: #e2c8ff }
+[data-weapon=dart] { --weapon-color: #a7f5d6 }
+#weapon-toggle[data-weapon] {
   --button-art: url('./pixel/ui/button-pressed.png');
-  border-color: #d8b7ff;
-  color: #f1ddff;
-  box-shadow: inset 0 0 0 1px #b281e6;
+  border-color: var(--weapon-color);
+  color: var(--weapon-color);
 }
 #weapon-toggle:disabled { color: var(--quiet) }
+#weapon-options {
+  display: grid;
+  align-content: start;
+  gap: 9px;
+}
+#weapon-options button {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  min-height: 58px;
+  padding: 8px;
+  text-align: left;
+}
+#weapon-options button[aria-pressed=true] { border-color: var(--weapon-color) }
+#weapon-options strong, #weapon-options small { display: block }
+#weapon-options strong { color: var(--weapon-color); font-size: .9rem }
+#weapon-options small, .weapon-footer { color: var(--quiet); font-size: .8rem }
+.weapon-count { color: var(--weapon-color); font-size: .75rem; white-space: nowrap }
+.weapon-glyph {
+  justify-self: center;
+  width: 12px;
+  height: 12px;
+  border: 1px solid #493d4e;
+  background: var(--weapon-color);
+}
+[data-weapon=cloud] .weapon-glyph { border-radius: 35%; box-shadow: 0 0 5px var(--weapon-color) }
+[data-weapon=dart] .weapon-glyph { width: 20px }
+[data-weapon=dart] .weapon-glyph,
+[data-projectile-raster][data-weapon=dart] {
+  background: linear-gradient(90deg, #468d83, #b6ffdf 65%, #edfff3);
+  clip-path: polygon(0 26%, 65% 26%, 65% 0, 100% 50%, 65% 100%, 65% 74%, 0 74%);
+}
+[data-projectile-raster][data-weapon=dart] { border: 0 }
+.projectile-wake[data-weapon=dart] { background: #9aebce; box-shadow: 0 0 4px #aeeedc }
+[data-event=dart-hit] .burst-anchor { --spark: #bbffe7 }
 [data-projectile-raster][data-weapon=cloud] {
   background: #e8c3ff;
   border-color: #a881d4;
