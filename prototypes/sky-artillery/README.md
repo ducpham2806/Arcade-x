@@ -6,7 +6,7 @@ Sân tập, 1v1 chuyền máy và đấu bot chạy offline. Máy chủ Node th�
 
 - Chạy `node prototypes/sky-artillery/online-server.mjs` rồi mở `http://127.0.0.1:3000/` trong hai phiên trình duyệt độc lập.
 - Chọn **Online → Tạo phòng** ở phiên thứ nhất. Mở link mời hoặc nhập mã trong phiên còn lại. Mỗi người chọn một **Vũ khí phụ**, rồi bấm **Sẵn sàng** để chủ phòng **Vào trận**.
-- Trong **Online → Hồ sơ trận**, nhập tên, chọn màu vệt đạn và lưu. Đổi trong phòng sẽ yêu cầu người đổi bấm **Sẵn sàng** lại. [Cách thử](../../docs/sky-artillery/MATCH-PROFILES-QA.md).
+- Trong **Online → Hồ sơ trận**, nhập tên, chọn màu vệt đạn, phối **Tủ đồ** và lưu. Đổi trong phòng sẽ yêu cầu người đổi bấm **Sẵn sàng** lại. [Cách thử](../../docs/sky-artillery/WARDROBE-QA.md).
 - Chủ phòng riêng chọn **Bản đồ** và có thể **Đổi cỡ phòng** khi còn ở phòng chờ. Khi đổi sân hoặc cỡ, tất cả xác nhận sẵn sàng lại. Ghép nhanh chơi tại Xưởng Mái Nổi.
 - Thử **phòng riêng 4v4** bằng tám phiên trình duyệt độc lập. Chủ phòng chọn **Cỡ phòng riêng → 4v4**, tạo phòng rồi gửi link cho bảy người. Đủ tám người **Sẵn sàng** thì vào trận. [Kịch bản online](../../docs/sky-artillery/ONLINE-FORMATS-QA.md).
 - Để thử **Ghép nhanh**, chọn vũ khí, mở **Cỡ ghép nhanh**, đánh dấu những cỡ chấp nhận rồi bấm **Ghép nhanh**. Đủ người tương thích thì trận tự bắt đầu. [Kiểm thử hàng chờ](../../docs/sky-artillery/ONLINE-FORMATS-QA.md).

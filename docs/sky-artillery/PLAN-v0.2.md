@@ -59,7 +59,7 @@ Các số là gợi ý tuning; chọn một công cụ phụ trước trận, m�
 
 ## 4. Chibi và tủ đồ
 
-Máy chủ thử đã khóa tên và màu vệt đạn theo từng ghế lúc vào trận. Cả phòng thấy cùng tên và màu, kể cả khi vào lại. Tùy chọn ban đầu lưu trên trình duyệt. Bốn ô trang trí và liên kết tài khoản còn trong lộ trình. [Hồ sơ trận](MATCH-PROFILES-QA.md).
+Máy chủ thử khóa tên, màu vệt đạn và bốn ô trang trí theo từng ghế lúc vào trận. Mỗi ô có mặc định và một món phối thử. Cả phòng thấy cùng bộ đồ, kể cả khi vào lại. Tùy chọn ban đầu lưu trên trình duyệt. Lưu theo tài khoản và thử hiệu năng trên thiết bị thật còn trong lộ trình. [Hồ sơ trận](MATCH-PROFILES-QA.md) · [Tủ đồ](WARDROBE-QA.md).
 
 **Bản sắc gốc:** xóm thợ gió thân tròn, khăn lớn, mái giấy cắt; pháo tre bọc đồng, cánh như diều vải, pet chim giấy/hạt bông. Tham khảo tinh thần chibi, không lấy nhân vật, xe, UI hoặc asset của Gunbound. Bốn ô trang trí phối riêng: **cánh, pet, skin vũ khí, trang phục**. Xem trước bộ đồ trong tủ và thẻ nhân vật phòng chờ; không đổi đồ giữa trận. Cùng một điểm neo chân và nòng pháo; không đổi hitbox, điểm bắn, trọng lực, quỹ đạo, sát thương, lượt hay tầm nhìn đối thủ. Mất asset tải về thì hiện đồ mặc định, không chặn vào trận.
 

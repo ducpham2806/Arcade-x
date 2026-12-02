@@ -541,6 +541,9 @@ test("private 4v4 plays four rounds on Bến Mây Vỡ with eight browser sessio
   const setName = async (page, index) => {
     await page.locator("#online-profile summary").click();
     await page.getByLabel("Tên hiển thị").fill(names[index]);
+    if (index & 1) await page.getByLabel("Pet", { exact: true }).selectOption("paper-bird");
+    if (index & 2) await page.getByLabel("Cánh", { exact: true }).selectOption("copper");
+    if (index & 4) await page.getByLabel("Trang phục").selectOption("copper-coat");
     await button(page, "Lưu hồ sơ").click();
   };
   await open(host);
@@ -572,6 +575,7 @@ test("private 4v4 plays four rounds on Bến Mây Vỡ with eight browser sessio
   await expect(host.locator("#arena [data-player]")).toHaveCount(8);
   await expect(hp(host)).toHaveCount(8);
   await expect(host.locator("#teams .team-nickname")).toHaveText(names);
+  await expect(host.locator('#arena [data-wardrobe-layer]')).toHaveCount(12);
   if (evidence) await host.screenshot({ path: join(evidence, "online-4v4-arena-320.png"), animations: "disabled" });
   await expect(button(host, "Bắn")).toBeInViewport({ ratio: 1 });
   await host.locator("#angle").fill("30");
@@ -585,40 +589,49 @@ test("private 4v4 plays four rounds on Bến Mây Vỡ with eight browser sessio
   if (evidence) await host.screenshot({ path: join(evidence, "online-4v4-result-320.png"), animations: "disabled" });
 });
 
-test("match profiles sync names, lock trail colors and restore them after reload", async t => {
+test("match profiles sync names, wardrobe and trail colors and restore them after reload", async t => {
   const host = await newPage(t, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
   const guest = await newPage(t);
   const profile = page => page.locator("#online-profile summary");
-  const setProfile = async (page, nickname, trail) => {
+  const setProfile = async (page, nickname, trail, wardrobe = {}) => {
     await profile(page).click();
     await page.getByLabel("Tên hiển thị").fill(nickname);
     await page.getByLabel("Màu vệt đạn").selectOption(trail);
+    for (const [slot, item] of Object.entries(wardrobe)) await page.locator(`#online-slot-${slot}`).selectOption(item);
+    if (Object.keys(wardrobe).length) await expect(page.locator('#online-look-preview [data-wardrobe-layer]')).toHaveCount(Object.keys(wardrobe).length);
     await button(page, "Lưu hồ sơ").click();
     await expect(profile(page)).toContainText(nickname);
   };
   await open(host);
-  await setProfile(host, "Gió Sớm", "jade");
+  await setProfile(host, "Gió Sớm", "jade", { wing: "copper", pet: "paper-bird", weaponSkin: "sunrise", outfit: "copper-coat" });
   await host.reload();
   await open(host);
   await expect(profile(host)).toContainText("Gió Sớm");
+  await profile(host).click();
+  await expect(host.getByLabel("Skin pháo")).toHaveValue("sunrise");
+  const evidence = process.env.SKY_EVIDENCE_DIR;
+  if (evidence) await host.locator('#online-wardrobe').screenshot({ path: join(evidence, "wardrobe-preview-320.png"), animations: "disabled" });
+  await profile(host).click();
   await button(host, "Tạo phòng").click();
   await expect(host.locator("#online-state")).toHaveText("Đang chờ người thứ hai.");
   await guest.goto(await host.getByLabel("Link mời").inputValue());
-  await setProfile(guest, "Mây Nhỏ", "amber");
+  await setProfile(guest, "Mây Nhỏ", "amber", { pet: "paper-bird" });
   await button(guest, "Vào phòng").click();
   await expect(host.locator('[data-online-seat="1"]')).toContainText("Mây Nhỏ");
   await expect(guest.locator('[data-online-seat="0"]')).toContainText("Vệt Lam Ngọc");
+  await expect(guest.locator('[data-online-seat="0"] .room-look [data-wardrobe-layer]')).toHaveCount(4);
   await button(guest, "Sẵn sàng").click();
   await setProfile(guest, "Mây Nâu", "amber");
   await expect(button(guest, "Sẵn sàng")).toHaveAttribute("aria-pressed", "false");
   await expect(host.locator('[data-online-seat="1"]')).toContainText("Mây Nâu");
   await expect(button(host, "Vào trận")).toBeInViewport({ ratio: 1 });
-  const evidence = process.env.SKY_EVIDENCE_DIR;
   if (evidence) {
     await host.locator("#online-teams").scrollIntoViewIfNeeded();
-    await host.screenshot({ path: join(evidence, "profiles-room-320.png"), animations: "disabled" });
+    await host.screenshot({ path: join(evidence, "wardrobe-room-320.png"), animations: "disabled" });
   }
   await start(host, guest);
+  await expect(guest.locator('#arena [data-wardrobe-seat="0"]')).toHaveCount(4);
+  await expect(host.locator('#arena [data-wardrobe-seat="1"][data-wardrobe-layer="pet"] i')).toHaveCSS("animation-name", "paper-bird-hover");
   await guest.evaluate(() => {
     const arena = document.getElementById("arena");
     const observer = new MutationObserver(() => {
@@ -638,6 +651,10 @@ test("match profiles sync names, lock trail colors and restore them after reload
   await guest.reload();
   await expect(guest.locator("#online-turn")).toContainText("Mây Nâu");
   await expect(hp(guest)).toHaveText(["100/100", "66/100"]);
+  await expect(guest.locator('#arena [data-wardrobe-seat="0"]')).toHaveCount(4);
+  await expect(guest.locator('#arena [data-wardrobe-seat="1"]')).toHaveCount(1);
   await expect(guest.locator("#online-profile")).toHaveAttribute("hidden", "");
-  if (evidence) await host.screenshot({ path: join(evidence, "profiles-arena-320.png"), animations: "disabled" });
+  if (evidence) await host.screenshot({ path: join(evidence, "wardrobe-arena-320.png"), animations: "disabled" });
+  await guest.getByLabel("Giảm chuyển động").check();
+  await expect(guest.locator('#arena [data-wardrobe-seat="1"][data-wardrobe-layer="pet"] i')).toHaveCSS("animation-name", "none");
 });

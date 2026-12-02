@@ -63,6 +63,12 @@ export const MATCH_TRAILS = Object.freeze({
   amber: Object.freeze({ name: 'Hổ Phách', color: '#ffb057' }),
   jade: Object.freeze({ name: 'Lam Ngọc', color: '#7ee8ff' }),
 });
+export const MATCH_WARDROBE = Object.freeze({
+  wing: Object.freeze({ label: 'Cánh', item: 'copper', name: 'Cánh Đồng' }),
+  pet: Object.freeze({ label: 'Pet', item: 'paper-bird', name: 'Chim Giấy' }),
+  weaponSkin: Object.freeze({ label: 'Skin pháo', item: 'sunrise', name: 'Nòng Rạng Đông' }),
+  outfit: Object.freeze({ label: 'Trang phục', item: 'copper-coat', name: 'Áo Rạng Đồng' }),
+});
 
 export function normalizeMatchProfile(profile = {}) {
   if (!profile || typeof profile !== 'object' || Array.isArray(profile)) return null;
@@ -71,7 +77,19 @@ export function normalizeMatchProfile(profile = {}) {
   const nickname = raw.trim().normalize('NFC').replace(/ +/g, ' ');
   if ([...nickname].length > MAX_NICKNAME_LENGTH ||
       (nickname && !/^[\p{L}\p{N}][\p{L}\p{M}\p{N} ._-]*$/u.test(nickname))) return null;
-  return { nickname, trail };
+  const normalized = { nickname, trail };
+  for (const [slot, { item }] of Object.entries(MATCH_WARDROBE)) {
+    const choice = profile[slot];
+    if (choice === undefined || choice === 'base') continue;
+    if (choice !== item) return null;
+    normalized[slot] = choice;
+  }
+  return normalized;
+}
+
+export function sameMatchProfile(left, right) {
+  return left.nickname === right.nickname && left.trail === right.trail &&
+    Object.keys(MATCH_WARDROBE).every(slot => left[slot] === right[slot]);
 }
 
 export const WEAPONS = Object.freeze({

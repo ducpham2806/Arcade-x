@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT, PLAYER_FOOT_OFFSET, DEFAULT_MAP, getMap, AIM, BOT_LEVELS, MATCH_TRAILS, TACTICS, WEAPONS, DEFAULT_WEAPON, weaponAmmo, weaponAngleLimit, canUseTactic, effectivePower, createMatch, simulateShot, fire, resetMatch, planBotShot, teamFor, isMatchOver, teamHealth } from "./engine.mjs";
+import { WIDTH, HEIGHT, PLAYER_FOOT_OFFSET, DEFAULT_MAP, getMap, AIM, BOT_LEVELS, MATCH_TRAILS, MATCH_WARDROBE, TACTICS, WEAPONS, DEFAULT_WEAPON, weaponAmmo, weaponAngleLimit, canUseTactic, effectivePower, createMatch, simulateShot, fire, resetMatch, planBotShot, teamFor, isMatchOver, teamHealth } from "./engine.mjs";
 import { mountLocalRoom } from "./room.mjs";
 import { TACTIC_DRILLS, createDrillMatch, drillInstruction, judgeDrill } from "./training.mjs";
 
@@ -437,6 +437,17 @@ function judgeLesson(s){
  lessonFeedback.textContent=feedback;
 }
 
+function wardrobeArt(profile,directory,pose,css,baseAttrs="",layerAttrs=""){
+ const layer=slot=>profile?.[slot]===MATCH_WARDROBE[slot].item
+  ?`<span aria-hidden="true" data-wardrobe-layer="${slot}" data-pose="${pose}" ${layerAttrs} style="${css}"><i style="background-image:url('${rasterAsset(`characters/la-rang-dong/${slot==="pet"?"idle":pose}.png`)}')"></i></span>`
+  :"";
+ return layer("wing")+rasterImage(`characters/${directory}/${pose}.png`,css,baseAttrs)+layer("outfit")+layer("weaponSkin")+layer("pet");
+}
+
+export function matchLookMarkup(profile,team){
+ return wardrobeArt(profile,team===0?"la":"may","idle","position:absolute;inset:0;width:100%;height:100%;transform:scaleX("+(team===0?1:-1)+");");
+}
+
 function playerMarkup(p){
  const leaf=teamFor(p.id)===0;
  const host=match.teamSize>1?`${leaf?"L":"M"}${Math.floor(p.id/2)+1}`:
@@ -454,9 +465,12 @@ function playerMarkup(p){
  const labelColor=leaf?"#a1e5ce":"#ffe0a1";
  const drop=impactFx?.drop?.player===p.id?impactFx.drop:null;
  const fall=drop?` data-fall style="--deck-drop:${(drop.toY-drop.fromY)/HEIGHT*100}%"`:"";
+ const spritePosition=box(p.x-size/2,floor-foot,size,size)+`transform:scaleX(${p.facing});opacity:${p.hp>0?1:.42};`;
+ const hit=takingHit?" data-hit":"";
  return `<div class="arena-actor"${fall}>`+
- rasterImage(`characters/${directory}/${pose}.png`,box(p.x-size/2,floor-foot,size,size)+`transform:scaleX(${p.facing});opacity:${p.hp>0?1:.42};`,
-  `data-player="${p.id}" data-skin="${directory}" data-pose="${pose}" data-world-x="${p.x}" data-feet-y="${floor}"${takingHit?" data-hit":""}`)+
+ wardrobeArt(match.profiles?.[p.id],directory,pose,spritePosition,
+  `data-player="${p.id}" data-skin="${directory}" data-pose="${pose}" data-world-x="${p.x}" data-feet-y="${floor}"${hit}`,
+  `data-wardrobe-seat="${p.id}"${hit}`)+
  `<span class="actor-tag"${active?" data-current":""} style="${box(p.x-28,floor-foot-26,56,20)}color:${labelColor};border-color:${labelColor}">${host}</span>`+
  (icons?`<span class="actor-effects" style="left:${p.x/WIDTH*100}%;top:${(floor-foot-29)/HEIGHT*100}%">${icons}</span>`:"")+"</div>";
 }

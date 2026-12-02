@@ -1,8 +1,8 @@
 # Bàn giao · 03/12/2026
 
-## Pháo Đài Gió · Hồ sơ trận online
+## Pháo Đài Gió · Tủ đồ online
 
-`codex/sky-artillery-match-profiles` từ `16d5810`. Tên và màu vệt đạn cho 1v1–4v4. Studio Backend Architect, Game UI/UX, QA & Playtest. Graphify prototype `normalizeMatchProfile`/`beginMatch`/`renderSeats`, sâu 1. Tiếp theo làm tủ đồ và thử trên thiết bị thật. [QA](sky-artillery/MATCH-PROFILES-QA.md).
+`codex/sky-artillery-wardrobe` từ `471c036`. Tủ đồ 4 ô, xem trước và chốt theo trận. Studio Game UI/UX và QA & Playtest. Graphify prototype `normalizeMatchProfile`/`playerMarkup`/`renderSeats`, sâu 1. Tiếp theo kiểm thiết bị, mạng chậm và hồ sơ tài khoản. [QA](sky-artillery/WARDROBE-QA.md).
 
 ## Pháo Đài Gió · Đấu bot offline
 

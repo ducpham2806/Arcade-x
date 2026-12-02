@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { DEFAULT_MAP, MAPS, DEFAULT_SECONDARY, ONLINE_TEAM_SIZES, SECONDARY_WEAPONS, createMatch, expireLocalTurn, fire, forfeitTeamSeat, isMatchOver, normalizeMatchProfile, teamFor } from "./engine.mjs";
+import { DEFAULT_MAP, MAPS, DEFAULT_SECONDARY, ONLINE_TEAM_SIZES, SECONDARY_WEAPONS, createMatch, expireLocalTurn, fire, forfeitTeamSeat, isMatchOver, normalizeMatchProfile, sameMatchProfile, teamFor } from "./engine.mjs";
 
 const COUNTDOWN_MS = 3_000;
 const TURN_MS = Object.freeze([0, 18_000, 15_000, 12_000, 12_000]);
@@ -22,7 +22,7 @@ function checkSecondary(secondary) {
 
 function checkProfile(value) {
   const profile = normalizeMatchProfile(value);
-  if (!profile) throw new OnlineError(400, "Tên hiển thị hoặc màu vệt đạn không hợp lệ.");
+  if (!profile) throw new OnlineError(400, "Hồ sơ trận không hợp lệ.");
   return Object.freeze(profile);
 }
 
@@ -292,7 +292,7 @@ export function createOnlineService(now = Date.now) {
     } else if (beforeMatch && action === "profile") {
       if (body.profile === undefined) throw new OnlineError(400, "Thiếu hồ sơ trận.");
       const profile = checkProfile(body.profile);
-      if (profile.nickname !== player.profile.nickname || profile.trail !== player.profile.trail) {
+      if (!sameMatchProfile(profile, player.profile)) {
         player.profile = profile;
         player.ready = false;
         if (room.phase === "countdown") openLobby(room, false);

@@ -1,10 +1,11 @@
-import { clearOnlineMatch, updateOnlineMatch, roundLimitSummary } from "./ui.mjs";
-import { DEFAULT_MAP, DEFAULT_SECONDARY, MATCH_TRAILS, MAX_NICKNAME_LENGTH, ONLINE_TEAM_SIZES, TEAM_ROUND_LIMIT, WEAPONS, getMap, normalizeMatchProfile, teamFor } from "./engine.mjs";
+import { clearOnlineMatch, matchLookMarkup, updateOnlineMatch, roundLimitSummary } from "./ui.mjs";
+import { DEFAULT_MAP, DEFAULT_SECONDARY, MATCH_TRAILS, MATCH_WARDROBE, MAX_NICKNAME_LENGTH, ONLINE_TEAM_SIZES, TEAM_ROUND_LIMIT, WEAPONS, getMap, normalizeMatchProfile, sameMatchProfile, teamFor } from "./engine.mjs";
 import { populateMapSelect, populateSecondarySelect } from "./room.mjs";
 
 const entry = document.getElementById("online-entry");
 const sizeLabel = teamSize => `${teamSize}v${teamSize}`;
 const sizeOptions = ONLINE_TEAM_SIZES.map(size => `<option value="${size}">${sizeLabel(size)}</option>`).join("");
+const wardrobeSlots = Object.entries(MATCH_WARDROBE);
 document.body.insertAdjacentHTML("beforeend", `
   <dialog id="online-dialog" class="room-dialog card online-dialog" aria-labelledby="online-title">
     <header class="room-header">
@@ -25,7 +26,15 @@ document.body.insertAdjacentHTML("beforeend", `
           <label for="online-trail">Màu vệt đạn</label>
           <select id="online-trail">${Object.entries(MATCH_TRAILS).map(([id, { name }]) => `<option value="${id}">${name}</option>`).join("")}</select>
           <span id="online-trail-preview" aria-hidden="true"></span>
-          <p id="online-profile-help">Tên và màu vệt đạn sẽ hiện với người trong phòng.</p>
+          <fieldset id="online-wardrobe">
+            <legend>Tủ đồ</legend>
+            <div id="online-look-preview" class="match-look" aria-hidden="true"></div>
+            <div id="online-wardrobe-slots">${wardrobeSlots.map(([slot, { label, item, name }]) => `<div>
+              <label for="online-slot-${slot}">${label}</label>
+              <select id="online-slot-${slot}"><option value="base">Mặc định</option><option value="${item}">${name}</option></select>
+            </div>`).join("")}</div>
+          </fieldset>
+          <p id="online-profile-help">Người trong phòng thấy tên, ngoại hình và màu vệt đạn của bạn.</p>
           <p id="online-profile-error" role="alert" hidden></p>
           <button id="online-profile-save" type="submit">Lưu hồ sơ</button>
         </form>
@@ -103,6 +112,8 @@ const quickSize = el("online-quick-size");
 const profileDetails = el("online-profile");
 const nicknameInput = el("online-nickname");
 const trailInput = el("online-trail");
+const wardrobeInputs = wardrobeSlots.map(([slot]) => [slot, el(`online-slot-${slot}`)]);
+const wardrobeChoices = () => Object.fromEntries(wardrobeInputs.map(([slot, input]) => [slot, input.value]));
 const quickChecks = [...quickSize.querySelectorAll("input")];
 const selectedQuickSizes = () => quickChecks.filter(check => check.checked).map(check => Number(check.value));
 const secondaryInput = el("online-secondary");
@@ -128,8 +139,7 @@ let state, actionPending, pendingPoll, timer;
 let entrySecondary = DEFAULT_SECONDARY;
 let localProfile = normalizeMatchProfile();
 try { localProfile = normalizeMatchProfile(JSON.parse(localStorage.getItem(profileKey))) ?? localProfile; } catch {}
-nicknameInput.value = localProfile.nickname;
-trailInput.value = localProfile.trail;
+setProfileFields(localProfile);
 let pageActive = true;
 let connected = true;
 let feedback = "";
@@ -138,7 +148,7 @@ const quickCountdown = snapshot => snapshot?.quick && snapshot.round === 0 && sn
 const searching = snapshot => snapshot?.phase === "queue" || quickCountdown(snapshot);
 
 function readProfileFields() {
-  const profile = normalizeMatchProfile({ nickname: nicknameInput.value, trail: trailInput.value });
+  const profile = normalizeMatchProfile({ nickname: nicknameInput.value, trail: trailInput.value, ...wardrobeChoices() });
   const error = el("online-profile-error");
   error.hidden = Boolean(profile);
   if (!profile) {
@@ -149,14 +159,27 @@ function readProfileFields() {
   return profile;
 }
 
+function setProfileFields(profile) {
+  nicknameInput.value = profile.nickname;
+  trailInput.value = profile.trail;
+  for (const [slot, input] of wardrobeInputs) input.value = profile[slot] ?? "base";
+}
+
 function rememberProfile(profile) {
-  if (localProfile.nickname !== profile.nickname || localProfile.trail !== profile.trail) {
+  if (!sameMatchProfile(localProfile, profile)) {
     localProfile = profile;
     try { localStorage.setItem(profileKey, JSON.stringify(profile)); } catch {}
   }
-  nicknameInput.value = profile.nickname;
-  trailInput.value = profile.trail;
+  setProfileFields(profile);
   el("online-profile-error").hidden = true;
+}
+
+function renderLook(element, profile, team) {
+  const key = [team, ...wardrobeSlots.map(([slot]) => profile?.[slot])].join("|");
+  if (element.dataset.look !== key) {
+    element.dataset.look = key;
+    element.innerHTML = matchLookMarkup(profile, team);
+  }
 }
 
 function seatName(seat, teamSize) {
@@ -168,7 +191,7 @@ function renderSeats(teamSize) {
     onlineTeams.dataset.size = String(teamSize);
     onlineTeams.innerHTML = sideNames.map((name, team) => {
       const seats = Array.from({ length: teamSize }, (_, index) =>
-        `<div data-online-seat="${index * 2 + team}"><p data-online-side></p><p data-online-secondary></p><p data-online-trail hidden></p></div>`);
+        `<div data-online-seat="${index * 2 + team}"><div class="match-look room-look" aria-hidden="true" hidden></div><p data-online-side></p><p data-online-secondary></p><p data-online-trail hidden></p></div>`);
       return `<div class="room-team" role="group" aria-label="${name}"><h3>${name}</h3>${seats.join("")}</div>`;
     }).join("");
   }
@@ -177,6 +200,9 @@ function renderSeats(teamSize) {
     const sideLabel = node.querySelector("[data-online-side]");
     const secondaryLabel = node.querySelector("[data-online-secondary]");
     const trailLabel = node.querySelector("[data-online-trail]");
+    const portrait = node.querySelector(".room-look");
+    portrait.hidden = !wardrobeSlots.some(([slot]) => seat?.profile?.[slot]);
+    if (!portrait.hidden) renderLook(portrait, seat.profile, teamFor(index));
     const player = index === state.side ? "Bạn" : teamFor(index) === teamFor(state.side) ? "Đồng đội" : "Đối thủ";
     const readiness = seat?.ready ? "Sẵn sàng" : "Chưa sẵn sàng";
     const identity = teamSize > 1 ? `${seatName(index, teamSize)} · ` : "";
@@ -264,6 +290,8 @@ function render() {
   const profileSummary = ownProfile.nickname ? `Hồ sơ trận · ${ownProfile.nickname}` : "Hồ sơ trận";
   if (el("online-profile-title").textContent !== profileSummary) el("online-profile-title").textContent = profileSummary;
   for (const input of [nicknameInput, trailInput, el("online-profile-save")]) input.disabled = disabled;
+  el("online-wardrobe").disabled = disabled;
+  if (profileDetails.open) renderLook(el("online-look-preview"), wardrobeChoices(), teamFor(state?.side ?? 0));
   el("online-trail-preview").style.setProperty("--trail", MATCH_TRAILS[trailInput.value]?.color || "#fff6d4");
   const hasSize = room || state?.teamSizes?.length === 1;
   el("online-title").textContent = hasSize ? `Đấu online ${teamSize}v${teamSize}` : "Đấu online";
@@ -463,6 +491,8 @@ entry.addEventListener("click", openDialog);
 el("online-open-room").addEventListener("click", openDialog);
 el("online-close").addEventListener("click", () => dialog.close());
 trailInput.addEventListener("change", render);
+profileDetails.addEventListener("toggle", render);
+el("online-wardrobe").addEventListener("change", render);
 nicknameInput.addEventListener("input", () => { el("online-profile-error").hidden = true; });
 el("online-profile-form").addEventListener("submit", event => {
   event.preventDefault();

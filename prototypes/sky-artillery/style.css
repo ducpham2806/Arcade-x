@@ -201,6 +201,19 @@ button:focus-visible::after{
   box-shadow: 0 0 6px var(--trail);
 }
 #online-profile-error { color: var(--amber) }
+#online-wardrobe {
+  min-width: 0;
+  margin: 5px 0 4px;
+  padding: 6px 8px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+#online-wardrobe legend { padding-inline: 4px; color: var(--amber); font-weight: 750 }
+#online-wardrobe-slots { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px 8px }
+#online-wardrobe-slots select { font-size: .78rem; padding-inline: 4px }
+.match-look { position: relative; aspect-ratio: 1; background: var(--base); border-radius: 8px }
+#online-look-preview { width: 84px; margin: 0 auto 5px; border: 1px solid var(--line) }
+.room-look { width: 30px; float: left; margin: 0 5px 1px 0 }
 .quick-size-label { display: block; margin-bottom: 5px; font-size: .85rem; font-weight: 750 }
 #online-quick-size { position: relative }
 #online-quick-size summary {
@@ -438,11 +451,29 @@ button:focus-visible::after{
   box-shadow: 0 2px currentColor;
   animation: text-cue 320ms ease-out;
 }
-[data-player][data-pose=idle] { animation: actor-idle 2.6s steps(5, end) infinite }
-[data-player="1"][data-pose=idle] { animation-delay: -.9s }
-[data-player][data-pose=anticipation] { animation: actor-ready .75s ease-in-out infinite }
-[data-player][data-pose=recoil] { animation: actor-recoil 210ms ease-out }
-[data-player][data-hit] { animation: actor-hit 420ms ease-out }
+:is([data-player], [data-wardrobe-seat])[data-pose=idle] { animation: actor-idle 2.6s steps(5, end) infinite }
+:is([data-player="1"], [data-wardrobe-seat="1"])[data-pose=idle] { animation-delay: -.9s }
+:is([data-player], [data-wardrobe-seat])[data-pose=anticipation] { animation: actor-ready .75s ease-in-out infinite }
+:is([data-player], [data-wardrobe-seat])[data-pose=recoil] { animation: actor-recoil 210ms ease-out }
+:is([data-player], [data-wardrobe-seat])[data-hit] { animation: actor-hit 420ms ease-out }
+[data-wardrobe-layer] i {
+  position: absolute;
+  inset: 0;
+  background: center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+/* The wardrobe samples layers from the approved 64×64 Rạng Đồng poses. */
+[data-wardrobe-layer=wing] i { clip-path: inset(30% 64% 34% 0) }
+[data-wardrobe-layer=pet] i {
+  clip-path: polygon(86% 9%,100% 9%,100% 35%,79% 35%,79% 27%,76% 25%,76% 24%,73.4% 24%,73.4% 17%,76% 17%,76% 14%,86% 14%);
+}
+:is(#arena, #online-look-preview) [data-wardrobe-layer=pet] i { animation: paper-bird-hover 1.8s steps(4,end) infinite }
+[data-wardrobe-layer=weaponSkin] i { clip-path: polygon(74% 59%,86% 52%,100% 52%,100% 76%,72% 76%,71% 70%) }
+[data-wardrobe-layer=weaponSkin][data-pose=recoil] i { clip-path: polygon(69% 60%,83% 51%,100% 51%,100% 74%,67% 74%) }
+[data-wardrobe-layer=outfit] i { clip-path: polygon(30% 63%,42% 64%,45% 70%,61% 71%,61% 83%,32% 83%,30% 77%) }
+[data-wardrobe-layer=outfit][data-pose=anticipation] i { clip-path: polygon(29% 66%,41% 67%,45% 72%,60% 73%,60% 85%,30% 85%,29% 78%) }
+[data-wardrobe-layer=outfit][data-pose=recoil] i { clip-path: polygon(25% 61%,37% 62%,41% 69%,57% 70%,57% 81%,27% 81%,25% 76%) }
+@keyframes paper-bird-hover { 50% { translate: 0 -5% } }
 @keyframes actor-idle { 50% { translate: 0 -2px } }
 @keyframes actor-ready { 45% { translate: 0 -3px; filter: brightness(1.16) } }
 @keyframes actor-recoil { 30% { translate: 0 -3px; filter: brightness(1.18) } }

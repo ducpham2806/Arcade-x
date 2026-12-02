@@ -211,19 +211,20 @@ test("a shared 3v3 and 4v4 preference is matched once when both groups fill", ()
 
 test("a profile follows its seat, cancels a changed countdown and leaves shot physics identical", () => {
   const f = fixture();
-  for (const profile of [null, { nickname: "<tag>" }, { nickname: "Tên\u202e đảo" }, { nickname: "a".repeat(19) }, { trail: "other" }]) {
+  for (const profile of [null, { nickname: "<tag>" }, { nickname: "Tên\u202e đảo" }, { nickname: "a".repeat(19) }, { trail: "other" },
+    { wing: "paper-bird" }, { outfit: null }, { weaponSkin: "unlisted" }, { pet: ["paper-bird"] }]) {
     assert.throws(() => f.command(null, "create", { profile }), { status: 400 });
   }
-  const host = f.command(null, "create", { profile: { nickname: "  Gió   Sớm ", trail: "jade" } });
+  const host = f.command(null, "create", { profile: { nickname: "  Gió   Sớm ", trail: "jade", wing: "copper", outfit: "copper-coat" } });
   const guest = f.join(host.state.code);
-  const hostProfile = { nickname: "Gió Sớm", trail: "jade" };
+  const hostProfile = { nickname: "Gió Sớm", trail: "jade", wing: "copper", outfit: "copper-coat" };
   assert.deepEqual(guest.state.seats[0].profile, hostProfile);
   f.ready(host.token);
   f.ready(guest.token);
   f.command(host.token, "start");
-  const unchanged = f.command(host.token, "profile", { profile: hostProfile }).state;
+  const unchanged = f.command(host.token, "profile", { profile: { ...hostProfile, pet: "base" } }).state;
   assert.equal(unchanged.phase, "countdown");
-  const guestProfile = { nickname: "Mây Nhỏ", trail: "amber" };
+  const guestProfile = { nickname: "", trail: "base", pet: "paper-bird", weaponSkin: "sunrise" };
   const changed = f.command(guest.token, "profile", { profile: guestProfile, side: 0 }).state;
   assert.equal(changed.phase, "lobby");
   assert.deepEqual(changed.seats.map(seat => seat.ready), [true, false]);
@@ -241,7 +242,7 @@ test("a profile follows its seat, cancels a changed countdown and leaves shot ph
 
 test("quick requeue keeps the same profile attached to its search ticket", () => {
   const f = fixture();
-  const profile = { nickname: "Mây Nhỏ", trail: "amber" };
+  const profile = { nickname: "Mây Nhỏ", trail: "amber", pet: "paper-bird" };
   const first = f.command(null, "queue", { profile });
   const second = f.command(null, "queue");
   assert.equal(second.state.phase, "countdown");
