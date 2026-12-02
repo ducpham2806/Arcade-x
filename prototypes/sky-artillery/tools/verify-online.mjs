@@ -326,3 +326,71 @@ test("loadout changes during private countdown synchronize and restore the ready
   await expect(host.locator("#weapon-toggle")).toHaveAttribute("title", "Bình Xung Mây còn 2 phát");
   await expect(guest.locator("#weapon-toggle")).toHaveAttribute("title", "Bulông Tách Mái còn 2 phát");
 });
+
+test("private 2v2 plays through elimination, reconnect and a rematch in four browsers", async t => {
+  const mobile = { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true };
+  const leaf = await newPage(t, mobile);
+  const cloud = await newPage(t, mobile);
+  const partner = await newPage(t);
+  const last = await newPage(t);
+  const players = [leaf, cloud, partner, last];
+  const squadRoom = page => page.getByRole("dialog", { name: "Đấu online 2v2" });
+  await open(leaf);
+  await room(leaf).getByLabel("Cỡ phòng riêng").selectOption("2");
+  await button(leaf, "Tạo phòng").click();
+  await expect(squadRoom(leaf)).toBeVisible();
+  await expect(leaf.locator("#online-state")).toHaveText("Đang chờ người chơi · 1/4.");
+  await expect(button(leaf, "Vào trận")).toBeDisabled();
+  const invite = await leaf.getByLabel("Link mời").inputValue();
+  for (const [index, page] of players.entries()) {
+    if (index === 0) continue;
+    await page.goto(invite);
+    await button(page, "Vào phòng").click();
+    await expect(squadRoom(page)).toBeVisible();
+    await expect(page.locator(`[data-online-seat="${index}"]`)).toContainText("Bạn");
+  }
+  await expect(leaf.locator("#online-state")).toHaveText("Bốn người xác nhận sẵn sàng để bắt đầu.");
+  await expect(leaf.locator("[data-online-seat]")).toHaveCount(4);
+  await expect(leaf.locator('[data-online-seat="2"]')).toContainText("Đồng đội");
+  await expect(button(leaf, "Vào trận")).toBeInViewport({ ratio: 1 });
+  const evidence = process.env.SKY_EVIDENCE_DIR;
+  if (evidence) await leaf.screenshot({ path: join(evidence, "two-v-two-room-320.png"), animations: "disabled" });
+  for (const page of players) await button(page, "Sẵn sàng").click();
+  await button(leaf, "Vào trận").click();
+  for (const page of players) {
+    await expect(squadRoom(page)).toBeHidden({ timeout: 6000 });
+    await expect(turn(page)).toHaveText("LƯỢT 1 · ĐỘI LÁ 1");
+    await expect(page.locator("#arena [data-player]")).toHaveCount(4);
+    await expect(hp(page)).toHaveText(["100/100", "100/100", "100/100", "100/100"]);
+    await expect(button(page, "Bắn")).toHaveAttribute("aria-disabled", String(page !== leaf));
+  }
+  if (evidence) await leaf.screenshot({ path: join(evidence, "two-v-two-arena-320.png"), animations: "disabled" });
+  await expect(button(leaf, "Bắn")).toBeInViewport({ ratio: 1 });
+  const shots = [[leaf, 66], [cloud, 1], [partner, 55], [last, 1], [leaf, 61], [partner, 41], [last, 1], [leaf, 64], [partner, 51]];
+  for (const [index, [page, power]] of shots.entries()) {
+    await expect(button(page, "Bắn")).toBeEnabled();
+    await page.locator("#angle").fill("35");
+    await shoot(page, power);
+    if (index === 4) {
+      for (const client of players) {
+        await expect(turn(client)).toHaveText("LƯỢT 6 · ĐỘI LÁ 2");
+        await expect(client.locator('[data-seat="1"]')).toContainText("Đội Mây 1 · Hạ");
+      }
+      await cloud.reload();
+      await expect(cloud.locator("#online-turn")).toContainText("Đã bị loại");
+      await expect(button(cloud, "Bắn")).toBeDisabled();
+    }
+  }
+  for (const [index, page] of players.entries()) {
+    await expect(turn(page)).toHaveText("ĐỘI LÁ THẮNG");
+    await expect(hp(page)).toHaveText(["100/100", "0/100", "100/100", "0/100"]);
+    await expect(page.locator("#online-turn")).toHaveText(index % 2 === 0 ? "Bạn thắng trận." : "Đối thủ thắng trận.");
+    await button(page, "Phòng online").click();
+  }
+  await button(leaf, "Đấu lại").click();
+  for (const page of players) await button(page, "Sẵn sàng").click();
+  await button(leaf, "Vào trận").click();
+  await expect(turn(cloud)).toHaveText("LƯỢT 1 · ĐỘI MÂY 1", { timeout: 6000 });
+  await expect(hp(cloud)).toHaveText(["100/100", "100/100", "100/100", "100/100"]);
+  await expect(button(cloud, "Bắn")).toBeEnabled();
+});

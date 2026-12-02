@@ -38,6 +38,46 @@ test('fresh practice and local state begin with correct HP, turn, wind, and name
   assert.throws(() => g.createMatch('local', { seed: 1.5 }), RangeError);
 });
 
+test('2v2 on the workshop can target both opponents in every wind without hitting friendly seats', () => {
+  assert.throws(() => g.createMatch('practice', { teamSize: 2 }), RangeError);
+  assert.throws(() => g.createMatch('local', { teamSize: 2, map: 'pier' }), RangeError);
+  const match = g.createMatch('local', { teamSize: 2 });
+  for (const wind of [0, 2, -2, 1, -1]) {
+    for (const player of match.players) {
+      const hit = new Set();
+      for (let power = 40; power <= 80; power++) {
+        const result = g.simulateShot({ player: player.id, angle: 35, power, wind, players: match.players });
+        if (result.outcome === 'hit') hit.add(result.hitIndex);
+      }
+      assert.deepEqual([...hit].sort(), player.id % 2 === 0 ? [1, 3] : [0, 2]);
+    }
+  }
+});
+
+test('2v2 advances past defeated seats and wins only when the opposite team is out', () => {
+  let match = g.createMatch('local', { teamSize: 2 });
+  const powers = [66, 1, 55, 1, 61, 41, 1, 64, 51];
+  const seats = [0, 1, 2, 3, 0, 2, 3, 0, 2];
+  const wind = [0, 0, 0, 0, 2, 2, 2, -2, -2];
+  for (const [index, power] of powers.entries()) {
+    assert.equal(match.turn, seats[index]);
+    assert.equal(match.wind, wind[index]);
+    assert.equal(match.winner, null);
+    match = g.fire(match, aim(35, power, index + 1));
+    if (index === 4) {
+      assert.deepEqual(match.players.map(player => player.hp), [100, 0, 100, 100]);
+      assert.equal(match.winner, null);
+    }
+  }
+  assert.deepEqual(match.players.map(player => player.hp), [100, 0, 100, 0]);
+  assert.equal(match.winner, 0);
+  assert.equal(g.fire(match, aim(35, 55)), match);
+  const rematch = g.createMatch('local', { teamSize: 2, opener: 1 });
+  assert.equal(rematch.turn, 1);
+  assert.equal(g.expireLocalTurn(rematch).turn, 0);
+  assert.equal(g.expireLocalTurn(g.expireLocalTurn(rematch)).turn, 3);
+});
+
 test('fixed updraft changes the result of the same neutral shot', () => {
   const field = g.simulateShot({ player: 0, angle: 45, power: 65, wind: 0 });
   const removed = g.simulateShot({ player: 0, angle: 45, power: 65, wind: 0, withColumn: false });

@@ -12,18 +12,80 @@ function fixture() {
   const advance = ms => { time += ms; service.tick(); };
   const join = code => command(null, "join", { code });
 
-  function start(host, guest) {
-    ready(host);
-    ready(guest);
+  function start(host, ...guests) {
+    const players = [host, ...guests];
+    players.forEach(token => ready(token));
     command(host, "start");
     advance(1500);
-    read(host);
-    read(guest);
+    players.forEach(read);
     advance(1500);
     return read(host);
   }
   return { command, create, read, ready, advance, join, start };
 }
+
+test("2v2 rooms need four connected ready seats, allow moves into empty opponent slots and reject a fifth", () => {
+  const f = fixture();
+  assert.throws(() => f.command(null, "create", { teamSize: 3 }), { status: 400 });
+  const host = f.command(null, "create", { teamSize: 2 });
+  const code = host.state.code;
+  assert.equal(host.state.teamSize, 2);
+  assert.deepEqual(host.state.seats.map(Boolean), [true, false, false, false]);
+  assert.throws(() => f.command(host.token, "map", { map: "pier" }), { status: 400 });
+  const guest = f.join(code);
+  f.ready(host.token);
+  f.ready(guest.token);
+  assert.throws(() => f.command(host.token, "start"), { status: 409 });
+  const moved = f.command(guest.token, "swap").state;
+  assert.equal(moved.side, 2);
+  assert.deepEqual(moved.seats.map(Boolean), [true, false, true, false]);
+  assert.ok(!moved.seats[0].ready);
+  const opponent = f.join(code), second = f.join(code);
+  assert.equal(opponent.state.side, 1);
+  assert.equal(second.state.side, 3);
+  assert.throws(() => f.join(code), { status: 409 });
+  assert.throws(() => f.command(guest.token, "swap"), { status: 409 });
+
+  const initial = f.start(host.token, guest.token, opponent.token, second.token);
+  assert.equal(initial.deadline - initial.serverNow, 15000);
+  assert.deepEqual(initial.match.players.map(player => player.hp), [100, 100, 100, 100]);
+  assert.throws(() => f.join(code), { status: 409 });
+  const shot = { round: initial.round, turn: 1, angle: 35, power: 66 };
+  assert.throws(() => f.command(guest.token, "shot", shot), { status: 409 });
+  const next = f.command(host.token, "shot", shot).state;
+  assert.equal(next.match.turn, 1);
+  for (const player of [guest, opponent, second]) assert.deepEqual(f.read(player.token).match, next.match);
+});
+
+test("2v2 keeps the surviving teammate active after a disconnect expires and transfers the host", () => {
+  const f = fixture();
+  const a = f.command(null, "create", { teamSize: 2 });
+  const [b, c, d] = Array.from({ length: 3 }, () => f.join(a.state.code));
+  f.start(a.token, b.token, c.token, d.token);
+  f.advance(15001);
+  const skipped = f.read(b.token);
+  assert.equal(skipped.match.turn, 1);
+  assert.equal(skipped.seats[0].connected, false);
+  f.read(c.token);
+  f.read(d.token);
+  f.advance(15000);
+  assert.throws(() => f.read(a.token), { status: 401 });
+  const after = f.read(b.token);
+  assert.equal(after.role, "host");
+  assert.equal(after.seats[0], null);
+  assert.equal(after.match.players[0].hp, 0);
+  assert.equal(after.match.players[2].hp, 100);
+  assert.equal(after.match.winner, null);
+  assert.equal(after.phase, "playing");
+  assert.throws(() => f.join(a.state.code), { status: 409 });
+  f.command(c.token, "leave");
+  const result = f.read(d.token);
+  assert.equal(result.phase, "finished");
+  assert.equal(result.result, "forfeit");
+  assert.equal(result.match.winner, 1);
+  f.command(b.token, "return");
+  assert.equal(f.join(a.state.code).state.side, 0);
+});
 
 test("private room authorizes two seats and moves host by identity across swaps and departures", () => {
   const f = fixture();

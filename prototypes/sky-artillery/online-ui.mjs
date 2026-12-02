@@ -1,5 +1,5 @@
 import { clearOnlineMatch, updateOnlineMatch } from "./ui.mjs";
-import { DEFAULT_MAP, DEFAULT_SECONDARY, WEAPONS, getMap } from "./engine.mjs";
+import { DEFAULT_MAP, DEFAULT_SECONDARY, WEAPONS, getMap, teamFor } from "./engine.mjs";
 import { populateMapSelect, populateSecondarySelect } from "./room.mjs";
 
 const entry = document.getElementById("online-entry");
@@ -16,6 +16,10 @@ document.body.insertAdjacentHTML("beforeend", `
         <p id="online-secondary-detail"></p>
       </div>
       <div id="online-setup">
+        <div class="room-arena">
+          <label for="online-size">Cỡ phòng riêng</label>
+          <select id="online-size"><option value="1">1v1</option><option value="2">2v2 · Xưởng Mái Nổi</option></select>
+        </div>
         <div class="room-actions">
           <button id="online-create" type="button">Tạo phòng</button>
           <button id="online-queue" type="button">Ghép nhanh</button>
@@ -35,10 +39,7 @@ document.body.insertAdjacentHTML("beforeend", `
           <select id="online-map" aria-describedby="online-map-detail"></select>
           <p id="online-map-detail"></p>
         </div>
-        <div class="room-teams">
-          <div class="room-team"><h3>Đội Lá</h3><p data-online-side></p><p data-online-secondary></p></div>
-          <div class="room-team"><h3>Đội Mây</h3><p data-online-side></p><p data-online-secondary></p></div>
-        </div>
+        <div id="online-teams" class="room-teams"></div>
         <div id="online-invite" hidden>
           <label for="online-link">Link mời</label>
           <div class="online-input-row">
@@ -70,13 +71,13 @@ document.getElementById("turn-label").insertAdjacentHTML("afterend", '<span id="
 const el = id => document.getElementById(id);
 const dialog = el("online-dialog");
 const mapInput = el("online-map");
+const roomSize = el("online-size");
 const secondaryInput = el("online-secondary");
 const mapPreview = dialog.querySelector(".room-map-preview");
 populateMapSelect(mapInput);
 populateSecondarySelect(secondaryInput);
 mapInput.addEventListener("change", () => runAction("map", { map: mapInput.value }));
-const sideLabels = document.querySelectorAll("[data-online-side]");
-const secondaryLabels = document.querySelectorAll("[data-online-secondary]");
+const onlineTeams = el("online-teams");
 const sideNames = ["Đội Lá", "Đội Mây"];
 const storageKey = "arcadex.sky-artillery.online-token";
 let token;
@@ -86,6 +87,35 @@ let entrySecondary = DEFAULT_SECONDARY;
 let pageActive = true;
 let connected = true;
 let feedback = "";
+
+function seatName(seat, teamSize) {
+  return sideNames[teamFor(seat)] + (teamSize === 2 ? ` ${Math.floor(seat / 2) + 1}` : "");
+}
+
+function renderSeats(teamSize) {
+  if (onlineTeams.dataset.size !== String(teamSize)) {
+    onlineTeams.dataset.size = String(teamSize);
+    onlineTeams.innerHTML = sideNames.map((name, team) => {
+      const seats = Array.from({ length: teamSize }, (_, index) =>
+        `<div data-online-seat="${index * 2 + team}"><p data-online-side></p><p data-online-secondary></p></div>`);
+      return `<div class="room-team" role="group" aria-label="${name}"><h3>${name}</h3>${seats.join("")}</div>`;
+    }).join("");
+  }
+  for (const [index, seat] of state.seats.entries()) {
+    const node = onlineTeams.querySelector(`[data-online-seat="${index}"]`);
+    const sideLabel = node.querySelector("[data-online-side]");
+    const secondaryLabel = node.querySelector("[data-online-secondary]");
+    const player = index === state.side ? "Bạn" : teamFor(index) === teamFor(state.side) ? "Đồng đội" : "Đối thủ";
+    const readiness = seat?.ready ? "Sẵn sàng" : "Chưa sẵn sàng";
+    const identity = teamSize === 2 ? `${seatName(index, teamSize)} · ` : "";
+    const status = seat?.connected ? (state.match ? state.match.players[index].hp ? "Đang đấu" : "Đã bị hạ" : readiness) : "Đang kết nối lại";
+    const text = seat ? `${identity}${player}${seat.host ? " · Chủ phòng" : ""} · ${status}` : `${identity}Ghế trống`;
+    if (sideLabel.textContent !== text) sideLabel.textContent = text;
+    const weapon = WEAPONS[seat?.secondary]?.name ?? "";
+    if (secondaryLabel.textContent !== weapon) secondaryLabel.textContent = weapon;
+    secondaryLabel.hidden = !weapon;
+  }
+}
 
 function saveToken(value) {
   token = value;
@@ -112,21 +142,27 @@ function inviteLink(code) {
 
 function roomText(snapshot) {
   if (!connected) return "Đang kết nối lại…";
-  if (!snapshot) return "Tạo phòng riêng hoặc ghép nhanh 1v1.";
+  if (!snapshot) return "Tạo phòng 1v1 hoặc 2v2. Ghép nhanh 1v1.";
   if (snapshot.phase === "queue") return "Đang tìm đối thủ 1v1…";
   if (snapshot.phase === "countdown") {
     return `Vào trận sau ${Math.max(1, Math.ceil((snapshot.startsAt - snapshot.serverNow) / 1000))} giây.`;
   }
   if (snapshot.phase === "finished") {
-    const winner = snapshot.match.winner === snapshot.side ? "Bạn thắng trận." : "Đối thủ thắng trận.";
-    return snapshot.result === "forfeit" ? `${winner} Trận kết thúc do một người rời phòng.` : winner;
+    const winner = snapshot.match.winner === teamFor(snapshot.side) ? "Bạn thắng trận." : "Đối thủ thắng trận.";
+    if (snapshot.result !== "forfeit") return winner;
+    return `${winner} ${snapshot.teamSize === 2 ? "Trận kết thúc do một đội hết người thi đấu." : "Trận kết thúc do một người rời phòng."}`;
   }
   if (snapshot.phase === "playing") return "Trận đang diễn ra.";
+  if (snapshot.teamSize === 2) {
+    const count = snapshot.seats.filter(Boolean).length;
+    return count === 4 ? "Bốn người xác nhận sẵn sàng để bắt đầu." : `Đang chờ người chơi · ${count}/4.`;
+  }
   return snapshot.seats.every(Boolean) ? "Hai người xác nhận sẵn sàng để bắt đầu." : "Đang chờ người thứ hai.";
 }
 
 function render() {
   const phase = state?.phase;
+  const teamSize = state?.teamSize ?? 1;
   dialog.dataset.phase = phase ?? "setup";
   dialog.toggleAttribute("data-countdown", phase === "countdown");
   const setup = !token;
@@ -134,6 +170,7 @@ function render() {
   const configuring = phase === "lobby" || phase === "countdown";
   const disabled = Boolean(actionPending) || !connected;
   el("online-setup").hidden = !setup;
+  el("online-title").textContent = `Đấu online ${teamSize}v${teamSize}`;
   el("online-room").hidden = !room;
   const ownSecondary = state?.seats?.[state.side]?.secondary;
   el("online-secondary-control").hidden = !setup && (!configuring || !ownSecondary ||
@@ -148,12 +185,16 @@ function render() {
   el("online-leave").hidden = setup;
   el("online-leave").textContent = phase === "queue" ? "Hủy tìm trận" : "Rời phòng";
   el("online-leave").disabled = Boolean(actionPending);
+  roomSize.disabled = Boolean(actionPending);
   for (const button of document.querySelectorAll("#online-setup button")) button.disabled = Boolean(actionPending);
   el("online-ready").hidden = !configuring;
   el("online-ready").setAttribute("aria-pressed", String(Boolean(state?.seats?.[state.side]?.ready)));
   disable("online-ready", disabled);
   const host = state?.role === "host";
-  el("online-swap").hidden = !configuring || !host || !state.seats.every(Boolean);
+  const canSwap = configuring && (teamSize === 2
+    ? state.seats.some((seat, index) => !seat && teamFor(index) !== teamFor(state.side))
+    : host && state.seats.every(Boolean));
+  el("online-swap").hidden = !canSwap;
   disable("online-swap", disabled);
   el("online-start").hidden = !configuring || !host;
   disable("online-start", disabled || phase !== "lobby" || !state?.seats?.every(seat => seat?.ready && seat.connected));
@@ -162,7 +203,7 @@ function render() {
   const map = state?.map ?? DEFAULT_MAP;
   const { name, description: mapDescription } = getMap(map);
   el("online-intro").textContent = `${name} · ${room && !state.quick ? `Phòng ${state.code}` : "Bản thử nghiệm"}`;
-  el("online-map-control").hidden = !configuring || !host || Boolean(state?.quick);
+  el("online-map-control").hidden = !configuring || !host || Boolean(state?.quick) || teamSize === 2;
   mapInput.disabled = disabled;
   if (mapInput.value !== map) mapInput.value = map;
   el("online-map-detail").textContent = mapDescription;
@@ -177,15 +218,7 @@ function render() {
       const link = inviteLink(state.code);
       if (el("online-link").value !== link) el("online-link").value = link;
     }
-    for (const [index, seat] of state.seats.entries()) {
-      const player = index === state.side ? "Bạn" : "Đối thủ";
-      const readiness = seat?.ready ? "Sẵn sàng" : "Chưa sẵn sàng";
-      sideLabels[index].textContent = seat
-        ? `${player}${seat.host ? " · Chủ phòng" : ""} · ${seat.connected ? readiness : "Đang kết nối lại"}` : "Ghế trống";
-      const name = WEAPONS[seat?.secondary]?.name ?? "";
-      if (secondaryLabels[index].textContent !== name) secondaryLabels[index].textContent = name;
-      secondaryLabels[index].hidden = !name;
-    }
+    renderSeats(teamSize);
   }
 
   el("online-hud").hidden = !state?.match;
@@ -204,8 +237,9 @@ function render() {
   const readyToShoot = phase === "playing" && yourTurn && state.serverNow >= state.opensAt && !disabled;
   let hudText = text;
   if (connected && phase === "playing") {
-    const turn = yourTurn ? "Lượt của bạn" : "Lượt đối thủ";
-    hudText = `Bạn · ${sideNames[state.side]} · ${turn}`;
+    const turn = yourTurn ? "Lượt của bạn" : teamSize === 2
+      ? (state.match.players[state.side].hp ? `Lượt ${seatName(state.match.turn, teamSize)}` : "Đã bị loại") : "Lượt đối thủ";
+    hudText = `Bạn · ${seatName(state.side, teamSize)} · ${turn}`;
   }
   el("online-turn").textContent = feedback || hudText;
   updateOnlineMatch(state.match, {
@@ -314,7 +348,7 @@ secondaryInput.addEventListener("change", () => {
     render();
   }
 });
-el("online-create").addEventListener("click", () => runAction("create", { secondary: entrySecondary }));
+el("online-create").addEventListener("click", () => runAction("create", { secondary: entrySecondary, teamSize: Number(roomSize.value) }));
 el("online-queue").addEventListener("click", () => runAction("queue", { secondary: entrySecondary }));
 el("online-join").addEventListener("submit", event => {
   event.preventDefault();

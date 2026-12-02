@@ -7,6 +7,12 @@ export const SPAWNS = Object.freeze([
   Object.freeze({ x: 144, y: 380, facing: 1 }),
   Object.freeze({ x: 816, y: 380, facing: -1 }),
 ]);
+const TEAM_SPAWNS = Object.freeze([
+  ...SPAWNS,
+  Object.freeze({ x: 259, y: 380, facing: 1 }),
+  Object.freeze({ x: 701, y: 380, facing: -1 }),
+]);
+export const teamFor = seat => seat % 2;
 export const COLUMN = Object.freeze({ x: 448, y: 120, w: 64, h: 280 });
 export const TERRAIN = Object.freeze(
   [[0,400],[400,400],[460,342],[500,342],[560,400],[960,400]].map(Object.freeze),
@@ -95,7 +101,7 @@ export const TACTICS = Object.freeze(Object.fromEntries([
   ['bamboo', 'Giáp Tre', '◇', 'buff', 18, 'Giảm tối đa 18 sát thương từ phát đáp trả.'],
   ['resin', 'Nhựa Lá', '+', 'buff', 18, 'Hồi tối đa 18 HP khi bắn, kể cả bắn trượt.'],
   ['amber', 'Tụ Lực', '✦', 'buff', 12, 'Phát này gây thêm 12 sát thương nếu trúng trực tiếp.'],
-  ['rust', 'Rỉ Đồng', '⌁', 'debuff', 10, 'Nếu trúng trực tiếp, phát tiếp theo của bạn có thể gây thêm 10 sát thương.'],
+  ['rust', 'Rỉ Đồng', '⌁', 'debuff', 10, 'Nếu trúng trực tiếp, phát tiếp theo của đội bạn có thể gây thêm 10 sát thương.'],
   ['ember', 'Tàn Hồng', '▲', 'debuff', 6, 'Nếu trúng trực tiếp, đối thủ mất tối đa 6 HP cuối mỗi lượt của họ, trong 2 lượt. Chừa ít nhất 1 HP.'],
   ['drag', 'Nặng Nòng', '▼', 'debuff', 8, 'Nếu trúng trực tiếp, lực thực tế ở phát tiếp theo của đối thủ giảm 8 điểm.'],
 ].map(([id, label, icon, tone, value, description]) => [id, Object.freeze({ label, icon, tone, value, description })])));
@@ -139,13 +145,13 @@ export function groundYAt(x, map) {
 }
 
 function playerIndex(player, spawns) {
-  if (player === 0 || player === 1) return player;
+  if (Number.isInteger(player) && spawns[player]) return player;
   if (player && typeof player === 'object') {
     const index = spawns.findIndex(s =>
       s.x === player.x && s.y === player.y && s.facing === player.facing);
     if (index >= 0) return index;
   }
-  throw new RangeError('Choose one of the two map spawns');
+  throw new RangeError('Choose a map spawn');
 }
 
 function positionsFor(arena, brokenPanels = []) {
@@ -173,18 +179,20 @@ const segmentOffset = (component, part, parts) =>
 
 export function simulateShot(aim = {}) {
   const { player, angle, power, wind = 0, withColumn = true, map,
-    brokenPanels = [], weapon = DEFAULT_WEAPON } = aim ?? {};
+    brokenPanels = [], weapon = DEFAULT_WEAPON, players } = aim ?? {};
   if (!validWeapon(weapon) || !validAim(angle, power) || angle > weaponAngleLimit(weapon) ||
       !validWind(wind) || typeof withColumn !== 'boolean')
     throw new RangeError('Aim, wind or weapon is outside the prototype controls');
   const arena = getMap(map);
   const { terrain, column, panels = [] } = arena;
-  const spawns = positionsFor(arena, brokenPanels);
+  const spawns = players?.length === TEAM_SPAWNS.length ? TEAM_SPAWNS : positionsFor(arena, brokenPanels);
   const covers = panels.filter(panel => !brokenPanels.includes(panel.id)).map(({ id, seat, x, y, w, h }) => ({
     id, seat, left: x * SCALE, right: (x + w) * SCALE, top: y * SCALE, bottom: (y + h) * SCALE,
   }));
   const shooter = playerIndex(player, spawns);
-  const start = spawns[shooter], opponent = spawns[1 - shooter];
+  const start = spawns[shooter];
+  const opponents = spawns.flatMap(({ x, y }, seat) => teamFor(seat) === teamFor(shooter) || players?.[seat]?.hp === 0
+    ? [] : [{ seat, x: x * SCALE, y: y * SCALE }]);
   const [cos, sin] = ANGLES.get(angle);
   const profile = WEAPONS[weapon];
   const hitRadius = (profile.hitRadius ?? 19) * SCALE;
@@ -215,19 +223,26 @@ export function simulateShot(aim = {}) {
       if (px < 0 || px > WIDTH * SCALE || py < -HEIGHT * SCALE || py > HEIGHT * SCALE)
         return finish('offboard', px, py);
       // Direct contact takes precedence over a terrain burst.
-      const dx = px - opponent.x * SCALE, dy = py - opponent.y * SCALE;
-      if (dx * dx + dy * dy <= hitRadius * hitRadius)
-        return finish('hit', px, py, 1 - shooter);
+      for (const { seat, x: tx, y: ty } of opponents) {
+        const dx = px - tx, dy = py - ty;
+        if (dx * dx + dy * dy <= hitRadius * hitRadius) return finish('hit', px, py, seat);
+      }
       const cover = covers.length && covers.find(p => px >= p.left && px <= p.right && py >= p.top && py <= p.bottom);
       if (cover && (weapon === 'bolt' || cover.seat === undefined))
         return { ...finish('cover', px, py), panel: cover.id };
       if (cover || py >= fixedGroundYAt(px, terrain)) {
         if (profile.radius) {
-          const distance = Math.hypot(dx, dy) / SCALE;
-          if (distance < profile.radius) {
-            const damage = Math.ceil((profile.splashDamage ?? profile.damage) * (profile.radius - distance) / profile.radius);
-            return finish('splash', px, py, 1 - shooter, damage);
+          let nearest;
+          let distance = profile.radius;
+          for (const opponent of opponents) {
+            const gap = Math.hypot(px - opponent.x, py - opponent.y) / SCALE;
+            if (gap >= distance) continue;
+            nearest = opponent.seat;
+            distance = gap;
           }
+          if (nearest !== undefined)
+            return finish('splash', px, py, nearest,
+              Math.ceil((profile.splashDamage ?? profile.damage) * (profile.radius - distance) / profile.radius));
         }
         return finish('terrain', px, py);
       }
@@ -241,33 +256,66 @@ export function simulateShot(aim = {}) {
 
 function windFor(seed, mode, turnNumber, map) {
   const round = mode === 'local' ? Math.floor((turnNumber - 1) / 2) : turnNumber - 1;
+  return windAtRound(seed, map, round);
+}
+
+function windAtRound(seed, map, round) {
   const { wind } = getMap(map);
   return wind[(seed % wind.length + round % wind.length) % wind.length];
 }
 
-export function createMatch(mode = 'practice', { seed = 0, map = DEFAULT_MAP, loadout } = {}) {
+export function createMatch(mode = 'practice', { seed = 0, map = DEFAULT_MAP, loadout, teamSize = 1, opener = 0 } = {}) {
   if (!VALID_MODES.has(mode)) throw new RangeError('Mode is practice or local');
   if (!Number.isSafeInteger(seed) || seed < 0) throw new RangeError('Seed must be a nonnegative safe integer');
   const arena = getMap(map);
+  if (teamSize !== 1 && (teamSize !== 2 || mode !== 'local' || map !== DEFAULT_MAP))
+    throw new RangeError('Two-player teams use the workshop');
+  if ((opener !== 0 && opener !== 1) || (mode === 'practice' && opener !== 0)) throw new RangeError('Unknown opener');
+  const spawns = teamSize === 2 ? TEAM_SPAWNS : arena.spawns;
   if (loadout !== undefined && (mode !== 'local' || !Array.isArray(loadout) ||
-      loadout.length !== arena.spawns.length || ![...loadout].every(id => SECONDARY_WEAPONS.includes(id))))
+      loadout.length !== spawns.length || ![...loadout].every(id => SECONDARY_WEAPONS.includes(id))))
     throw new RangeError('Choose one secondary weapon per player');
-  const players = arena.spawns.map((spawn, id) => ({
-    ...spawn, id, name: id === 0 ? 'Đội A' : mode === 'practice' ? 'Bia tập' : 'Đội B',
+  const players = spawns.map((spawn, id) => ({
+    ...spawn, id, name: teamFor(id) === 0 ? 'Đội A' : mode === 'practice' ? 'Bia tập' : 'Đội B',
     hp: MAX_HP, maxHp: MAX_HP, effects: {}, usedTactics: [],
     ...(loadout ? { secondary: loadout[id] } : {}),
     ...(mode === 'local' ? { ammo: Object.fromEntries((loadout ? [loadout[id]] : SECONDARY_WEAPONS)
       .map(weapon => [weapon, WEAPONS[weapon].capacity])) } : {}),
   }));
   return {
-    version: VERSION, mode, seed, map, players, turn: 0, turnNumber: 1,
+    version: VERSION, mode, seed, map, players, turn: opener, turnNumber: 1,
     wind: windFor(seed, mode, 1, map), withColumn: Boolean(arena.column), lastShot: null, winner: null, effectEvents: [],
+    ...(teamSize === 2 ? { teamSize, opener, windRound: 0 } : {}),
     ...(arena.panels ? { brokenPanels: [] } : {}),
   };
 }
 
+function nextTeamTurn(state, players) {
+  const order = state.opener === 1 ? [1, 0, 3, 2] : [0, 1, 2, 3];
+  const index = order.indexOf(state.turn);
+  for (let step = 1; step <= order.length; step++) {
+    const turn = order[(index + step) % order.length];
+    const windRound = state.windRound + Number(index + step >= order.length);
+    if (players[turn].hp > 0) return { turn, windRound, wind: windAtRound(state.seed, state.map, windRound) };
+  }
+  return {};
+}
+
+export function forfeitTeamSeat(state, seat) {
+  if (state.teamSize !== 2 || state.winner !== null || !state.players[seat]?.hp) return state;
+  const players = state.players.map(player => player.id === seat ? { ...player, hp: 0, effects: {} } : player);
+  const team = teamFor(seat);
+  if (!players.some(player => teamFor(player.id) === team && player.hp > 0)) {
+    return { ...state, players, winner: 1 - team, lastShot: null, effectEvents: [] };
+  }
+  if (state.turn !== seat) return { ...state, players };
+  return { ...state, players, ...nextTeamTurn(state, players), turnNumber: state.turnNumber + 1, lastShot: null, effectEvents: [] };
+}
+
 function resolveTurn(state, command, path) {
-  const from = state.turn, to = 1 - from;
+  const from = state.turn;
+  const attackingTeam = teamFor(from);
+  const to = path?.hitIndex ?? state.players.findIndex(player => teamFor(player.id) !== attackingTeam && player.hp > 0);
   const shooter = state.players[from], target = state.players[to];
   const own = { ...shooter.effects }, other = { ...target.effects };
   const tactic = command?.tactic;
@@ -311,6 +359,16 @@ function resolveTurn(state, command, path) {
       ...(weapon !== DEFAULT_WEAPON ? { ammo: { ...shooter.ammo, [weapon]: weaponAmmo(shooter, weapon) - 1 } } : {}) };
   if (damage || target.effects?.rust || target.effects?.bamboo)
     players[to] = { ...target, hp: targetHp, effects: other };
+  if (state.teamSize === 2) {
+    // The next enemy action consumes a shield or exposure even when it misses that seat.
+    for (const enemy of state.players) {
+      if (teamFor(enemy.id) === attackingTeam || enemy.id === to || !(enemy.effects?.rust || enemy.effects?.bamboo)) continue;
+      const effects = { ...enemy.effects };
+      delete effects.rust;
+      delete effects.bamboo;
+      players[enemy.id] = { ...enemy, effects };
+    }
+  }
   const deck = brokenPanel && arena.panels.find(panel => panel.id === brokenPanel);
   let drop;
   if (deck && deck.seat !== undefined) {
@@ -320,12 +378,14 @@ function resolveTurn(state, command, path) {
     players[seat] = { ...players[seat], y };
   }
   const turnNumber = state.turnNumber + 1;
-  const winner = targetHp === 0 ? from : null;
+  const winner = players.some(player => teamFor(player.id) !== attackingTeam && player.hp > 0) ? null : attackingTeam;
+  const next = winner !== null ? { turn: from, wind: state.wind } : state.teamSize === 2 ? nextTeamTurn(state, players) : {
+    turn: state.mode === 'practice' ? from : to,
+    wind: windFor(state.seed, state.mode, turnNumber, state.map),
+  };
   return {
-    ...state, players, effectEvents: events, winner, turnNumber,
+    ...state, ...next, players, effectEvents: events, winner, turnNumber,
     ...(brokenPanel ? { brokenPanels } : {}),
-    turn: winner !== null || state.mode === 'practice' ? from : to,
-    wind: winner === null ? windFor(state.seed, state.mode, turnNumber, state.map) : state.wind,
     lastShot: path ? { ...path, ...command, player: from, wind: state.wind,
       ...(brokenPanel ? { brokenPanel } : {}),
       ...(drop ? { drop } : {}),
@@ -336,7 +396,7 @@ function resolveTurn(state, command, path) {
 export function fire(state, shot = {}) {
   const { angle, power, turnNumber, tactic, weapon = DEFAULT_WEAPON } = shot ?? {};
   if (!state || state.version !== VERSION || !VALID_MODES.has(state.mode) ||
-      state.winner !== null || (state.turn !== 0 && state.turn !== 1) ||
+      state.winner !== null || !Number.isInteger(state.turn) || !(state.players?.[state.turn]?.hp > 0) ||
       !Number.isSafeInteger(state.turnNumber) || state.turnNumber >= Number.MAX_SAFE_INTEGER ||
       (turnNumber !== undefined && turnNumber !== state.turnNumber) ||
       !validAim(angle, power) || !validWind(state.wind) || !canUseWeapon(state, weapon) ||
@@ -344,13 +404,13 @@ export function fire(state, shot = {}) {
       (tactic !== undefined && (typeof tactic !== 'string' || !canUseTactic(state, tactic)))) return state;
   const actualPower = effectivePower(state.players[state.turn], power);
   const path = simulateShot({ player: state.turn, angle, power: actualPower, wind: state.wind,
-    withColumn: state.withColumn, map: state.map, brokenPanels: state.brokenPanels, weapon });
+    withColumn: state.withColumn, map: state.map, brokenPanels: state.brokenPanels, weapon, players: state.players });
   return resolveTurn(state, { angle, power, actualPower, weapon, ...(tactic ? { tactic } : {}) }, path);
 }
 
 export function resetMatch(state) {
   const loadout = state.players[0].secondary ? state.players.map(player => player.secondary) : undefined;
-  return createMatch(state.mode, { seed: state.seed, map: state.map, loadout });
+  return createMatch(state.mode, { seed: state.seed, map: state.map, loadout, teamSize: state.teamSize });
 }
 
 export function expireLocalTurn(state) {

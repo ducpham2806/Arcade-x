@@ -1,12 +1,13 @@
 # Pháo Đài Gió · Bản thử
 
-Sân tập, 1v1 chuyền máy và đấu bot chạy offline. Máy chủ Node thử nghiệm mở thêm phòng online 1v1 và ghép nhanh. [Mục tiêu và giới hạn](../../docs/sky-artillery/PLAN-v0.2.md).
+Sân tập, 1v1 chuyền máy và đấu bot chạy offline. Máy chủ Node thử nghiệm có phòng riêng 1v1, 2v2 và ghép nhanh 1v1. [Mục tiêu và giới hạn](../../docs/sky-artillery/PLAN-v0.2.md).
 
-## Chạy 1v1 online
+## Chơi online
 
 - Chạy `node prototypes/sky-artillery/online-server.mjs` rồi mở `http://127.0.0.1:3000/` trong hai phiên trình duyệt độc lập.
 - Chọn **Online → Tạo phòng** ở phiên thứ nhất. Mở link mời hoặc nhập mã trong phiên còn lại. Mỗi người chọn một **Vũ khí phụ**, rồi bấm **Sẵn sàng** để chủ phòng **Vào trận**. Khi **Ghép nhanh**, chọn vũ khí trước khi xếp hàng.
 - Chủ phòng riêng chọn sân tại **Bản đồ**. Khi đổi sân, cả hai xác nhận sẵn sàng lại. Ghép nhanh hiện chơi tại Xưởng Mái Nổi.
+- Thử **2v2** bằng bốn phiên trình duyệt độc lập. Chủ phòng chọn **Cỡ phòng riêng → 2v2 · Xưởng Mái Nổi**, tạo phòng rồi gửi link cho ba người. Bốn người bấm **Sẵn sàng**. Lượt xen kẽ hai đội, bỏ qua ghế đã bị hạ. [Kịch bản 2v2](../../docs/sky-artillery/PRIVATE-2V2-QA.md).
 - Phiên chơi giữ chỗ trong 30 giây khi mất kết nối. Phòng lưu trong RAM và kết thúc khi máy chủ khởi động lại. [Kiểm thử và hợp đồng máy chủ](../../docs/sky-artillery/MILESTONE-B-QA.md).
 
 ## Chơi cục bộ

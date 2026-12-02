@@ -10,7 +10,7 @@ Mốc nguồn main9061bfd: PR21 đã merge sau fullCI36; Netlify Published đún
 
 | Ưu tiên | Nhóm | Task tiếp theo / tình trạng | Thẻ đủ để tiếp quản |
 |---|---|---|---|
-| Hiện tại | Pháo Đài Gió | Đã có 1v1 online thử nghiệm và đấu bot offline. Chờ thử Mốc A với 5 người mới và Mốc B trên hai thiết bị thật | [Mốc A](sky-artillery/MILESTONE-A-QA.md), [Mốc B](sky-artillery/MILESTONE-B-QA.md), [Đấu bot](sky-artillery/BOT-PRACTICE-QA.md) |
+| Hiện tại | Pháo Đài Gió | Đã có 1v1 online, phòng riêng 2v2 và bot offline. Chờ thử với 5 người mới và trên thiết bị thật | [Mốc A](sky-artillery/MILESTONE-A-QA.md), [Mốc B](sky-artillery/MILESTONE-B-QA.md), [2v2](sky-artillery/PRIVATE-2V2-QA.md), [Đấu bot](sky-artillery/BOT-PRACTICE-QA.md) |
 | Duy trì | Nối Từ / incident online | Client đã phát hành, Tank giữFree/phục hồi thủ công; ON5/ON6 cònQA | [Nối Từ](plans/WORD-CHAIN.md) |
 | 1 | Snake Legend | R01 kỹ thuật đã merge #34. Nhánh toàn hành trình có 20 màn chính và 6 Đường thử. Chờ duyệt và thiết bị thật | [Snake](plans/SNAKE.md) |
 | Chờ | Tank Clash | TC-R0 ca A do chủ dự án để sau; TC-R1mạng/tải thật; TC-R2port P2→P3, không merge nguyên nhánh | [Tank](plans/TANK-CLASH.md) |

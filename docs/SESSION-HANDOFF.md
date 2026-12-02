@@ -1,8 +1,8 @@
 # Bàn giao · 03/12/2026
 
-## Pháo Đài Gió · Chọn vũ khí phụ
+## Pháo Đài Gió · Phòng riêng 2v2
 
-`codex/sky-artillery-loadout` từ `c1c25a2`. Chọn một vũ khí phụ trong phòng, khóa khi vào trận. Studio Game Designer, Game UI/UX, QA & Playtest (Design Lead, QA Lead). Graphify prototype `beginMatch`/`availableWeapons`, sâu 1. Còn bản chơi 2v2 và thử người thật. [QA](sky-artillery/LOADOUT-QA.md).
+`codex/sky-artillery-2v2` từ `00f41e7`. Phòng bốn ghế, Xưởng Mái Nổi, bỏ lượt pháo bị hạ. Studio Backend Architect, Game UI/UX, QA & Playtest (Backend Architect, QA Lead). Graphify prototype `beginMatch`/`nextTeamTurn`, sâu 1. Còn ghép nhanh 2v2, trần vòng và thử người thật. [QA](sky-artillery/PRIVATE-2V2-QA.md).
 
 ## Pháo Đài Gió · Đấu bot offline
 
