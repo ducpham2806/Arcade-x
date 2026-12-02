@@ -66,7 +66,26 @@ const lessonPanel=el("lesson-panel"),lessonSelect=el("lesson-select"),lessonHint
 const lessonHints=Object.freeze({
  aim:"Chỉnh góc hoặc lực khác thông số mở sân (45° / 65%), rồi chủ động bắn trúng bia. Khi gió lặng, thử 44° / 65%.",
  column:"Bắn qua cột khí sao cho kết quả đổi so với cùng góc, lực và gió ngang khi bỏ cột khí. Khi gió lặng, thử 45° / 65%.",
+ wind:"Giữ góc 45° và lực 65%. Bắn một lần khi gió lặng, rồi bắn lại khi thấy gió sang phải. So xem phát nào trúng bia.",
 });
+const comparisonRules={
+ column:{
+  path:"no-column",color:"#35606b",settings:{withColumn:false},
+  label:"Bỏ riêng cột khí, cùng gió ngang",
+  legend:"Đường nhạt: bỏ cột khí, giữ gió ngang",
+  ifText:"Nếu chỉ bỏ cột khí và giữ nguyên gió ngang",
+ },
+ wind:{
+  path:"no-wind",color:"#acedef",settings:{wind:0},
+  label:"Gió ngang lặng, giữ cột khí",
+  legend:"Đường xanh: gió ngang lặng, giữ cột khí",
+  ifText:"Nếu gió ngang lặng và giữ nguyên cột khí",
+ },
+};
+const noWindOrColumn={withColumn:false,wind:0};
+function compareLastShot(s,settings){
+ return simulateShot({player:s.player,angle:s.angle,power:s.power,wind:s.wind,withColumn:s.withColumn,...settings});
+}
 let lesson="free";
 function clearLesson(leave=false){
  if(leave){lesson="free";lessonSelect.value=lesson;}
@@ -90,11 +109,18 @@ function judgeLesson(s){
   result=s.outcome==="hit"&&changed?"pass":"miss";
   feedback=result==="pass"?"Đạt: đã chỉnh thông số và bắn trúng bia.":
    s.outcome==="hit"?"Chưa đạt: đã trúng nhưng vẫn dùng 45° / 65%. Hãy đổi góc hoặc lực.":"Chưa đạt: phát này chưa trúng bia.";
- }else{
-  const without=simulateShot({player:s.player,angle:s.angle,power:s.power,wind:s.wind,withColumn:false});
+ }else if(lesson==="column"){
+  const without=compareLastShot(s,comparisonRules.column.settings);
   result=s.usedColumn&&without.outcome!==s.outcome?"pass":"miss";
   feedback=result==="pass"?"Đạt: qua cột khí — "+consequence(s)+" Bỏ riêng cột khí — "+consequence(without):
    !s.usedColumn?"Chưa đạt: đạn chưa qua cột khí.":"Chưa đạt: đạn qua cột nhưng kết quả không đổi khi bỏ riêng cột khí.";
+ }else{
+  const calm=compareLastShot(s,comparisonRules.wind.settings);
+  const hitChanged=(s.outcome==="hit")!==(calm.outcome==="hit");
+  result=hitChanged?"pass":"miss";
+  feedback=s.wind===0?"Phát này dùng gió lặng. Giữ góc và lực rồi bắn ở lượt có gió.":
+   `${hitChanged?"Đạt":"Chưa đạt"}: Gió lúc bắn ${windText(s.wind)}. ${consequence(s)} Nếu gió ngang lặng: ${consequence(calm)}`+
+   (hitChanged?"":" Hãy tìm một phát mà gió làm đổi giữa trúng và trượt.");
  }
  lessonFeedback.dataset.result=result;
  lessonFeedback.textContent=feedback;
@@ -149,17 +175,18 @@ function trace(points,kind,color,interval){
  if(points.length<2)return "";
  const pix=points.filter((_,i)=>i%interval===0||i===points.length-1);
  const historic=kind==="past";
+ const size=kind==="no-wind"?7:kind==="flight"?4:5;
  const marks=pix.map(([x,y])=>historic
   ? `<span class="past-path-mark" style="${box(x-5,y-5,10,10)}"></span>`
-  : pixelDot([x,y],color,kind==="flight"?4:5));
+  : pixelDot([x,y],color,size));
  return `<span data-aim-path="${kind}" points="${list(points)}">${marks.join("")}</span>`;
 }
-function getForecast(withColumn=match.withColumn,wind=match.wind){
- return simulateShot({player:match.turn,...activeAim(),wind,withColumn});
+function getForecast(settings={}){
+ return simulateShot({player:match.turn,...activeAim(),wind:match.wind,withColumn:match.withColumn,...settings});
 }
 const forecastReader=el("forecast-reader");
-function describeForecast(forecast,compared){
- const reading=forecast?`Dự kiến phát tiếp: ${consequence(forecast)}${compared?` Bỏ riêng cột khí, cùng gió ngang: ${consequence(compared)}`:""}`:"";
+function describeForecast(forecast,comparisonDetail){
+ const reading=forecast?`Dự kiến phát tiếp: ${consequence(forecast)}${comparisonDetail}`:"";
  if(forecastReader.textContent!==reading)forecastReader.textContent=reading;
  forecastReader.hidden=!reading;
  const description=reading?"charge-help forecast-reader":"charge-help";
@@ -167,21 +194,25 @@ function describeForecast(forecast,compared){
 }
 function drawArena(){
  const forecast=match.winner===null&&!busy?getForecast():undefined;
- let columnCompare;
+ let comparisonDetail="";
  let preview="";
  if(forecast){
   if(match.mode==="practice"){
-   if(lesson==="column"){
-    columnCompare=getForecast(false,match.wind);
-    preview+=trace(columnCompare.points,"no-column","#35606b",4);
+   const comparison=comparisonRules[lesson];
+   if(lesson==="wind"&&match.wind===0){
+    comparisonDetail=" Gió ngang đang lặng, hai quỹ đạo trùng nhau.";
+   }else if(comparison){
+    const compared=getForecast(comparison.settings);
+    preview+=trace(compared.points,comparison.path,comparison.color,4);
+    comparisonDetail=` ${comparison.label}: ${consequence(compared)}`;
    }
-   else if(match.wind!==0||forecast.usedColumn)preview+=trace(getForecast(false,0).points,"calm","#35606b",4);
+   else if(match.wind!==0||forecast.usedColumn)preview+=trace(getForecast(noWindOrColumn).points,"calm","#35606b",4);
    preview+=trace(forecast.points,"practice","#57392a",3);
    const [x,y]=forecast.impact;
    preview+=`<span style="${box(x-7,y-7,14,14)}border:2px solid #5b392b;"></span>`;
   }else preview+=trace(forecast.points.slice(0,13),"local","#57392a",3);
  }
- describeForecast(match.mode==="practice"?forecast:undefined,columnCompare);
+ describeForecast(match.mode==="practice"?forecast:undefined,comparisonDetail);
  const s=(busy?pending:match)?.lastShot;
  const traveled=s?(busy?s.points.slice(0,drawn??1):s.points):[];
  const tail=traveled.at(-1);
@@ -269,9 +300,13 @@ function render(){
  el("mode-local").setAttribute("aria-pressed",String(!practice));
  el("turn-label").textContent=busy?"ĐẠN ĐANG BAY":match.winner!==null?`${sideNames[match.winner].toUpperCase()} THẮNG`:practice?`LẦN BẮN ${match.turnNumber} · LUYỆN`:`LƯỢT ${match.turnNumber} · ${sideNames[match.turn].toUpperCase()}`;
  el("wind-label").textContent=`Gió: ${windText(match.wind)}`;
- const compareColumn=practice&&lesson==="column";
- el("mode-tip").textContent=compareColumn?"Đường đậm là dự kiến. Đường nhạt bỏ cột khí, giữ nguyên gió ngang.":practice?"Đường đậm là dự kiến. Đường nhạt so sánh khi bỏ gió và cột khí.":"Chuyền máy khi đổi lượt. Chỉ hiện đoạn đầu đường ngắm trước khi bắn.";
- el("legend-path").textContent=compareColumn?"Đường nhạt: bỏ cột khí, giữ gió ngang":practice?"Quỹ đạo dự kiến":"Đoạn đầu đường ngắm";
+ const comparison=practice?comparisonRules[lesson]:undefined;
+ el("mode-tip").textContent=practice
+  ? comparison?"Đường đậm dùng điều kiện hiện tại. Hai đường dùng cùng góc và lực.":"Đường đậm là dự kiến. Đường nhạt so sánh khi bỏ gió và cột khí."
+  : "Chuyền máy khi đổi lượt. Chỉ hiện đoạn đầu đường ngắm trước khi bắn.";
+ const legendPath=el("legend-path");
+ legendPath.textContent=comparison?.legend??(practice?"Quỹ đạo dự kiến":"Đoạn đầu đường ngắm");
+ legendPath.previousElementSibling.classList.toggle("legend-wind-reference",practice&&lesson==="wind");
  el("angle-value").textContent=`${currentAim.angle}°`;el("power-value").textContent=`${currentAim.power}%`;
  angleInput.value=String(currentAim.angle);powerInput.value=String(currentAim.power);
  angleInput.setAttribute("aria-valuetext",`${currentAim.angle} độ`);
@@ -285,10 +320,11 @@ function render(){
  renderRecap();
  renderPathHistory();
  const latest=match.lastShot;
- const comparison=latest&&practice?simulateShot({player:latest.player,angle:latest.angle,power:latest.power,wind:compareColumn?latest.wind:0,withColumn:false}):null;
+ const compared=latest&&practice?compareLastShot(latest,comparison?.settings??noWindOrColumn):null;
  const windEffect=latest?(latest.usedColumn?"Đạn vừa đi qua vùng sọc và được đẩy lên. ":"Đạn vừa không đi qua vùng nâng. ")+
   (latest.wind===0?"Lần vừa rồi gió ngang lặng.":`Lần vừa rồi gió đẩy sang ${latest.wind>0?"phải":"trái"}.`):"Gió ngang đẩy đạn lúc bay. Trong vùng sọc, cột khí nâng đạn lên.";
- el("wind-explain").textContent=windEffect+(comparison&&latest&&comparison.outcome!==latest.outcome?` ${compareColumn?"Nếu chỉ bỏ cột khí và giữ nguyên gió ngang":"Nếu bỏ cả hai tác động mà giữ nguyên góc/lực"}, kết quả đổi: ${consequence(comparison)}`:"");
+ const ifText=comparison?.ifText??"Nếu bỏ cả hai tác động mà giữ nguyên góc/lực";
+ el("wind-explain").textContent=windEffect+(compared&&compared.outcome!==latest.outcome?` ${ifText}, kết quả đổi: ${consequence(compared)}`:"");
  teamStatus();drawArena();
 }
 function mode(newMode){
@@ -447,7 +483,7 @@ document.defaultView?.addEventListener("blur",()=>{spaceHeld=false;cancelCharge(
 document.addEventListener("visibilitychange",()=>{if(document.hidden){spaceHeld=false;cancelCharge();}});
 lessonSelect.addEventListener("change",()=>{
  const value=lessonSelect.value;
- if(match.mode!=="practice"||busy||charge||!["free","aim","column"].includes(value)){
+ if(match.mode!=="practice"||busy||charge||(value!=="free"&&!Object.hasOwn(lessonHints,value))){
   lessonSelect.value=lesson;return;
  }
  if(value===lesson)return;

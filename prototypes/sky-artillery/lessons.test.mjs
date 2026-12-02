@@ -91,6 +91,42 @@ test("column requires traversal and changed same-wind outcome; it does not merel
   assert.equal(s.result(),"pass");assert.match(s.text("lesson-feedback"),/ra ngoài sân.*Trúng bia/);
  }finally{s.close();}
 });
+test("wind lesson isolates horizontal wind from the column and judges the conditions at launch",async()=>{
+ const s=await boot();
+ try{
+  const arena=s.get("arena");
+  const calmTrace=()=>arena.querySelector('[data-aim-path="no-wind"]');
+  s.choose("wind");
+  assert.match(s.text("forecast-reader"),/hai quỹ đạo trùng nhau/);
+  assert.equal(calmTrace(),null);
+  s.click("fire");
+  assert.equal(s.result(),"miss");
+  assert.match(s.text("lesson-feedback"),/Phát này dùng gió lặng/);
+  assert.match(s.text("wind-label"),/phải.*2/);
+  const calm=simulateShot({player:0,angle:45,power:65,wind:0,withColumn:true});
+  const points=calm.points.map(pair=>pair.map(n=>Math.round(n*100)/100).join(",")).join(" ");
+  assert.equal(calmTrace().getAttribute("points"),points);
+  assert.equal(calm.outcome,"hit");
+  assert.equal(simulateShot({player:0,angle:45,power:65,wind:0,withColumn:false}).outcome,"terrain");
+  assert.equal(s.text("forecast-reader"),"Dự kiến phát tiếp: Đạn chạm sàn. Gió ngang lặng, giữ cột khí: Trúng bia.");
+  assert.equal(s.result(),"miss");
+  s.click("fire");
+  assert.equal(s.result(),"pass");
+  assert.match(s.text("lesson-feedback"),/phải 2.*chạm sàn.*gió ngang lặng.*Trúng bia/);
+  assert.match(s.text("wind-label"),/trái.*2/);
+  assert.match(s.text("wind-explain"),/giữ nguyên cột khí.*Trúng bia/);
+  assert.deepEqual(s.hp(),["100/100","66/100"]);
+
+  s.range("power",10);
+  s.click("fire");
+  assert.equal(s.result(),"miss");
+  assert.match(s.text("lesson-feedback"),/tìm một phát mà gió làm đổi giữa trúng và trượt/);
+  s.click("mode-local");
+  assert.equal(s.get("lesson-panel").hidden,true);
+  assert.equal(calmTrace(),null);
+  assert.equal(s.get("forecast-reader").hidden,true);
+ }finally{s.close();}
+});
 test("normal flight settles once; selector is inert during flight and reset invalidates queued completion",async()=>{
  const s=await boot(false);
  try{

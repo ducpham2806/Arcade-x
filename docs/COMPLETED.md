@@ -7,7 +7,7 @@
 ## 02/12/2026 · Pháo Đài Gió · Kiểm trình duyệt
 
 - Sân và nút Bắn cùng hiện ở bốn khung di động. Nút Bắn giữ tiêu điểm khi đạn bay. Chromium 8/8, module 45/45, bản HTML qua kiểm offline. Chờ thử với 5 người mới trên thiết bị thật trước Mốc B. [QA](sky-artillery/MILESTONE-A-QA.md).
-- Đạn bay và VFX bật mặc định. Tùy chọn giảm chuyển động lưu theo trình duyệt. Chromium 9/9 sau thay đổi.
+- VFX bật mặc định, chế độ giảm lưu theo trình duyệt. Bài Đọc gió ngang giữ nguyên góc, lực và cột khí. Chromium 10/10, module 46/46.
 
 ## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
 

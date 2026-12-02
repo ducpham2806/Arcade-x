@@ -6,6 +6,7 @@ Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước kiểm 
 
 - Nhánh `codex/sky-artillery-milestone-a-browser-qa`. Đưa góc, lực và Bắn lên gần sân, giữ tiêu điểm khi đạn bay và chặn lặp Enter. Qua 8/8 Chromium, 45/45 module và năm script HTML. Bản HTML một tệp chơi được hết ván 1v1 trong ngữ cảnh offline. [QA và kịch bản thử](sky-artillery/MILESTONE-A-QA.md). Còn 5 người mới và thiết bị thật trước Mốc B.
 - Đổi mặc định sang đạn bay và VFX đầy đủ. Chế độ giảm trong game lưu theo trình duyệt. Chromium 9/9, gồm mô phỏng hệ thống báo giảm và kiểm cả hai lựa chọn sau tải lại.
+- Thêm bài Đọc gió ngang. Quỹ đạo xanh giữ góc, lực và cột khí. Phản hồi dựa vào gió ở lúc bắn. Chromium 10/10 gồm khung 390×844 và bài trong HTML offline. WebKit qua bài, module 46/46.
 
 ## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
 

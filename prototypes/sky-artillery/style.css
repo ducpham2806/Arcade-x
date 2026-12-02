@@ -101,6 +101,8 @@ button:focus-visible::after{
 
 .forecast-reader{color:var(--text);font-size:.78rem;line-height:1.35}
 .forecast-reader[hidden]{display:none}
+.legend-wind-reference{border-top-style:dotted;border-top-color:#acedef}
+[data-aim-path="no-wind"]>span{border-radius:50%;box-shadow:0 0 0 1px #264951}
 
 @media (max-width: 450px) {
   .identity { white-space: nowrap }

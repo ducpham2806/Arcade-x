@@ -140,6 +140,29 @@ test("a touch tap on the charge track cancels, a drag fires once", async t => {
   await expect(page.locator("#recap-detail")).toContainText("Lực 65%");
 });
 
+test("Đọc gió ngang compares a calm hit with a windy miss on the practice field", async t => {
+  const page = await newPage(t, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await page.goto(preview);
+  await page.getByRole("combobox", { name: "Bài tập tự chọn" }).selectOption("wind");
+  const calmTrace = page.locator('[data-aim-path="no-wind"]');
+  const fire = page.getByRole("button", { name: "Bắn", exact: true });
+  const feedback = page.locator("#lesson-feedback");
+  await expect(calmTrace).toHaveCount(0);
+  await fire.tap();
+  await expect(feedback).toContainText("gió lặng");
+  await expect(calmTrace).toBeAttached();
+  await expect(page.locator("#forecast-reader")).toHaveText(
+    "Dự kiến phát tiếp: Đạn chạm sàn. Gió ngang lặng, giữ cột khí: Trúng bia.",
+  );
+  if (evidence) await page.screenshot({ path: join(evidence, "wind-lesson-390x844.png"), fullPage: true });
+  await fire.tap();
+  await expect(feedback).toHaveAttribute("data-result", "pass");
+  await expect(feedback).toContainText("Nếu gió ngang lặng: Trúng bia.");
+  await page.getByRole("button", { name: "1v1 chuyền máy" }).tap();
+  await expect(calmTrace).toHaveCount(0);
+  await expect(feedback).toBeHidden();
+});
+
 test("full motion is the default and the game remembers an explicit reduced-motion choice", async t => {
   const page = await newPage(t, { reducedMotion: "reduce" });
   await page.goto(preview);
@@ -190,10 +213,14 @@ test("standalone HTML plays a full 1v1 and restarts with the network off", async
     if (/^https?:/.test(request.url())) network.push(request.url());
   });
   await page.setContent(await readFile(file, "utf8"));
+  await page.getByRole("combobox", { name: "Bài tập tự chọn" }).selectOption("wind");
+  const fire = page.locator("#fire");
+  await fire.click();
+  await expect(page.locator('[data-aim-path="no-wind"]')).toBeAttached();
+  await expect(page.locator("#forecast-reader")).toContainText("Gió ngang lặng, giữ cột khí: Trúng bia.");
   await page.locator("#mode-local").click();
   const turn = page.locator("#turn-label");
   await expect(turn).toHaveText(/LƯỢT 1 · ĐỘI LÁ/);
-  const fire = page.locator("#fire");
   for (const [index, power] of [65, 65, 59, 74, 74].entries()) {
     await page.locator("#power").fill(String(power));
     await fire.click();
