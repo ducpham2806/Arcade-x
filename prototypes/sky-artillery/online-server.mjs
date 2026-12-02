@@ -6,7 +6,7 @@ import { createOnlineService, OnlineError } from "./online-service.mjs";
 const staticFiles = new Map([
   ["/", "index.html"], ["/index.html", "index.html"], ["/style.css", "style.css"],
   ["/ui.mjs", "ui.mjs"], ["/engine.mjs", "engine.mjs"], ["/room.mjs", "room.mjs"],
-  ["/online-ui.mjs", "online-ui.mjs"],
+  ["/online-ui.mjs", "online-ui.mjs"], ["/training.mjs", "training.mjs"],
 ]);
 const contentType = {
   html: "text/html; charset=utf-8", css: "text/css; charset=utf-8",

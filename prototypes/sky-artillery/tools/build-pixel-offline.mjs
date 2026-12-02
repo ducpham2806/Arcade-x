@@ -26,9 +26,11 @@ h=once(h,/<link\s+rel="stylesheet"\s+href="\.\/style\.css"\s*\/?>/g,()=>'<style>
 h=once(h,/<script\s+type="module"\s+src="\.\/ui\.mjs"\s*>\s*<\/script>/g,()=>'');
 const engine=get('engine.mjs').toString('utf8').replace(/^export (?=(?:const|function)\b)/gm,'');
 const room=get('room.mjs').toString('utf8').replace(/^export (?=function\b)/gm,'');
+const training=once(get('training.mjs').toString('utf8'),/^import\s+\{[^}]+\}\s+from\s+['"]\.\/engine\.mjs['"];?\s*$/gm,()=>'').replace(/^export (?=(?:const|function)\b)/gm,'');
 const uiWithRoom=once(get('ui.mjs').toString('utf8'),/^import\s+\{[^}]+\}\s+from\s+['"]\.\/engine\.mjs['"];?\s*$/gm,()=>'');
-const ui=once(uiWithRoom,/^import\s+\{ mountLocalRoom \}\s+from\s+['"]\.\/room\.mjs['"];?\s*$/gm,()=>'').replace(/^export (?=function\b)/gm,'');
-const code='(()=>{"use strict";\nglobalThis.SKY_RASTER_ASSETS=Object.freeze('+JSON.stringify(table)+');\n'+engine+'\n'+room+'\n'+ui+'\n})();';
+const uiWithTraining=once(uiWithRoom,/^import\s+\{ mountLocalRoom \}\s+from\s+['"]\.\/room\.mjs['"];?\s*$/gm,()=>'');
+const ui=once(uiWithTraining,/^import\s+\{[^}]+\}\s+from\s+['"]\.\/training\.mjs['"];?\s*$/gm,()=>'').replace(/^export (?=function\b)/gm,'');
+const code='(()=>{"use strict";\nglobalThis.SKY_RASTER_ASSETS=Object.freeze('+JSON.stringify(table)+');\n'+engine+'\n'+room+'\n'+training+'\n'+ui+'\n})();';
 if(/<\/script/i.test(code)||/^\s*(?:import|export)\s/m.test(code)||/\b(?:import\s*\(|fetch\s*\(|XMLHttpRequest\b|WebSocket\b)/.test(code))throw Error('unresolved script or network dependency');
 if(/<(?:svg|use)\b|\.svg\b/i.test(h+code))throw Error('SVG resource detected');
 for(const p of h.matchAll(/\b(?:src|href)\s*=\s*["']([^"']+)["']|\burl\(\s*["']?([^"'\s)]+)/gi)){

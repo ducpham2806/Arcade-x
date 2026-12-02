@@ -1,8 +1,8 @@
 # Bàn giao · 02/12/2026
 
-## Pháo Đài Gió · Hiệu ứng chiến thuật
+## Pháo Đài Gió · Bài tập hiệu ứng
 
-`codex/sky-artillery-status-effects` từ `b4babe6`. Sáu hiệu ứng có lợi/bất lợi cho 1v1 và bot. Studio Game Designer, Game Feel và QA & Playtest. Vai trò Game Designer và QA Lead. Graphify AST `resolveTurn`/`effectivePower`, sâu 1. Còn cân bằng với người thật. [Luật và QA](sky-artillery/TACTICS-QA.md), [VFX nền](sky-artillery/VFX-QA.md).
+`codex/sky-artillery-tactics-training` từ `5342206`. Sáu bài tập dùng luật trận và Bot Mây. Studio Game Designer, Game Feel, QA & Playtest. Graphify `judgeDrill`/`startDrill`, sâu 1. Còn thử người mới, tiếp theo là bản đồ Mốc C. [QA](sky-artillery/TRAINING-QA.md), [Luật](sky-artillery/TACTICS-QA.md).
 
 ## Pháo Đài Gió · Đấu bot offline
 

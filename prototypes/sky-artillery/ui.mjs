@@ -1,5 +1,6 @@
 import { WIDTH, HEIGHT, GROUND_Y, COLUMN, AIM, BOT_LEVELS, TACTICS, canUseTactic, effectivePower, createMatch, simulateShot, fire, resetMatch, planBotShot } from "./engine.mjs";
 import { mountLocalRoom } from "./room.mjs";
+import { TACTIC_DRILLS, createDrillMatch, drillInstruction, judgeDrill } from "./training.mjs";
 
 const el=id=>document.getElementById(id);
 const arena=el("arena");
@@ -25,14 +26,16 @@ let match=createMatch("practice");
 let roomPlayers=null;
 let onlineGame=null;
 let botLevel=null,botTimer;
+let drill=null;
 let aims=[baseAim(),baseAim()],animationId=0,busy=false,drawn=null,pending=null;
 arena.dataset.world=`0 0 ${WIDTH} ${HEIGHT}`;
 angleInput.min=String(AIM.minAngle);angleInput.max=String(AIM.maxAngle);
 powerInput.min=String(AIM.minPower);powerInput.max=String(AIM.maxPower);
 const activeAim=()=>charge?{...aims[match.turn],power:charge.power}:aims[match.turn];
-const canAim=()=>!busy&&match.winner===null&&(!onlineGame||onlineGame.canShoot)&&(!botLevel||match.turn===0);
+const hasBot=()=>Boolean(botLevel||drill);
+const canAim=()=>!busy&&match.winner===null&&!drill?.outcome&&(!onlineGame||onlineGame.canShoot)&&(!hasBot()||match.turn===0);
 const sideNames=["Đội Lá","Đội Mây"];
-const sideName=id=>botLevel&&id===1?"Bot Mây":sideNames[id];
+const sideName=id=>hasBot()&&id===1?"Bot Mây":sideNames[id];
 const round=n=>Math.round(n*100)/100;
 const xy=([x,y])=>`${round(x)},${round(y)}`;
 const list=p=>p.map(xy).join(" ");
@@ -165,9 +168,10 @@ function tacticReport(events=[]){
 }
 tacticPicker.addEventListener("click",()=>{
  if(tacticPicker.disabled)return;
+ const guidedTactic=drill&&match.turnNumber===1?TACTIC_DRILLS[drill.index].id:null;
  tacticOptions.innerHTML=[["buff","Có lợi"],["debuff","Bất lợi cho đối thủ"]].map(([tone,label])=>
   `<section><h3>${label}</h3>${Object.entries(TACTICS).filter(([,effect])=>effect.tone===tone).map(([id,effect])=>
-   `<button type="button" data-tactic="${id}" aria-pressed="${id===armedTactic}"${canUseTactic(match,id)?"":" disabled"}>
+   `<button type="button" data-tactic="${id}" aria-pressed="${id===armedTactic}"${id===guidedTactic?" data-drill-target":""}${canUseTactic(match,id)?"":" disabled"}>
     ${tacticIcon(id)}<span><strong>${effect.label}</strong><small>${effect.description}</small></span>
     ${canUseTactic(match,id)?"":"<small class=\"tactic-spent\">Đã dùng</small>"}</button>`).join("")}</section>`).join("");
  tacticDialog.showModal();
@@ -211,11 +215,11 @@ function syncResultFx(){
  const title=winner===null?"":match.mode==="practice"?"Hoàn thành luyện bắn":
   onlineGame||botLevel?lost?"Bạn thua trận":"Bạn thắng trận":`${sideName(winner)} thắng trận`;
  if(resultTitle.textContent!==title)resultTitle.textContent=title;
- resultFx.hidden=winner===null;
+ resultFx.hidden=winner===null||Boolean(drill);
  resultFx.dataset.tone=lost?"loss":winner===1?"amber":"mint";
 }
 function syncChargeFx(power){
- const botAiming=botLevel&&match.turn===1&&!busy&&match.winner===null;
+ const botAiming=hasBot()&&match.turn===1&&!busy&&match.winner===null&&!drill?.outcome;
  chargeFx.hidden=motionToggle.checked||(!charge&&!botAiming);
  if(chargeFx.hidden)return;
  const actor=match.players[match.turn];
@@ -224,6 +228,39 @@ function syncChargeFx(power){
  chargeFx.style.setProperty("--charge-scale",String(.7+power*.009));
 }
 const skinSelect=el("skin-select");
+const drillStart=el("drill-start"),drillPanel=el("drill-panel"),drillTitle=el("drill-title");
+const drillCount=el("drill-count"),drillGoal=el("drill-goal"),drillResult=el("drill-result"),drillNext=el("drill-next");
+
+function renderDrill(){
+ drillPanel.hidden=!drill;
+ drillStart.disabled=match.mode!=="practice"||busy||Boolean(charge)||Boolean(onlineGame);
+ if(!drill)return;
+ const {index,outcome}=drill;
+ const finished=outcome?.result==="pass"&&index===TACTIC_DRILLS.length-1;
+ drillPanel.dataset.result=finished?"complete":outcome?.result??"playing";
+ drillTitle.textContent=TACTIC_DRILLS[index].name;
+ drillCount.textContent=finished?"Đã hoàn thành khóa tập":`Bài tập hiệu ứng · ${index+1}/${TACTIC_DRILLS.length}`;
+ drillGoal.textContent=outcome?"":drillInstruction(index,match);
+ drillGoal.hidden=Boolean(outcome);
+ drillResult.hidden=!outcome;
+ if(drillResult.textContent!==(outcome?.message??""))drillResult.textContent=outcome?.message??"";
+ drillNext.hidden=outcome?.result!=="pass"||finished;
+}
+
+function startDrill(index){
+ if(onlineGame||!TACTIC_DRILLS[index])return;
+ clearLesson(true);
+ clearRecapMessage();
+ showPastPath=false;
+ resetShotMotion();
+ drill={index,outcome:null};
+ match=createDrillMatch(index);aims=[baseAim(),baseAim()];roomPlayers=null;botLevel=null;
+ status.textContent="Đến lượt bạn. Mở Hiệu ứng cạnh nút Bắn.";
+ render();
+ replayCue(arena,"arena-enter");
+ arena.focus();
+}
+
 const lessonPanel=el("lesson-panel"),lessonSelect=el("lesson-select"),lessonHint=el("lesson-hint"),lessonFeedback=el("lesson-feedback");
 const lessonHints=Object.freeze({
  aim:"Chỉnh góc hoặc lực khác thông số mở sân (45° / 65%), rồi chủ động bắn trúng bia. Khi gió lặng, thử 44° / 65%.",
@@ -289,11 +326,11 @@ function judgeLesson(s){
 }
 
 function playerMarkup(p){
- const host=p.id===0?"A":match.mode==="practice"?"BIA":botLevel?"BOT":"B";
- const active=p.id===match.turn&&match.winner===null;
+ const host=p.id===0?"A":match.mode==="practice"?"BIA":hasBot()?"BOT":"B";
+ const active=p.id===match.turn&&match.winner===null&&!drill?.outcome;
  const directory=p.id===0?(skin==="rang-dong"?"la-rang-dong":"la"):"may";
  const size=96,foot=56*(size/64);
- const aiming=active&&(charge||(botLevel&&p.id===1&&!busy));
+ const aiming=active&&(charge||(hasBot()&&p.id===1&&!busy));
  const pose=motionToggle.checked?"idle":busy&&pending?.lastShot.player===p.id&&drawn<20?"recoil":aiming?"anticipation":"idle";
  const takingHit=impactFx?.target===p.id&&impactFx.index!==-1;
  const effectIcons=Object.keys(p.effects??{}).map(tacticIcon).join("");
@@ -363,7 +400,8 @@ function describeForecast(forecast,comparisonDetail){
  const reading=forecast?`Dự kiến phát tiếp: ${consequence(forecast)}${comparisonDetail}`:"";
  if(forecastReader.textContent!==reading)forecastReader.textContent=reading;
  forecastReader.hidden=!reading;
- const description=reading?"charge-help forecast-reader":"charge-help";
+ const context=drill?`drill-title ${drill.outcome?"drill-result":"drill-goal"} `:"";
+ const description=context+(reading?"charge-help forecast-reader":"charge-help");
  if(arena.getAttribute("aria-describedby")!==description)arena.setAttribute("aria-describedby",description);
 }
 function drawArena(){
@@ -384,9 +422,10 @@ function drawArena(){
    preview+=trace(forecast.points,"practice","#57392a",3);
    const [x,y]=forecast.impact;
    preview+=`<span style="${box(x-7,y-7,14,14)}border:2px solid #5b392b;"></span>`;
-  }else preview+=trace(forecast.points.slice(0,13),"local","#57392a",3);
+  }else if(drill)preview+=trace(forecast.points,"training","#57392a",3);
+  else preview+=trace(forecast.points.slice(0,13),"local","#57392a",3);
  }
- describeForecast(match.mode==="practice"?forecast:undefined,comparisonDetail);
+ describeForecast(match.mode==="practice"||drill?forecast:undefined,comparisonDetail);
  const s=(busy?pending:match)?.lastShot;
  const traveled=s?(busy?s.points.slice(0,drawn??1):s.points):[];
  const tail=traveled.at(-1);
@@ -417,10 +456,10 @@ function teamStatus(){
  for(const person of match.players){
   const {slot,label,hp,fill,effects}=teamSlots[person.id];
   const name=match.mode==="practice"&&person.id===1?"Bia tập":sideName(person.id);
-  slot.classList.toggle("active",match.turn===person.id&&match.winner===null&&!busy);
+  slot.classList.toggle("active",match.turn===person.id&&match.winner===null&&!busy&&!drill?.outcome);
   slot.dataset.outcome=match.winner===null?"":match.winner===person.id?"winner":"loser";
   const player=roomPlayers?.[person.id];
-  const labelText=name+(player?` · P${player}`:match.mode==="local"&&!botLevel?` · ${person.id===0?"A":"B"}`:"");
+  const labelText=name+(player?` · P${player}`:match.mode==="local"&&!hasBot()?` · ${person.id===0?"A":"B"}`:"");
   if(label.textContent!==labelText)label.textContent=labelText;
   label.title=player?`Người chơi ${player}`:"";
   const badges=Object.entries(person.effects??{}).map(([id,remaining])=>
@@ -496,22 +535,22 @@ function render(){
  if(turnGlyph)turnGlyph.src=rasterAsset(`ui/turn-${busy||match.winner!==null?"wait":match.turn===0?"a":"b"}.png`);
  if(windGlyph)windGlyph.src=rasterAsset(`ui/wind-${windDirection}.png`);
  el("mode-practice").setAttribute("aria-pressed",String(practice));
- el("mode-local").setAttribute("aria-pressed",String(!practice&&!onlineGame&&!botLevel));
+ el("mode-local").setAttribute("aria-pressed",String(!practice&&!onlineGame&&!hasBot()));
  el("online-entry").toggleAttribute("data-active",Boolean(onlineGame));
- el("edition").textContent=onlineGame?"MỐC B · THỬ ONLINE":botLevel?`BOT · ${BOT_LEVELS[botLevel].label.toUpperCase()}`:"MỐC A · CHƠI CỤC BỘ";
+ el("edition").textContent=onlineGame?"MỐC B · THỬ ONLINE":drill?"LUYỆN HIỆU ỨNG":botLevel?`BOT · ${BOT_LEVELS[botLevel].label.toUpperCase()}`:"MỐC A · CHƠI CỤC BỘ";
  for(const id of ["mode-practice","mode-local","room-entry"])el(id).disabled=Boolean(onlineGame);
- el("restart").hidden=Boolean(onlineGame);
+ el("restart").hidden=Boolean(onlineGame||drill);
  el("restart").textContent=botLevel?"Đấu lại":"Thử lại cùng điều kiện";
  roomReturn.hidden=!roomPlayers&&!botLevel;
- const turnText=busy?"ĐẠN ĐANG BAY":match.winner!==null?`${sideName(match.winner).toUpperCase()} THẮNG`:practice?`LẦN BẮN ${match.turnNumber} · LUYỆN`:`LƯỢT ${match.turnNumber} · ${sideName(match.turn).toUpperCase()}`;
+ const turnText=busy?"ĐẠN ĐANG BAY":drill?.outcome?drill.outcome.result==="pass"?"ĐÃ ĐẠT":"THỬ LẠI BÀI":match.winner!==null?`${sideName(match.winner).toUpperCase()} THẮNG`:practice?`LẦN BẮN ${match.turnNumber} · LUYỆN`:`LƯỢT ${match.turnNumber} · ${sideName(match.turn).toUpperCase()}`;
  cueText(el("turn-label"),turnText,"turn-cue");
  cueText(el("wind-label"),`Gió: ${windText(match.wind)}`,"wind-cue");
  const comparison=practice?comparisonRules[lesson]:undefined;
  el("mode-tip").textContent=practice
   ? comparison?"Đường đậm dùng điều kiện hiện tại. Hai đường dùng cùng góc và lực.":"Đường đậm là dự kiến. Đường nhạt so sánh khi bỏ gió và cột khí."
-  : onlineGame?"Lượt bắn và gió theo máy chủ. Chỉnh góc và lực khi đến lượt.":botLevel?"Chỉnh góc và lực khi đến lượt Đội Lá. Bot Mây tự ngắm và bắn.":"Chuyền máy khi đổi lượt. Chỉ hiện đoạn đầu đường ngắm trước khi bắn.";
+  : onlineGame?"Lượt bắn và gió theo máy chủ. Chỉnh góc và lực khi đến lượt.":hasBot()?"Chỉnh góc và lực khi đến lượt Đội Lá. Bot Mây tự ngắm và bắn.":"Chuyền máy khi đổi lượt. Chỉ hiện đoạn đầu đường ngắm trước khi bắn.";
  const legendPath=el("legend-path");
- legendPath.textContent=comparison?.legend??(practice?"Quỹ đạo dự kiến":"Đoạn đầu đường ngắm");
+ legendPath.textContent=comparison?.legend??(practice||drill?"Quỹ đạo dự kiến":"Đoạn đầu đường ngắm");
  legendPath.previousElementSibling.classList.toggle("legend-wind-reference",practice&&lesson==="wind");
  el("angle-value").textContent=`${currentAim.angle}°`;el("power-value").textContent=`${currentAim.power}%`;
  angleInput.value=String(currentAim.angle);powerInput.value=String(currentAim.power);
@@ -523,6 +562,7 @@ function render(){
  renderTactics();
  for(const node of [angleInput,powerInput,...document.querySelectorAll("[data-adjust]")])node.disabled=aimingBlocked;
  syncCharge();
+ renderDrill();
  showLesson();
  renderRecap();
  renderPathHistory();
@@ -546,11 +586,12 @@ function resetShotMotion(){
 function mode(newMode,{players=null,bot=null}={}){
  if(onlineGame)return;
  cancelCharge();
- if(match.mode===newMode&&!players&&!bot&&!botLevel)return;
+ if(match.mode===newMode&&!players&&!bot&&!hasBot())return;
  clearLesson(true);
  clearRecapMessage();
  showPastPath=false;
  resetShotMotion();
+ drill=null;
  match=createMatch(newMode);aims=[baseAim(),baseAim()];roomPlayers=players;botLevel=bot;
  status.textContent=newMode==="practice"?"Thử góc 45° và lực 65%, rồi bấm Bắn.":
   botLevel?`Bạn đi trước. Bot Mây · ${BOT_LEVELS[botLevel].label}.`:`Đội Lá${players?` (P${players[0]})`:""} mở lượt. Chỉnh góc và lực, sau đó bấm Bắn.`;
@@ -575,7 +616,7 @@ function stopBotTurn(){
  botTimer=undefined;
 }
 function readyForBot(){
- return botLevel&&match.turn===1&&match.winner===null&&!busy&&!document.hidden&&!document.querySelector("dialog[open]");
+ return hasBot()&&!drill?.outcome&&match.turn===1&&match.winner===null&&!busy&&!document.hidden&&!document.querySelector("dialog[open]");
 }
 function scheduleBotTurn(){
  if(botTimer!==undefined||!readyForBot())return;
@@ -583,10 +624,10 @@ function scheduleBotTurn(){
  botTimer=globalThis.setTimeout(()=>{
   botTimer=undefined;
   if(match!==scheduled||!readyForBot())return;
-  const aim=planBotShot(scheduled,botLevel);
+  const aim=drill?baseAim():planBotShot(scheduled,botLevel);
   aims[1]=aim;
   playShot(fire(scheduled,{...aim,turnNumber:scheduled.turnNumber}));
- },BOT_LEVELS[botLevel].aimMs);
+ },drill?1050:BOT_LEVELS[botLevel].aimMs);
 }
 function adjust(key,value){
  if(!canAim()||charge||!Number.isFinite(value))return;
@@ -610,12 +651,13 @@ function playShot(next){
   match=next;pending=null;busy=false;
   const s=match.lastShot;
   judgeLesson(s);
+  if(drill)drill.outcome=judgeDrill(drill.index,match);
   clearRecapMessage();
   runImpact(s,id);
   paintTacticEvents(next.effectEvents);
   const handoff=roomPlayers?` (P${roomPlayers[match.turn]})`:"";
   const turnText=onlineGame?`Đến lượt ${sideNames[match.turn]}.`:
-   botLevel?match.turn===1?"Bot Mây đang ngắm…":"Đến lượt bạn.":`Chuyền máy cho ${sideNames[match.turn]}${handoff}.`;
+   drill?.outcome?"":hasBot()?match.turn===1?"Bot Mây đang ngắm…":"Đến lượt bạn.":`Chuyền máy cho ${sideNames[match.turn]}${handoff}.`;
   const report=[consequence(s),tacticReport(next.effectEvents),match.winner!==null?`${sideName(match.winner)}${handoff} thắng trận.`:match.mode==="practice"?"Chỉnh và bắn thử tiếp.":turnText].filter(Boolean).join(" ");
   cueText(status,report,"status-cue");
   render();
@@ -642,6 +684,7 @@ export function updateOnlineMatch(next, game){
  onlineGame=game;
  if(previous?.id!==game.id){
   resetShotMotion();
+  drill=null;
   clearLesson(true);clearRecapMessage();showPastPath=false;
   roomPlayers=null;botLevel=null;match=next;aims=[baseAim(),baseAim()];
   status.textContent=`Bạn đang chơi cho ${sideNames[game.side]}.`;
@@ -781,6 +824,20 @@ document.addEventListener("visibilitychange",()=>{
  else scheduleBotTurn();
 });
 document.addEventListener("close",scheduleBotTurn,true);
+drillStart.addEventListener("click",()=>{
+ if(!drillStart.disabled)startDrill(0);
+});
+drillNext.addEventListener("click",()=>{
+ if(drill?.outcome?.result==="pass")startDrill(drill.index+1);
+});
+el("drill-retry").addEventListener("click",()=>{
+ if(drill)startDrill(drill.index);
+});
+el("drill-exit").addEventListener("click",()=>{
+ if(!drill)return;
+ mode("practice");
+ drillStart.focus();
+});
 lessonSelect.addEventListener("change",()=>{
  const value=lessonSelect.value;
  if(match.mode!=="practice"||busy||charge||(value!=="free"&&!Object.hasOwn(lessonHints,value))){

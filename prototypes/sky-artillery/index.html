@@ -50,6 +50,17 @@
       <button id="tactic-picker" type="button" aria-haspopup="dialog" aria-controls="tactic-dialog" hidden>Hiệu ứng</button>
     </div>
     <p id="shot-status" role="status" aria-live="polite">Đang mở sân…</p>
+    <section class="drill-panel" id="drill-panel" aria-labelledby="drill-title" hidden>
+      <span id="drill-count"></span>
+      <h3 id="drill-title" tabindex="-1"></h3>
+      <p id="drill-goal"></p>
+      <p id="drill-result" role="status" aria-atomic="true" hidden></p>
+      <div class="drill-actions">
+        <button id="drill-next" type="button" hidden>Bài tiếp theo</button>
+        <button id="drill-retry" type="button">Thử lại bài</button>
+        <button id="drill-exit" type="button">Về luyện bắn</button>
+      </div>
+    </section>
     <button class="text-button" id="room-return" type="button" aria-haspopup="dialog" aria-controls="room-dialog" hidden>Về phòng chờ</button>
     <div class="charge">
       <div class="stat"><span id="charge-title">Kéo lực bắn</span><output id="charge-reading">65%</output></div>
@@ -72,6 +83,7 @@
       </select>
       <p id="lesson-hint" hidden></p>
       <p id="lesson-feedback" role="status" aria-atomic="true" data-result="idle"></p>
+      <button id="drill-start" type="button">Bài tập hiệu ứng</button>
     </section>
     <section class="shot-recap" id="shot-recap" aria-labelledby="recap-title" hidden>
       <p id="recap-title">Phát vừa bắn</p>

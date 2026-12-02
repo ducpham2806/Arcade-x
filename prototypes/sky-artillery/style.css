@@ -688,3 +688,28 @@ button:not(:disabled, [aria-disabled=true]):active { transform: translateY(2px);
   from { opacity: .9; transform: rotate(-45deg) scale(.8) }
   to { opacity: 0; transform: translateY(-14px) rotate(-45deg) scale(1.7, 2.1) }
 }
+
+#drill-start { width: 100%; margin-top: 3px; color: var(--mint); font-size: .84rem }
+.drill-panel {
+  grid-column: 1/-1;
+  display: grid;
+  gap: 6px;
+  margin-block: 7px 10px;
+  padding: 10px;
+  border: 1px solid #678a85;
+  border-radius: 8px;
+  background: #172736;
+}
+.drill-panel[hidden], .drill-panel [hidden] { display: none }
+#drill-count, #drill-goal, #drill-result { font-size: .85rem; line-height: 1.35 }
+#drill-count { color: var(--mint); font-weight: 750; font-size: .76rem }
+#drill-title { margin: 0; font-size: 1rem }
+#drill-goal { color: var(--quiet) }
+#drill-result { animation: text-cue 325ms ease-out }
+.drill-panel:is([data-result=pass], [data-result=complete]) { border-color: var(--mint) }
+.drill-panel:is([data-result=pass], [data-result=complete]) #drill-result { color: var(--mint) }
+.drill-panel[data-result=retry] #drill-result { color: var(--amber) }
+.drill-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px }
+.drill-actions button { flex: 1 1 auto; padding-inline: 7px; font-size: .8rem }
+#drill-next { border-color: var(--mint); color: var(--mint) }
+#tactic-options [data-drill-target] { outline: 2px solid var(--effect-color); outline-offset: -4px }

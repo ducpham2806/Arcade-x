@@ -9,11 +9,11 @@
 - Mốc A có VFX mặc định, Đọc gió ngang và phòng chuyền máy. [QA](sky-artillery/MILESTONE-A-QA.md).
 - Online 1v1 có phòng riêng, ghép nhanh, giữ ghế và đấu lại. Qua Chromium/WebKit. Còn thử máy thật. [QA](sky-artillery/MILESTONE-B-QA.md).
 - Đấu bot offline mức Dễ/Tiêu chuẩn, qua Chromium và WebKit. [QA](sky-artillery/BOT-PRACTICE-QA.md).
-- VFX và sáu hiệu ứng. [VFX](sky-artillery/VFX-QA.md), [Luật và QA](sky-artillery/TACTICS-QA.md).
+- [VFX](sky-artillery/VFX-QA.md), [hiệu ứng](sky-artillery/TACTICS-QA.md) và [sáu bài tập](sky-artillery/TRAINING-QA.md).
 
 ## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
 
-- Gom cảnh Xưởng Mái Nổi, luyện bắn/1v1 chuyền máy, 33 PNG đã duyệt, so gió/cột khí, lịch sử điểm chạm và điều khiển chỉ khi sân có tiêu điểm. 45/45 ca module, bản HTML lặp lại đúng byte. [Bản thử](../prototypes/sky-artillery/README.md). Không thêm sảnh, online hay đổi Vercel; Mốc B còn chờ thử người thật.
+- Gom Xưởng Mái Nổi, luyện bắn/1v1 chuyền máy, 33 PNG, so gió/cột khí, lịch sử điểm chạm và phím theo tiêu điểm. 45/45 ca module, hai bản HTML khớp byte. [Bản thử](../prototypes/sky-artillery/README.md).
 
 ## Blossom Blast · 26/11/2026
 

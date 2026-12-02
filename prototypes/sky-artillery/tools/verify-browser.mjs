@@ -324,6 +324,65 @@ test("offline tactics select, cancel, travel with the shot and change the next t
   await expect(dialog.getByRole("button", { name: /^Nặng Nòng/ })).toBeEnabled();
 });
 
+test("the standalone training course teaches six tactics, retries a miss and exits cleanly", async t => {
+  const page = await newPage(t, { offline: true, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await page.clock.install();
+  await page.setContent(await standaloneHtml(t));
+  const panel = page.locator("#drill-panel");
+  const fire = page.getByRole("button", { name: "Bắn", exact: true });
+  const next = panel.getByRole("button", { name: "Bài tiếp theo" });
+  const result = page.locator("#drill-result");
+  const picker = page.locator("#tactic-picker");
+  await page.getByRole("button", { name: "Bài tập hiệu ứng", exact: true }).tap();
+  await expect(page.locator("#arena")).toBeFocused();
+  await expect(page.locator('#arena [data-aim-path="training"]')).toBeAttached();
+  await expect(panel).toHaveAttribute("data-result", "playing");
+  await expect(fire).toBeInViewport({ ratio: 1 });
+  await fire.tap();
+  await page.clock.runFor(2000);
+  await expect(panel).toHaveAttribute("data-result", "retry");
+  await expect(next).toBeHidden();
+  await expect(fire).toBeDisabled();
+  await panel.getByRole("button", { name: "Thử lại bài" }).tap();
+  await expect(panel).toHaveAttribute("data-result", "playing");
+
+  for (const [index, name] of ["Tụ Lực", "Giáp Tre", "Nhựa Lá", "Nặng Nòng", "Tàn Hồng", "Rỉ Đồng"].entries()) {
+    await expect(panel.getByRole("heading")).toHaveText(name);
+    await picker.tap();
+    const guided = page.locator("#tactic-options button[data-drill-target]");
+    await expect(guided).toHaveAccessibleName(new RegExp(name));
+    await guided.tap();
+    await fire.tap();
+    if (name === "Nặng Nòng") {
+      await page.clock.runFor(790);
+      await expect(page.locator("#tactic-aim")).toHaveText("→ 57%");
+      await page.clock.runFor(1850);
+    } else {
+      await page.clock.runFor(2600);
+    }
+    if (name === "Tàn Hồng" || name === "Rỉ Đồng") {
+      await expect(panel).toHaveAttribute("data-result", "playing");
+      await expect(fire).toBeEnabled();
+      if (name === "Rỉ Đồng") await page.locator("#power").fill("59");
+      await fire.tap();
+      await page.clock.runFor(2600);
+    }
+    const final = index === 5;
+    await expect(panel).toHaveAttribute("data-result", final ? "complete" : "pass");
+    await expect(result).toBeVisible();
+    await expect(fire).toBeDisabled();
+    if (final && evidence) {
+      await panel.scrollIntoViewIfNeeded();
+      await page.screenshot({ path: join(evidence, "tactic-training-complete-390.png"), animations: "disabled" });
+    }
+    if (!final) await next.tap();
+  }
+  await panel.getByRole("button", { name: "Về luyện bắn" }).tap();
+  await expect(panel).toBeHidden();
+  await expect(picker).toBeHidden();
+  await expect(page.getByRole("button", { name: "Bài tập hiệu ứng", exact: true })).toBeFocused();
+});
+
 test("room requires both players, cancels stale countdowns and carries the selected teams into the match", async t => {
   const page = await newPage(t, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
   await page.clock.install();
