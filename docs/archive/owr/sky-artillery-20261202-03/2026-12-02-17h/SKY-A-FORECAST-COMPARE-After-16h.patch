@@ -1,0 +1,214 @@
+diff --git a/docs/COMPLETED.md b/docs/COMPLETED.md
+index 33f74c06c4ecf326cc3a3bdd145ae333f212ed86..b6447bd8e64c8e38e6842679c7e44be34d9b3dd1 100644
+--- a/docs/COMPLETED.md
++++ b/docs/COMPLETED.md
+@@ -75,3 +75,5 @@
+ - [Lịch sử](WORKLOG.md); chưa merge, deploy, native, thiết bị hay người mới.
+ 
+ - 02/12 · Pháo Đài Gió 16h: chú thích sân tập khớp đường vẽ; 4/4 JSDOM, bản vá cục bộ.
++
++- 02/12 17h · Pháo Đài Gió: đọc đường nhạt; 4/4.
+diff --git a/docs/SESSION-HANDOFF.md b/docs/SESSION-HANDOFF.md
+index 83dabd28256b14533a9c21d8153b38636657d995..8f466b65c9d0c9b4715e0a891cc8626363426f58 100644
+--- a/docs/SESSION-HANDOFF.md
++++ b/docs/SESSION-HANDOFF.md
+@@ -21,3 +21,7 @@ Bản thử main `878cc541`: focus Bắn trở về sân trước hoạt ảnh k
+ ## Pháo Đài Gió · 02/12/2026 · 16h ICT
+ 
+ Chú thích sân tập khớp đường thực vẽ; không đổi luật/asset. Studio UI/QA; truy vết AST cục bộ. Bước sau: thử trình duyệt gốc và Mốc A cùng người mới; giữ Mốc B đóng.
++
++## Pháo Đài Gió · 02/12/2026 · 17h ICT
++
++Kết quả đường nhạt có bản đọc đúng chế độ; không đổi luật/asset. Studio UI/QA; truy vết AST cục bộ. Bước sau: thử trình duyệt gốc và Mốc A cùng người mới; giữ Mốc B đóng.
+diff --git a/docs/WORKLOG.md b/docs/WORKLOG.md
+index fa514ed503646a210a22f1448f9130304bb887b2..8772f689397c5e83ce904f16cda46f409472497a 100644
+--- a/docs/WORKLOG.md
++++ b/docs/WORKLOG.md
+@@ -1,6 +1,10 @@
+ # Nhật ký công việc
+ 
+-Một nhật ký chính, tối đa 3 mục. [Main trước lượt 14h](archive/WORKLOG-2026-12-02-before-sky-1400.md); [mục 11h–13h nguyên văn](archive/WORKLOG-2026-12-02-sky-1100-1300.md). [Trước lượt 15h, nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1500-carry.md). [Bản trước 16h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1600-carry.md).
++Một nhật ký chính, tối đa 3 mục. [Main trước lượt 14h](archive/WORKLOG-2026-12-02-before-sky-1400.md); [mục 11h–13h nguyên văn](archive/WORKLOG-2026-12-02-sky-1100-1300.md). [Trước lượt 15h, nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1500-carry.md). [Bản trước 16h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1600-carry.md). [Bản trước 17h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1700-carry.md).
++
++## 02/12/2026 · Pháo Đài Gió · Mốc A · 17h ICT
++
++- Bản vá cục bộ (nền sau lượt 16h) đọc kết quả so sánh bằng chữ trong sân tập; phân biệt bỏ cả hai với bỏ riêng cột khí. Không thay đường vẽ, luật hay asset. HTML ngoại tuyến JSDOM 2→4/4, Node 74/74; chưa kiểm trình duyệt gốc, thiết bị hoặc người thật. Không merge/deploy.
+ 
+ ## 02/12/2026 · Pháo Đài Gió · Mốc A · 16h ICT
+ 
+@@ -9,7 +13,3 @@ Một nhật ký chính, tối đa 3 mục. [Main trước lượt 14h](archive/
+ ## 02/12/2026 · Pháo Đài Gió · Mốc A · 15h ICT
+ 
+ - Main `878cc541`: nút Bắn có tiêu điểm, nhấp kiểu bàn phím/trợ năng và phát có hoạt ảnh thì tiêu điểm về sân trước khi nút bị vô hiệu, không cuộn. Chuột, bắn tức thì và tiêu điểm do người chơi đổi lúc đạn bay giữ như trước. JSDOM qua HTML: main 5→7/7; suite 52/52 exact, 65/65 cùng bản 14h. Studio UI/Input/QA, AST Acorn hẹp do không có CLI Graphify. Không đổi engine/PNG, chưa thử native, người mới, chưa merge/deploy.
+-
+-## 02/12/2026 · Pháo Đài Gió · Mốc A · 14h ICT
+-
+-- Gộp ba ứng viên 11h–13h thành một bản vá trên main `878cc541`: giữ Enter ở nút Bắn, kéo ngang khi thiếu mẫu di chuyển và thử lại sau hạ bia. Cả 59 ca module qua; ba bộ kiểm cùng chạy trên HTML dựng mới. Không đổi luật, hình hay HTML nối 11h. Chưa merge, deploy hay kiểm thiết bị.
+diff --git a/docs/archive/WORKLOG-2026-12-02-before-sky-1700-carry.md b/docs/archive/WORKLOG-2026-12-02-before-sky-1700-carry.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..fa514ed503646a210a22f1448f9130304bb887b2
+--- /dev/null
++++ b/docs/archive/WORKLOG-2026-12-02-before-sky-1700-carry.md
+@@ -0,0 +1,15 @@
++# Nhật ký công việc
++
++Một nhật ký chính, tối đa 3 mục. [Main trước lượt 14h](archive/WORKLOG-2026-12-02-before-sky-1400.md); [mục 11h–13h nguyên văn](archive/WORKLOG-2026-12-02-sky-1100-1300.md). [Trước lượt 15h, nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1500-carry.md). [Bản trước 16h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1600-carry.md).
++
++## 02/12/2026 · Pháo Đài Gió · Mốc A · 16h ICT
++
++- Bản vá cục bộ (nền sau lượt 15h) sửa chú thích đường ngắm trong sân tập, đúng số đường và điều kiện so sánh; đạn đang bay hiện lời chờ. Không thay đường vẽ, luật hay asset. HTML ngoại tuyến JSDOM 1→4/4, Node 69/69; chưa kiểm trình duyệt gốc, thiết bị hoặc người thật. Không merge/deploy.
++
++## 02/12/2026 · Pháo Đài Gió · Mốc A · 15h ICT
++
++- Main `878cc541`: nút Bắn có tiêu điểm, nhấp kiểu bàn phím/trợ năng và phát có hoạt ảnh thì tiêu điểm về sân trước khi nút bị vô hiệu, không cuộn. Chuột, bắn tức thì và tiêu điểm do người chơi đổi lúc đạn bay giữ như trước. JSDOM qua HTML: main 5→7/7; suite 52/52 exact, 65/65 cùng bản 14h. Studio UI/Input/QA, AST Acorn hẹp do không có CLI Graphify. Không đổi engine/PNG, chưa thử native, người mới, chưa merge/deploy.
++
++## 02/12/2026 · Pháo Đài Gió · Mốc A · 14h ICT
++
++- Gộp ba ứng viên 11h–13h thành một bản vá trên main `878cc541`: giữ Enter ở nút Bắn, kéo ngang khi thiếu mẫu di chuyển và thử lại sau hạ bia. Cả 59 ca module qua; ba bộ kiểm cùng chạy trên HTML dựng mới. Không đổi luật, hình hay HTML nối 11h. Chưa merge, deploy hay kiểm thiết bị.
+diff --git a/prototypes/sky-artillery/forecast-comparison.test.mjs b/prototypes/sky-artillery/forecast-comparison.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..6da65f2a704ed85ccf984868caa99e0524797068
+--- /dev/null
++++ b/prototypes/sky-artillery/forecast-comparison.test.mjs
+@@ -0,0 +1,74 @@
++import assert from "node:assert/strict";
++import {execFileSync} from "node:child_process";
++import {mkdtempSync,readFileSync,rmSync} from "node:fs";
++import {tmpdir} from "node:os";
++import {join} from "node:path";
++import {fileURLToPath,pathToFileURL} from "node:url";
++import {test} from "node:test";
++const {JSDOM,VirtualConsole}=await import(process.env.SKY_JSDOM?pathToFileURL(process.env.SKY_JSDOM).href:"jsdom");
++const prebuilt=process.env.SKY_COMPARISON_OFFLINE;
++const temporary=prebuilt?null:mkdtempSync(join(tmpdir(),"sky-forecast-"));
++const file=prebuilt??join(temporary,"phao-dai-gio.html");
++let html;
++try{
++ if(temporary)execFileSync(process.execPath,[fileURLToPath(new URL("./tools/build-pixel-offline.mjs",import.meta.url)),fileURLToPath(new URL(".",import.meta.url)),file],{stdio:"pipe"});
++ html=readFileSync(file,"utf8");
++}finally{
++ if(temporary)rmSync(temporary,{recursive:true,force:true});
++}
++function boot(reduced=true){
++ const frames=[], errors=[], vc=new VirtualConsole();
++ vc.on("jsdomError",error=>errors.push(error.message));
++ const dom=new JSDOM(html,{url:pathToFileURL(file).href,runScripts:"dangerously",virtualConsole:vc,beforeParse(w){
++  w.matchMedia=()=>({matches:reduced});
++  w.requestAnimationFrame=fn=>(frames.push(fn),frames.length);
++ }});
++ const w=dom.window,d=w.document;
++ const get=id=>d.getElementById(id);
++ const input=(id,v,type="input")=>{get(id).value=String(v);get(id).dispatchEvent(new w.Event(type,{bubbles:true}));};
++ const path=kind=>get("arena").querySelector('[data-aim-path="'+kind+'"]');
++ const step=t=>{const f=frames.shift();assert.ok(f,"RAF pending");f(t);};
++ const close=()=>{w.close();assert.deepEqual(errors,[]);};
++ return {get,input,path,step,close,read:()=>get("forecast-reader").textContent,desc:()=>get("arena").getAttribute("aria-describedby")};
++}
++test("free or aim reveals the differently resolved calm trace without announcing a committed shot",()=>{
++ const s=boot();
++ try{
++  assert.ok(s.path("calm"));assert.ok(s.path("practice"));
++  assert.equal(s.get("forecast-reader").getAttribute("aria-live"),null);
++  assert.equal(s.desc(),"charge-help forecast-reader");
++  assert.equal(s.read(),"Dự kiến phát tiếp: Trúng bia. Bỏ cả gió ngang và cột khí: Đạn chạm sàn.");
++  s.input("lesson-select","aim","change");
++  assert.ok(s.path("calm"));assert.match(s.read(),/Bỏ cả gió ngang và cột khí: Đạn chạm sàn\./);
++  assert.equal(s.get("shot-recap").hidden,true);
++ }finally{s.close();}
++});
++test("idle one-line forecast does not report a hidden comparison; dedicated column has its own wording",()=>{
++ const s=boot();
++ try{
++  s.input("power",1);
++  assert.ok(s.path("practice"));assert.equal(s.path("calm"),null);
++  assert.match(s.read(),/^Dự kiến phát tiếp:/);assert.doesNotMatch(s.read(),/Bỏ/);
++  s.input("lesson-select","column","change");assert.ok(s.path("no-column"));assert.equal(s.path("calm"),null);
++  assert.match(s.read(),/Bỏ riêng cột khí, cùng gió ngang:/);assert.doesNotMatch(s.read(),/Bỏ cả gió/);
++ }finally{s.close();}
++});
++test("same aim with nonzero wind reads both effects in free play but only the column in column lesson",()=>{
++ const s=boot();
++ try{
++  s.input("angle",44);s.get("fire").click();
++  assert.ok(s.path("calm"));assert.equal(s.read(),"Dự kiến phát tiếp: Đạn ra ngoài sân. Bỏ cả gió ngang và cột khí: Đạn chạm sàn.");
++  s.input("lesson-select","column","change");
++  assert.ok(s.path("no-column"));assert.equal(s.read(),"Dự kiến phát tiếp: Đạn ra ngoài sân. Bỏ riêng cột khí, cùng gió ngang: Trúng bia.");
++ }finally{s.close();}
++});
++test("clear readout in flight and local 1v1, restore on re-entering practice",()=>{
++ const s=boot(false);
++ try{
++  s.get("fire").click();
++  assert.equal(s.get("forecast-reader").hidden,true);assert.equal(s.read(),"");assert.equal(s.desc(),"charge-help");
++  s.step(0);s.step(720);assert.ok(s.path("calm"));assert.equal(s.get("forecast-reader").hidden,false);
++  s.get("mode-local").click();assert.ok(s.path("local"));assert.equal(s.read(),"");assert.equal(s.desc(),"charge-help");
++  s.get("mode-practice").click();assert.match(s.read(),/Dự kiến phát tiếp:/);
++ }finally{s.close();}
++});
+diff --git a/prototypes/sky-artillery/forecast-reader.test.mjs b/prototypes/sky-artillery/forecast-reader.test.mjs
+index 3451157dd775e449e95350069e38bc7ecb07937c..d8a22938c283a5382429f8cec32fabc1c362c264 100644
+--- a/prototypes/sky-artillery/forecast-reader.test.mjs
++++ b/prototypes/sky-artillery/forecast-reader.test.mjs
+@@ -43,7 +43,10 @@ test("open practice forecast has an accessible textual outcome without claiming
+   assert.equal(readout.hidden,false);
+   assert.ok(desc(s).includes("forecast-reader"));
+   assert.equal(readout.getAttribute("aria-live"),null);
+-  assert.equal(s.text("forecast-reader"),"Dự kiến phát tiếp: Trúng bia.");
++  const calm=simulateShot({player:0,angle:45,power:65,wind:0,withColumn:false});
++  assert.equal(calm.outcome,"terrain");
++  assert.equal(trace(s,"calm").getAttribute("points"),points(calm));
++  assert.equal(s.text("forecast-reader"),"Dự kiến phát tiếp: Trúng bia. Bỏ cả gió ngang và cột khí: Đạn chạm sàn.");
+   s.range("power",41);
+   assert.match(s.text("forecast-reader"),/Dự kiến phát tiếp: Đạn chạm gò giữa/);
+   assert.match(s.text("turn-label"),/LẦN BẮN 1/);
+diff --git a/prototypes/sky-artillery/ui.mjs b/prototypes/sky-artillery/ui.mjs
+index fd5599ebdf07ff3d6b3ebf55f991ed72c409f41f..f221f5ffa1c2ab041ee539c30cac36c86051f018 100644
+--- a/prototypes/sky-artillery/ui.mjs
++++ b/prototypes/sky-artillery/ui.mjs
+@@ -152,8 +152,9 @@ function getForecast(withColumn=match.withColumn,wind=match.wind){
+  return simulateShot({player:match.turn,...activeAim(),wind,withColumn});
+ }
+ const forecastReader=el("forecast-reader");
+-function describeForecast(forecast,compared){
+- const reading=forecast?`Dự kiến phát tiếp: ${consequence(forecast)}${compared?` Bỏ riêng cột khí, cùng gió ngang: ${consequence(compared)}`:""}`:"";
++function describeForecast(forecast,comparison,comparisonKind){
++ const caption=comparisonKind==="no-column"?"Bỏ riêng cột khí, cùng gió ngang":"Bỏ cả gió ngang và cột khí";
++ const reading=forecast?`Dự kiến phát tiếp: ${consequence(forecast)}${comparisonKind?` ${caption}: ${consequence(comparison)}`:""}`:"";
+  if(forecastReader.textContent!==reading)forecastReader.textContent=reading;
+  forecastReader.hidden=!reading;
+  const description=reading?"charge-help forecast-reader":"charge-help";
+@@ -170,19 +171,15 @@ function describePracticeGuide(forecast,comparisonKind){
+ }
+ function drawArena(){
+  const forecast=match.winner===null&&!busy?getForecast():undefined;
+- let columnCompare,comparisonKind;
++ let comparison,comparisonKind;
+  let preview="";
+  if(forecast){
+   if(match.mode==="practice"){
+-   if(lesson==="column"){
+-    columnCompare=getForecast(false,match.wind);
+-    const comparisonTrace=trace(columnCompare.points,"no-column","#35606b",4);
+-    if(comparisonTrace)comparisonKind="no-column";
+-    preview+=comparisonTrace;
+-   }
+-   else if(match.wind!==0||forecast.usedColumn){
+-    const comparisonTrace=trace(getForecast(false,0).points,"calm","#35606b",4);
+-    if(comparisonTrace)comparisonKind="calm";
++   const requestedKind=lesson==="column"?"no-column":match.wind!==0||forecast.usedColumn?"calm":undefined;
++   if(requestedKind){
++    comparison=getForecast(false,requestedKind==="no-column"?match.wind:0);
++    const comparisonTrace=trace(comparison.points,requestedKind,"#35606b",4);
++    if(comparisonTrace)comparisonKind=requestedKind;
+     preview+=comparisonTrace;
+    }
+    preview+=trace(forecast.points,"practice","#57392a",3);
+@@ -191,7 +188,7 @@ function drawArena(){
+   }else preview+=trace(forecast.points.slice(0,13),"local","#57392a",3);
+  }
+  describePracticeGuide(forecast,comparisonKind);
+- describeForecast(match.mode==="practice"?forecast:undefined,columnCompare);
++ describeForecast(match.mode==="practice"?forecast:undefined,comparison,comparisonKind);
+  const s=(busy?pending:match)?.lastShot;
+  const traveled=s?(busy?s.points.slice(0,drawn??1):s.points):[];
+  const tail=traveled.at(-1);

@@ -1,0 +1,11 @@
+diff --git a/prototypes/sky-artillery/ui.mjs b/prototypes/sky-artillery/ui.mjs
+--- a/prototypes/sky-artillery/ui.mjs
++++ b/prototypes/sky-artillery/ui.mjs
+@@ -313,6 +313,7 @@
+  if(busy||charge||match.winner!==null)return;
+  const next=fire(match,{...aims[match.turn],turnNumber:match.turnNumber});
+  if(next===match)return;
++ if(chargeStatus.textContent)chargeStatus.textContent="";
+  pending=next;drawn=null;clearImpact();launchFx=-1;
+  const id=++animationId,complete=()=>{
+   if(id!==animationId)return;

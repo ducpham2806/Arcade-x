@@ -154,7 +154,8 @@ function describeForecast(forecast,compared){
  const reading=forecast?`Dự kiến phát tiếp: ${consequence(forecast)}${compared?` Bỏ riêng cột khí, cùng gió ngang: ${consequence(compared)}`:""}`:"";
  if(forecastReader.textContent!==reading)forecastReader.textContent=reading;
  forecastReader.hidden=!reading;
- const description=reading?"charge-help forecast-reader":"charge-help";
+ const context="turn-label wind-label charge-help";
+ const description=reading?`${context} forecast-reader`:context;
  if(arena.getAttribute("aria-describedby")!==description)arena.setAttribute("aria-describedby",description);
 }
 function drawArena(){

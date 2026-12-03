@@ -9,3 +9,7 @@ Chủ dự án duyệt merge. [PR #52](https://github.com/ducpham2806/Arcade-x/p
 ## Pháo Đài Gió · 29/11/2026
 
 Ứng viên cục bộ trong [bản thử tách riêng](../prototypes/sky-artillery/README.md) và [kế hoạch](sky-artillery/PLAN-v0.2.md). Studio Design/Asset Pipeline/UX/QA; chưa chạy Graphify (truy vết ký hiệu và checksum). Tiếp theo là kiểm bàn phím trình duyệt, thiết bị và thử Mốc A với người mới. Giữ Mốc B, sảnh và production nguyên trạng.
+
+### 03/12/2026 · Ngữ cảnh sân
+
+Nhãn lượt và gió ngang có trong mô tả sân khi chọn bằng bàn phím. Đường ngắm đầy đủ giữ riêng cho luyện bắn. Studio Router + QA Playtest; truy vết hẹp HTML/mô tả sân, chưa chạy Graphify. [Kiểm lại HTML](../prototypes/sky-artillery/README.md). Tiếp theo: thử bàn phím, trình đọc màn hình và điện thoại thật; không mở Mốc B.

@@ -1,0 +1,185 @@
+diff --git a/docs/COMPLETED.md b/docs/COMPLETED.md
+index 356ed08..f955246 100644
+--- a/docs/COMPLETED.md
++++ b/docs/COMPLETED.md
+@@ -65,3 +65,11 @@
+ - PR18/main3f943d9: bundled-free/policy server, icon512/banner1280×640 từ2master ImageGen, hash/offline package. Online=false, không SQL production.
+ - Full CI24/head5882adf success,5UI Nối Từ/13Tank/generated clean; CUA PC/phone320–390 qua. Netlify6aeebb61665214227ba314ef Published,4JS+2ảnh byte-match; bot “cấm địa”→“địa giới”, exit qua. [QA](qa/WC-L0-2026-11-07.md).
+ - Audit WC-R0 xác nhận source đã ở main, catalog thiếu game; WC-L0 xử lý bằng bundled entry. CI24ảnh bị dọn, đã sửa upload trong PR19/CI26–28. Lịch sử chi tiết giữ [nguyên văn](archive/COMPLETED-2026-11-08-before-word-chain-pilot.md).
++
++### SKY-A · 02/12/2026 · 15h
++
++- Main `878cc541`: trả focus về sân khi Bắn kiểu bàn phím và có hoạt ảnh.
++- Không tranh focus chuột, bắn tức thì hay sau khi người chơi chuyển điều khiển.
++- HTML 5→7/7; exact suite 52/52.
++- Engine và hình giữ nguyên.
++- [Nhật ký](WORKLOG.md); chưa merge, deploy, native và máy thật.
+diff --git a/docs/SESSION-HANDOFF.md b/docs/SESSION-HANDOFF.md
+index 793af60..340956e 100644
+--- a/docs/SESSION-HANDOFF.md
++++ b/docs/SESSION-HANDOFF.md
+@@ -9,3 +9,7 @@ Chủ dự án duyệt merge. [PR #52](https://github.com/ducpham2806/Arcade-x/p
+ ## Pháo Đài Gió · 29/11/2026
+ 
+ Ứng viên cục bộ trong [bản thử tách riêng](../prototypes/sky-artillery/README.md) và [kế hoạch](sky-artillery/PLAN-v0.2.md). Studio Design/Asset Pipeline/UX/QA; chưa chạy Graphify (truy vết ký hiệu và checksum). Tiếp theo là kiểm bàn phím trình duyệt, thiết bị và thử Mốc A với người mới. Giữ Mốc B, sảnh và production nguyên trạng.
++
++## Pháo Đài Gió · 02/12/2026 · 15h ICT
++
++Bản thử main `878cc541`: focus Bắn trở về sân trước hoạt ảnh khi thao tác kiểu bàn phím. Kiểm JSDOM 7/7 HTML, exact52/52, cùng bản 14h65/65. Studio UI/Input/QA; AST Acorn hẹp. Bước sau: xác minh Enter/Space, focus gốc/người mới; không gọi Mốc B hoàn tất. [Nhật ký](WORKLOG.md).
+diff --git a/docs/WORKLOG.md b/docs/WORKLOG.md
+index 31a7969..95ad673 100644
+--- a/docs/WORKLOG.md
++++ b/docs/WORKLOG.md
+@@ -1,6 +1,10 @@
+ # Nhật ký công việc
+ 
+-Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom Pháo Đài Gió](archive/WORKLOG-2026-11-29-before-offline-sky-artillery.md).
++Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom Pháo Đài Gió](archive/WORKLOG-2026-11-29-before-offline-sky-artillery.md). [Trước lượt 15h, nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1500-exact.md).
++
++## 02/12/2026 · Pháo Đài Gió · Mốc A · 15h ICT
++
++- Main `878cc541`: nút Bắn có tiêu điểm, nhấp kiểu bàn phím/trợ năng và phát có hoạt ảnh thì tiêu điểm về sân trước khi nút bị vô hiệu, không cuộn. Chuột, bắn tức thì và tiêu điểm do người chơi đổi lúc đạn bay giữ như trước. JSDOM qua HTML: main 5→7/7; suite 52/52 exact, 65/65 cùng bản 14h. Studio UI/Input/QA, AST Acorn hẹp do không có CLI Graphify. Không đổi engine/PNG, chưa thử native, người mới, chưa merge/deploy.
+ 
+ ## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
+ 
+@@ -11,7 +15,3 @@ Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom
+ - Nhánh `codex/snake-full-campaign` tiếp trên PR #51 tại `9d9ead0`. Có 20 màn qua Thảo Nguyên Xanh, Suối Hổ Phách và Đền Bình Minh. Sáu Đường thử là nhánh tùy chọn. Tiến trình và mốc giữa màn hai vùng mới lưu theo hồ sơ trên thiết bị. [Thiết kế](snake/CAMPAIGN-LEVEL-DESIGN.md). [Log Đồng Cỏ](archive/WORKLOG-2026-11-26-before-snake-full-campaign.md).
+ - Engine thắng 20 màn chính và 6 Đường thử. Cả 10 màn mới đủ 3 sao. [QA](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
+ - 27/11 anh yêu cầu merge #52 vào `main`. CI #99 bắt lỗi nút Bắt đầu bị cắt ở 320×568. Thu gọn tiêu đề và khoảng cách trong Hành trình ở màn thấp, giữ yêu cầu nút hiện đủ. Chromium kiểm lại 5/5. [Chi tiết](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
+-
+-## 26/11/2026 · Snake Legend · Chặng 2
+-
+-- Nhánh `codex/snake-trial-second-stage` tiếp trên PR #50 tại `09c94e7`. Bờ Hồ Cong, Vườn Tuần Tra, Hẻm Đá Ba Cầu. Engine và joystick Chromium qua cả sáu đường, kỷ lục cũ đọc được. Build/bundle và HTML Chặng 2 offline qua. [QA](qa/SNAKE-STAGE-TWO-2026-11-26.md). [Log điều khiển R01](archive/WORKLOG-2026-11-26-before-snake-stage-two.md).
+diff --git a/docs/archive/WORKLOG-2026-12-02-before-sky-1500-exact.md b/docs/archive/WORKLOG-2026-12-02-before-sky-1500-exact.md
+new file mode 100644
+index 0000000..31a7969
+--- /dev/null
++++ b/docs/archive/WORKLOG-2026-12-02-before-sky-1500-exact.md
+@@ -0,0 +1,17 @@
++# Nhật ký công việc
++
++Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom Pháo Đài Gió](archive/WORKLOG-2026-11-29-before-offline-sky-artillery.md).
++
++## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
++
++- Gom cảnh Xưởng Mái Nổi, luyện bắn/1v1 chuyền máy, 33 PNG đã duyệt, so gió/cột khí, lịch sử điểm chạm và điều khiển chỉ khi sân có tiêu điểm. 45/45 ca module, bản HTML lặp lại đúng byte. [Bản thử](../prototypes/sky-artillery/README.md). Không thêm sảnh, online hay đổi Vercel; Mốc B còn chờ thử người thật.
++
++## 26/11/2026 · Snake Legend · Toàn hành trình
++
++- Nhánh `codex/snake-full-campaign` tiếp trên PR #51 tại `9d9ead0`. Có 20 màn qua Thảo Nguyên Xanh, Suối Hổ Phách và Đền Bình Minh. Sáu Đường thử là nhánh tùy chọn. Tiến trình và mốc giữa màn hai vùng mới lưu theo hồ sơ trên thiết bị. [Thiết kế](snake/CAMPAIGN-LEVEL-DESIGN.md). [Log Đồng Cỏ](archive/WORKLOG-2026-11-26-before-snake-full-campaign.md).
++- Engine thắng 20 màn chính và 6 Đường thử. Cả 10 màn mới đủ 3 sao. [QA](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
++- 27/11 anh yêu cầu merge #52 vào `main`. CI #99 bắt lỗi nút Bắt đầu bị cắt ở 320×568. Thu gọn tiêu đề và khoảng cách trong Hành trình ở màn thấp, giữ yêu cầu nút hiện đủ. Chromium kiểm lại 5/5. [Chi tiết](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
++
++## 26/11/2026 · Snake Legend · Chặng 2
++
++- Nhánh `codex/snake-trial-second-stage` tiếp trên PR #50 tại `09c94e7`. Bờ Hồ Cong, Vườn Tuần Tra, Hẻm Đá Ba Cầu. Engine và joystick Chromium qua cả sáu đường, kỷ lục cũ đọc được. Build/bundle và HTML Chặng 2 offline qua. [QA](qa/SNAKE-STAGE-TWO-2026-11-26.md). [Log điều khiển R01](archive/WORKLOG-2026-11-26-before-snake-stage-two.md).
+diff --git a/prototypes/sky-artillery/fire-focus.test.mjs b/prototypes/sky-artillery/fire-focus.test.mjs
+new file mode 100644
+index 0000000..2be9dfb
+--- /dev/null
++++ b/prototypes/sky-artillery/fire-focus.test.mjs
+@@ -0,0 +1,70 @@
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { readFileSync } from "node:fs";
++import { createRequire } from "node:module";
++const require=createRequire(import.meta.url);
++const { JSDOM,VirtualConsole }=require(process.env.SKY_JSDOM||"jsdom");
++const built=process.env.SKY_FIRE_FOCUS_OFFLINE;
++
++function fixture({ reduced=false, raf=true }={}){
++ const frames=[],errors=[],vc=new VirtualConsole();
++ vc.on("jsdomError",error=>errors.push(error));
++ const dom=new JSDOM(readFileSync(built,"utf8"),{runScripts:"dangerously",virtualConsole:vc,pretendToBeVisual:true,beforeParse(w){
++  w.matchMedia=()=>({matches:reduced});
++  w.requestAnimationFrame=raf?cb=>(frames.push(cb),frames.length):undefined;
++  w.cancelAnimationFrame=()=>{};
++ }});
++ const w=dom.window,d=w.document,id=x=>d.getElementById(x),arena=id("arena"),button=id("fire"),calls=[];
++ const nativeFocus=arena.focus.bind(arena);
++ arena.focus=options=>{calls.push([options?.preventScroll,button.disabled]);nativeFocus(options);};
++ const click=(detail=0)=>button.dispatchEvent(new w.MouseEvent("click",{bubbles:true,cancelable:true,detail}));
++ const key=(name)=>d.activeElement.dispatchEvent(new w.KeyboardEvent("keydown",{key:name,bubbles:true,cancelable:true}));
++ const tick=t=>frames.splice(0).forEach(fn=>fn(t));
++ return {d,id,button,arena,calls,click,key,tick,end:()=>{tick(100);tick(900);},focus:()=>button.focus(),close:()=>{try{assert.deepEqual(errors,[]);}finally{w.close();}}};
++}
++const run=(name,fn,options)=>test(name,{skip:!built&&"Set SKY_FIRE_FOCUS_OFFLINE to a built HTML candidate"},()=>{
++ const g=fixture(options);
++ try{fn(g);}finally{g.close();}
++});
++run("animated keyboard-like activation moves focus before disable, then arena keys work",s=>{
++ s.focus();s.click();
++ assert.equal(s.d.activeElement,s.arena);
++ assert.deepEqual(s.calls,[[true,false]]);
++ assert.equal(s.button.disabled,true);
++ assert.match(s.id("turn-label").textContent,/ĐẠN ĐANG BAY/);
++ s.end();
++ assert.match(s.id("turn-label").textContent,/LẦN BẮN 2/);
++ assert.equal(s.key("ArrowUp"),false);
++ assert.equal(s.id("angle").value,"46");
++ assert.equal(s.key("f"),false);
++ assert.match(s.id("turn-label").textContent,/ĐẠN ĐANG BAY/);
++});
++run("accepted animated keyboard activation transfers during 1v1 without extra turns or completion stealing focus",s=>{
++ s.id("mode-local").click();s.calls.length=0;
++ s.focus();s.click();assert.equal(s.d.activeElement,s.arena);
++ s.id("restart").focus();s.end();
++ assert.match(s.id("turn-label").textContent,/LƯỢT 2 · ĐỘI MÂY/);
++ assert.equal(s.d.activeElement,s.id("restart"));
++ assert.equal(s.calls.length,1);
++});
++run("pointer activation on focused fire button does not move focus",s=>{
++ s.focus();s.click(1);s.end();assert.deepEqual(s.calls,[]);
++ assert.match(s.id("turn-label").textContent,/LẦN BẮN 2/);
++});
++run("synthetic click not owning button focus and a rejected in-flight click do not move focus",s=>{
++ s.id("restart").focus();s.click();s.click();
++ assert.equal(s.d.activeElement,s.id("restart"));assert.deepEqual(s.calls,[]);
++ s.end();assert.match(s.id("turn-label").textContent,/LẦN BẮN 2/);
++});
++for(const [name,options] of [["reduced motion",{reduced:true}],["no RAF",{raf:false}]]){
++ run(name+" keeps still-enabled fire focus",s=>{
++  s.focus();s.click();assert.equal(s.d.activeElement,s.button);
++  assert.equal(s.button.disabled,false);assert.deepEqual(s.calls,[]);
++  assert.match(s.id("turn-label").textContent,/LẦN BẮN 2/);
++ },options);
++}
++run("arena shortcut already has focus and does not redundantly move it",s=>{
++ s.arena.focus();s.calls.length=0;s.key("f");s.end();
++ assert.equal(s.d.activeElement,s.arena);assert.deepEqual(s.calls,[]);
++ assert.match(s.id("turn-label").textContent,/LẦN BẮN 2/);
++});
+diff --git a/prototypes/sky-artillery/ui.mjs b/prototypes/sky-artillery/ui.mjs
+index d9dae12..e0a9dbe 100644
+--- a/prototypes/sky-artillery/ui.mjs
++++ b/prototypes/sky-artillery/ui.mjs
+@@ -309,7 +309,7 @@ function adjust(key,value){
+  aims[match.turn][key]=Math.max(min,Math.min(max,Math.round(value)));
+  render();
+ }
+-function shot(){
++function shot(returnKeyboardFocus=false){
+  if(busy||charge||match.winner!==null)return;
+  const next=fire(match,{...aims[match.turn],turnNumber:match.turnNumber});
+  if(next===match)return;
+@@ -325,7 +325,10 @@ function shot(){
+   render();
+  };
+  if(motionQuery?.matches===true||!globalThis.requestAnimationFrame){complete();return;}
+- busy=true;drawn=1;status.textContent="Đạn đang bay…";render();
++ busy=true;drawn=1;status.textContent="Đạn đang bay…";
++ // Preserve the keyboard route before the focused fire control is disabled.
++ if(returnKeyboardFocus&&document.activeElement===fireButton)arena.focus({preventScroll:true});
++ render();
+  let start;
+  const animate=now=>{
+   if(id!==animationId)return;
+@@ -453,7 +456,7 @@ for(const button of document.querySelectorAll("[data-adjust]"))button.addEventLi
+  const key=button.dataset.adjust;
+  adjust(key,aims[match.turn][key]+Number(button.dataset.step));
+ });
+-fireButton.addEventListener("click",shot);
++fireButton.addEventListener("click",event=>shot(event.detail===0));
+ arena.addEventListener("focusout",()=>{if(charge?.kind==="space")cancelCharge();});
+ document.addEventListener("keydown",event=>{
+  if(event.key==="Escape"&&charge){if(!interactive(event.target))event.preventDefault();cancelCharge();return;}

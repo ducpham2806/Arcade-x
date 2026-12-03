@@ -4,6 +4,13 @@
 
 [Bản nguyên văn trước khi gom Pháo Đài Gió](archive/COMPLETED-2026-11-29-before-offline-sky-artillery.md).
 
+## 03/12/2026 · Ngữ cảnh sân Pháo Đài Gió
+
+- Nhãn lượt và gió hiện có được gắn vào mô tả sân.
+- Dự kiến đầy đủ vẫn chỉ xuất hiện lúc luyện bắn.
+- HTML JSDOM 3/3 và module 45/45; không đổi art/mô phỏng.
+- Mốc A cục bộ, chưa duyệt thiết bị thật/Mốc B.
+
 ## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
 
 - Gom cảnh Xưởng Mái Nổi, luyện bắn/1v1 chuyền máy, 33 PNG đã duyệt, so gió/cột khí, lịch sử điểm chạm và điều khiển chỉ khi sân có tiêu điểm. 45/45 ca module, bản HTML lặp lại đúng byte. [Bản thử](../prototypes/sky-artillery/README.md). Không thêm sảnh, online hay đổi Vercel; Mốc B còn chờ thử người thật.

@@ -1,0 +1,159 @@
+diff --git a/docs/COMPLETED.md b/docs/COMPLETED.md
+index 356ed08..6e5fb49 100644
+--- a/docs/COMPLETED.md
++++ b/docs/COMPLETED.md
+@@ -65,3 +65,5 @@
+ - PR18/main3f943d9: bundled-free/policy server, icon512/banner1280×640 từ2master ImageGen, hash/offline package. Online=false, không SQL production.
+ - Full CI24/head5882adf success,5UI Nối Từ/13Tank/generated clean; CUA PC/phone320–390 qua. Netlify6aeebb61665214227ba314ef Published,4JS+2ảnh byte-match; bot “cấm địa”→“địa giới”, exit qua. [QA](qa/WC-L0-2026-11-07.md).
+ - Audit WC-R0 xác nhận source đã ở main, catalog thiếu game; WC-L0 xử lý bằng bundled entry. CI24ảnh bị dọn, đã sửa upload trong PR19/CI26–28. Lịch sử chi tiết giữ [nguyên văn](archive/COMPLETED-2026-11-08-before-word-chain-pilot.md).
++
++- 02/12 23h · Pháo Đài Gió: chú thích báo đã hạ bia và chỉ Thử lại; HTML 4/4. Chưa thử native/người mới.
+diff --git a/docs/SESSION-HANDOFF.md b/docs/SESSION-HANDOFF.md
+index 793af60..1702c23 100644
+--- a/docs/SESSION-HANDOFF.md
++++ b/docs/SESSION-HANDOFF.md
+@@ -9,3 +9,7 @@ Chủ dự án duyệt merge. [PR #52](https://github.com/ducpham2806/Arcade-x/p
+ ## Pháo Đài Gió · 29/11/2026
+ 
+ Ứng viên cục bộ trong [bản thử tách riêng](../prototypes/sky-artillery/README.md) và [kế hoạch](sky-artillery/PLAN-v0.2.md). Studio Design/Asset Pipeline/UX/QA; chưa chạy Graphify (truy vết ký hiệu và checksum). Tiếp theo là kiểm bàn phím trình duyệt, thiết bị và thử Mốc A với người mới. Giữ Mốc B, sảnh và production nguyên trạng.
++
++## 02/12 · 23h
++
++Team UI/QA + Acorn: hạ bia thì chỉ Thử lại. HTML ngoại tuyến 4/4. Giữ Mốc B đóng; chờ native/người mới.
+diff --git a/docs/WORKLOG.md b/docs/WORKLOG.md
+index 31a7969..0579376 100644
+--- a/docs/WORKLOG.md
++++ b/docs/WORKLOG.md
+@@ -1,6 +1,10 @@
+ # Nhật ký công việc
+ 
+-Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom Pháo Đài Gió](archive/WORKLOG-2026-11-29-before-offline-sky-artillery.md).
++Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom Pháo Đài Gió](archive/WORKLOG-2026-11-29-before-offline-sky-artillery.md). [Trước 23h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-2300-exact.md).
++
++## 02/12/2026 · Pháo Đài Gió · Mốc A · 23h ICT
++
++- Khi hạ bia, chú thích cạnh sân báo đã xong và chỉ đúng nút Thử lại. Sân tập thông thường, 1v1 và reset giữ hành vi. HTML ngoại tuyến 1→4/4 mỗi nền; không đổi engine, HP, gió hoặc raster. Chưa thử native/người mới.
+ 
+ ## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
+ 
+@@ -11,7 +15,3 @@ Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom
+ - Nhánh `codex/snake-full-campaign` tiếp trên PR #51 tại `9d9ead0`. Có 20 màn qua Thảo Nguyên Xanh, Suối Hổ Phách và Đền Bình Minh. Sáu Đường thử là nhánh tùy chọn. Tiến trình và mốc giữa màn hai vùng mới lưu theo hồ sơ trên thiết bị. [Thiết kế](snake/CAMPAIGN-LEVEL-DESIGN.md). [Log Đồng Cỏ](archive/WORKLOG-2026-11-26-before-snake-full-campaign.md).
+ - Engine thắng 20 màn chính và 6 Đường thử. Cả 10 màn mới đủ 3 sao. [QA](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
+ - 27/11 anh yêu cầu merge #52 vào `main`. CI #99 bắt lỗi nút Bắt đầu bị cắt ở 320×568. Thu gọn tiêu đề và khoảng cách trong Hành trình ở màn thấp, giữ yêu cầu nút hiện đủ. Chromium kiểm lại 5/5. [Chi tiết](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
+-
+-## 26/11/2026 · Snake Legend · Chặng 2
+-
+-- Nhánh `codex/snake-trial-second-stage` tiếp trên PR #50 tại `09c94e7`. Bờ Hồ Cong, Vườn Tuần Tra, Hẻm Đá Ba Cầu. Engine và joystick Chromium qua cả sáu đường, kỷ lục cũ đọc được. Build/bundle và HTML Chặng 2 offline qua. [QA](qa/SNAKE-STAGE-TWO-2026-11-26.md). [Log điều khiển R01](archive/WORKLOG-2026-11-26-before-snake-stage-two.md).
+diff --git a/docs/archive/WORKLOG-2026-12-02-before-sky-2300-exact.md b/docs/archive/WORKLOG-2026-12-02-before-sky-2300-exact.md
+new file mode 100644
+index 0000000..31a7969
+--- /dev/null
++++ b/docs/archive/WORKLOG-2026-12-02-before-sky-2300-exact.md
+@@ -0,0 +1,17 @@
++# Nhật ký công việc
++
++Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom Pháo Đài Gió](archive/WORKLOG-2026-11-29-before-offline-sky-artillery.md).
++
++## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
++
++- Gom cảnh Xưởng Mái Nổi, luyện bắn/1v1 chuyền máy, 33 PNG đã duyệt, so gió/cột khí, lịch sử điểm chạm và điều khiển chỉ khi sân có tiêu điểm. 45/45 ca module, bản HTML lặp lại đúng byte. [Bản thử](../prototypes/sky-artillery/README.md). Không thêm sảnh, online hay đổi Vercel; Mốc B còn chờ thử người thật.
++
++## 26/11/2026 · Snake Legend · Toàn hành trình
++
++- Nhánh `codex/snake-full-campaign` tiếp trên PR #51 tại `9d9ead0`. Có 20 màn qua Thảo Nguyên Xanh, Suối Hổ Phách và Đền Bình Minh. Sáu Đường thử là nhánh tùy chọn. Tiến trình và mốc giữa màn hai vùng mới lưu theo hồ sơ trên thiết bị. [Thiết kế](snake/CAMPAIGN-LEVEL-DESIGN.md). [Log Đồng Cỏ](archive/WORKLOG-2026-11-26-before-snake-full-campaign.md).
++- Engine thắng 20 màn chính và 6 Đường thử. Cả 10 màn mới đủ 3 sao. [QA](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
++- 27/11 anh yêu cầu merge #52 vào `main`. CI #99 bắt lỗi nút Bắt đầu bị cắt ở 320×568. Thu gọn tiêu đề và khoảng cách trong Hành trình ở màn thấp, giữ yêu cầu nút hiện đủ. Chromium kiểm lại 5/5. [Chi tiết](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
++
++## 26/11/2026 · Snake Legend · Chặng 2
++
++- Nhánh `codex/snake-trial-second-stage` tiếp trên PR #50 tại `09c94e7`. Bờ Hồ Cong, Vườn Tuần Tra, Hẻm Đá Ba Cầu. Engine và joystick Chromium qua cả sáu đường, kỷ lục cũ đọc được. Build/bundle và HTML Chặng 2 offline qua. [QA](qa/SNAKE-STAGE-TWO-2026-11-26.md). [Log điều khiển R01](archive/WORKLOG-2026-11-26-before-snake-stage-two.md).
+diff --git a/prototypes/sky-artillery/terminal-guide.test.mjs b/prototypes/sky-artillery/terminal-guide.test.mjs
+new file mode 100644
+index 0000000..c1140a6
+--- /dev/null
++++ b/prototypes/sky-artillery/terminal-guide.test.mjs
+@@ -0,0 +1,71 @@
++import assert from "node:assert/strict";
++import { readFile } from "node:fs/promises";
++import { pathToFileURL } from "node:url";
++import { test } from "node:test";
++const { JSDOM } = await import(process.env.SKY_JSDOM ? pathToFileURL(process.env.SKY_JSDOM).href : "jsdom");
++const offline = process.env.SKY_TERMINAL_GUIDE_HTML;
++const html = await readFile(offline || new URL("index.html", import.meta.url), "utf8");
++const terminal = "Đã hạ bia. Chọn Thử lại cùng điều kiện để tiếp tục luyện bắn.";
++let seq = 0;
++
++async function boot(reduced) {
++  const dom = new JSDOM(html, {url:"http://localhost/offline.html",pretendToBeVisual:true,runScripts:"outside-only"});
++  const w = dom.window, d = w.document;
++  const saved = {document:globalThis.document,matchMedia:globalThis.matchMedia,requestAnimationFrame:globalThis.requestAnimationFrame};
++  let q = [], now = 0;
++  const raf = cb => (q.push(cb),q.length);
++  const mm = () => ({matches:reduced,addEventListener(){}});
++  Object.assign(globalThis,{document:d,matchMedia:mm,requestAnimationFrame:raf});
++  Object.assign(w,{matchMedia:mm,requestAnimationFrame:raf});
++  const close = () => {w.close();Object.assign(globalThis,saved);};
++  try {
++    if (offline) w.eval([...d.scripts].at(-1).textContent);
++    else await import(`./ui.mjs?terminalguide=${++seq}`);
++  } catch (e) { close(); throw e; }
++  const get = id => d.getElementById(id);
++  const change = (id,value,type="input") => {get(id).value=String(value);get(id).dispatchEvent(new w.Event(type,{bubbles:true}));};
++  const frame = delta => {now+=delta; const current=q; q=[]; for(const cb of current) cb(now);};
++  const hp = () => [...d.querySelectorAll("[data-hp]")].map(n=>n.textContent);
++  return {get,change,frame,hp,close,tip:()=>get("mode-tip").textContent,click:id=>get(id).click()};
++}
++
++for (const [lesson,reduced] of [["free",true],["column",true],["aim",false]]) {
++  test(`practice ${lesson} shows restart only after actual terminal shot`, async () => {
++    const s = await boot(reduced);
++    try {
++      s.change("lesson-select",lesson,"change");
++      const ready=s.tip();
++      assert.notEqual(ready,terminal);
++      for (const [i,power] of [92,92,95].entries()) {
++        s.change("angle",15);s.change("power",power);
++        s.click("fire");
++        if (!reduced) {
++          assert.notEqual(s.tip(),terminal);
++          assert.equal(s.get("arena").dataset.forecast,"none");
++          s.frame(20);s.frame(721);
++        }
++        assert.deepEqual(s.hp(),["100/100",`${Math.max(0,100-34*(i+1))}/100`]);
++        if (i < 2) assert.notEqual(s.tip(),terminal);
++      }
++      assert.equal(s.get("arena").dataset.forecast,"none");
++      assert.equal(s.get("forecast-reader").hidden,true);
++      assert.equal(s.get("fire").disabled,true);
++      assert.equal(s.tip(),terminal);
++      s.click("restart");
++      assert.equal(s.tip(),ready);
++      assert.equal(s.get("arena").dataset.forecast,"full");
++      assert.deepEqual(s.hp(),["100/100","100/100"]);
++      assert.equal(s.get("fire").disabled,false);
++    } finally {s.close();}
++  });
++}
++test("local mode keeps its own pass-device guide",async()=>{
++  const s=await boot(true);
++  try {
++    s.click("mode-local");
++    assert.match(s.tip(),/^Chuyền máy/);
++    s.click("fire");
++    assert.match(s.tip(),/^Chuyền máy/);
++    assert.notEqual(s.tip(),terminal);
++  } finally {s.close();}
++});
+diff --git a/prototypes/sky-artillery/ui.mjs b/prototypes/sky-artillery/ui.mjs
+index d9dae12..c969854 100644
+--- a/prototypes/sky-artillery/ui.mjs
++++ b/prototypes/sky-artillery/ui.mjs
+@@ -262,7 +262,7 @@ function render(){
+  el("turn-label").textContent=busy?"ĐẠN ĐANG BAY":match.winner!==null?`${sideNames[match.winner].toUpperCase()} THẮNG`:practice?`LẦN BẮN ${match.turnNumber} · LUYỆN`:`LƯỢT ${match.turnNumber} · ${sideNames[match.turn].toUpperCase()}`;
+  el("wind-label").textContent=`Gió ngang: ${windText(match.wind)}`;
+  const compareColumn=practice&&lesson==="column";
+- el("mode-tip").textContent=compareColumn?"Đường đậm là dự kiến. Đường nhạt bỏ cột khí, giữ nguyên gió ngang.":practice?"Đường đậm là dự kiến. Đường nhạt so sánh khi bỏ gió và cột khí.":"Chuyền máy khi đổi lượt. Chỉ hiện đoạn đầu đường ngắm trước khi bắn.";
++ el("mode-tip").textContent=practice&&match.winner!==null?"Đã hạ bia. Chọn Thử lại cùng điều kiện để tiếp tục luyện bắn.":compareColumn?"Đường đậm là dự kiến. Đường nhạt bỏ cột khí, giữ nguyên gió ngang.":practice?"Đường đậm là dự kiến. Đường nhạt so sánh khi bỏ gió và cột khí.":"Chuyền máy khi đổi lượt. Chỉ hiện đoạn đầu đường ngắm trước khi bắn.";
+  el("legend-path").textContent=compareColumn?"Đường nhạt: bỏ cột khí, giữ gió ngang":practice?"Quỹ đạo dự kiến":"Đoạn đầu đường ngắm";
+  el("angle-value").textContent=`${currentAim.angle}°`;el("power-value").textContent=`${currentAim.power}%`;
+  angleInput.value=String(currentAim.angle);powerInput.value=String(currentAim.power);

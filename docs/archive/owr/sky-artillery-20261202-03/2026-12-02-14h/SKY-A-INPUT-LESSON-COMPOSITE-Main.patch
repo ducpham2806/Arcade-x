@@ -1,0 +1,526 @@
+diff --git a/docs/COMPLETED.md b/docs/COMPLETED.md
+index 356ed0813b5ef810769d4875873fc55f2ced9141..0330473040e9b57a8613e89879a003ed12bbccb5 100644
+--- a/docs/COMPLETED.md
++++ b/docs/COMPLETED.md
+@@ -65,3 +65,12 @@
+ - PR18/main3f943d9: bundled-free/policy server, icon512/banner1280×640 từ2master ImageGen, hash/offline package. Online=false, không SQL production.
+ - Full CI24/head5882adf success,5UI Nối Từ/13Tank/generated clean; CUA PC/phone320–390 qua. Netlify6aeebb61665214227ba314ef Published,4JS+2ảnh byte-match; bot “cấm địa”→“địa giới”, exit qua. [QA](qa/WC-L0-2026-11-07.md).
+ - Audit WC-R0 xác nhận source đã ở main, catalog thiếu game; WC-L0 xử lý bằng bundled entry. CI24ảnh bị dọn, đã sửa upload trong PR19/CI26–28. Lịch sử chi tiết giữ [nguyên văn](archive/COMPLETED-2026-11-08-before-word-chain-pilot.md).
++
++### SKY-A · 02/12/2026 · 14h
++
++- Main `878cc541`; ứng viên gộp 11h–13h cho UI.
++- Enter, kéo nhanh, thử lại sau hạ bia.
++- JSDOM: 59/59 module và 13/13 mẫu HTML.
++- Không đổi luật, 33 PNG, bản nối 11h.
++- Chưa merge, deploy hay thử máy thật.
++- [Mục gốc](archive/WORKLOG-2026-12-02-sky-1100-1300.md); Mốc B còn chờ.
+diff --git a/docs/SESSION-HANDOFF.md b/docs/SESSION-HANDOFF.md
+index 793af60c7280f9eb05a111b616e93e936a48ef2f..e2b4952a0ceb9329953c800b3d20b308dccabf66 100644
+--- a/docs/SESSION-HANDOFF.md
++++ b/docs/SESSION-HANDOFF.md
+@@ -9,3 +9,7 @@ Chủ dự án duyệt merge. [PR #52](https://github.com/ducpham2806/Arcade-x/p
+ ## Pháo Đài Gió · 29/11/2026
+ 
+ Ứng viên cục bộ trong [bản thử tách riêng](../prototypes/sky-artillery/README.md) và [kế hoạch](sky-artillery/PLAN-v0.2.md). Studio Design/Asset Pipeline/UX/QA; chưa chạy Graphify (truy vết ký hiệu và checksum). Tiếp theo là kiểm bàn phím trình duyệt, thiết bị và thử Mốc A với người mới. Giữ Mốc B, sảnh và production nguyên trạng.
++
++## Pháo Đài Gió · 02/12/2026 · 14h ICT
++
++Dùng một bản vá gộp 11h–13h trên main `878cc541` thay vì xếp ba bản rời. Chỉ sửa UI và kiểm thử; giữ nguyên engine và 33 PNG. 59/59 module, ba bộ kiểm qua trên HTML mới và HTML nối 11h. [Nhật ký](WORKLOG.md). Bản 11h không cần tải lại. Chưa merge, deploy hay thử thiết bị; Mốc B vẫn chờ chơi thử người mới.
+diff --git a/docs/WORKLOG.md b/docs/WORKLOG.md
+index 31a7969a287244ac0a702b0dfa9324ffc5c1a895..bd67326231440eaa34005b7e81948677d9c4e263 100644
+--- a/docs/WORKLOG.md
++++ b/docs/WORKLOG.md
+@@ -1,17 +1,16 @@
+ # Nhật ký công việc
+ 
+-Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom Pháo Đài Gió](archive/WORKLOG-2026-11-29-before-offline-sky-artillery.md).
++Một nhật ký chính, tối đa 3 mục. [Main trước lượt 14h](archive/WORKLOG-2026-12-02-before-sky-1400.md); [mục 11h–13h nguyên văn](archive/WORKLOG-2026-12-02-sky-1100-1300.md).
+ 
+-## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
++## 02/12/2026 · Pháo Đài Gió · Mốc A · 14h ICT
+ 
+-- Gom cảnh Xưởng Mái Nổi, luyện bắn/1v1 chuyền máy, 33 PNG đã duyệt, so gió/cột khí, lịch sử điểm chạm và điều khiển chỉ khi sân có tiêu điểm. 45/45 ca module, bản HTML lặp lại đúng byte. [Bản thử](../prototypes/sky-artillery/README.md). Không thêm sảnh, online hay đổi Vercel; Mốc B còn chờ thử người thật.
++- Gộp ba ứng viên 11h–13h thành một bản vá trên main `878cc541`: giữ Enter ở nút Bắn, kéo ngang khi thiếu mẫu di chuyển và thử lại sau hạ bia. Cả 59 ca module qua; ba bộ kiểm cùng chạy trên HTML dựng mới. Không đổi luật, hình hay HTML nối 11h. Chưa merge, deploy hay kiểm thiết bị.
+ 
+-## 26/11/2026 · Snake Legend · Toàn hành trình
++## 02/12/2026 · Pháo Đài Gió · Mốc A · 13h ICT
+ 
+-- Nhánh `codex/snake-full-campaign` tiếp trên PR #51 tại `9d9ead0`. Có 20 màn qua Thảo Nguyên Xanh, Suối Hổ Phách và Đền Bình Minh. Sáu Đường thử là nhánh tùy chọn. Tiến trình và mốc giữa màn hai vùng mới lưu theo hồ sơ trên thiết bị. [Thiết kế](snake/CAMPAIGN-LEVEL-DESIGN.md). [Log Đồng Cỏ](archive/WORKLOG-2026-11-26-before-snake-full-campaign.md).
+-- Engine thắng 20 màn chính và 6 Đường thử. Cả 10 màn mới đủ 3 sao. [QA](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
+-- 27/11 anh yêu cầu merge #52 vào `main`. CI #99 bắt lỗi nút Bắt đầu bị cắt ở 320×568. Thu gọn tiêu đề và khoảng cách trong Hành trình ở màn thấp, giữ yêu cầu nút hiện đủ. Chromium kiểm lại 5/5. [Chi tiết](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
++- Ứng viên cục bộ trên main `878cc541`. Đã hạ bia thì khóa đổi bài, giữ kết quả đã chốt, và chỉ rõ nút Thử lại cùng điều kiện. Kiểm ba bài: 0→3/3 exact, 3/3 HTML mới từ exact và HTML nối 11h; 48/48 mô-đun. Studio UX/Input/QA, AST Acorn hẹp vì không có CLI Graphify. Không đổi luật, ảnh, giải phóng Mốc B hay deploy.
+ 
+-## 26/11/2026 · Snake Legend · Chặng 2
++## 02/12/2026 · Pháo Đài Gió · Thả thanh lực
+ 
+-- Nhánh `codex/snake-trial-second-stage` tiếp trên PR #50 tại `09c94e7`. Bờ Hồ Cong, Vườn Tuần Tra, Hẻm Đá Ba Cầu. Engine và joystick Chromium qua cả sáu đường, kỷ lục cũ đọc được. Build/bundle và HTML Chặng 2 offline qua. [QA](qa/SNAKE-STAGE-TWO-2026-11-26.md). [Log điều khiển R01](archive/WORKLOG-2026-11-26-before-snake-stage-two.md).
++- Ứng viên cục bộ main `878cc541`: kéo ngang nhanh rồi thả vẫn bắn đúng lực dù thiếu mẫu di chuyển. Chạm nhẹ, kéo dọc trước, nút sai, nền ẩn hoặc thước dịch chuyển không bắn.
++- JSDOM điểm vào thật: 2→6/6 main, 51/51 module, HTML dựng lại 5/5. HTML 11h vốn đạt 5/5 và giữ nguyên. Studio Input/QA, AST Acorn hẹp. Không đổi vật lý, hình hay sảnh; chưa thử native, thiết bị, người mới hoặc Mốc B.
+diff --git a/docs/archive/WORKLOG-2026-12-02-before-sky-1400.md b/docs/archive/WORKLOG-2026-12-02-before-sky-1400.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..31a7969a287244ac0a702b0dfa9324ffc5c1a895
+--- /dev/null
++++ b/docs/archive/WORKLOG-2026-12-02-before-sky-1400.md
+@@ -0,0 +1,17 @@
++# Nhật ký công việc
++
++Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom Pháo Đài Gió](archive/WORKLOG-2026-11-29-before-offline-sky-artillery.md).
++
++## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
++
++- Gom cảnh Xưởng Mái Nổi, luyện bắn/1v1 chuyền máy, 33 PNG đã duyệt, so gió/cột khí, lịch sử điểm chạm và điều khiển chỉ khi sân có tiêu điểm. 45/45 ca module, bản HTML lặp lại đúng byte. [Bản thử](../prototypes/sky-artillery/README.md). Không thêm sảnh, online hay đổi Vercel; Mốc B còn chờ thử người thật.
++
++## 26/11/2026 · Snake Legend · Toàn hành trình
++
++- Nhánh `codex/snake-full-campaign` tiếp trên PR #51 tại `9d9ead0`. Có 20 màn qua Thảo Nguyên Xanh, Suối Hổ Phách và Đền Bình Minh. Sáu Đường thử là nhánh tùy chọn. Tiến trình và mốc giữa màn hai vùng mới lưu theo hồ sơ trên thiết bị. [Thiết kế](snake/CAMPAIGN-LEVEL-DESIGN.md). [Log Đồng Cỏ](archive/WORKLOG-2026-11-26-before-snake-full-campaign.md).
++- Engine thắng 20 màn chính và 6 Đường thử. Cả 10 màn mới đủ 3 sao. [QA](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
++- 27/11 anh yêu cầu merge #52 vào `main`. CI #99 bắt lỗi nút Bắt đầu bị cắt ở 320×568. Thu gọn tiêu đề và khoảng cách trong Hành trình ở màn thấp, giữ yêu cầu nút hiện đủ. Chromium kiểm lại 5/5. [Chi tiết](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
++
++## 26/11/2026 · Snake Legend · Chặng 2
++
++- Nhánh `codex/snake-trial-second-stage` tiếp trên PR #50 tại `09c94e7`. Bờ Hồ Cong, Vườn Tuần Tra, Hẻm Đá Ba Cầu. Engine và joystick Chromium qua cả sáu đường, kỷ lục cũ đọc được. Build/bundle và HTML Chặng 2 offline qua. [QA](qa/SNAKE-STAGE-TWO-2026-11-26.md). [Log điều khiển R01](archive/WORKLOG-2026-11-26-before-snake-stage-two.md).
+diff --git a/docs/archive/WORKLOG-2026-12-02-sky-1100-1300.md b/docs/archive/WORKLOG-2026-12-02-sky-1100-1300.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..893b9c6eeecdd3eeed6b6698c92bdd745bd72a66
+--- /dev/null
++++ b/docs/archive/WORKLOG-2026-12-02-sky-1100-1300.md
+@@ -0,0 +1,15 @@
++# Pháo Đài Gió · Mục nguyên văn 11h–13h ICT
++
++## 02/12/2026 · Pháo Đài Gió · Giữ Enter ở nút Bắn
++
++- `SKY-A-FIRE-KEY-REPEAT` từ `878cc541`: chỉ nút **Bắn** bỏ lần lặp Enter/Enter bàn số. Nhấn mới, Space và chuột vẫn bắn; không đổi luật, thời tiết, hình hay cách chuyển tiêu điểm của bản nối 09h.
++- Mô phỏng thao tác mặc định của nút trong JSDOM: exact 1→5/5, bản nối 3→5/5 (đã có chuyển focus; ca Enter đang giữ khi focus đến nút còn lỗi). 50/50 ca mô-đun exact. Không coi là thử bàn phím native hay người mới.
++
++## 02/12/2026 · Pháo Đài Gió · Thả thanh lực
++
++- Ứng viên cục bộ main `878cc541`: kéo ngang nhanh rồi thả vẫn bắn đúng lực dù thiếu mẫu di chuyển. Chạm nhẹ, kéo dọc trước, nút sai, nền ẩn hoặc thước dịch chuyển không bắn.
++- JSDOM điểm vào thật: 2→6/6 main, 51/51 module, HTML dựng lại 5/5. HTML 11h vốn đạt 5/5 và giữ nguyên. Studio Input/QA, AST Acorn hẹp. Không đổi vật lý, hình hay sảnh; chưa thử native, thiết bị, người mới hoặc Mốc B.
++
++## 02/12/2026 · Pháo Đài Gió · Mốc A · 13h ICT
++
++- Ứng viên cục bộ trên main `878cc541`. Đã hạ bia thì khóa đổi bài, giữ kết quả đã chốt, và chỉ rõ nút Thử lại cùng điều kiện. Kiểm ba bài: 0→3/3 exact, 3/3 HTML mới từ exact và HTML nối 11h; 48/48 mô-đun. Studio UX/Input/QA, AST Acorn hẹp vì không có CLI Graphify. Không đổi luật, ảnh, giải phóng Mốc B hay deploy.
+diff --git a/prototypes/sky-artillery/drag-release.test.mjs b/prototypes/sky-artillery/drag-release.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..18f5458ee8b5de3cc24b8c44615868853d32b87e
+--- /dev/null
++++ b/prototypes/sky-artillery/drag-release.test.mjs
+@@ -0,0 +1,112 @@
++import assert from "node:assert/strict";
++import {readFile} from "node:fs/promises";
++import {pathToFileURL} from "node:url";
++import {test} from "node:test";
++
++const {JSDOM}=await import(process.env.SKY_JSDOM?pathToFileURL(process.env.SKY_JSDOM).href:"jsdom");
++const offline=process.env.SKY_DRAG_RELEASE_OFFLINE;
++const html=await readFile(offline||new URL("./index.html",import.meta.url),"utf8");
++let sequence=0;
++async function boot(){
++ const dom=new JSDOM(html,{url:"http://localhost/preview/index.html",pretendToBeVisual:true,runScripts:"outside-only"});
++ const w=dom.window,d=w.document,p=id=>d.getElementById(id),track=p("charge-track");
++ const first={left:100,top:20,width:400,height:42};
++ let rect={...first},cap=null;
++ track.getBoundingClientRect=()=>({...rect});
++ track.setPointerCapture=id=>{cap=id;};
++ track.hasPointerCapture=id=>cap===id;
++ track.releasePointerCapture=id=>{assert.equal(id,cap);cap=null;pointer("lostpointercapture",id,100);};
++ function pointer(type,pointerId,clientX,extra={}){
++  const e=new w.Event(type,{bubbles:true,cancelable:true});
++  const defaults={pointerId,clientX,clientY:40,button:0,buttons:type==="pointerup"?0:1,isPrimary:true,pointerType:"mouse"};
++  for(const [key,value] of Object.entries({...defaults,...extra}))Object.defineProperty(e,key,{value});
++  return track.dispatchEvent(e);
++ }
++ const reduced=()=>({matches:true,addEventListener(){},removeEventListener(){},addListener(){},removeListener(){}});
++ const raf=()=>1;
++ const orig=new Map();
++ if(offline){
++  w.matchMedia=reduced;w.requestAnimationFrame=raf;
++  assert.equal(d.scripts.length,1);
++  assert.equal(d.scripts[0].hasAttribute("src"),false);
++  w.eval(d.scripts[0].textContent);
++ }else{
++  for(const [name,value] of Object.entries({document:d,window:w,matchMedia:reduced,requestAnimationFrame:raf})){
++   orig.set(name,Object.getOwnPropertyDescriptor(globalThis,name));
++   Object.defineProperty(globalThis,name,{configurable:true,writable:true,value});
++  }
++  await import(`./ui.mjs?drag-release=${++sequence}`);
++ }
++ return {w,d,p,pointer,track,captures:()=>cap,moveTrack:other=>{rect={...first,...other};},
++  turn:()=>p("turn-label").textContent,power:()=>p("power-value").textContent,
++  close:()=>{
++   w.close();
++   for(const [name,desc] of orig){if(desc)Object.defineProperty(globalThis,name,desc);else delete globalThis[name];}
++  }};
++}
++const ready=/LẦN BẮN 1/;
++const fired=/LẦN BẮN 2/;
++const touch=(clientY=40)=>({pointerType:"touch",clientY});
++const scenario=(name,fn)=>test(name,async()=>{
++ const s=await boot();try{fn(s);}finally{s.close();}
++});
++
++scenario("same-owner release-only horizontal samples at both 8px boundaries commit once",s=>{
++ s.pointer("pointerdown",1,150);
++ assert.equal(s.captures(),1);assert.match(s.turn(),ready);
++ s.pointer("pointerup",2,420);assert.match(s.turn(),ready);assert.equal(s.captures(),1);
++ s.pointer("pointerup",1,158);assert.match(s.turn(),fired);assert.equal(s.power(),"15%");
++ s.pointer("pointerup",1,500);s.track.click();assert.match(s.turn(),fired);assert.equal(s.captures(),null);
++ s.p("restart").click();
++ s.pointer("pointerdown",3,300,touch());s.pointer("pointerup",3,292,touch(47));
++ assert.match(s.turn(),fired);assert.equal(s.power(),"49%");
++});
++scenario("a subthreshold move does not replace the real final power or steal another turn",s=>{
++ s.p("mode-local").click();
++ s.pointer("pointerdown",4,150,touch());s.pointer("pointermove",4,155,touch());
++ assert.match(s.turn(),/LƯỢT 1 · ĐỘI LÁ/);assert.equal(s.power(),"65%");
++ s.pointer("pointerup",4,440,touch());assert.match(s.turn(),/LƯỢT 2 · ĐỘI MÂY/);
++ s.pointer("pointerup",4,480,touch());assert.match(s.turn(),/LƯỢT 2 · ĐỘI MÂY/);
++});
++scenario("tap, vertical-first or diagonal touch, non-primary release and invalid coordinates do not shoot",s=>{
++ for(const [i,x,extra] of [[5,150,{}],[6,157,{}],[7,180,touch(72)],[8,160,touch(50)],
++  [9,420,{button:2}],[10,NaN,{}],[11,420,touch(NaN)]]){
++  s.pointer("pointerdown",i,150,extra.pointerType?touch():{});
++  s.pointer("pointerup",i,x,extra);
++  assert.match(s.turn(),ready);assert.equal(s.captures(),null);assert.equal(s.power(),"65%");
++ }
++ s.pointer("pointerdown",12,150,touch());s.pointer("pointermove",12,160,touch(65));
++ s.pointer("pointerup",12,420,touch());assert.match(s.turn(),ready);assert.equal(s.captures(),null);
++});
++scenario("hidden, relocated track and canceled capture invalidate release-only shot",s=>{
++ for(const [i,invalidate,extra] of [
++  [13,()=>s.moveTrack({left:105}),{}],[14,()=>s.moveTrack({top:30}),touch()],
++  [15,()=>Object.defineProperty(s.d,"hidden",{configurable:true,value:true}),{}],
++  [16,()=>s.pointer("pointercancel",16,420),{}],[17,()=>s.pointer("lostpointercapture",17,420),{}],
++  [18,()=>s.p("restart").click(),{}]
++ ]){
++  s.pointer("pointerdown",i,150,extra);assert.equal(s.captures(),i);
++  invalidate();s.pointer("pointerup",i,420,extra);
++  assert.match(s.turn(),ready);assert.equal(s.captures(),null);
++  s.moveTrack({});if(Object.hasOwn(s.d,"hidden"))delete s.d.hidden;
++ }
++ s.track.setPointerCapture=undefined;
++ s.pointer("pointerdown",19,150);s.pointer("pointerup",19,420);assert.match(s.turn(),ready);
++ s.p("fire").click();assert.match(s.turn(),fired);
++});
++
++scenario("secondary-only mouse or pen chord cancels before a later fresh primary release",s=>{
++ for(const [id,pointerType] of [[20,"mouse"],[21,"pen"]]){
++  s.pointer("pointerdown",id,150,{pointerType});
++  s.pointer("pointermove",id,180,{buttons:2,pointerType});
++  assert.equal(s.captures(),null);
++  s.pointer("pointermove",id,400,{buttons:1,pointerType});
++  s.pointer("pointerup",id,420,{pointerType});
++  assert.match(s.turn(),ready);
++ }
++});
++if(!offline)scenario("already-qualified main drag still uses its final position even back inside the dead zone",s=>{
++ s.pointer("pointerdown",22,150);s.pointer("pointermove",22,420);
++ assert.equal(s.power(),"80%");
++ s.pointer("pointerup",22,151);assert.match(s.turn(),fired);assert.equal(s.power(),"14%");
++});
+diff --git a/prototypes/sky-artillery/fire-key-repeat.test.mjs b/prototypes/sky-artillery/fire-key-repeat.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..94238731e3c578b8b299e46f8a58d85b121f1e64
+--- /dev/null
++++ b/prototypes/sky-artillery/fire-key-repeat.test.mjs
+@@ -0,0 +1,88 @@
++import assert from "node:assert/strict";
++import {readFile} from "node:fs/promises";
++import {pathToFileURL} from "node:url";
++import {test} from "node:test";
++
++const {JSDOM}=await import(process.env.SKY_JSDOM?pathToFileURL(process.env.SKY_JSDOM).href:"jsdom");
++const offline=process.env.SKY_FIRE_OFFLINE;
++const html=await readFile(offline||new URL("./index.html",import.meta.url),"utf8");
++let sequence=0;
++async function boot(){
++ const saved=Object.fromEntries(["document","matchMedia","requestAnimationFrame"].map(k=>[k,globalThis[k]]));
++ const win=new JSDOM(html,{pretendToBeVisual:true,runScripts:offline?"dangerously":"outside-only",beforeParse(w){
++  w.matchMedia=()=>({matches:true});
++ }}).window;
++ const d=win.document,id=x=>d.getElementById(x);
++ if(!offline){
++  globalThis.document=d;globalThis.matchMedia=()=>({matches:true});
++  try{await import(`./ui.mjs?fire-repeat=${++sequence}`);}
++  catch(e){win.close();Object.assign(globalThis,saved);throw e;}
++ }
++ const fire=id("fire"),arena=id("arena"),turn=()=>id("turn-label").textContent;
++ const send=(node,phase,key,code,repeat=false)=>{
++  return node.dispatchEvent(new win.KeyboardEvent(phase,{key,code,repeat,bubbles:true,cancelable:true}));
++ };
++ // JSDOM does not synthesize a trusted button click from a synthetic keyboard event.
++ // Model default activation only when the underlying DOM event was not canceled.
++ const pressEnter=(code,repeat=false)=>{
++  const target=d.activeElement;
++  const allowed=send(target,"keydown","Enter",code,repeat);
++  if(allowed&&target===fire&&!fire.disabled)fire.click();
++  return allowed;
++ };
++ const releaseEnter=code=>send(d.activeElement,"keyup","Enter",code);
++ const pressSpace=()=>{
++  assert.equal(send(fire,"keydown"," ","Space"),true);
++  assert.equal(send(fire,"keydown"," ","Space",true),true);
++  const allowed=send(fire,"keyup"," ","Space");
++  if(allowed&&!fire.disabled)fire.click();
++ };
++ const harmless=()=>{
++  const power=id("power");power.value="1";
++  power.dispatchEvent(new win.Event("input",{bubbles:true}));
++ };
++ assert.equal(fire.disabled,false,"game entry initialized");
++ return {id,d,arena,fire,send,pressEnter,releaseEnter,pressSpace,harmless,turn,close(){win.close();Object.assign(globalThis,saved);}};
++}
++for(const code of ["Enter","NumpadEnter"]){
++ test(`held ${code} on Bắn never takes the next local team's turn`,async()=>{
++  const p=await boot();
++  try{
++   p.id("mode-local").click();p.harmless();p.fire.focus();
++   assert.equal(p.d.activeElement,p.fire);
++   assert.equal(p.pressEnter(code),true);
++   assert.match(p.turn(),/LƯỢT 2 · ĐỘI MÂY/);
++   p.harmless();
++   p.pressEnter(code,true);p.pressEnter(code,true);
++   assert.match(p.turn(),/LƯỢT 2 · ĐỘI MÂY/,"held activation must not fire for the next team");
++   p.releaseEnter(code);p.fire.focus();
++   assert.equal(p.pressEnter(code),true);
++   assert.match(p.turn(),/LƯỢT 3 · ĐỘI LÁ/,"new deliberate press still shoots");
++  }finally{p.close();}
++ });
++ test(`already held ${code} cannot fire when focus reaches Bắn between repeats`,async()=>{
++  const p=await boot();
++  try{
++   p.id("mode-local").click();p.harmless();
++   assert.equal(p.d.activeElement,p.arena);
++   assert.equal(p.pressEnter(code),true);
++   p.fire.focus();p.pressEnter(code,true);
++   assert.match(p.turn(),/LƯỢT 1 · ĐỘI LÁ/,"focus transition cannot consume a turn");
++   p.releaseEnter(code);
++   assert.equal(p.pressEnter(code),true);
++   assert.match(p.turn(),/LƯỢT 2 · ĐỘI MÂY/);
++  }finally{p.close();}
++ });
++}
++test("fresh native Space, click and arena F keep their own behavior",async()=>{
++ const p=await boot();
++ try{
++  p.harmless();p.fire.focus();p.pressSpace();
++  assert.match(p.turn(),/LẦN BẮN 2/);
++  p.fire.click();assert.match(p.turn(),/LẦN BẮN 3/);
++  p.arena.focus();
++  assert.equal(p.send(p.arena,"keydown","f","KeyF"),false);
++  assert.equal(p.send(p.arena,"keydown","f","KeyF",true),true);
++  assert.match(p.turn(),/LẦN BẮN 4/);
++ }finally{p.close();}
++});
+diff --git a/prototypes/sky-artillery/lesson-finish.test.mjs b/prototypes/sky-artillery/lesson-finish.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..360fea1e631ee5a34b2536c62898fce15f4fb4c7
+--- /dev/null
++++ b/prototypes/sky-artillery/lesson-finish.test.mjs
+@@ -0,0 +1,70 @@
++import assert from "node:assert/strict";
++import {readFile} from "node:fs/promises";
++import {pathToFileURL} from "node:url";
++import {test} from "node:test";
++const {JSDOM}=await import(process.env.SKY_JSDOM?pathToFileURL(process.env.SKY_JSDOM).href:"jsdom");
++const offline=process.env.SKY_FINISHED_HTML;
++const html=await readFile(offline||new URL("index.html",import.meta.url),"utf8");
++let seq=0;
++
++async function boot(){
++ const dom=new JSDOM(html,{url:"http://localhost/offline.html",pretendToBeVisual:true,runScripts:"outside-only"});
++ const w=dom.window,d=w.document;
++ const saved={document:globalThis.document,matchMedia:globalThis.matchMedia,requestAnimationFrame:globalThis.requestAnimationFrame};
++ const mm=()=>({matches:true,addEventListener(){}}),raf=()=>1;
++ globalThis.document=d;globalThis.matchMedia=w.matchMedia=mm;globalThis.requestAnimationFrame=w.requestAnimationFrame=raf;
++ try{
++  if(offline)w.eval([...d.scripts].at(-1).textContent);
++  else await import(`./ui.mjs?finished=${++seq}`);
++ }catch(e){w.close();Object.assign(globalThis,saved);throw e;}
++ const get=id=>d.getElementById(id),txt=id=>get(id).textContent;
++ const range=(id,value)=>{get(id).value=String(value);get(id).dispatchEvent(new w.Event("input",{bubbles:true}));};
++ const select=value=>{get("lesson-select").value=value;get("lesson-select").dispatchEvent(new w.Event("change",{bubbles:true}));};
++ const hp=()=>[...d.querySelectorAll("[data-hp]")].map(n=>n.textContent);
++ return {get,txt,range,select,hp,click:id=>get(id).click(),
++  close:()=>{get("restart").click();w.close();Object.assign(globalThis,saved);}};
++}
++function defeat(s){
++ for(const [i,[angle,power]] of [[15,92],[15,92],[15,95]].entries()){
++  s.range("angle",angle);s.range("power",power);s.click("fire");
++  assert.deepEqual(s.hp(),["100/100",`${Math.max(0,100-(i+1)*34)}/100`]);
++  assert.equal(s.get("fire").disabled,i===2);
++ }
++}
++const restart=/Thử lại cùng điều kiện/;
++for(const selected of ["free","aim","column"]){
++ test(`finished practice ${selected} points to Restart, retains lesson and refuses a changed selector event`,async()=>{
++  const s=await boot();
++  try{
++   s.select(selected);assert.equal(s.get("lesson-select").value,selected);assert.equal(s.get("lesson-select").disabled,false);
++   defeat(s);
++   const feedback=s.txt("lesson-feedback"),result=s.get("lesson-feedback").dataset.result;
++   const recap=s.txt("recap-detail"),wind=s.txt("wind-label");
++   const failures=[];
++   const check=(fn)=>{try{fn();}catch(err){failures.push(err.message);}};
++   check(()=>assert.equal(s.get("lesson-select").disabled,true));
++   check(()=>assert.equal(s.get("lesson-hint").hidden,false));
++   check(()=>assert.match(s.txt("lesson-hint"),restart));
++   check(()=>assert.match(s.txt("recap-note"),restart));
++   check(()=>assert.equal(s.get("retry-aim").disabled,true));
++   s.select(selected==="aim"?"column":"aim");
++   check(()=>assert.equal(s.get("lesson-select").value,selected));
++   check(()=>assert.equal(s.get("lesson-feedback").dataset.result,result));
++   check(()=>assert.equal(s.txt("lesson-feedback"),feedback));
++   assert.equal(s.txt("recap-detail"),recap);assert.equal(s.txt("wind-label"),wind);
++   assert.deepEqual(s.hp(),["100/100","0/100"]);
++   s.click("restart");
++   check(()=>assert.equal(s.get("lesson-select").value,selected));
++   assert.equal(s.get("lesson-select").disabled,false);
++   assert.equal(s.get("fire").disabled,false);
++   assert.equal(s.get("shot-recap").hidden,true);
++   assert.equal(s.get("lesson-hint").hidden,selected==="free");
++   assert.doesNotMatch(s.txt("lesson-hint"),restart);
++   assert.deepEqual(s.hp(),["100/100","100/100"]);
++   assert.match(s.txt("wind-label"),/lặng/);
++   s.select(selected==="aim"?"column":"aim");
++   assert.equal(s.get("lesson-select").value,selected==="aim"?"column":"aim");
++   assert.deepEqual(failures,[]);
++  }finally{s.close();}
++ });
++}
+diff --git a/prototypes/sky-artillery/ui.mjs b/prototypes/sky-artillery/ui.mjs
+index d9dae12939733a1d785346c8ee9a895f1137f538..9b264753e6f971d32e7d4aa1561bb9013e1d7a7a 100644
+--- a/prototypes/sky-artillery/ui.mjs
++++ b/prototypes/sky-artillery/ui.mjs
+@@ -59,6 +59,7 @@ const lessonHints=Object.freeze({
+  aim:"Chỉnh góc hoặc lực khác thông số mở sân (45° / 65%), rồi chủ động bắn trúng bia. Khi gió lặng, thử 44° / 65%.",
+  column:"Bắn qua cột khí sao cho kết quả đổi so với cùng góc, lực và gió ngang khi bỏ cột khí. Khi gió lặng, thử 45° / 65%.",
+ });
++const defeatedPracticeHint="Đã hạ bia. Chọn Thử lại cùng điều kiện để tiếp tục luyện bắn.";
+ let lesson="free";
+ function clearLesson(leave=false){
+  if(leave){lesson="free";lessonSelect.value=lesson;}
+@@ -67,10 +68,11 @@ function clearLesson(leave=false){
+ }
+ function showLesson(){
+  const practice=match.mode==="practice";
++ const finished=practice&&match.winner!==null;
+  lessonPanel.hidden=!practice;
+- lessonSelect.disabled=!practice||busy||Boolean(charge);
+- lessonHint.hidden=lesson==="free";
+- const hint=lessonHints[lesson]||"";
++ lessonSelect.disabled=!practice||busy||Boolean(charge)||finished;
++ lessonHint.hidden=lesson==="free"&&!finished;
++ const hint=finished?defeatedPracticeHint:lessonHints[lesson]||"";
+  if(lessonHint.textContent!==hint)lessonHint.textContent=hint;
+ }
+ function judgeLesson(s){
+@@ -207,7 +209,7 @@ function consequence(s){
+  if(s.outcome==="terrain")return s.impact[0]>=400&&s.impact[0]<=560?"Đạn chạm gò giữa.":"Đạn chạm sàn.";
+  return s.outcome==="offboard"?"Đạn ra ngoài sân.":"Đã hết đường bay.";
+ }
+-const recapPanel=el("shot-recap"),recapDetail=el("recap-detail"),retryAim=el("retry-aim"),recapMessage=el("recap-message");
++const recapPanel=el("shot-recap"),recapDetail=el("recap-detail"),recapNote=el("recap-note"),retryAim=el("retry-aim"),recapMessage=el("recap-message");
+ function clearRecapMessage(){
+  if(recapMessage.textContent)recapMessage.textContent="";
+ }
+@@ -228,6 +230,8 @@ function renderRecap(){
+  const s=match.mode==="practice"?match.lastShot:null;
+  recapPanel.hidden=!s;
+  retryAim.disabled=!s||busy||Boolean(charge)||match.winner!==null;
++ const note=match.winner!==null?defeatedPracticeHint:"Chỉ lấy góc và lực cũ. Gió hiện tại không đổi; bấm Bắn để thử lại.";
++ if(recapNote.textContent!==note)recapNote.textContent=note;
+  const summary=s?`Góc ${s.angle}° · Lực ${s.power}% · Gió lúc bắn: ${windText(s.wind)}. ${consequence(s)}${practiceMissDetail(s)}`:"";
+  if(recapDetail.textContent!==summary)recapDetail.textContent=summary;
+ }
+@@ -393,19 +397,37 @@ function startSpace(event){
+  }
+  globalThis.requestAnimationFrame?.(chargeFrame);
+ }
+-function pointerPower(clientX){
+- const rect=chargeTrack.getBoundingClientRect();
++function pointerPower(clientX,rect){
+  if(!Number.isFinite(clientX)||rect.width<=0)return undefined;
+  const fraction=Math.max(0,Math.min(1,(clientX-rect.left)/rect.width));
+  return AIM.minPower+Math.round((AIM.maxPower-AIM.minPower)*fraction);
+ }
++const touchBoxKeys=["left","top","width","height"];
++function dragBoxChanged(active,rect){
++ return active.box.some(([key,value])=>value!==rect[key]&&!(Math.abs(value-rect[key])<1));
++}
++function dragDirection(active,event){
++ if(active.moved)return "aim";
++ const dx=Math.abs(event.clientX-active.initialX);
++ if(!Number.isFinite(dx))return "wait";
++ if(active.touch){
++  const dy=Math.abs(event.clientY-active.initialY);
++  if(!Number.isFinite(dy))return "wait";
++  if(dy>=MIN_DRAG_PX&&dy>=dx)return "pan";
++ }
++ return dx>=MIN_DRAG_PX?"aim":"wait";
++}
+ const interactive=target=>Boolean(target?.closest?.("input,textarea,select,button,a[href],summary,[contenteditable]:not([contenteditable=false]),[role=button],[role=slider]"));
+ const isSpace=event=>event.code==="Space"||event.key===" "||event.key==="Spacebar";
+ chargeTrack.addEventListener("pointerdown",event=>{
+  if(busy||charge||match.winner!==null||document.hidden||event.button!==0||event.isPrimary===false)return;
+  const rect=chargeTrack.getBoundingClientRect();
+  if(rect.width<=0||!Number.isFinite(event.clientX)||typeof chargeTrack.setPointerCapture!=="function")return;
+- const active={kind:"pointer",match,power:aims[match.turn].power,pointerId:event.pointerId,initialX:event.clientX,moved:false};
++ const touch=event.pointerType==="touch";
++ if(touch&&!Number.isFinite(event.clientY))return;
++ const box=(touch?touchBoxKeys:["left","width"]).map(key=>[key,rect[key]]);
++ const active={kind:"pointer",match,power:aims[match.turn].power,pointerId:event.pointerId,
++  initialX:event.clientX,initialY:event.clientY,touch,box,moved:false};
+  try{chargeTrack.setPointerCapture(event.pointerId);}catch{return;}
+  event.preventDefault();
+  charge=active;
+@@ -415,16 +437,24 @@ chargeTrack.addEventListener("pointerdown",event=>{
+ chargeTrack.addEventListener("pointermove",event=>{
+  const active=charge;
+  if(active?.kind!=="pointer"||event.pointerId!==active.pointerId)return;
+- if(!active.moved&&Math.abs(event.clientX-active.initialX)<MIN_DRAG_PX)return;
+- const power=pointerPower(event.clientX);
++ const rect=chargeTrack.getBoundingClientRect();
++ if(document.hidden||dragBoxChanged(active,rect)){cancelCharge();return;}
++ if((event.pointerType==="mouse"||event.pointerType==="pen")&&event.buttons!==0&&(event.buttons&1)===0){cancelCharge();return;}
++ const direction=dragDirection(active,event);
++ if(direction==="pan"){cancelCharge();return;}
++ if(direction!=="aim")return;
++ const power=pointerPower(event.clientX,rect);
+  if(power===undefined)return;
+  active.moved=true;previewPower(power);
+ });
+ chargeTrack.addEventListener("pointerup",event=>{
+  const active=charge;
+  if(active?.kind!=="pointer"||event.pointerId!==active.pointerId)return;
+- const at=pointerPower(event.clientX);
+- if(!active.moved||at===undefined){cancelCharge();return;}
++ const rect=chargeTrack.getBoundingClientRect();
++ if(document.hidden||event.button!==0||dragBoxChanged(active,rect)){cancelCharge();return;}
++ const at=pointerPower(event.clientX,rect);
++ // A deliberate quick drag may have no intermediate pointermove sample.
++ if(at===undefined||dragDirection(active,event)!=="aim"){cancelCharge();return;}
+  commitCharge(active,at);
+ });
+ for(const kind of ["pointercancel","lostpointercapture"]){
+@@ -436,7 +466,7 @@ document.defaultView?.addEventListener("blur",()=>{spaceHeld=false;cancelCharge(
+ document.addEventListener("visibilitychange",()=>{if(document.hidden){spaceHeld=false;cancelCharge();}});
+ lessonSelect.addEventListener("change",()=>{
+  const value=lessonSelect.value;
+- if(match.mode!=="practice"||busy||charge||!["free","aim","column"].includes(value)){
++ if(match.mode!=="practice"||busy||charge||match.winner!==null||!["free","aim","column"].includes(value)){
+   lessonSelect.value=lesson;return;
+  }
+  if(value===lesson)return;
+@@ -454,6 +484,10 @@ for(const button of document.querySelectorAll("[data-adjust]"))button.addEventLi
+  adjust(key,aims[match.turn][key]+Number(button.dataset.step));
+ });
+ fireButton.addEventListener("click",shot);
++// Holding Enter on the native fire button must not consume another turn.
++fireButton.addEventListener("keydown",event=>{
++ if(event.key==="Enter"&&event.repeat)event.preventDefault();
++});
+ arena.addEventListener("focusout",()=>{if(charge?.kind==="space")cancelCharge();});
+ document.addEventListener("keydown",event=>{
+  if(event.key==="Escape"&&charge){if(!interactive(event.target))event.preventDefault();cancelCharge();return;}

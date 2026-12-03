@@ -41,7 +41,7 @@ test("open practice forecast has an accessible textual outcome without claiming 
    assert.fail("Stock visual forecast is aria-hidden and arena description includes only charge instructions");
   }
   assert.equal(readout.hidden,false);
-  assert.ok(desc(s).includes("forecast-reader"));
+  assert.deepEqual(desc(s),["turn-label","wind-label","charge-help","forecast-reader"]);
   assert.equal(readout.getAttribute("aria-live"),null);
   assert.equal(s.text("forecast-reader"),"Dự kiến phát tiếp: Trúng bia.");
   s.range("power",41);
@@ -74,12 +74,12 @@ test("forecast clears in flight and in 1v1 instead of revealing a complete traje
  const s=await boot(false),readout=s.get("forecast-reader");
  try{
   s.click("fire");
-  assert.equal(readout.hidden,true);assert.equal(readout.textContent,"");assert.deepEqual(desc(s),["charge-help"]);
+  assert.equal(readout.hidden,true);assert.equal(readout.textContent,"");assert.deepEqual(desc(s),["turn-label","wind-label","charge-help"]);
   s.tick(0);s.tick(720);
   assert.equal(readout.hidden,false);assert.match(s.text("forecast-reader"),/Dự kiến phát tiếp/);
   s.click("mode-local");
   assert.equal(s.get("arena").ownerDocument.activeElement,s.get("arena"));
-  assert.equal(readout.hidden,true);assert.equal(readout.textContent,"");assert.deepEqual(desc(s),["charge-help"]);
+  assert.equal(readout.hidden,true);assert.equal(readout.textContent,"");assert.deepEqual(desc(s),["turn-label","wind-label","charge-help"]);
   assert.equal(trace(s,"local").getAttribute("points").split(" ").length,13);
   assert.equal(trace(s,"practice"),null);
   s.click("mode-practice");assert.equal(readout.hidden,false);
