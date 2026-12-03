@@ -2,7 +2,12 @@
 
 [Bản trước sửa badge](archive/COMPLETED-2026-11-13-before-hosting-badge.md). Merge, production và thiết bị có nghiệm thu riêng.
 
-[Bản nguyên văn trước vòng 19h](archive/COMPLETED-2026-12-03-before-moc-a-19h.md).
+[Bản nguyên văn trước vòng 20h](archive/COMPLETED-2026-12-03-before-moc-a-20h.md).
+
+## 03/12/2026 · Pháo Đài Gió · Đối chiếu thao tác và hiệu ứng
+
+- Đối chiếu thao tác và hiệu ứng trên HTML đóng gói; giữ nguyên giới hạn Mốc A. [Kiểm thử 1](qa/phao-dai-gio-moc-a-can-luc-khi-an-trang.md) · [Kiểm thử 2](qa/phao-dai-gio-moc-a-lop-duong-da-bay.md).
+- Còn thiếu bằng chứng thiết bị thật và 4/5 người mới để mở Mốc B.
 
 ## 03/12/2026 · Pháo Đài Gió · Đối chiếu thao tác kéo và hiệu ứng
 
