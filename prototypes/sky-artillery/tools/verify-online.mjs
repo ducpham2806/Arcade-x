@@ -68,6 +68,53 @@ async function shoot(page, power) {
   await button(page, "Bắn").click();
 }
 
+for(const reachedServer of [true,false]) test(`online movement survives a ${reachedServer?"lost response":"dropped request"} and reload`, async t => {
+  const host=await newPage(t,{viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  const guest=await newPage(t);
+  await open(host);
+  await button(host,"Tạo phòng").click();
+  await expect(host.getByLabel("Link mời")).toHaveValue(/room=/);
+  await guest.goto(await host.getByLabel("Link mời").inputValue());
+  await button(guest,"Vào phòng").click();
+  await start(host,guest);
+  const actor=page=>page.locator('[data-player="0"]');
+  await expect(button(guest,"Di chuyển sang trái")).toBeDisabled();
+  let moves=0;
+  await host.route("**/api/sky",async route=>{
+    if(route.request().postDataJSON().action!=="move")return route.continue();
+    moves++;
+    if(moves!==1)return route.continue();
+    if(!reachedServer)return route.abort("internetdisconnected");
+    await route.fetch();
+    return route.fulfill({status:502,json:{error:"Phản hồi bị mất"}});
+  });
+  await button(host,"Di chuyển sang phải").click();
+  if(!reachedServer){
+    await expect(button(host,"Di chuyển sang phải")).toBeEnabled();
+    await expect(actor(host)).toHaveAttribute("data-world-x","144");
+    await button(host,"Di chuyển sang phải").click();
+  }
+  for(const page of [host,guest])await expect(actor(page)).toHaveAttribute("data-world-x","156");
+  await expect(host.locator("#move-status")).toContainText("Còn 1 bước");
+  await host.reload();
+  await expect(actor(host)).toHaveAttribute("data-world-x","156");
+  await expect(host.locator("#move-status")).toContainText("Còn 1 bước");
+  await button(host,"Di chuyển sang phải").click();
+  for(const page of [host,guest])await expect(actor(page)).toHaveAttribute("data-world-x","168");
+  await expect(button(host,"Di chuyển sang trái")).toBeDisabled();
+  assert.equal(moves,reachedServer?2:3);
+  await shoot(host,65);
+  for(const page of [host,guest])await expect(turn(page)).toHaveText("LƯỢT 2 · ĐỘI MÂY");
+  await button(guest,"Di chuyển sang trái").click();
+  for(const page of [host,guest])await expect(page.locator('[data-player="1"]')).toHaveAttribute("data-world-x","804");
+  // Stop room polling through the normal exit before destroying WebKit's contexts.
+  for(const page of [host,guest]){
+    await button(page,"Phòng online").click();
+    await button(page,"Rời phòng").click();
+    await expect(button(page,"Tạo phòng")).toBeVisible();
+  }
+});
+
 test("online play replaces a guided lesson without changing its saved progress", async t => {
   const host = await newPage(t);
   const guest = await newPage(t);

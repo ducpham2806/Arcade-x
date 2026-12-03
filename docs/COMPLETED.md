@@ -2,11 +2,12 @@
 
 [Bản trước sửa badge](archive/COMPLETED-2026-11-13-before-hosting-badge.md). Merge, production và thiết bị có nghiệm thu riêng.
 
-[Lịch sử Pháo Đài Gió](archive/COMPLETED-2026-12-03-before-guided-course.md).
+[Lịch sử Pháo Đài Gió](archive/COMPLETED-2026-12-03-before-movement.md).
 
 ## 02–03/12/2026 · Pháo Đài Gió
 
-- [Học chơi ba bước](sky-artillery/GUIDED-COURSE-QA.md), `codex/sky-artillery-guided-course` từ `4cc3559`: lưu bước đã đạt, sang đấu bot. Qua 108 module, 24 ca Chromium cục bộ, 25 online, 3 WebKit và năm script HTML. Còn người mới/thiết bị thật.
+- [Di chuyển](sky-artillery/MOVEMENT-QA.md): `codex/sky-artillery-movement` từ `70aa568`, hai bước/lượt, vị trí thật cho đạn/bot. Qua 114 module, 25 cục bộ, 27 online, 3 WebKit.
+- [Khóa học ba bước](sky-artillery/GUIDED-COURSE-QA.md), lưu bước, sang bot.
 - [Mốc A](sky-artillery/MILESTONE-A-QA.md), [bot](sky-artillery/BOT-PRACTICE-QA.md), [gió](sky-artillery/WIND-FORECAST-QA.md).
 - [Online 4v4](sky-artillery/ONLINE-FORMATS-QA.md), [tủ đồ](sky-artillery/WARDROBE-QA.md), [nối lại](sky-artillery/NETWORK-RECOVERY-QA.md), [hủy ghép](sky-artillery/EXIT-RECOVERY-QA.md).
 - [VFX](sky-artillery/VFX-QA.md), [hiệu ứng](sky-artillery/TACTICS-QA.md), [sáu bài tập](sky-artillery/TRAINING-QA.md).

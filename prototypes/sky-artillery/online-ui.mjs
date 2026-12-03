@@ -417,6 +417,7 @@ function render() {
   if (turnStatus.textContent !== (feedback || hudText)) turnStatus.textContent = feedback || hudText;
   updateOnlineMatch(state.match, {
     id: `${state.code}/${state.round}`, side: state.side, canShoot: readyToShoot,
+    move: direction => runAction("move", { direction, round: state.round, turn: state.match.turnNumber, step: state.match.moveStep ?? 0 }),
     send: aim => {
       const shotId = Array.from(crypto.getRandomValues(new Uint8Array(8)), byte => byte.toString(16).padStart(2, "0")).join("");
       runAction("shot", { ...aim, round: state.round, turn: state.match.turnNumber, shotId });

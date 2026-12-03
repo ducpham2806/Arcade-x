@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { DEFAULT_MAP, MAPS, DEFAULT_SECONDARY, DEFAULT_WIND_PRESET, WIND_PRESETS, ONLINE_TEAM_SIZES, SECONDARY_WEAPONS, createMatch, expireLocalTurn, fire, forfeitTeamSeat, isMatchOver, normalizeMatchProfile, sameMatchProfile, teamFor } from "./engine.mjs";
+import { DEFAULT_MAP, MAPS, DEFAULT_SECONDARY, DEFAULT_WIND_PRESET, WIND_PRESETS, ONLINE_TEAM_SIZES, SECONDARY_WEAPONS, createMatch, movePlayer, expireLocalTurn, fire, forfeitTeamSeat, isMatchOver, normalizeMatchProfile, sameMatchProfile, teamFor } from "./engine.mjs";
 
 const COUNTDOWN_MS = 3_000;
 const TURN_MS = Object.freeze([0, 18_000, 15_000, 12_000, 12_000]);
@@ -362,6 +362,14 @@ export function createOnlineService(now = Date.now) {
       } else {
         openLobby(room);
       }
+    } else if (action === "move" && room.phase === "playing") {
+      if (body.round !== room.round || body.turn !== room.match.turnNumber ||
+          room.seats[room.match.turn] !== player || time < room.opensAt || !Number.isInteger(body.step)) {
+        throw new OnlineError(409, "Chưa tới lượt di chuyển hoặc lượt đã đổi.");
+      }
+      const next = movePlayer(room.match, { direction: body.direction, turnNumber: body.turn, step: body.step });
+      if (next === room.match) throw new OnlineError(409, "Không thể đi thêm bước này. Hãy kiểm vị trí và số bước còn lại.");
+      room.match = next;
     } else if (action === "shot" && room.phase === "playing") {
       if (body.round !== room.round || body.turn !== room.match.turnNumber ||
           room.seats[room.match.turn] !== player || time < room.opensAt) {

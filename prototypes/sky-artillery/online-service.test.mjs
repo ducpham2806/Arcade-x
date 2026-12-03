@@ -25,6 +25,32 @@ function fixture() {
   return { command, create, read, ready, advance, join, start };
 }
 
+test("authoritative movement rejects replays and wrong turns without extending the deadline", () => {
+  const f=fixture(),host=f.create(),guest=f.join(host.state.code);
+  const initial=f.start(host.token,guest.token);
+  const command={round:initial.round,turn:1,step:0,direction:1};
+  assert.throws(()=>f.command(guest.token,"move",command),{status:409});
+  assert.throws(()=>f.command(host.token,"move",{...command,step:undefined}),{status:409});
+  const moved=f.command(host.token,"move",command).state;
+  assert.equal(moved.match.players[0].x,156);
+  assert.equal(moved.deadline,initial.deadline);
+  assert.throws(()=>f.command(host.token,"move",command),{status:409});
+  assert.deepEqual(f.read(guest.token).match,moved.match);
+  const second=f.command(host.token,"move",{...command,step:1}).state;
+  assert.equal(second.match.players[0].x,168);
+  assert.throws(()=>f.command(host.token,"move",{...command,step:2,direction:-1}),{status:409});
+  const shot=f.command(host.token,"shot",{round:initial.round,turn:1,angle:45,power:65}).state;
+  assert.deepEqual(shot.match.lastShot.points[0],[190,371]);
+  assert.equal(shot.match.moveStep,0);
+  assert.throws(()=>f.command(guest.token,"move",{...command,turn:2}),{status:409});
+  f.advance(750);
+  const other=f.command(guest.token,"move",{...command,turn:2,direction:-1}).state;
+  assert.equal(other.match.players[1].x,804);
+  f.advance(18000);
+  assert.throws(()=>f.command(guest.token,"move",{...command,turn:2,step:1}),{status:409});
+  assert.equal(f.read(host.token).match.moveStep,0);
+});
+
 test("2v2 rooms need four connected ready seats, allow moves into empty opponent slots and reject a fifth", () => {
   const f = fixture();
   assert.throws(() => f.command(null, "create", { teamSize: 5 }), { status: 400 });

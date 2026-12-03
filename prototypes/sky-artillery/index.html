@@ -53,6 +53,11 @@
       <button id="tactic-picker" type="button" aria-haspopup="dialog" aria-controls="tactic-dialog" hidden>Hiệu ứng</button>
     </div>
     <p id="shot-status" role="status" aria-live="polite">Đang mở sân…</p>
+    <div id="move-controls" class="move-controls" role="group" aria-label="Di chuyển trước khi bắn" hidden>
+      <button type="button" data-move="-1" aria-label="Di chuyển sang trái">← <kbd>A</kbd></button>
+      <span id="move-status" role="status"></span>
+      <button type="button" data-move="1" aria-label="Di chuyển sang phải">D <span aria-hidden="true">→</span></button>
+    </div>
     <section class="drill-panel" id="drill-panel" aria-labelledby="drill-title" hidden>
       <span id="drill-count"></span>
       <h3 id="drill-title" tabindex="-1"></h3>

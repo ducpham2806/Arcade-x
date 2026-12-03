@@ -892,6 +892,10 @@ button:not(:disabled, [aria-disabled=true]):active { transform: translateY(2px);
 .drill-actions button { flex: 1 1 auto; padding-inline: 7px; font-size: .8rem }
 #course-start { width: 100%; color: var(--mint); border-color: var(--mint) }
 #course-progress { color: var(--quiet); font-size: .8rem }
+.move-controls { display: flex; align-items: center; gap: 8px; grid-column: 1/-1; margin-block: 6px }
+.move-controls[hidden] { display: none }
+.move-controls button { min-width: 52px; min-height: 44px }
+#move-status { flex: 1; text-align: center; font-size: .8rem; color: var(--quiet) }
 #drill-next { border-color: var(--mint); color: var(--mint) }
 #tactic-options [data-drill-target] { outline: 2px solid var(--effect-color); outline-offset: -4px }
 

@@ -35,6 +35,8 @@ Vòng đời: **phòng mở → sẵn sàng → khóa đội/map/vũ khí → đ
 
 ## 2. Luật pháo chiến và nhịp 8 người
 
+Bản thử có **di chuyển trước khi bắn**: mỗi lượt hai bước 12 đơn vị, trong ±24 quanh điểm xuất phát. Nút trái/phải hoặc A/D khi sân có tiêu điểm. Dùng trên cả ba sân và 1v1–4v4, máy chủ giữ vị trí/số bước và không kéo dài đồng hồ. Bot hiện giữ chỗ và ngắm vị trí thật của người chơi. [Luật và QA](MOVEMENT-QA.md).
+
 - Mỗi lượt chọn chỗ đứng, góc và lực rồi **bấm Bắn một lần**. Mỗi người chỉ có một lượt trong một vòng; thứ tự A1, B1, A2, B2…; bỏ ô người đã bị loại, không cấp lượt bù. Người chờ chỉnh trước góc/lực, xem gió và đồng minh, nhưng không thay đổi trạng thái trận hoặc bắn.
 - Góc/lực, vật liệu và dòng khí phải đọc được: căn thường chỉ có hướng và đoạn quỹ đạo đầu; sân tập có toàn đường và giải thích lý do trượt. Mobile có nút ± và nút Bắn riêng ≥44 CSS px, không bắn khi buông tay; bàn phím tương đương.
 - Tuning thử: 1v1 18 giây ngắm, mục tiêu 3–4 phút; 2v2 thử 15 giây; 3v3/4v4 12 giây chốt, ≤3 giây resolve, giới hạn thử 4 vòng ở 4v4. Trần 32 lượt × 15 giây = 8 phút chủ động trước chuyển cảnh/khoảng nghỉ; đo cả thời gian thật, không coi là cam kết. Mục tiêu thử người chơi: 90% trận 4v4 ≤9 phút, p90 giữa hai lượt cá nhân <100 giây (mục tiêu đo; 7 lượt khác dùng hết đồng hồ đã là 105 giây, chưa tính chuyển cảnh). Nếu không đạt, ưu tiên rút bước chờ/resolve trước thêm chế độ.

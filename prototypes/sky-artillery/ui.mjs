@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT, PLAYER_FOOT_OFFSET, DEFAULT_MAP, DEFAULT_WIND_PRESET, getMap, nextRoundWind, AIM, BOT_LEVELS, MATCH_TRAILS, MATCH_WARDROBE, TACTICS, WEAPONS, DEFAULT_WEAPON, weaponAmmo, weaponAngleLimit, canUseTactic, effectivePower, createMatch, simulateShot, fire, resetMatch, planBotShot, teamFor, isMatchOver, teamHealth } from "./engine.mjs";
+import { WIDTH, HEIGHT, PLAYER_FOOT_OFFSET, DEFAULT_MAP, DEFAULT_WIND_PRESET, getMap, nextRoundWind, AIM, BOT_LEVELS, MATCH_TRAILS, MATCH_WARDROBE, TACTICS, WEAPONS, DEFAULT_WEAPON, weaponAmmo, weaponAngleLimit, canUseTactic, effectivePower, createMatch, simulateShot, fire, resetMatch, planBotShot, teamFor, isMatchOver, teamHealth, MOVEMENT, movePlayer } from "./engine.mjs";
 import { mountLocalRoom } from "./room.mjs";
 import { TACTIC_DRILLS, createDrillMatch, drillInstruction, judgeDrill, BASIC_LESSONS, basicProgress, createBasicMatch, judgeBasicLesson } from "./training.mjs";
 
@@ -31,6 +31,7 @@ let match=createMatch("practice");
 let roomPlayers=null;
 let onlineGame=null;
 let botLevel=null,botTimer;
+let movementFx;
 let drill=null;
 let aims=[baseAim(),baseAim()],animationId=0,busy=false,drawn=null,pending=null;
 arena.dataset.world=`0 0 ${WIDTH} ${HEIGHT}`;
@@ -729,6 +730,40 @@ pathHistoryToggle.addEventListener("click",()=>{
  showPastPath=!showPastPath;
  renderPathHistory();drawArena();
 });
+function renderMovement(){
+ const controls=el("move-controls");
+ controls.hidden=match.mode!=="local"||Boolean(drill);
+ if(controls.hidden)return;
+ const allowed=canAim()&&!charge;
+ const count=MOVEMENT.steps-(match.moveStep??0);
+ el("move-status").textContent=allowed?`Còn ${count} bước · A / D`:"Chờ lượt để di chuyển";
+ for(const button of controls.querySelectorAll("[data-move]")){
+  button.disabled=!allowed||movePlayer(match,{direction:Number(button.dataset.move)})===match;
+ }
+}
+function paintMovement(from,to){
+ movementFx?.cancel();
+ if(motionToggle.checked)return;
+ const actor=actors.querySelector(`[data-player="${to.id}"]`)?.closest(".arena-actor");
+ movementFx=actor?.animate?.([
+  {translate:`${(from.x-to.x)/WIDTH*100}% ${(from.y-to.y)/HEIGHT*100}%`},
+  {translate:"0 0"},
+ ],{duration:180,easing:"ease-out"});
+ paintBurst("terrain",[to.x,to.y+PLAYER_FOOT_OFFSET]);
+}
+function move(direction){
+ if(!canAim()||charge||drill)return;
+ const next=movePlayer(match,{direction});
+ if(next===match)return;
+ if(onlineGame){onlineGame.move(direction);return;}
+ const from=match.players[match.turn];
+ const actor=next.players[next.turn];
+ match=next;
+ clearImpact();
+ render();
+ paintMovement(from,actor);
+ cueText(status,`Đã di chuyển. Còn ${MOVEMENT.steps-(match.moveStep??0)} bước trước khi bắn.`,"status-cue");
+}
 function render(){
  renderArenaMap();
  renderArenaCover();
@@ -785,6 +820,7 @@ function render(){
  for(const node of [angleInput,powerInput,...document.querySelectorAll("[data-adjust]")])node.disabled=!canAdjust()||Boolean(charge);
  syncCharge();
  renderDrill();
+ renderMovement();
  showLesson();
  renderRecap();
  renderPathHistory();
@@ -800,6 +836,7 @@ function render(){
  teamStatus();syncResultFx();drawArena();
 }
 function resetShotMotion(){
+ movementFx?.cancel();
  cancelCharge();
  armedTactic=undefined;
  armedWeapon=DEFAULT_WEAPON;
@@ -871,6 +908,7 @@ function shot(){
  playShot(next);
 }
 function playShot(next){
+ movementFx?.cancel();
  armedTactic=undefined;
  armedWeapon=DEFAULT_WEAPON;
  pending=next;drawn=null;clearImpact();launchFx=-1;
@@ -932,11 +970,16 @@ export function updateOnlineMatch(next, game){
   return;
  }
  if(match.turnNumber===next.turnNumber&&match.winner===next.winner){
-  const changed=match.players.some((player,seat)=>player.hp!==next.players[seat].hp);
-  if(changed)match=next;
+  const moved=match.players.find((player,seat)=>player.x!==next.players[seat].x||player.y!==next.players[seat].y);
+  const changed=Boolean(moved)||match.moveStep!==next.moveStep||match.players.some((player,seat)=>player.hp!==next.players[seat].hp);
+  if(changed){
+   match=next;
+   if(moved)clearImpact();
+  }
   if(changed||previous.canShoot!==game.canShoot){
    if(!game.canShoot&&charge)cancelCharge();
    else render();
+   if(moved)paintMovement(moved,next.players[moved.id]);
   }
   return;
  }
@@ -1111,6 +1154,7 @@ motionToggle.addEventListener("change",()=>{
   else storage.removeItem(motionPreferenceKey);
  }catch{} // The setting still applies for this session.
  if(reduced){
+  movementFx?.cancel();
   clearShotFx();
   arena.classList.remove("arena-enter","impact-kick");
   el("turn-label").classList.remove("turn-cue");
@@ -1140,6 +1184,7 @@ for(const button of document.querySelectorAll("[data-adjust]"))button.addEventLi
  const key=button.dataset.adjust;
  adjust(key,aims[aimSeat()][key]+Number(button.dataset.step));
 });
+for(const button of document.querySelectorAll("[data-move]"))button.addEventListener("click",()=>move(Number(button.dataset.move)));
 fireButton.addEventListener("click",shot);
 fireButton.addEventListener("keydown",event=>{
  if(event.key==="Enter"&&event.repeat)event.preventDefault();
@@ -1153,7 +1198,10 @@ document.addEventListener("keydown",event=>{
   if(!spaceHeld){spaceHeld=true;startSpace(event);}
   return;
  }
- if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(event.key)){
+ if(["a","d"].includes(event.key.toLowerCase())){
+  event.preventDefault();
+  if(!event.repeat)move(event.key.toLowerCase()==="a"?-1:1);
+ }else if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(event.key)){
   event.preventDefault();
   adjust("angle",aims[aimSeat()].angle+(event.key==="ArrowDown"||event.key==="ArrowLeft"?-1:1));
  }else if(event.key.toLowerCase()==="f"&&!event.repeat){event.preventDefault();shot();}

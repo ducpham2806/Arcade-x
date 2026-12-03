@@ -54,6 +54,7 @@ export function getMap(id = DEFAULT_MAP) {
 export const AIM = Object.freeze({ minAngle: 15, maxAngle: 85, minPower: 1, maxPower: 100 });
 export const MAX_HP = 100;
 export const TEAM_ROUND_LIMIT = 4;
+export const MOVEMENT = Object.freeze({ step: 12, steps: 2, radius: 24, clearance: 38, maxRise: 12 });
 export const DIRECT_DAMAGE = 34;
 export const DEFAULT_WEAPON = 'seed';
 export const DEFAULT_SECONDARY = 'cloud';
@@ -207,6 +208,31 @@ function positionsFor(arena, brokenPanels = [], teamSize = 1) {
   });
 }
 
+function standingY(x, arena, brokenPanels = []) {
+  let ground = terrainHeight(x, arena.terrain);
+  for (const panel of arena.panels ?? []) {
+    if (panel.seat !== undefined && !brokenPanels.includes(panel.id) && x >= panel.x && x <= panel.x + panel.w)
+      ground = Math.min(ground, panel.y);
+  }
+  return Math.round((ground - PLAYER_FOOT_OFFSET) * 1000) / 1000;
+}
+
+export function movePlayer(state, { direction, turnNumber = state?.turnNumber, step = state?.moveStep ?? 0 } = {}) {
+  if (!state || state.version !== VERSION || state.mode !== 'local' || isMatchOver(state) ||
+      ![-1, 1].includes(direction) || turnNumber !== state.turnNumber || step !== (state.moveStep ?? 0) ||
+      step >= MOVEMENT.steps || !(state.players[state.turn]?.hp > 0)) return state;
+  const actor = state.players[state.turn];
+  const arena = getMap(state.map);
+  const home = positionsFor(arena, [], state.teamSize ?? 1)[state.turn];
+  const x = actor.x + direction * MOVEMENT.step;
+  if (Math.abs(x - home.x) > MOVEMENT.radius ||
+      state.players.some((other, seat) => seat !== state.turn && other.hp > 0 && Math.abs(other.x - x) < MOVEMENT.clearance)) return state;
+  const y = standingY(x, arena, state.brokenPanels);
+  if (Math.abs(y - actor.y) > MOVEMENT.maxRise) return state;
+  const players = state.players.map((player, seat) => seat === state.turn ? { ...player, x, y } : player);
+  return { ...state, players, moveStep: step + 1 };
+}
+
 function fixedGroundYAt(x, terrain) {
   for (let i = 1; i < terrain.length; i++) {
     const [b, end] = terrain[i];
@@ -230,7 +256,7 @@ export function simulateShot(aim = {}) {
     throw new RangeError('Aim, wind or weapon is outside the prototype controls');
   const arena = getMap(map);
   const { terrain, column, panels = [] } = arena;
-  const spawns = positionsFor(arena, brokenPanels, players ? players.length / 2 : 1);
+  const spawns = players ?? positionsFor(arena, brokenPanels);
   const covers = panels.filter(panel => !brokenPanels.includes(panel.id)).map(({ id, seat, x, y, w, h }) => ({
     id, seat, left: x * SCALE, right: (x + w) * SCALE, top: y * SCALE, bottom: (y + h) * SCALE,
   }));
@@ -386,7 +412,8 @@ export function forfeitTeamSeat(state, seat) {
     return { ...state, players, winner: 1 - team, lastShot: null, effectEvents: [] };
   }
   if (state.turn !== seat) return { ...state, players };
-  return { ...state, players, ...nextTeamTurn(state, players), turnNumber: state.turnNumber + 1, lastShot: null, effectEvents: [] };
+  return { ...state, players, ...nextTeamTurn(state, players), turnNumber: state.turnNumber + 1, lastShot: null, effectEvents: [],
+    ...(state.moveStep !== undefined ? { moveStep: 0 } : {}) };
 }
 
 function resolveTurn(state, command, path) {
@@ -449,10 +476,13 @@ function resolveTurn(state, command, path) {
   const deck = brokenPanel && arena.panels.find(panel => panel.id === brokenPanel);
   let drop;
   if (deck && deck.seat !== undefined) {
-    const { seat } = deck;
-    const { y } = positionsFor(arena, brokenPanels)[seat];
-    drop = { player: seat, fromY: players[seat].y, toY: y };
-    players[seat] = { ...players[seat], y };
+    for (const [seat, player] of players.entries()) {
+      if (player.x < deck.x || player.x > deck.x + deck.w) continue;
+      const y = standingY(player.x, arena, brokenPanels);
+      if (y <= player.y) continue;
+      if (!drop || seat === deck.seat) drop = { player: seat, fromY: player.y, toY: y };
+      players[seat] = { ...player, y };
+    }
   }
   const turnNumber = state.turnNumber + 1;
   const winner = players.some(player => teamFor(player.id) !== attackingTeam && player.hp > 0) ? null : attackingTeam;
@@ -462,6 +492,7 @@ function resolveTurn(state, command, path) {
   };
   return {
     ...state, winner, ...next, players, effectEvents: events, turnNumber,
+    ...(state.moveStep !== undefined ? { moveStep: 0 } : {}),
     ...(brokenPanel ? { brokenPanels } : {}),
     lastShot: path ? { ...path, ...command, player: from, wind: state.wind,
       ...(brokenPanel ? { brokenPanel } : {}),
@@ -503,14 +534,14 @@ export const BOT_LEVELS = Object.freeze({
 function searchBotAim(state, weapon) {
   const { wind, withColumn, players, map, brokenPanels } = state;
   const arena = getMap(map);
-  const [target] = positionsFor(arena, brokenPanels);
+  const target = players?.[0] ?? positionsFor(arena, brokenPanels)[0];
   const { startPower } = arena;
   let bestAngle = 45;
   let bestPower = startPower;
   let bestScore = Infinity;
   for (let angle = 30; angle <= Math.min(65, weaponAngleLimit(weapon)); angle += 5) {
     for (let power = 31; power <= 94; power += 3) {
-      const shot = simulateShot({ player: 1, angle, power: effectivePower(players?.[1], power), wind, withColumn, map, weapon, brokenPanels });
+      const shot = simulateShot({ player: 1, angle, power: effectivePower(players?.[1], power), wind, withColumn, map, weapon, brokenPanels, players });
       const [x, y] = shot.impact;
       const aimChange = Math.abs(angle - 45) + Math.abs(power - startPower) / 10;
       const score = shot.outcome === 'hit' ? aimChange :
@@ -549,7 +580,7 @@ export function planBotShot(state, level) {
     (bot?.secondary || weaponAmmo(opponent, id) < WEAPONS[id].capacity));
   if (level === 'normal' && state.mode === 'local' && state.turn === 1 && available.length) {
     const predict = ({ angle, power }, weapon) =>
-      simulateShot({ player: 1, angle, power: effectivePower(bot, power), wind, withColumn, map, weapon, brokenPanels });
+      simulateShot({ player: 1, angle, power: effectivePower(bot, power), wind, withColumn, map, weapon, brokenPanels, players });
     const shield = opponent.effects?.bamboo ? TACTICS.bamboo.value : 0;
     const standardHits = predict(aim, DEFAULT_WEAPON).outcome === 'hit';
     for (const weapon of available) {

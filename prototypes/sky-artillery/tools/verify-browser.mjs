@@ -47,6 +47,32 @@ async function standaloneHtml(t) {
   return readFile(file, "utf8");
 }
 
+test("offline movement shares keyboard and touch limits and updates the shot origin", async t => {
+  const page=await newPage(t,{offline:true,viewport:{width:320,height:568},isMobile:true,hasTouch:true});
+  await page.clock.install();
+  await page.setContent(await standaloneHtml(t));
+  await expect(page.locator("#move-controls")).toBeHidden();
+  await page.locator("#mode-local").tap();
+  const actor=page.locator('[data-player="0"]');
+  const right=page.getByRole("button",{name:"Di chuyển sang phải",exact:true});
+  await right.tap();
+  await expect(actor).toHaveAttribute("data-world-x","156");
+  await page.locator("#arena").focus();
+  await page.keyboard.press("d");
+  await expect(actor).toHaveAttribute("data-world-x","168");
+  await expect(right).toBeDisabled();
+  await expect(page.locator("#move-status")).toContainText("Còn 0 bước");
+  if(evidence){await page.locator("#move-controls").scrollIntoViewIfNeeded();await page.screenshot({path:join(evidence,"movement-320.png"),animations:"disabled"});}
+  await page.getByRole("button",{name:"Bắn",exact:true}).tap();
+  await page.clock.runFor(800);
+  await expect(page.locator("#turn-label")).toHaveText("LƯỢT 2 · ĐỘI MÂY");
+  await expect(page.locator("#move-status")).toContainText("Còn 2 bước");
+  await page.locator("#restart").tap();
+  await expect(actor).toHaveAttribute("data-world-x","144");
+  await page.locator("#mode-practice").tap();
+  await expect(page.locator("#move-controls")).toBeHidden();
+});
+
 test("the guided course works offline, retries mistakes and leads into a real bot duel", async t => {
   const page = await newPage(t, { offline: true, viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
   await page.clock.install();
