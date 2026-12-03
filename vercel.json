@@ -28,5 +28,10 @@
         }
       ]
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "codex/owr-20261203-0700": false
+    }
+  }
 }

@@ -10,6 +10,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  sky_artillery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Pháo Đài Gió modules, offline HTML, local controls and online 1v1–4v4
+        run: npm run test:sky-artillery
+      - name: Preserve playable offline package and browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sky-artillery-playtest
+          path: test-results/sky-artillery/
+          if-no-files-found: error
+          retention-days: 14
   snake_ui:
     runs-on: ubuntu-latest
     timeout-minutes: 20

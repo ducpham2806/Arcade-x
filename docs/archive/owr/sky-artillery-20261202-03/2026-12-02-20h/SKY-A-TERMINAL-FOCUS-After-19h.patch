@@ -1,0 +1,143 @@
+diff --git a/docs/COMPLETED.md b/docs/COMPLETED.md
+index 8e11d49..b2944bd 100644
+--- a/docs/COMPLETED.md
++++ b/docs/COMPLETED.md
+@@ -73,3 +73,5 @@
+ - 02/12 18h · Pháo Đài Gió: giữ phím sân sau Thử lại.
+ 
+ - 02/12 19h · Pháo Đài Gió: hết báo chưa bắn khi đã bắn.
++
++- 02/12 20h · Pháo Đài Gió: giữ luồng bàn phím ở phát kết trận tức thì.
+diff --git a/docs/SESSION-HANDOFF.md b/docs/SESSION-HANDOFF.md
+index c3bf863..33dc046 100644
+--- a/docs/SESSION-HANDOFF.md
++++ b/docs/SESSION-HANDOFF.md
+@@ -30,6 +30,6 @@ Kết quả đường nhạt có bản đọc đúng chế độ; không đổi
+ 
+ Thử lại bằng phím đưa tiêu điểm về sân. Chưa thử native; Mốc B giữ đóng.
+ 
+-## 02/12 · 19h
++## 02/12 · 20h
+ 
+-Studio UI/QA: lời chờ đúng khi đạn bay. Chưa thử native/người mới; giữ Mốc B đóng.
++19h: lời chờ giữ recap. 20h: giữ focus phát cuối tức thì. Chờ native/người mới; Mốc B đóng.
+diff --git a/docs/WORKLOG.md b/docs/WORKLOG.md
+index 6c4054f..ee067c7 100644
+--- a/docs/WORKLOG.md
++++ b/docs/WORKLOG.md
+@@ -1,6 +1,10 @@
+ # Nhật ký công việc
+ 
+-Một nhật ký chính, tối đa 3 mục. [Main trước lượt 14h](archive/WORKLOG-2026-12-02-before-sky-1400.md); [mục 11h–13h nguyên văn](archive/WORKLOG-2026-12-02-sky-1100-1300.md). [Trước lượt 15h, nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1500-carry.md). [Bản trước 16h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1600-carry.md). [Bản trước 17h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1700-carry.md). [Bản trước 18h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1800-carry.md). [Trước 19h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1900-carry.md).
++Một nhật ký chính, tối đa 3 mục. [Main trước lượt 14h](archive/WORKLOG-2026-12-02-before-sky-1400.md); [mục 11h–13h nguyên văn](archive/WORKLOG-2026-12-02-sky-1100-1300.md). [Trước lượt 15h, nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1500-carry.md). [Bản trước 16h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1600-carry.md). [Bản trước 17h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1700-carry.md). [Bản trước 18h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1800-carry.md). [Trước 19h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1900-carry.md). [Trước 20h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-2000-carry.md).
++
++## 02/12/2026 · Pháo Đài Gió · Mốc A · 20h ICT
++
++- Nút Bắn trả focus về sân nếu kích hoạt bằng phím/AT, đang giữ focus và phát đóng trận tức thì. Chuột, phát thường, vật lý/ảnh giữ nguyên; HTML ngoại tuyến 3→5/5 mỗi nền. Chưa thử native hay triển khai.
+ 
+ ## 02/12/2026 · Pháo Đài Gió · Mốc A · 19h ICT
+ 
+@@ -9,7 +13,3 @@ Một nhật ký chính, tối đa 3 mục. [Main trước lượt 14h](archive/
+ ## 02/12/2026 · Pháo Đài Gió · Mốc A · 18h ICT
+ 
+ - Sau Thử lại bằng bàn phím, trả tiêu điểm về sân; chuột và nút khác giữ nguyên. Kiểm HTML ngoại tuyến, không đổi mô phỏng/asset, chưa merge/deploy.
+-
+-## 02/12/2026 · Pháo Đài Gió · Mốc A · 17h ICT
+-
+-- Bản vá cục bộ (nền sau lượt 16h) đọc kết quả so sánh bằng chữ trong sân tập; phân biệt bỏ cả hai với bỏ riêng cột khí. Không thay đường vẽ, luật hay asset. HTML ngoại tuyến JSDOM 2→4/4, Node 74/74; chưa kiểm trình duyệt gốc, thiết bị hoặc người thật. Không merge/deploy.
+diff --git a/docs/archive/WORKLOG-2026-12-02-before-sky-2000-carry.md b/docs/archive/WORKLOG-2026-12-02-before-sky-2000-carry.md
+new file mode 100644
+index 0000000..6c4054f
+--- /dev/null
++++ b/docs/archive/WORKLOG-2026-12-02-before-sky-2000-carry.md
+@@ -0,0 +1,15 @@
++# Nhật ký công việc
++
++Một nhật ký chính, tối đa 3 mục. [Main trước lượt 14h](archive/WORKLOG-2026-12-02-before-sky-1400.md); [mục 11h–13h nguyên văn](archive/WORKLOG-2026-12-02-sky-1100-1300.md). [Trước lượt 15h, nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1500-carry.md). [Bản trước 16h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1600-carry.md). [Bản trước 17h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1700-carry.md). [Bản trước 18h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1800-carry.md). [Trước 19h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1900-carry.md).
++
++## 02/12/2026 · Pháo Đài Gió · Mốc A · 19h ICT
++
++- Luyện bắn: phát mới được nhận xóa thông báo lấy lại góc/lực cũ. Khi đang bay, tóm tắt giữ phát trước và hiện lời chờ. Kiểm HTML ngoại tuyến 2→4/4; giữ mô phỏng/ảnh, chưa thử native, merge hoặc deploy.
++
++## 02/12/2026 · Pháo Đài Gió · Mốc A · 18h ICT
++
++- Sau Thử lại bằng bàn phím, trả tiêu điểm về sân; chuột và nút khác giữ nguyên. Kiểm HTML ngoại tuyến, không đổi mô phỏng/asset, chưa merge/deploy.
++
++## 02/12/2026 · Pháo Đài Gió · Mốc A · 17h ICT
++
++- Bản vá cục bộ (nền sau lượt 16h) đọc kết quả so sánh bằng chữ trong sân tập; phân biệt bỏ cả hai với bỏ riêng cột khí. Không thay đường vẽ, luật hay asset. HTML ngoại tuyến JSDOM 2→4/4, Node 74/74; chưa kiểm trình duyệt gốc, thiết bị hoặc người thật. Không merge/deploy.
+diff --git a/prototypes/sky-artillery/fire-terminal-focus.test.mjs b/prototypes/sky-artillery/fire-terminal-focus.test.mjs
+new file mode 100644
+index 0000000..695e617
+--- /dev/null
++++ b/prototypes/sky-artillery/fire-terminal-focus.test.mjs
+@@ -0,0 +1,52 @@
++import assert from 'node:assert/strict';
++import {test} from 'node:test';
++import {execFileSync} from 'node:child_process';
++import {readFileSync,mkdtempSync,rmSync} from 'node:fs';
++import {tmpdir} from 'node:os';
++import {join} from 'node:path';
++import {fileURLToPath,pathToFileURL} from 'node:url';
++import {simulateShot} from './engine.mjs';
++const {JSDOM,VirtualConsole}=await import(process.env.SKY_JSDOM?pathToFileURL(process.env.SKY_JSDOM).href:'jsdom');
++const built=process.env.SKY_TERMINAL_FOCUS_HTML;
++const temp=built?null:mkdtempSync(join(tmpdir(),'sky-terminal-focus-'));
++const file=built??join(temp,'phao-dai-gio.html');
++let html;
++try{
++ if(temp)execFileSync(process.execPath,[fileURLToPath(new URL('./tools/build-pixel-offline.mjs',import.meta.url)),fileURLToPath(new URL('.',import.meta.url)),file],{stdio:'pipe'});
++ html=readFileSync(file,'utf8');
++}finally{if(temp)rmSync(temp,{force:true,recursive:true});}
++function load(t,mode='reduced'){
++ const errors=[],frames=[],vc=new VirtualConsole();
++ vc.on('jsdomError',e=>errors.push(e.message));
++ const dom=new JSDOM(html,{url:pathToFileURL(file).href,pretendToBeVisual:true,runScripts:'dangerously',virtualConsole:vc,beforeParse(w){
++  w.matchMedia=()=>({matches:mode==='reduced'});
++  w.requestAnimationFrame=mode==='no-raf'?undefined:f=>(frames.push(f),frames.length);
++ }});
++ const w=dom.window,d=w.document,id=k=>d.getElementById(k),arena=id('arena'),fire=id('fire'),focus=[];
++ const orig=arena.focus.bind(arena);arena.focus=opts=>{focus.push(opts);orig(opts);};
++ t.after(()=>{w.close();assert.deepEqual(errors,[]);});
++ const aim=(angle,power)=>{for(const [k,v] of [['angle',angle],['power',power]]){const n=id(k);n.value=v;n.dispatchEvent(new w.Event('input',{bubbles:true}));}};
++ const flush=()=>{if(mode==='animated'){assert.ok(frames.length);for(const at of [100,820])for(const f of frames.splice(0))f(at);}};
++ const click=(detail=0)=>{fire.dispatchEvent(new w.MouseEvent('click',{bubbles:true,detail,cancelable:true}));flush();};
++ const hit=wind=>{const p=Array.from({length:100},(_,i)=>i+1).find(power=>simulateShot({player:0,angle:45,power,wind}).outcome==='hit'); assert.ok(p);aim(45,p);};
++ const nearWin=()=>{id('mode-local').click();for(const wind of [0,2]){hit(wind);click(1);aim(15,1);click(1);} hit(-2);assert.match(id('turn-label').textContent,/LƯỢT 5/);focus.length=0;};
++ const won=()=>{assert.match(id('turn-label').textContent,/ĐỘI LÁ THẮNG/);assert.ok(fire.disabled);assert.deepEqual([...d.querySelectorAll('[data-hp]')].map(n=>n.textContent),['100/100','0/100']);};
++ return {d,id,arena,fire,focus,click,hit,nearWin,won};
++}
++for(const mode of ['reduced','no-raf']){
++ test(`terminal synchronous shot leaves a usable arena focus (${mode})`,t=>{
++  const p=load(t,mode);p.nearWin();p.fire.focus();assert.equal(p.d.activeElement,p.fire);
++  p.click();p.won();assert.equal(p.d.activeElement.id,'arena');assert.equal(p.focus.length,1);assert.equal(p.focus[0].preventScroll,true);
++  p.click();p.won();assert.equal(p.focus.length,1);
++ });
++}
++test('nonterminal synchronous Bắn keeps focus for continued use',t=>{
++ const p=load(t);p.id('mode-local').click();p.focus.length=0;p.hit(0);p.fire.focus();p.click();
++ assert.equal(p.d.activeElement,p.fire);assert.equal(p.focus.length,0);assert.equal(p.fire.disabled,false);assert.match(p.id('turn-label').textContent,/LƯỢT 2/);
++});
++test('pointer terminal activation does not relocate focus',t=>{
++ const p=load(t);p.nearWin();p.fire.focus();p.click(1);p.won();assert.equal(p.focus.length,0);
++});
++test('unfocused programmatic terminal activation does not steal another focused control',t=>{
++ const p=load(t);p.nearWin();p.id('restart').focus();p.click();p.won();assert.equal(p.d.activeElement,p.id('restart'));assert.equal(p.focus.length,0);
++});
+diff --git a/prototypes/sky-artillery/ui.mjs b/prototypes/sky-artillery/ui.mjs
+index d73e816..02b3dd2 100644
+--- a/prototypes/sky-artillery/ui.mjs
++++ b/prototypes/sky-artillery/ui.mjs
+@@ -342,7 +342,11 @@ function shot(returnKeyboardFocus=false){
+   status.textContent=`${consequence(s)} ${match.winner!==null?`${sideNames[match.winner]} thắng trận.`:match.mode==="practice"?"Chỉnh và bắn thử tiếp.":`Chuyền máy cho ${sideNames[match.turn]}.`}`;
+   render();
+  };
+- if(motionQuery?.matches===true||!globalThis.requestAnimationFrame){complete();return;}
++ if(motionQuery?.matches===true||!globalThis.requestAnimationFrame){
++  // A finished round disables Bắn; leave a stable keyboard focus before render.
++  if(next.winner!==null&&returnKeyboardFocus&&document.activeElement===fireButton)arena.focus({preventScroll:true});
++  complete();return;
++ }
+  busy=true;drawn=1;status.textContent="Đạn đang bay…";
+  // Preserve the keyboard route before the focused fire control is disabled.
+  if(returnKeyboardFocus&&document.activeElement===fireButton)arena.focus({preventScroll:true});

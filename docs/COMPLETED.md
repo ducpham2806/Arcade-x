@@ -6,12 +6,10 @@
 
 ## 02–03/12/2026 · Pháo Đài Gió
 
-- [Di chuyển](sky-artillery/MOVEMENT-QA.md): `codex/sky-artillery-movement` từ `70aa568`, hai bước/lượt. Qua 114 module, 25 cục bộ, 27 online, 3 WebKit.
-- [Tổng kết online](sky-artillery/MATCH-SUMMARY-QA.md): bảng đội do máy chủ giữ.
-- [Mốc A](sky-artillery/MILESTONE-A-QA.md), [bot](sky-artillery/BOT-PRACTICE-QA.md), [gió](sky-artillery/WIND-FORECAST-QA.md).
-- [Online 4v4](sky-artillery/ONLINE-FORMATS-QA.md), [tủ đồ](sky-artillery/WARDROBE-QA.md), [nối lại](sky-artillery/NETWORK-RECOVERY-QA.md), [hủy ghép](sky-artillery/EXIT-RECOVERY-QA.md).
-- [VFX](sky-artillery/VFX-QA.md), [hiệu ứng](sky-artillery/TACTICS-QA.md), [sáu bài tập](sky-artillery/TRAINING-QA.md).
-- [Hẻm Cánh Diều](sky-artillery/KITE-RAVINE-QA.md), [Bến Mây Vỡ](sky-artillery/ROOF-BOLT-QA.md), [vũ khí](sky-artillery/LOADOUT-QA.md).
+- Có bản chơi offline/bot, phòng riêng và ghép nhanh 1v1–4v4, ba sân/bốn vũ khí, sáu hiệu ứng, tủ đồ bốn ô, dự báo gió, khóa học, di chuyển và tổng kết trận.
+- `codex/sky-artillery-main-integration` gom `527ab53` và PR #54; 188 module, 25 cục bộ, 27 online qua. Đang chờ đủ CI để merge đã được chủ dự án duyệt. [QA tích hợp](sky-artillery/MAIN-INTEGRATION-QA.md).
+- Chưa có public online/launcher, 20 trận người thật hoặc nghiệm thu Android/iOS. [Lộ trình](sky-artillery/PLAN-v0.2.md).
+- Giữ quyết định và chi tiết tại [lịch sử nhánh game](archive/COMPLETED-2026-12-03-before-main-integration.md) và [OWR](archive/COMPLETED-2026-12-03-before-owr-integration.md).
 
 ## Blossom Blast · 26/11/2026
 

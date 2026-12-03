@@ -1,18 +1,14 @@
 # Bàn giao · 03/12/2026
 
-## Pháo Đài Gió · Tổng kết online
+## ACTIVE · Pháo Đài Gió · Tích hợp main
 
-`codex/sky-artillery-match-summary` từ `f66f7cc`. Máy chủ giữ phát bắn, sát thương đạn, pháo hạ và thời lượng. Hai bảng đội ở Phòng online sau trận; giữ qua tải lại, xóa khi đấu lại. Qua 115 module, Chromium 1v1/4v4, WebKit 1v1 và năm script offline. Studio Game UI/UX, QA & Playtest; QA Lead. Graphify module 462 nút, seed createOnlineService sâu 1/budget 900. [QA](sky-artillery/MATCH-SUMMARY-QA.md). Chờ người thật/thiết bị, không triển khai production.
+Chủ dự án yêu cầu làm tiếp và **merge toàn bộ vào main sau lượt này**. Nhánh `codex/sky-artillery-main-integration` gom `527ab53` và PR #54 (`9718d35`), nền main `878cc54`. Đang chốt kiểm tra, chưa merge main. Không hỏi lại quyền merge; chỉ merge khi đủ CI.
 
-## Pháo Đài Gió · Di chuyển
+Có offline, bot, phòng riêng/ghép nhanh 1v1–4v4, ba sân, bốn vũ khí, sáu hiệu ứng, tủ đồ, khóa học, di chuyển và tổng kết. Tích hợp các sửa OWR về kéo lực, hướng dẫn, replay và trợ năng. Nút Bắn giữ focus bằng aria-disabled; VFX vẫn bật mặc định. [Bản tích hợp](sky-artillery/MAIN-INTEGRATION-QA.md), [kế hoạch](sky-artillery/PLAN-v0.2.md).
 
-`f66f7cc`: hai bước 12 đơn vị/lượt, phạm vi ±24 quanh điểm xuất phát; A/D + cảm ứng, tọa độ thật cho đạn/bot. Qua 114 module, 25 cục bộ, 27 online, 3 WebKit. [QA](sky-artillery/MOVEMENT-QA.md). Tiếp: đo 20 trận 4v4, cân bằng di chuyển/thiết bị thật và tích hợp launcher theo gate phát hành.
+Qua 188 module, 25 Chromium cục bộ, 27 online. Bổ sung runner npm và CI riêng Pháo Đài Gió, giữ HTML offline/ảnh thành artifact. Studio Game Release & LiveOps, QA & Playtest; Release Lead. Graphify AST module 685 nút/1660 cạnh; tra luồng render/forecast/charge sâu 1.
 
-## Pháo Đài Gió · Nền đã có
-
-Phòng riêng/ghép nhanh 1v1–4v4, ba sân, bốn vũ khí, bot offline, tủ đồ bốn ô, dự báo gió, phục hồi phát bắn và hủy ghép khi mất mạng. Máy chủ thử lưu phòng trong RAM. [Online](sky-artillery/ONLINE-FORMATS-QA.md), [bot](sky-artillery/BOT-PRACTICE-QA.md), [tủ đồ](sky-artillery/WARDROBE-QA.md), [gió](sky-artillery/WIND-FORECAST-QA.md), [mất phản hồi](sky-artillery/NETWORK-RECOVERY-QA.md), [hủy ghép](sky-artillery/EXIT-RECOVERY-QA.md).
-
-`70aa568` có [khóa ba bước](sky-artillery/GUIDED-COURSE-QA.md), lưu bước hoàn thành và sang bot. Qua 108 module, 24 Chromium cục bộ, 25 online và 3 WebKit. Chưa merge/deploy game. Còn kiểm hai thiết bị thật, mạng chậm và 5 người mới (4/5 bắn có chủ đích trong 30 giây, hiểu một cú lệch do gió). [Lộ trình](sky-artillery/PLAN-v0.2.md).
+Tiếp tục: kiểm gói offline, đẩy PR gom nhánh, chờ đủ CI verify/snake_ui/sky_artillery rồi merge theo yêu cầu. Sau đó ghi SHA main và trạng thái thật. Chưa có hạ tầng online công khai, tài khoản, launcher hoặc nghiệm thu người thật/Android/iOS; không tuyên bố hoàn tất phát hành. [Bàn giao trước](archive/SESSION-HANDOFF-2026-12-03-before-main-integration.md); [nhánh OWR](archive/SESSION-HANDOFF-2026-12-03-before-owr-integration.md).
 
 ## Snake Legend · 27/11/2026 · Toàn hành trình
 

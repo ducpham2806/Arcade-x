@@ -48,7 +48,7 @@ test("mode change transfers actual focus and Space shot to arena, keeping native
   assert.match(s.id("turn-label").textContent,/LẦN BẮN 2/);
  }finally{s.close();}
 });
-test("same mode, native Space on an input/button, and restart do not move focus or arm",async()=>{
+test("same mode, native Space on an input/button, and pointer restart do not move focus or arm",async()=>{
  const s=await boot();
  try{
   s.choose("mode-practice");
@@ -60,7 +60,8 @@ test("same mode, native Space on an input/button, and restart do not move focus 
    assert.equal(s.key("keyup"," ",700),true);
    assert.equal(s.armed(),false);
   }
-  s.id("restart").click();assert.equal(s.d.activeElement,s.id("restart"));
+  s.id("restart").dispatchEvent(new s.d.defaultView.MouseEvent("click",{bubbles:true,detail:1}));
+  assert.equal(s.d.activeElement,s.id("restart"));
   assert.match(s.id("turn-label").textContent,/LẦN BẮN 1/);
  }finally{s.close();}
 });

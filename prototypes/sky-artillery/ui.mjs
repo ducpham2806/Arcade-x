@@ -421,6 +421,7 @@ const noWindOrColumn={withColumn:false,wind:0};
 function compareLastShot(s,settings){
  return simulateShot({player:s.player,angle:s.angle,power:s.actualPower??s.power,wind:s.wind,withColumn:s.withColumn,map:s.map,...settings});
 }
+const defeatedPracticeHint="Đã hạ bia. Chọn Thử lại cùng điều kiện để tiếp tục luyện bắn.";
 let lesson="free";
 function clearLesson(leave=false){
  if(leave){lesson="free";lessonSelect.value=lesson;}
@@ -429,10 +430,11 @@ function clearLesson(leave=false){
 }
 function showLesson(){
  const practice=match.mode==="practice";
+ const finished=practice&&match.winner!==null;
  lessonPanel.hidden=!practice||Boolean(drill);
- lessonSelect.disabled=!practice||busy||Boolean(charge);
- lessonHint.hidden=lesson==="free";
- const hint=lessonHints[lesson]||"";
+ lessonSelect.disabled=!practice||busy||Boolean(charge)||finished;
+ lessonHint.hidden=lesson==="free"&&!finished;
+ const hint=finished?defeatedPracticeHint:lessonHints[lesson]||"";
  if(lessonHint.textContent!==hint)lessonHint.textContent=hint;
 }
 function judgeLesson(s){
@@ -557,18 +559,31 @@ function getForecast(settings={}){
   withColumn:match.withColumn,map:match.map,brokenPanels:match.brokenPanels,weapon:armedWeapon,players:match.players,...settings});
 }
 const forecastReader=el("forecast-reader");
+const pathLegend=el("legend-path");
 function describeForecast(forecast,comparisonDetail){
  const reading=forecast?`Dự kiến phát tiếp: ${consequence(forecast)}${comparisonDetail}`:"";
  if(forecastReader.textContent!==reading)forecastReader.textContent=reading;
  forecastReader.hidden=!reading;
  const context=drill?`drill-title ${drill.outcome?"drill-result":"drill-goal"} `:"";
  const cover=(coverState.hidden?"":"cover-state ")+(deckState.hidden?"":"deck-state ");
- const description=context+cover+(roundCount.hidden?"":"round-count ")+(windForecast.hidden?"":"wind-forecast ")+(reading?"charge-help forecast-reader":"charge-help");
+ const description="turn-label wind-label "+context+cover+(roundCount.hidden?"":"round-count ")+(windForecast.hidden?"":"wind-forecast ")+(reading?"charge-help forecast-reader":"charge-help");
  if(arena.getAttribute("aria-describedby")!==description)arena.setAttribute("aria-describedby",description);
+}
+const modeTip=el("mode-tip");
+function describePracticeGuide(forecast,comparisonKind){
+ if(match.mode!=="practice"||drill)return;
+ const text=
+  match.winner!==null?defeatedPracticeHint:
+  !forecast?"Đạn đang bay. Đường dự kiến trở lại khi phát bắn kết thúc.":
+  comparisonKind==="no-wind"?"Đường xanh giữ cột khí và bỏ gió ngang; cùng góc và lực với đường đậm.":
+  comparisonKind==="no-column"?"Đường đậm là dự kiến. Đường nhạt bỏ cột khí, giữ nguyên gió ngang.":
+  comparisonKind==="calm"?"Đường đậm là dự kiến. Đường nhạt so sánh khi bỏ gió và cột khí.":
+  "Chỉ có đường đậm: đường dự kiến của phát tiếp theo.";
+ if(modeTip.textContent!==text)modeTip.textContent=text;
 }
 function drawArena(){
  const forecast=canAdjust()?getForecast():undefined;
- let comparisonDetail="";
+ let comparisonDetail="",comparisonKind;
  let preview="";
  if(forecast){
   if(match.mode==="practice"){
@@ -577,10 +592,17 @@ function drawArena(){
     comparisonDetail=" Gió ngang đang lặng, hai quỹ đạo trùng nhau.";
    }else if(comparison){
     const compared=getForecast(comparison.settings);
-    preview+=trace(compared.points,comparison.path,comparison.color,4);
+    const comparisonTrace=trace(compared.points,comparison.path,comparison.color,4);
+    if(comparisonTrace)comparisonKind=comparison.path;
+    preview+=comparisonTrace;
     comparisonDetail=` ${comparison.label}: ${consequence(compared)}`;
    }
-   else if(match.wind!==0||forecast.usedColumn)preview+=trace(getForecast(noWindOrColumn).points,"calm","#35606b",4);
+   else if(match.wind!==0||forecast.usedColumn){
+    const compared=getForecast(noWindOrColumn);
+    const comparisonTrace=trace(compared.points,"calm","#35606b",4);
+    if(comparisonTrace){comparisonKind="calm";comparisonDetail=` Bỏ cả gió ngang và cột khí: ${consequence(compared)}`;}
+    preview+=comparisonTrace;
+   }
    preview+=trace(forecast.points,"practice","#57392a",3);
    const [x,y]=forecast.impact;
    preview+=`<span style="${box(x-7,y-7,14,14)}border:2px solid #5b392b;"></span>`;
@@ -591,7 +613,14 @@ function drawArena(){
    preview+=trace(forecast.points.slice(0,13),"local",color,3);
   }
  }
+ describePracticeGuide(forecast,comparisonKind);
  describeForecast(match.mode==="practice"||drill?forecast:undefined,comparisonDetail);
+ const legend=!forecast?(isMatchOver(match)?match.mode==="practice"?"Đường ngắm ẩn: đã hạ bia":"Đường ngắm ẩn: trận đã kết thúc":busy?"Đường ngắm tạm ẩn: đạn đang bay":"Đường ngắm tạm ẩn"):
+  match.mode!=="practice"&&!drill?"Đoạn đầu đường ngắm":
+  comparisonKind==="no-column"?"Đường nhạt: bỏ cột khí, giữ gió ngang":
+  comparisonKind==="no-wind"?comparisonRules.wind.legend:
+  comparisonKind==="calm"?"Đường nhạt: bỏ gió ngang và cột khí":"Quỹ đạo dự kiến";
+ if(pathLegend.textContent!==legend)pathLegend.textContent=legend;
  const s=(busy?pending:match)?.lastShot;
  const traveled=s?(busy?s.points.slice(0,drawn??1):s.points):[];
  const tail=traveled.at(-1);
@@ -686,7 +715,7 @@ function consequence(s){
  if(s.outcome==="terrain")return (s.map??match.map??DEFAULT_MAP)===DEFAULT_MAP&&s.impact[0]>=400&&s.impact[0]<=560?"Đạn chạm gò giữa.":"Đạn chạm sàn.";
  return s.outcome==="offboard"?"Đạn ra ngoài sân.":"Đã hết đường bay.";
 }
-const recapPanel=el("shot-recap"),recapDetail=el("recap-detail"),retryAim=el("retry-aim"),recapMessage=el("recap-message");
+const recapPanel=el("shot-recap"),recapDetail=el("recap-detail"),recapNote=el("recap-note"),retryAim=el("retry-aim"),recapMessage=el("recap-message");
 function clearRecapMessage(){
  if(recapMessage.textContent)recapMessage.textContent="";
 }
@@ -707,22 +736,28 @@ function renderRecap(){
  const s=match.mode==="practice"?match.lastShot:null;
  recapPanel.hidden=!s;
  retryAim.disabled=!s||busy||Boolean(charge)||isMatchOver(match);
+ const note=busy&&s?"Chờ phát đang bay kết thúc; phần trên vẫn là phát trước.":match.winner!==null?defeatedPracticeHint:"Chỉ lấy góc và lực cũ. Gió hiện tại không đổi; bấm Bắn để thử lại.";
+ if(recapNote.textContent!==note)recapNote.textContent=note;
  const summary=s?`Góc ${s.angle}° · Lực ${s.power}% · Gió lúc bắn: ${windText(s.wind)}. ${consequence(s)}${practiceMissDetail(s)}`:"";
  if(recapDetail.textContent!==summary)recapDetail.textContent=summary;
 }
-retryAim.addEventListener("click",()=>{
+retryAim.addEventListener("click",event=>{
  const s=match.mode==="practice"?match.lastShot:null;
  if(!s||busy||charge||isMatchOver(match))return;
+ const fromFocusedKey=event.detail===0&&document.activeElement===retryAim;
  aims[match.turn]={angle:s.angle,power:s.power};
  render();
  recapMessage.textContent=`Đã đặt lại góc ${s.angle} độ, lực ${s.power} phần trăm. Gió hiện tại: ${windText(match.wind)}. Chưa bắn.`;
+ if(fromFocusedKey)arena.focus({preventScroll:true});
 });
 function renderPathHistory(){
  const past=match.mode==="practice"?match.lastShot:null;
  pathHistory.hidden=!past;
  pathHistoryToggle.disabled=!past||busy||Boolean(charge);
  pathHistoryToggle.setAttribute("aria-pressed",String(showPastPath));
- const text=past?`Ô vuông rỗng: đường đã bay. Gió lúc bắn: ${windText(past.wind)}.`:"";
+ const caption=busy?(showPastPath?"Đường đã bay tạm ẩn khi đạn đang bay; sẽ hiện lại sau phát này.":"Đường đã bay đang ẩn; có thể bật sau phát này."):
+  showPastPath?"Ô vuông rỗng: đường đã bay.":"Đường đã bay đang ẩn.";
+ const text=past?`${caption} Gió lúc bắn: ${windText(past.wind)}.`:"";
  if(pathHistoryWind.textContent!==text)pathHistoryWind.textContent=text;
 }
 pathHistoryToggle.addEventListener("click",()=>{
@@ -786,7 +821,7 @@ function render(){
  el("restart").textContent=botLevel?"Đấu lại":"Thử lại cùng điều kiện";
  roomReturn.hidden=!roomPlayers&&!botLevel;
  const turnText=busy?"ĐẠN ĐANG BAY":drill?.outcome?drill.outcome.result==="pass"?"ĐÃ ĐẠT":"THỬ LẠI BÀI":
-  finished?(match.winner===null?"HÒA TRẬN":`${teamName(match.winner).toUpperCase()} THẮNG`):
+  finished?(practice?"ĐÃ HẠ BIA":match.winner===null?"HÒA TRẬN":`${teamName(match.winner).toUpperCase()} THẮNG`):
   practice?`LẦN BẮN ${match.turnNumber} · LUYỆN`:`LƯỢT ${match.turnNumber} · ${sideName(match.turn).toUpperCase()}`;
  cueText(el("turn-label"),turnText,"turn-cue");
  cueText(el("wind-label"),`Gió: ${windText(match.wind)}`,"wind-cue");
@@ -837,7 +872,7 @@ function render(){
 }
 function resetShotMotion(){
  movementFx?.cancel();
- cancelCharge();
+ cancelCharge(false);
  armedTactic=undefined;
  armedWeapon=DEFAULT_WEAPON;
  if(tacticDialog.open)tacticDialog.close();
@@ -849,8 +884,7 @@ function resetShotMotion(){
 }
 function mode(newMode,{players=null,bot=null,map=DEFAULT_MAP,loadout,windPreset=DEFAULT_WIND_PRESET}={}){
  if(onlineGame)return;
- cancelCharge();
- if(match.mode===newMode&&match.map===map&&match.windPreset===windPreset&&!players&&!bot&&!hasBot()&&!drill)return;
+ if(match.mode===newMode&&match.map===map&&match.windPreset===windPreset&&!players&&!bot&&!hasBot()&&!drill){cancelCharge();return;}
  clearLesson(true);
  clearRecapMessage();
  showPastPath=false;
@@ -864,7 +898,8 @@ function mode(newMode,{players=null,bot=null,map=DEFAULT_MAP,loadout,windPreset=
  // The keyboard shortcuts belong to the arena, not the mode button just activated.
  arena.focus({preventScroll:true});
 }
-function restart(){
+function restart(event){
+ const returnToArena=event?.detail===0&&document.activeElement===event.currentTarget;
  if(onlineGame)return;
  clearLesson();
  clearRecapMessage();
@@ -873,6 +908,7 @@ function restart(){
  match=resetMatch(match);aims=[baseAim(),baseAim()];
  status.textContent="Đã về lượt đầu với cùng điều kiện.";
  render();
+ if(returnToArena)arena.focus({preventScroll:true});
  replayCue(arena,"arena-enter");
 }
 function stopBotTurn(){
@@ -896,7 +932,9 @@ function scheduleBotTurn(){
 function adjust(key,value){
  if(!canAdjust()||charge||!Number.isFinite(value))return;
  const [min,max]=key==="angle"?[AIM.minAngle,weaponAngleLimit(armedWeapon)]:[AIM.minPower,AIM.maxPower];
- aims[aimSeat()][key]=Math.max(min,Math.min(max,Math.round(value)));
+ const nextValue=Math.max(min,Math.min(max,Math.round(value)));
+ if(nextValue!==aims[aimSeat()][key])clearRecapMessage();
+ aims[aimSeat()][key]=nextValue;
  render();
 }
 function shot(){
@@ -908,6 +946,8 @@ function shot(){
  playShot(next);
 }
 function playShot(next){
+ if(chargeStatus.textContent)chargeStatus.textContent="";
+ clearRecapMessage();
  movementFx?.cancel();
  armedTactic=undefined;
  armedWeapon=DEFAULT_WEAPON;
@@ -931,11 +971,12 @@ function playShot(next){
   const report=drill?.kind==="basics"?(drill.outcome.result!=="pass"?"Chưa đạt. Bấm Thử lại bài để chỉnh lại.":
    drill.index===BASIC_LESSONS.length-1?"Đã xong 3 bước. Bạn có thể đấu thử với bot.":`Đạt bước ${drill.index+1}/3. Bấm Bài tiếp theo.`):
    [consequence(s),tacticReport(match.effectEvents),isMatchOver(match)?matchResultText(match,handoff):match.mode==="practice"?"Chỉnh và bắn thử tiếp.":turnText].filter(Boolean).join(" ");
-  cueText(status,report,"status-cue");
+  cueText(status,match.mode==="practice"&&isMatchOver(match)?defeatedPracticeHint:report,"status-cue");
   render();
   scheduleBotTurn();
  };
  if(motionToggle.checked||!globalThis.requestAnimationFrame){complete();return;}
+ if(match.mode==="practice"&&lesson!=="free")clearLesson();
  busy=true;drawn=1;cueText(status,"Đạn đang bay…","status-cue");render();
  paintBurst("muzzle",next.lastShot.points[0]);
  if(next.lastShot.tactic)paintTacticEvents([{id:next.lastShot.tactic,type:"used",player:next.lastShot.player}]);
@@ -1026,11 +1067,17 @@ function previewPower(value){
  syncCharge();
  drawArena();
 }
-function cancelCharge(){
- if(!charge)return;
- const old=charge;charge=null;
- if(old.kind==="pointer"&&chargeTrack.hasPointerCapture?.(old.pointerId)){
+function cancelCharge(announce=true){
+ const old=charge;
+ if(!old&&announce)return;
+ charge=null;
+ if(old?.kind==="pointer"&&chargeTrack.hasPointerCapture?.(old.pointerId)){
   try{chargeTrack.releasePointerCapture(old.pointerId);}catch{}
+ }
+ // A new round renders its own status; do not publish the old input outcome.
+ if(!announce){
+  if(chargeStatus.textContent)chargeStatus.textContent="";
+  return;
  }
  chargeStatus.textContent="Đã hủy canh lực, chưa bắn.";
  render();
@@ -1062,11 +1109,25 @@ function startSpace(event){
  }
  globalThis.requestAnimationFrame?.(chargeFrame);
 }
-function pointerPower(clientX){
- const rect=chargeTrack.getBoundingClientRect();
+function pointerPower(clientX,rect){
  if(!Number.isFinite(clientX)||rect.width<=0)return undefined;
  const fraction=Math.max(0,Math.min(1,(clientX-rect.left)/rect.width));
  return AIM.minPower+Math.round((AIM.maxPower-AIM.minPower)*fraction);
+}
+const touchBoxKeys=["left","top","width","height"];
+function dragBoxChanged(active,rect){
+ return active.box.some(([key,value])=>value!==rect[key]&&!(Math.abs(value-rect[key])<1));
+}
+function dragDirection(active,event){
+ if(active.moved)return "aim";
+ const dx=Math.abs(event.clientX-active.initialX);
+ if(!Number.isFinite(dx))return "wait";
+ if(active.touch){
+  const dy=Math.abs(event.clientY-active.initialY);
+  if(!Number.isFinite(dy))return "wait";
+  if(dy>=MIN_DRAG_PX&&dy>=dx)return "pan";
+ }
+ return dx>=MIN_DRAG_PX?"aim":"wait";
 }
 const interactive=target=>Boolean(target?.closest?.("input,textarea,select,button,a[href],summary,[contenteditable]:not([contenteditable=false]),[role=button],[role=slider]"));
 const isSpace=event=>event.code==="Space"||event.key===" "||event.key==="Spacebar";
@@ -1074,7 +1135,11 @@ chargeTrack.addEventListener("pointerdown",event=>{
  if(!canAim()||charge||document.hidden||event.button!==0||event.isPrimary===false)return;
  const rect=chargeTrack.getBoundingClientRect();
  if(rect.width<=0||!Number.isFinite(event.clientX)||typeof chargeTrack.setPointerCapture!=="function")return;
- const active={kind:"pointer",match,power:aims[match.turn].power,pointerId:event.pointerId,initialX:event.clientX,moved:false};
+ const touch=event.pointerType==="touch";
+ if(touch&&!Number.isFinite(event.clientY))return;
+ const box=(touch?touchBoxKeys:["left","width"]).map(key=>[key,rect[key]]);
+ const active={kind:"pointer",match,power:aims[match.turn].power,pointerId:event.pointerId,
+  initialX:event.clientX,initialY:event.clientY,touch,box,moved:false};
  try{chargeTrack.setPointerCapture(event.pointerId);}catch{return;}
  event.preventDefault();
  charge=active;
@@ -1084,16 +1149,24 @@ chargeTrack.addEventListener("pointerdown",event=>{
 chargeTrack.addEventListener("pointermove",event=>{
  const active=charge;
  if(active?.kind!=="pointer"||event.pointerId!==active.pointerId)return;
- if(!active.moved&&Math.abs(event.clientX-active.initialX)<MIN_DRAG_PX)return;
- const power=pointerPower(event.clientX);
+ const rect=chargeTrack.getBoundingClientRect();
+ if(document.hidden||dragBoxChanged(active,rect)){cancelCharge();return;}
+ if((event.pointerType==="mouse"||event.pointerType==="pen")&&event.buttons!==0&&(event.buttons&1)===0){cancelCharge();return;}
+ const direction=dragDirection(active,event);
+ if(direction==="pan"){cancelCharge();return;}
+ if(direction!=="aim")return;
+ const power=pointerPower(event.clientX,rect);
  if(power===undefined)return;
  active.moved=true;previewPower(power);
 });
 chargeTrack.addEventListener("pointerup",event=>{
  const active=charge;
  if(active?.kind!=="pointer"||event.pointerId!==active.pointerId)return;
- const at=pointerPower(event.clientX);
- if(!active.moved||at===undefined){cancelCharge();return;}
+ const rect=chargeTrack.getBoundingClientRect();
+ if(document.hidden||event.button!==0||dragBoxChanged(active,rect)){cancelCharge();return;}
+ const at=pointerPower(event.clientX,rect);
+ // A deliberate quick drag may have no intermediate pointermove sample.
+ if(at===undefined||dragDirection(active,event)!=="aim"){cancelCharge();return;}
  commitCharge(active,at);
 });
 for(const kind of ["pointercancel","lostpointercapture"]){
@@ -1132,7 +1205,7 @@ el("drill-exit").addEventListener("click",()=>{
 });
 lessonSelect.addEventListener("change",()=>{
  const value=lessonSelect.value;
- if(match.mode!=="practice"||busy||charge||(value!=="free"&&!Object.hasOwn(lessonHints,value))){
+ if(match.mode!=="practice"||busy||charge||isMatchOver(match)||(value!=="free"&&!Object.hasOwn(lessonHints,value))){
   lessonSelect.value=lesson;return;
  }
  if(value===lesson)return;

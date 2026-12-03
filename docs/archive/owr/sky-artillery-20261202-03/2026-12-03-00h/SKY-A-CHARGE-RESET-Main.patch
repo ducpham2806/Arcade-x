@@ -1,0 +1,244 @@
+diff --git a/docs/COMPLETED.md b/docs/COMPLETED.md
+index 356ed08..0378dbc 100644
+--- a/docs/COMPLETED.md
++++ b/docs/COMPLETED.md
+@@ -65,3 +65,10 @@
+ - PR18/main3f943d9: bundled-free/policy server, icon512/banner1280×640 từ2master ImageGen, hash/offline package. Online=false, không SQL production.
+ - Full CI24/head5882adf success,5UI Nối Từ/13Tank/generated clean; CUA PC/phone320–390 qua. Netlify6aeebb61665214227ba314ef Published,4JS+2ảnh byte-match; bot “cấm địa”→“địa giới”, exit qua. [QA](qa/WC-L0-2026-11-07.md).
+ - Audit WC-R0 xác nhận source đã ở main, catalog thiếu game; WC-L0 xử lý bằng bundled entry. CI24ảnh bị dọn, đã sửa upload trong PR19/CI26–28. Lịch sử chi tiết giữ [nguyên văn](archive/COMPLETED-2026-11-08-before-word-chain-pilot.md).
++
++### SKY-A · 03/12/2026 · 0h
++
++- Main 878cc541; xác nhận bản carry 23h riêng.
++- Thử lại/đổi chế độ dọn thông báo canh lực, không bắn khi nhả thao tác cũ.
++- HTML 1→5/5 mỗi nền; giữ nguyên luật và 33 PNG.
++- Chờ trình duyệt gốc và người mới; Mốc B đóng.
+diff --git a/docs/SESSION-HANDOFF.md b/docs/SESSION-HANDOFF.md
+index 793af60..e34b4ca 100644
+--- a/docs/SESSION-HANDOFF.md
++++ b/docs/SESSION-HANDOFF.md
+@@ -9,3 +9,7 @@ Chủ dự án duyệt merge. [PR #52](https://github.com/ducpham2806/Arcade-x/p
+ ## Pháo Đài Gió · 29/11/2026
+ 
+ Ứng viên cục bộ trong [bản thử tách riêng](../prototypes/sky-artillery/README.md) và [kế hoạch](sky-artillery/PLAN-v0.2.md). Studio Design/Asset Pipeline/UX/QA; chưa chạy Graphify (truy vết ký hiệu và checksum). Tiếp theo là kiểm bàn phím trình duyệt, thiết bị và thử Mốc A với người mới. Giữ Mốc B, sảnh và production nguyên trạng.
++
++## 03/12 · 0h · Pháo Đài Gió
++
++Team UI/Input/QA + AST Acorn: Thử lại/đổi chế độ dọn báo canh lực, HTML 5/5. Chờ trình duyệt gốc/người mới; Mốc B đóng.
+diff --git a/docs/WORKLOG.md b/docs/WORKLOG.md
+index 31a7969..6c3f790 100644
+--- a/docs/WORKLOG.md
++++ b/docs/WORKLOG.md
+@@ -1,6 +1,10 @@
+ # Nhật ký công việc
+ 
+-Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom Pháo Đài Gió](archive/WORKLOG-2026-11-29-before-offline-sky-artillery.md).
++Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom Pháo Đài Gió](archive/WORKLOG-2026-11-29-before-offline-sky-artillery.md). [Trước 0h nguyên văn](archive/WORKLOG-2026-12-03-before-sky-0000-exact.md).
++
++## 03/12/2026 · Pháo Đài Gió · Mốc A · 0h ICT
++
++- Thử lại/đổi chế độ dọn thông báo canh lực của ván cũ; khép Space hoặc kéo đang giữ, không bắn khi nhả cũ. Esc và chọn lại cùng chế độ vẫn báo hủy. HTML ngoại tuyến 1→5/5 hai nền, giữ luật/gió/33 PNG. Chưa thử trình duyệt gốc hoặc người mới, Mốc B đóng.
+ 
+ ## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
+ 
+@@ -11,7 +15,3 @@ Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom
+ - Nhánh `codex/snake-full-campaign` tiếp trên PR #51 tại `9d9ead0`. Có 20 màn qua Thảo Nguyên Xanh, Suối Hổ Phách và Đền Bình Minh. Sáu Đường thử là nhánh tùy chọn. Tiến trình và mốc giữa màn hai vùng mới lưu theo hồ sơ trên thiết bị. [Thiết kế](snake/CAMPAIGN-LEVEL-DESIGN.md). [Log Đồng Cỏ](archive/WORKLOG-2026-11-26-before-snake-full-campaign.md).
+ - Engine thắng 20 màn chính và 6 Đường thử. Cả 10 màn mới đủ 3 sao. [QA](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
+ - 27/11 anh yêu cầu merge #52 vào `main`. CI #99 bắt lỗi nút Bắt đầu bị cắt ở 320×568. Thu gọn tiêu đề và khoảng cách trong Hành trình ở màn thấp, giữ yêu cầu nút hiện đủ. Chromium kiểm lại 5/5. [Chi tiết](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
+-
+-## 26/11/2026 · Snake Legend · Chặng 2
+-
+-- Nhánh `codex/snake-trial-second-stage` tiếp trên PR #50 tại `09c94e7`. Bờ Hồ Cong, Vườn Tuần Tra, Hẻm Đá Ba Cầu. Engine và joystick Chromium qua cả sáu đường, kỷ lục cũ đọc được. Build/bundle và HTML Chặng 2 offline qua. [QA](qa/SNAKE-STAGE-TWO-2026-11-26.md). [Log điều khiển R01](archive/WORKLOG-2026-11-26-before-snake-stage-two.md).
+diff --git a/docs/archive/WORKLOG-2026-12-03-before-sky-0000-exact.md b/docs/archive/WORKLOG-2026-12-03-before-sky-0000-exact.md
+new file mode 100644
+index 0000000..31a7969
+--- /dev/null
++++ b/docs/archive/WORKLOG-2026-12-03-before-sky-0000-exact.md
+@@ -0,0 +1,17 @@
++# Nhật ký công việc
++
++Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom Pháo Đài Gió](archive/WORKLOG-2026-11-29-before-offline-sky-artillery.md).
++
++## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
++
++- Gom cảnh Xưởng Mái Nổi, luyện bắn/1v1 chuyền máy, 33 PNG đã duyệt, so gió/cột khí, lịch sử điểm chạm và điều khiển chỉ khi sân có tiêu điểm. 45/45 ca module, bản HTML lặp lại đúng byte. [Bản thử](../prototypes/sky-artillery/README.md). Không thêm sảnh, online hay đổi Vercel; Mốc B còn chờ thử người thật.
++
++## 26/11/2026 · Snake Legend · Toàn hành trình
++
++- Nhánh `codex/snake-full-campaign` tiếp trên PR #51 tại `9d9ead0`. Có 20 màn qua Thảo Nguyên Xanh, Suối Hổ Phách và Đền Bình Minh. Sáu Đường thử là nhánh tùy chọn. Tiến trình và mốc giữa màn hai vùng mới lưu theo hồ sơ trên thiết bị. [Thiết kế](snake/CAMPAIGN-LEVEL-DESIGN.md). [Log Đồng Cỏ](archive/WORKLOG-2026-11-26-before-snake-full-campaign.md).
++- Engine thắng 20 màn chính và 6 Đường thử. Cả 10 màn mới đủ 3 sao. [QA](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
++- 27/11 anh yêu cầu merge #52 vào `main`. CI #99 bắt lỗi nút Bắt đầu bị cắt ở 320×568. Thu gọn tiêu đề và khoảng cách trong Hành trình ở màn thấp, giữ yêu cầu nút hiện đủ. Chromium kiểm lại 5/5. [Chi tiết](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
++
++## 26/11/2026 · Snake Legend · Chặng 2
++
++- Nhánh `codex/snake-trial-second-stage` tiếp trên PR #50 tại `09c94e7`. Bờ Hồ Cong, Vườn Tuần Tra, Hẻm Đá Ba Cầu. Engine và joystick Chromium qua cả sáu đường, kỷ lục cũ đọc được. Build/bundle và HTML Chặng 2 offline qua. [QA](qa/SNAKE-STAGE-TWO-2026-11-26.md). [Log điều khiển R01](archive/WORKLOG-2026-11-26-before-snake-stage-two.md).
+diff --git a/prototypes/sky-artillery/charge-reset.test.mjs b/prototypes/sky-artillery/charge-reset.test.mjs
+new file mode 100644
+index 0000000..6d58bd4
+--- /dev/null
++++ b/prototypes/sky-artillery/charge-reset.test.mjs
+@@ -0,0 +1,117 @@
++import assert from 'node:assert/strict';
++import {test} from 'node:test';
++import {execFileSync} from 'node:child_process';
++import {readFileSync,mkdtempSync,rmSync} from 'node:fs';
++import {tmpdir} from 'node:os';
++import {join} from 'node:path';
++import {fileURLToPath,pathToFileURL} from 'node:url';
++
++const {JSDOM,VirtualConsole}=await import(process.env.SKY_JSDOM?pathToFileURL(process.env.SKY_JSDOM).href:'jsdom');
++const prebuilt=process.env.SKY_CHARGE_RESET_HTML;
++const tmp=prebuilt?null:mkdtempSync(join(tmpdir(),'sky-charge-reset-'));
++const file=prebuilt??join(tmp,'phao-dai-gio.html');
++let html;
++try{
++ if(tmp)execFileSync(process.execPath,[fileURLToPath(new URL('./tools/build-pixel-offline.mjs',import.meta.url)),fileURLToPath(new URL('.',import.meta.url)),file],{stdio:'pipe'});
++ html=readFileSync(file,'utf8');
++}finally{if(tmp)rmSync(tmp,{recursive:true,force:true});}
++
++const canceled='Đã hủy canh lực, chưa bắn.';
++function boot(t){
++ const errors=[],vc=new VirtualConsole();
++ vc.on('jsdomError',e=>errors.push(e.message));
++ const dom=new JSDOM(html,{url:pathToFileURL(file).href,pretendToBeVisual:true,runScripts:'dangerously',virtualConsole:vc,beforeParse(w){w.matchMedia=()=>({matches:true});w.requestAnimationFrame=()=>1;}});
++ const w=dom.window,d=w.document,id=k=>d.getElementById(k),arena=id('arena'),status=id('charge-status'),track=id('charge-track');
++ arena.focus();
++ t.after(()=>{w.close();assert.deepEqual(errors,[]);});
++ function key(name,type,time,opts={}){
++  const e=new w.KeyboardEvent(type,{key:name,bubbles:true,cancelable:true,...opts});
++  Object.defineProperty(e,'timeStamp',{value:time});arena.dispatchEvent(e);
++  return e;
++ }
++ function hold(){
++  key(' ','keydown',100);
++  assert.equal(track.dataset.active,'true');
++  assert.match(status.textContent,/Đang canh lực/);
++ }
++ function cancel(){
++  hold();
++  key('Escape','keydown',120);key(' ','keyup',150);
++  assert.equal(status.textContent,canceled);
++ }
++ let captured=null, releases=0;
++ track.getBoundingClientRect=()=>({left:0,top:0,width:200,height:24});
++ track.setPointerCapture=i=>{assert.equal(captured,null);captured=i;};
++ track.hasPointerCapture=i=>captured===i;
++ track.releasePointerCapture=i=>{assert.equal(captured,i);captured=null;releases++;pointer('lostpointercapture',20);};
++ function pointer(type,x){
++  const e=new w.MouseEvent(type,{button:0,buttons:type==='pointerup'?0:1,clientX:x,clientY:12,bubbles:true,cancelable:true});
++  Object.defineProperties(e,{pointerType:{value:'touch'},pointerId:{value:5},isPrimary:{value:true}});
++  track.dispatchEvent(e);
++ }
++ const observer=new w.MutationObserver(()=>{});
++ observer.observe(status,{childList:true});
++ function published(){return observer.takeRecords().flatMap(r=>Array.from(r.addedNodes)).map(n=>n.textContent);}
++ function notFired(){
++  assert.equal(id('power-value').textContent,'65%');
++  assert.equal(id('angle-value').textContent,'45°');
++  assert.match(id('turn-label').textContent,/(LẦN BẮN|LƯỢT) 1/);
++  assert.equal(id('shot-recap').hidden,true);
++ }
++ return {id,key,hold,cancel,pointer,published,notFired,status,track,releases:()=>releases,capture:()=>captured};
++}
++
++test('retry clears previous cancelled notice and preserves fresh same-condition start',t=>{
++ const p=boot(t);p.cancel();
++ const wind=p.id('wind-label').textContent;
++ p.id('restart').click();
++ p.notFired();
++ assert.equal(p.id('wind-label').textContent,wind);
++ assert.match(p.id('shot-status').textContent,/Đã về lượt đầu/);
++ assert.equal(p.status.textContent,'');
++});
++test('actual mode transitions clear notice in both directions without consuming turns',t=>{
++ const p=boot(t);p.cancel();
++ p.id('mode-local').click();p.notFired();
++ assert.equal(p.id('mode-local').getAttribute('aria-pressed'),'true');
++ const localText=p.status.textContent;
++ p.cancel();p.id('mode-practice').click();
++ assert.equal(p.id('mode-practice').getAttribute('aria-pressed'),'true');p.notFired();
++ assert.deepEqual([localText,p.status.textContent],['','']);
++});
++test('retry silently discards a held Space; stale key repeat and release do not shoot',t=>{
++ const p=boot(t);p.hold();p.published();
++ p.id('restart').click();
++ assert.equal(p.track.dataset.active,'false');
++ p.key(' ','keydown',300,{repeat:true});
++ p.key(' ','keyup',450);p.notFired();
++ const stale=p.status.textContent,notice=p.published();
++ p.key(' ','keydown',500);assert.equal(p.track.dataset.active,'true');
++ p.key('Escape','keydown',650);p.key(' ','keyup',680);
++ assert.equal(p.status.textContent,canceled);
++ assert.deepEqual([stale,notice.includes(canceled)],['',false]);
++});
++test('mode switch silently releases pointer capture once; old pointerup cannot shoot an opening turn',t=>{
++ const p=boot(t);
++ p.pointer('pointerdown',20);p.pointer('pointermove',175);
++ assert.equal(p.track.dataset.active,'true');assert.equal(p.capture(),5);p.published();
++ p.id('mode-local').click();p.pointer('pointerup',175);p.notFired();
++ assert.equal(p.track.dataset.active,'false');assert.equal(p.capture(),null);
++ assert.equal(p.releases(),1);
++ const stale=p.status.textContent,notice=p.published();
++ assert.equal(p.key('f','keydown',500).defaultPrevented,true);
++ assert.match(p.id('turn-label').textContent,/LƯỢT 2.*MÂY/);
++ assert.deepEqual([stale,notice.includes(canceled)],['',false]);
++});
++test('same-mode button preserves prior cancel or announces actual cancellation without restarting',t=>{
++ const p=boot(t);
++ p.key('f','keydown',80);
++ assert.match(p.id('turn-label').textContent,/LẦN BẮN 2/);
++ p.cancel();p.id('mode-practice').click();
++ assert.equal(p.status.textContent,canceled);
++ p.hold();p.published();p.id('mode-practice').click();p.key(' ','keyup',500);
++ assert.equal(p.track.dataset.active,'false');
++ assert.equal(p.status.textContent,canceled);
++ assert.ok(p.published().includes(canceled));
++ assert.match(p.id('turn-label').textContent,/LẦN BẮN 2/);
++});
+diff --git a/prototypes/sky-artillery/ui.mjs b/prototypes/sky-artillery/ui.mjs
+index d9dae12..b2e520f 100644
+--- a/prototypes/sky-artillery/ui.mjs
++++ b/prototypes/sky-artillery/ui.mjs
+@@ -281,8 +281,8 @@ function render(){
+  teamStatus();drawArena();
+ }
+ function mode(newMode){
+- cancelCharge();
+- if(match.mode===newMode)return;
++ if(match.mode===newMode){cancelCharge();return;}
++ cancelCharge(false);
+  clearLesson(true);
+  clearRecapMessage();
+  showPastPath=false;
+@@ -294,7 +294,7 @@ function mode(newMode){
+  arena.focus({preventScroll:true});
+ }
+ function restart(){
+- cancelCharge();
++ cancelCharge(false);
+  clearLesson();
+  clearRecapMessage();
+  showPastPath=false;
+@@ -357,12 +357,18 @@ function previewPower(value){
+  syncCharge();
+  drawArena();
+ }
+-function cancelCharge(){
+- if(!charge)return;
+- const old=charge;charge=null;
+- if(old.kind==="pointer"&&chargeTrack.hasPointerCapture?.(old.pointerId)){
++function cancelCharge(announce=true){
++ const old=charge;
++ if(!old&&announce)return;
++ charge=null;
++ if(old?.kind==="pointer"&&chargeTrack.hasPointerCapture?.(old.pointerId)){
+   try{chargeTrack.releasePointerCapture(old.pointerId);}catch{}
+  }
++ // A new round renders its own status; do not publish the old input outcome.
++ if(!announce){
++  if(chargeStatus.textContent)chargeStatus.textContent="";
++  return;
++ }
+  chargeStatus.textContent="Đã hủy canh lực, chưa bắn.";
+  render();
+ }

@@ -7,7 +7,7 @@ try{
  const w=dom.window,d=w.document,id=s=>d.getElementById(s);
  const arena=id("arena"),readout=id("forecast-reader");
  assert.match(arena.getAttribute("aria-describedby"),/forecast-reader/);
- assert.equal(readout.textContent,"Dự kiến phát tiếp: Trúng bia.");
+ assert.equal(readout.textContent,"Dự kiến phát tiếp: Trúng bia. Bỏ cả gió ngang và cột khí: Đạn chạm sàn.");
  const angle=id("angle");angle.value="44";angle.dispatchEvent(new w.Event("input",{bubbles:true}));
  id("fire").click();
  const lesson=id("lesson-select");lesson.value="column";lesson.dispatchEvent(new w.Event("change",{bubbles:true}));
@@ -15,7 +15,7 @@ try{
  assert.match(id("recap-detail").textContent,/lặng/);
  id("mode-local").click();
  assert.equal(readout.hidden,true);assert.equal(readout.textContent,"");
- assert.equal(arena.getAttribute("aria-describedby"),"wind-forecast charge-help");
+ assert.equal(arena.getAttribute("aria-describedby"),"turn-label wind-label wind-forecast charge-help");
  assert.equal(id("wind-forecast").textContent,"Gió vòng sau: → phải 2");
  assert.equal(arena.querySelector("[data-aim-path=local]").getAttribute("points").split(" ").length,13);
  assert.equal(errors.length,0,errors.map(e=>e.message).join("; "));

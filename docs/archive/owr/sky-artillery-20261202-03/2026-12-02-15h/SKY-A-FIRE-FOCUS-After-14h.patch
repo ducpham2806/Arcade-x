@@ -1,0 +1,192 @@
+diff --git a/docs/COMPLETED.md b/docs/COMPLETED.md
+index 0330473..a766659 100644
+--- a/docs/COMPLETED.md
++++ b/docs/COMPLETED.md
+@@ -66,11 +66,10 @@
+ - Full CI24/head5882adf success,5UI Nối Từ/13Tank/generated clean; CUA PC/phone320–390 qua. Netlify6aeebb61665214227ba314ef Published,4JS+2ảnh byte-match; bot “cấm địa”→“địa giới”, exit qua. [QA](qa/WC-L0-2026-11-07.md).
+ - Audit WC-R0 xác nhận source đã ở main, catalog thiếu game; WC-L0 xử lý bằng bundled entry. CI24ảnh bị dọn, đã sửa upload trong PR19/CI26–28. Lịch sử chi tiết giữ [nguyên văn](archive/COMPLETED-2026-11-08-before-word-chain-pilot.md).
+ 
+-### SKY-A · 02/12/2026 · 14h
+-
+-- Main `878cc541`; ứng viên gộp 11h–13h cho UI.
+-- Enter, kéo nhanh, thử lại sau hạ bia.
+-- JSDOM: 59/59 module và 13/13 mẫu HTML.
+-- Không đổi luật, 33 PNG, bản nối 11h.
+-- Chưa merge, deploy hay thử máy thật.
+-- [Mục gốc](archive/WORKLOG-2026-12-02-sky-1100-1300.md); Mốc B còn chờ.
++### SKY-A · 02/12/2026 · 14–15h
++
++- Main `878cc541`, gộp 11h–13h: Enter, kéo nhanh, thử lại sau hạ bia.
++- Nút Bắn trả focus về sân khi kích hoạt bằng bàn phím và có hoạt ảnh.
++- HTML tập trung 7/7, suite có bản 14h 65/65.
++- Giữ engine, 33 PNG và bản 11h.
++- [Lịch sử](WORKLOG.md); chưa merge, deploy, native, thiết bị hay người mới.
+diff --git a/docs/SESSION-HANDOFF.md b/docs/SESSION-HANDOFF.md
+index e2b4952..1063be2 100644
+--- a/docs/SESSION-HANDOFF.md
++++ b/docs/SESSION-HANDOFF.md
+@@ -13,3 +13,7 @@ Chủ dự án duyệt merge. [PR #52](https://github.com/ducpham2806/Arcade-x/p
+ ## Pháo Đài Gió · 02/12/2026 · 14h ICT
+ 
+ Dùng một bản vá gộp 11h–13h trên main `878cc541` thay vì xếp ba bản rời. Chỉ sửa UI và kiểm thử; giữ nguyên engine và 33 PNG. 59/59 module, ba bộ kiểm qua trên HTML mới và HTML nối 11h. [Nhật ký](WORKLOG.md). Bản 11h không cần tải lại. Chưa merge, deploy hay thử thiết bị; Mốc B vẫn chờ chơi thử người mới.
++
++## Pháo Đài Gió · 02/12/2026 · 15h ICT
++
++Bản thử main `878cc541`: focus Bắn trở về sân trước hoạt ảnh khi thao tác kiểu bàn phím. Kiểm JSDOM 7/7 HTML, exact52/52, cùng bản 14h65/65. Studio UI/Input/QA; AST Acorn hẹp. Bước sau: xác minh Enter/Space, focus gốc/người mới; không gọi Mốc B hoàn tất. [Nhật ký](WORKLOG.md).
+diff --git a/docs/WORKLOG.md b/docs/WORKLOG.md
+index bd67326..a50889c 100644
+--- a/docs/WORKLOG.md
++++ b/docs/WORKLOG.md
+@@ -1,6 +1,10 @@
+ # Nhật ký công việc
+ 
+-Một nhật ký chính, tối đa 3 mục. [Main trước lượt 14h](archive/WORKLOG-2026-12-02-before-sky-1400.md); [mục 11h–13h nguyên văn](archive/WORKLOG-2026-12-02-sky-1100-1300.md).
++Một nhật ký chính, tối đa 3 mục. [Main trước lượt 14h](archive/WORKLOG-2026-12-02-before-sky-1400.md); [mục 11h–13h nguyên văn](archive/WORKLOG-2026-12-02-sky-1100-1300.md). [Trước lượt 15h, nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1500-carry.md).
++
++## 02/12/2026 · Pháo Đài Gió · Mốc A · 15h ICT
++
++- Main `878cc541`: nút Bắn có tiêu điểm, nhấp kiểu bàn phím/trợ năng và phát có hoạt ảnh thì tiêu điểm về sân trước khi nút bị vô hiệu, không cuộn. Chuột, bắn tức thì và tiêu điểm do người chơi đổi lúc đạn bay giữ như trước. JSDOM qua HTML: main 5→7/7; suite 52/52 exact, 65/65 cùng bản 14h. Studio UI/Input/QA, AST Acorn hẹp do không có CLI Graphify. Không đổi engine/PNG, chưa thử native, người mới, chưa merge/deploy.
+ 
+ ## 02/12/2026 · Pháo Đài Gió · Mốc A · 14h ICT
+ 
+@@ -9,8 +13,3 @@ Một nhật ký chính, tối đa 3 mục. [Main trước lượt 14h](archive/
+ ## 02/12/2026 · Pháo Đài Gió · Mốc A · 13h ICT
+ 
+ - Ứng viên cục bộ trên main `878cc541`. Đã hạ bia thì khóa đổi bài, giữ kết quả đã chốt, và chỉ rõ nút Thử lại cùng điều kiện. Kiểm ba bài: 0→3/3 exact, 3/3 HTML mới từ exact và HTML nối 11h; 48/48 mô-đun. Studio UX/Input/QA, AST Acorn hẹp vì không có CLI Graphify. Không đổi luật, ảnh, giải phóng Mốc B hay deploy.
+-
+-## 02/12/2026 · Pháo Đài Gió · Thả thanh lực
+-
+-- Ứng viên cục bộ main `878cc541`: kéo ngang nhanh rồi thả vẫn bắn đúng lực dù thiếu mẫu di chuyển. Chạm nhẹ, kéo dọc trước, nút sai, nền ẩn hoặc thước dịch chuyển không bắn.
+-- JSDOM điểm vào thật: 2→6/6 main, 51/51 module, HTML dựng lại 5/5. HTML 11h vốn đạt 5/5 và giữ nguyên. Studio Input/QA, AST Acorn hẹp. Không đổi vật lý, hình hay sảnh; chưa thử native, thiết bị, người mới hoặc Mốc B.
+diff --git a/docs/archive/WORKLOG-2026-12-02-before-sky-1500-carry.md b/docs/archive/WORKLOG-2026-12-02-before-sky-1500-carry.md
+new file mode 100644
+index 0000000..bd67326
+--- /dev/null
++++ b/docs/archive/WORKLOG-2026-12-02-before-sky-1500-carry.md
+@@ -0,0 +1,16 @@
++# Nhật ký công việc
++
++Một nhật ký chính, tối đa 3 mục. [Main trước lượt 14h](archive/WORKLOG-2026-12-02-before-sky-1400.md); [mục 11h–13h nguyên văn](archive/WORKLOG-2026-12-02-sky-1100-1300.md).
++
++## 02/12/2026 · Pháo Đài Gió · Mốc A · 14h ICT
++
++- Gộp ba ứng viên 11h–13h thành một bản vá trên main `878cc541`: giữ Enter ở nút Bắn, kéo ngang khi thiếu mẫu di chuyển và thử lại sau hạ bia. Cả 59 ca module qua; ba bộ kiểm cùng chạy trên HTML dựng mới. Không đổi luật, hình hay HTML nối 11h. Chưa merge, deploy hay kiểm thiết bị.
++
++## 02/12/2026 · Pháo Đài Gió · Mốc A · 13h ICT
++
++- Ứng viên cục bộ trên main `878cc541`. Đã hạ bia thì khóa đổi bài, giữ kết quả đã chốt, và chỉ rõ nút Thử lại cùng điều kiện. Kiểm ba bài: 0→3/3 exact, 3/3 HTML mới từ exact và HTML nối 11h; 48/48 mô-đun. Studio UX/Input/QA, AST Acorn hẹp vì không có CLI Graphify. Không đổi luật, ảnh, giải phóng Mốc B hay deploy.
++
++## 02/12/2026 · Pháo Đài Gió · Thả thanh lực
++
++- Ứng viên cục bộ main `878cc541`: kéo ngang nhanh rồi thả vẫn bắn đúng lực dù thiếu mẫu di chuyển. Chạm nhẹ, kéo dọc trước, nút sai, nền ẩn hoặc thước dịch chuyển không bắn.
++- JSDOM điểm vào thật: 2→6/6 main, 51/51 module, HTML dựng lại 5/5. HTML 11h vốn đạt 5/5 và giữ nguyên. Studio Input/QA, AST Acorn hẹp. Không đổi vật lý, hình hay sảnh; chưa thử native, thiết bị, người mới hoặc Mốc B.
+diff --git a/prototypes/sky-artillery/fire-focus.test.mjs b/prototypes/sky-artillery/fire-focus.test.mjs
+new file mode 100644
+index 0000000..2be9dfb
+--- /dev/null
++++ b/prototypes/sky-artillery/fire-focus.test.mjs
+@@ -0,0 +1,70 @@
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { readFileSync } from "node:fs";
++import { createRequire } from "node:module";
++const require=createRequire(import.meta.url);
++const { JSDOM,VirtualConsole }=require(process.env.SKY_JSDOM||"jsdom");
++const built=process.env.SKY_FIRE_FOCUS_OFFLINE;
++
++function fixture({ reduced=false, raf=true }={}){
++ const frames=[],errors=[],vc=new VirtualConsole();
++ vc.on("jsdomError",error=>errors.push(error));
++ const dom=new JSDOM(readFileSync(built,"utf8"),{runScripts:"dangerously",virtualConsole:vc,pretendToBeVisual:true,beforeParse(w){
++  w.matchMedia=()=>({matches:reduced});
++  w.requestAnimationFrame=raf?cb=>(frames.push(cb),frames.length):undefined;
++  w.cancelAnimationFrame=()=>{};
++ }});
++ const w=dom.window,d=w.document,id=x=>d.getElementById(x),arena=id("arena"),button=id("fire"),calls=[];
++ const nativeFocus=arena.focus.bind(arena);
++ arena.focus=options=>{calls.push([options?.preventScroll,button.disabled]);nativeFocus(options);};
++ const click=(detail=0)=>button.dispatchEvent(new w.MouseEvent("click",{bubbles:true,cancelable:true,detail}));
++ const key=(name)=>d.activeElement.dispatchEvent(new w.KeyboardEvent("keydown",{key:name,bubbles:true,cancelable:true}));
++ const tick=t=>frames.splice(0).forEach(fn=>fn(t));
++ return {d,id,button,arena,calls,click,key,tick,end:()=>{tick(100);tick(900);},focus:()=>button.focus(),close:()=>{try{assert.deepEqual(errors,[]);}finally{w.close();}}};
++}
++const run=(name,fn,options)=>test(name,{skip:!built&&"Set SKY_FIRE_FOCUS_OFFLINE to a built HTML candidate"},()=>{
++ const g=fixture(options);
++ try{fn(g);}finally{g.close();}
++});
++run("animated keyboard-like activation moves focus before disable, then arena keys work",s=>{
++ s.focus();s.click();
++ assert.equal(s.d.activeElement,s.arena);
++ assert.deepEqual(s.calls,[[true,false]]);
++ assert.equal(s.button.disabled,true);
++ assert.match(s.id("turn-label").textContent,/ĐẠN ĐANG BAY/);
++ s.end();
++ assert.match(s.id("turn-label").textContent,/LẦN BẮN 2/);
++ assert.equal(s.key("ArrowUp"),false);
++ assert.equal(s.id("angle").value,"46");
++ assert.equal(s.key("f"),false);
++ assert.match(s.id("turn-label").textContent,/ĐẠN ĐANG BAY/);
++});
++run("accepted animated keyboard activation transfers during 1v1 without extra turns or completion stealing focus",s=>{
++ s.id("mode-local").click();s.calls.length=0;
++ s.focus();s.click();assert.equal(s.d.activeElement,s.arena);
++ s.id("restart").focus();s.end();
++ assert.match(s.id("turn-label").textContent,/LƯỢT 2 · ĐỘI MÂY/);
++ assert.equal(s.d.activeElement,s.id("restart"));
++ assert.equal(s.calls.length,1);
++});
++run("pointer activation on focused fire button does not move focus",s=>{
++ s.focus();s.click(1);s.end();assert.deepEqual(s.calls,[]);
++ assert.match(s.id("turn-label").textContent,/LẦN BẮN 2/);
++});
++run("synthetic click not owning button focus and a rejected in-flight click do not move focus",s=>{
++ s.id("restart").focus();s.click();s.click();
++ assert.equal(s.d.activeElement,s.id("restart"));assert.deepEqual(s.calls,[]);
++ s.end();assert.match(s.id("turn-label").textContent,/LẦN BẮN 2/);
++});
++for(const [name,options] of [["reduced motion",{reduced:true}],["no RAF",{raf:false}]]){
++ run(name+" keeps still-enabled fire focus",s=>{
++  s.focus();s.click();assert.equal(s.d.activeElement,s.button);
++  assert.equal(s.button.disabled,false);assert.deepEqual(s.calls,[]);
++  assert.match(s.id("turn-label").textContent,/LẦN BẮN 2/);
++ },options);
++}
++run("arena shortcut already has focus and does not redundantly move it",s=>{
++ s.arena.focus();s.calls.length=0;s.key("f");s.end();
++ assert.equal(s.d.activeElement,s.arena);assert.deepEqual(s.calls,[]);
++ assert.match(s.id("turn-label").textContent,/LẦN BẮN 2/);
++});
+diff --git a/prototypes/sky-artillery/ui.mjs b/prototypes/sky-artillery/ui.mjs
+index 9b26475..5eecba4 100644
+--- a/prototypes/sky-artillery/ui.mjs
++++ b/prototypes/sky-artillery/ui.mjs
+@@ -313,7 +313,7 @@ function adjust(key,value){
+  aims[match.turn][key]=Math.max(min,Math.min(max,Math.round(value)));
+  render();
+ }
+-function shot(){
++function shot(returnKeyboardFocus=false){
+  if(busy||charge||match.winner!==null)return;
+  const next=fire(match,{...aims[match.turn],turnNumber:match.turnNumber});
+  if(next===match)return;
+@@ -329,7 +329,10 @@ function shot(){
+   render();
+  };
+  if(motionQuery?.matches===true||!globalThis.requestAnimationFrame){complete();return;}
+- busy=true;drawn=1;status.textContent="Đạn đang bay…";render();
++ busy=true;drawn=1;status.textContent="Đạn đang bay…";
++ // Preserve the keyboard route before the focused fire control is disabled.
++ if(returnKeyboardFocus&&document.activeElement===fireButton)arena.focus({preventScroll:true});
++ render();
+  let start;
+  const animate=now=>{
+   if(id!==animationId)return;
+@@ -483,7 +486,7 @@ for(const button of document.querySelectorAll("[data-adjust]"))button.addEventLi
+  const key=button.dataset.adjust;
+  adjust(key,aims[match.turn][key]+Number(button.dataset.step));
+ });
+-fireButton.addEventListener("click",shot);
++fireButton.addEventListener("click",event=>shot(event.detail===0));
+ // Holding Enter on the native fire button must not consume another turn.
+ fireButton.addEventListener("keydown",event=>{
+  if(event.key==="Enter"&&event.repeat)event.preventDefault();

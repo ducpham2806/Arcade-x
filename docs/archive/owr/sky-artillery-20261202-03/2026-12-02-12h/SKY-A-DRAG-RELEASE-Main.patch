@@ -1,0 +1,270 @@
+diff --git a/docs/COMPLETED.md b/docs/COMPLETED.md
+index 356ed0813b5ef810769d4875873fc55f2ced9141..9889be3a6e429d6835895f59795fe63479016949 100644
+--- a/docs/COMPLETED.md
++++ b/docs/COMPLETED.md
+@@ -4,6 +4,14 @@
+ 
+ [Bản nguyên văn trước khi gom Pháo Đài Gió](archive/COMPLETED-2026-11-29-before-offline-sky-artillery.md).
+ 
++## SKY-A-DRAG-RELEASE · 02/12/2026
++
++- Main 878cc541: nhận thả ngang nhanh ≥8 px.
++- Giữ ngưỡng, chủ thao tác và lực khi thả.
++- 2→6/6, module 51/51; HTML 11h vốn qua 5/5.
++- Không đổi asset, vật lý hay sảnh; chưa merge.
++- Tiếp: kiểm native và người mới cho Mốc A.
++
+ ## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
+ 
+ - Gom cảnh Xưởng Mái Nổi, luyện bắn/1v1 chuyền máy, 33 PNG đã duyệt, so gió/cột khí, lịch sử điểm chạm và điều khiển chỉ khi sân có tiêu điểm. 45/45 ca module, bản HTML lặp lại đúng byte. [Bản thử](../prototypes/sky-artillery/README.md). Không thêm sảnh, online hay đổi Vercel; Mốc B còn chờ thử người thật.
+diff --git a/docs/SESSION-HANDOFF.md b/docs/SESSION-HANDOFF.md
+index 793af60c7280f9eb05a111b616e93e936a48ef2f..73b4401e65852108b8b4af75ace0a62c5ada4666 100644
+--- a/docs/SESSION-HANDOFF.md
++++ b/docs/SESSION-HANDOFF.md
+@@ -9,3 +9,5 @@ Chủ dự án duyệt merge. [PR #52](https://github.com/ducpham2806/Arcade-x/p
+ ## Pháo Đài Gió · 29/11/2026
+ 
+ Ứng viên cục bộ trong [bản thử tách riêng](../prototypes/sky-artillery/README.md) và [kế hoạch](sky-artillery/PLAN-v0.2.md). Studio Design/Asset Pipeline/UX/QA; chưa chạy Graphify (truy vết ký hiệu và checksum). Tiếp theo là kiểm bàn phím trình duyệt, thiết bị và thử Mốc A với người mới. Giữ Mốc B, sảnh và production nguyên trạng.
++
++- 02/12 12h: ứng viên main `878cc541` nhận thả ngang nhanh ≥8 px; chạm nhẹ, kéo dọc, nút sai, khung đổi hoặc bị hủy không bắn. JSDOM 2→6/6, 51/51 module, HTML dựng lại 5/5. Bản thử 11h đã có chính sách này, giữ nguyên. Không chồng các bản vá nhật ký cục bộ nếu chưa đối chiếu. Studio Input/QA, AST Acorn hẹp. Tiếp: kiểm native ngoại tuyến, thiết bị và người mới; chưa Mốc B.
+diff --git a/docs/WORKLOG.md b/docs/WORKLOG.md
+index 31a7969a287244ac0a702b0dfa9324ffc5c1a895..2c6a90454deefae63bab1158f13614d4d8d8cfed 100644
+--- a/docs/WORKLOG.md
++++ b/docs/WORKLOG.md
+@@ -2,6 +2,13 @@
+ 
+ Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom Pháo Đài Gió](archive/WORKLOG-2026-11-29-before-offline-sky-artillery.md).
+ 
++[Bản nguyên văn trước sửa thanh lực 12h](archive/WORKLOG-2026-12-02-before-drag-release-1200.md).
++
++## 02/12/2026 · Pháo Đài Gió · Thả thanh lực
++
++- Ứng viên cục bộ main `878cc541`: kéo ngang nhanh rồi thả vẫn bắn đúng lực dù thiếu mẫu di chuyển. Chạm nhẹ, kéo dọc trước, nút sai, nền ẩn hoặc thước dịch chuyển không bắn.
++- JSDOM điểm vào thật: 2→6/6 main, 51/51 module, HTML dựng lại 5/5. HTML 11h vốn đạt 5/5 và giữ nguyên. Studio Input/QA, AST Acorn hẹp. Không đổi vật lý, hình hay sảnh; chưa thử native, thiết bị, người mới hoặc Mốc B.
++
+ ## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
+ 
+ - Gom cảnh Xưởng Mái Nổi, luyện bắn/1v1 chuyền máy, 33 PNG đã duyệt, so gió/cột khí, lịch sử điểm chạm và điều khiển chỉ khi sân có tiêu điểm. 45/45 ca module, bản HTML lặp lại đúng byte. [Bản thử](../prototypes/sky-artillery/README.md). Không thêm sảnh, online hay đổi Vercel; Mốc B còn chờ thử người thật.
+@@ -11,7 +18,3 @@ Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom
+ - Nhánh `codex/snake-full-campaign` tiếp trên PR #51 tại `9d9ead0`. Có 20 màn qua Thảo Nguyên Xanh, Suối Hổ Phách và Đền Bình Minh. Sáu Đường thử là nhánh tùy chọn. Tiến trình và mốc giữa màn hai vùng mới lưu theo hồ sơ trên thiết bị. [Thiết kế](snake/CAMPAIGN-LEVEL-DESIGN.md). [Log Đồng Cỏ](archive/WORKLOG-2026-11-26-before-snake-full-campaign.md).
+ - Engine thắng 20 màn chính và 6 Đường thử. Cả 10 màn mới đủ 3 sao. [QA](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
+ - 27/11 anh yêu cầu merge #52 vào `main`. CI #99 bắt lỗi nút Bắt đầu bị cắt ở 320×568. Thu gọn tiêu đề và khoảng cách trong Hành trình ở màn thấp, giữ yêu cầu nút hiện đủ. Chromium kiểm lại 5/5. [Chi tiết](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
+-
+-## 26/11/2026 · Snake Legend · Chặng 2
+-
+-- Nhánh `codex/snake-trial-second-stage` tiếp trên PR #50 tại `09c94e7`. Bờ Hồ Cong, Vườn Tuần Tra, Hẻm Đá Ba Cầu. Engine và joystick Chromium qua cả sáu đường, kỷ lục cũ đọc được. Build/bundle và HTML Chặng 2 offline qua. [QA](qa/SNAKE-STAGE-TWO-2026-11-26.md). [Log điều khiển R01](archive/WORKLOG-2026-11-26-before-snake-stage-two.md).
+diff --git a/docs/archive/WORKLOG-2026-12-02-before-drag-release-1200.md b/docs/archive/WORKLOG-2026-12-02-before-drag-release-1200.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..31a7969a287244ac0a702b0dfa9324ffc5c1a895
+--- /dev/null
++++ b/docs/archive/WORKLOG-2026-12-02-before-drag-release-1200.md
+@@ -0,0 +1,17 @@
++# Nhật ký công việc
++
++Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom Pháo Đài Gió](archive/WORKLOG-2026-11-29-before-offline-sky-artillery.md).
++
++## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
++
++- Gom cảnh Xưởng Mái Nổi, luyện bắn/1v1 chuyền máy, 33 PNG đã duyệt, so gió/cột khí, lịch sử điểm chạm và điều khiển chỉ khi sân có tiêu điểm. 45/45 ca module, bản HTML lặp lại đúng byte. [Bản thử](../prototypes/sky-artillery/README.md). Không thêm sảnh, online hay đổi Vercel; Mốc B còn chờ thử người thật.
++
++## 26/11/2026 · Snake Legend · Toàn hành trình
++
++- Nhánh `codex/snake-full-campaign` tiếp trên PR #51 tại `9d9ead0`. Có 20 màn qua Thảo Nguyên Xanh, Suối Hổ Phách và Đền Bình Minh. Sáu Đường thử là nhánh tùy chọn. Tiến trình và mốc giữa màn hai vùng mới lưu theo hồ sơ trên thiết bị. [Thiết kế](snake/CAMPAIGN-LEVEL-DESIGN.md). [Log Đồng Cỏ](archive/WORKLOG-2026-11-26-before-snake-full-campaign.md).
++- Engine thắng 20 màn chính và 6 Đường thử. Cả 10 màn mới đủ 3 sao. [QA](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
++- 27/11 anh yêu cầu merge #52 vào `main`. CI #99 bắt lỗi nút Bắt đầu bị cắt ở 320×568. Thu gọn tiêu đề và khoảng cách trong Hành trình ở màn thấp, giữ yêu cầu nút hiện đủ. Chromium kiểm lại 5/5. [Chi tiết](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
++
++## 26/11/2026 · Snake Legend · Chặng 2
++
++- Nhánh `codex/snake-trial-second-stage` tiếp trên PR #50 tại `09c94e7`. Bờ Hồ Cong, Vườn Tuần Tra, Hẻm Đá Ba Cầu. Engine và joystick Chromium qua cả sáu đường, kỷ lục cũ đọc được. Build/bundle và HTML Chặng 2 offline qua. [QA](qa/SNAKE-STAGE-TWO-2026-11-26.md). [Log điều khiển R01](archive/WORKLOG-2026-11-26-before-snake-stage-two.md).
+diff --git a/prototypes/sky-artillery/drag-release.test.mjs b/prototypes/sky-artillery/drag-release.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..18f5458ee8b5de3cc24b8c44615868853d32b87e
+--- /dev/null
++++ b/prototypes/sky-artillery/drag-release.test.mjs
+@@ -0,0 +1,112 @@
++import assert from "node:assert/strict";
++import {readFile} from "node:fs/promises";
++import {pathToFileURL} from "node:url";
++import {test} from "node:test";
++
++const {JSDOM}=await import(process.env.SKY_JSDOM?pathToFileURL(process.env.SKY_JSDOM).href:"jsdom");
++const offline=process.env.SKY_DRAG_RELEASE_OFFLINE;
++const html=await readFile(offline||new URL("./index.html",import.meta.url),"utf8");
++let sequence=0;
++async function boot(){
++ const dom=new JSDOM(html,{url:"http://localhost/preview/index.html",pretendToBeVisual:true,runScripts:"outside-only"});
++ const w=dom.window,d=w.document,p=id=>d.getElementById(id),track=p("charge-track");
++ const first={left:100,top:20,width:400,height:42};
++ let rect={...first},cap=null;
++ track.getBoundingClientRect=()=>({...rect});
++ track.setPointerCapture=id=>{cap=id;};
++ track.hasPointerCapture=id=>cap===id;
++ track.releasePointerCapture=id=>{assert.equal(id,cap);cap=null;pointer("lostpointercapture",id,100);};
++ function pointer(type,pointerId,clientX,extra={}){
++  const e=new w.Event(type,{bubbles:true,cancelable:true});
++  const defaults={pointerId,clientX,clientY:40,button:0,buttons:type==="pointerup"?0:1,isPrimary:true,pointerType:"mouse"};
++  for(const [key,value] of Object.entries({...defaults,...extra}))Object.defineProperty(e,key,{value});
++  return track.dispatchEvent(e);
++ }
++ const reduced=()=>({matches:true,addEventListener(){},removeEventListener(){},addListener(){},removeListener(){}});
++ const raf=()=>1;
++ const orig=new Map();
++ if(offline){
++  w.matchMedia=reduced;w.requestAnimationFrame=raf;
++  assert.equal(d.scripts.length,1);
++  assert.equal(d.scripts[0].hasAttribute("src"),false);
++  w.eval(d.scripts[0].textContent);
++ }else{
++  for(const [name,value] of Object.entries({document:d,window:w,matchMedia:reduced,requestAnimationFrame:raf})){
++   orig.set(name,Object.getOwnPropertyDescriptor(globalThis,name));
++   Object.defineProperty(globalThis,name,{configurable:true,writable:true,value});
++  }
++  await import(`./ui.mjs?drag-release=${++sequence}`);
++ }
++ return {w,d,p,pointer,track,captures:()=>cap,moveTrack:other=>{rect={...first,...other};},
++  turn:()=>p("turn-label").textContent,power:()=>p("power-value").textContent,
++  close:()=>{
++   w.close();
++   for(const [name,desc] of orig){if(desc)Object.defineProperty(globalThis,name,desc);else delete globalThis[name];}
++  }};
++}
++const ready=/LẦN BẮN 1/;
++const fired=/LẦN BẮN 2/;
++const touch=(clientY=40)=>({pointerType:"touch",clientY});
++const scenario=(name,fn)=>test(name,async()=>{
++ const s=await boot();try{fn(s);}finally{s.close();}
++});
++
++scenario("same-owner release-only horizontal samples at both 8px boundaries commit once",s=>{
++ s.pointer("pointerdown",1,150);
++ assert.equal(s.captures(),1);assert.match(s.turn(),ready);
++ s.pointer("pointerup",2,420);assert.match(s.turn(),ready);assert.equal(s.captures(),1);
++ s.pointer("pointerup",1,158);assert.match(s.turn(),fired);assert.equal(s.power(),"15%");
++ s.pointer("pointerup",1,500);s.track.click();assert.match(s.turn(),fired);assert.equal(s.captures(),null);
++ s.p("restart").click();
++ s.pointer("pointerdown",3,300,touch());s.pointer("pointerup",3,292,touch(47));
++ assert.match(s.turn(),fired);assert.equal(s.power(),"49%");
++});
++scenario("a subthreshold move does not replace the real final power or steal another turn",s=>{
++ s.p("mode-local").click();
++ s.pointer("pointerdown",4,150,touch());s.pointer("pointermove",4,155,touch());
++ assert.match(s.turn(),/LƯỢT 1 · ĐỘI LÁ/);assert.equal(s.power(),"65%");
++ s.pointer("pointerup",4,440,touch());assert.match(s.turn(),/LƯỢT 2 · ĐỘI MÂY/);
++ s.pointer("pointerup",4,480,touch());assert.match(s.turn(),/LƯỢT 2 · ĐỘI MÂY/);
++});
++scenario("tap, vertical-first or diagonal touch, non-primary release and invalid coordinates do not shoot",s=>{
++ for(const [i,x,extra] of [[5,150,{}],[6,157,{}],[7,180,touch(72)],[8,160,touch(50)],
++  [9,420,{button:2}],[10,NaN,{}],[11,420,touch(NaN)]]){
++  s.pointer("pointerdown",i,150,extra.pointerType?touch():{});
++  s.pointer("pointerup",i,x,extra);
++  assert.match(s.turn(),ready);assert.equal(s.captures(),null);assert.equal(s.power(),"65%");
++ }
++ s.pointer("pointerdown",12,150,touch());s.pointer("pointermove",12,160,touch(65));
++ s.pointer("pointerup",12,420,touch());assert.match(s.turn(),ready);assert.equal(s.captures(),null);
++});
++scenario("hidden, relocated track and canceled capture invalidate release-only shot",s=>{
++ for(const [i,invalidate,extra] of [
++  [13,()=>s.moveTrack({left:105}),{}],[14,()=>s.moveTrack({top:30}),touch()],
++  [15,()=>Object.defineProperty(s.d,"hidden",{configurable:true,value:true}),{}],
++  [16,()=>s.pointer("pointercancel",16,420),{}],[17,()=>s.pointer("lostpointercapture",17,420),{}],
++  [18,()=>s.p("restart").click(),{}]
++ ]){
++  s.pointer("pointerdown",i,150,extra);assert.equal(s.captures(),i);
++  invalidate();s.pointer("pointerup",i,420,extra);
++  assert.match(s.turn(),ready);assert.equal(s.captures(),null);
++  s.moveTrack({});if(Object.hasOwn(s.d,"hidden"))delete s.d.hidden;
++ }
++ s.track.setPointerCapture=undefined;
++ s.pointer("pointerdown",19,150);s.pointer("pointerup",19,420);assert.match(s.turn(),ready);
++ s.p("fire").click();assert.match(s.turn(),fired);
++});
++
++scenario("secondary-only mouse or pen chord cancels before a later fresh primary release",s=>{
++ for(const [id,pointerType] of [[20,"mouse"],[21,"pen"]]){
++  s.pointer("pointerdown",id,150,{pointerType});
++  s.pointer("pointermove",id,180,{buttons:2,pointerType});
++  assert.equal(s.captures(),null);
++  s.pointer("pointermove",id,400,{buttons:1,pointerType});
++  s.pointer("pointerup",id,420,{pointerType});
++  assert.match(s.turn(),ready);
++ }
++});
++if(!offline)scenario("already-qualified main drag still uses its final position even back inside the dead zone",s=>{
++ s.pointer("pointerdown",22,150);s.pointer("pointermove",22,420);
++ assert.equal(s.power(),"80%");
++ s.pointer("pointerup",22,151);assert.match(s.turn(),fired);assert.equal(s.power(),"14%");
++});
+diff --git a/prototypes/sky-artillery/ui.mjs b/prototypes/sky-artillery/ui.mjs
+index d9dae12939733a1d785346c8ee9a895f1137f538..8120b11d79443b5498727e64a98141f19fc6d985 100644
+--- a/prototypes/sky-artillery/ui.mjs
++++ b/prototypes/sky-artillery/ui.mjs
+@@ -393,19 +393,37 @@ function startSpace(event){
+  }
+  globalThis.requestAnimationFrame?.(chargeFrame);
+ }
+-function pointerPower(clientX){
+- const rect=chargeTrack.getBoundingClientRect();
++function pointerPower(clientX,rect){
+  if(!Number.isFinite(clientX)||rect.width<=0)return undefined;
+  const fraction=Math.max(0,Math.min(1,(clientX-rect.left)/rect.width));
+  return AIM.minPower+Math.round((AIM.maxPower-AIM.minPower)*fraction);
+ }
++const touchBoxKeys=["left","top","width","height"];
++function dragBoxChanged(active,rect){
++ return active.box.some(([key,value])=>value!==rect[key]&&!(Math.abs(value-rect[key])<1));
++}
++function dragDirection(active,event){
++ if(active.moved)return "aim";
++ const dx=Math.abs(event.clientX-active.initialX);
++ if(!Number.isFinite(dx))return "wait";
++ if(active.touch){
++  const dy=Math.abs(event.clientY-active.initialY);
++  if(!Number.isFinite(dy))return "wait";
++  if(dy>=MIN_DRAG_PX&&dy>=dx)return "pan";
++ }
++ return dx>=MIN_DRAG_PX?"aim":"wait";
++}
+ const interactive=target=>Boolean(target?.closest?.("input,textarea,select,button,a[href],summary,[contenteditable]:not([contenteditable=false]),[role=button],[role=slider]"));
+ const isSpace=event=>event.code==="Space"||event.key===" "||event.key==="Spacebar";
+ chargeTrack.addEventListener("pointerdown",event=>{
+  if(busy||charge||match.winner!==null||document.hidden||event.button!==0||event.isPrimary===false)return;
+  const rect=chargeTrack.getBoundingClientRect();
+  if(rect.width<=0||!Number.isFinite(event.clientX)||typeof chargeTrack.setPointerCapture!=="function")return;
+- const active={kind:"pointer",match,power:aims[match.turn].power,pointerId:event.pointerId,initialX:event.clientX,moved:false};
++ const touch=event.pointerType==="touch";
++ if(touch&&!Number.isFinite(event.clientY))return;
++ const box=(touch?touchBoxKeys:["left","width"]).map(key=>[key,rect[key]]);
++ const active={kind:"pointer",match,power:aims[match.turn].power,pointerId:event.pointerId,
++  initialX:event.clientX,initialY:event.clientY,touch,box,moved:false};
+  try{chargeTrack.setPointerCapture(event.pointerId);}catch{return;}
+  event.preventDefault();
+  charge=active;
+@@ -415,16 +433,24 @@ chargeTrack.addEventListener("pointerdown",event=>{
+ chargeTrack.addEventListener("pointermove",event=>{
+  const active=charge;
+  if(active?.kind!=="pointer"||event.pointerId!==active.pointerId)return;
+- if(!active.moved&&Math.abs(event.clientX-active.initialX)<MIN_DRAG_PX)return;
+- const power=pointerPower(event.clientX);
++ const rect=chargeTrack.getBoundingClientRect();
++ if(document.hidden||dragBoxChanged(active,rect)){cancelCharge();return;}
++ if((event.pointerType==="mouse"||event.pointerType==="pen")&&event.buttons!==0&&(event.buttons&1)===0){cancelCharge();return;}
++ const direction=dragDirection(active,event);
++ if(direction==="pan"){cancelCharge();return;}
++ if(direction!=="aim")return;
++ const power=pointerPower(event.clientX,rect);
+  if(power===undefined)return;
+  active.moved=true;previewPower(power);
+ });
+ chargeTrack.addEventListener("pointerup",event=>{
+  const active=charge;
+  if(active?.kind!=="pointer"||event.pointerId!==active.pointerId)return;
+- const at=pointerPower(event.clientX);
+- if(!active.moved||at===undefined){cancelCharge();return;}
++ const rect=chargeTrack.getBoundingClientRect();
++ if(document.hidden||event.button!==0||dragBoxChanged(active,rect)){cancelCharge();return;}
++ const at=pointerPower(event.clientX,rect);
++ // A deliberate quick drag may have no intermediate pointermove sample.
++ if(at===undefined||dragDirection(active,event)!=="aim"){cancelCharge();return;}
+  commitCharge(active,at);
+ });
+ for(const kind of ["pointercancel","lostpointercapture"]){

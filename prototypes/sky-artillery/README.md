@@ -15,6 +15,12 @@ Sân tập, 1v1 chuyền máy và đấu bot chạy offline. Máy chủ Node th�
 
 Sau trận online, bấm **Phòng online** để xem **Tổng kết trận** theo hai đội. Bảng giữ qua tải lại trang trong cùng phiên phòng; bấm **Đấu lại** sẽ xóa bảng của trận cũ. [Chi tiết](../../docs/sky-artillery/MATCH-SUMMARY-QA.md).
 
+## Lệnh kiểm tra và gói chơi
+
+Node 24, `npm ci`, rồi `npx playwright install chromium` để kiểm trình duyệt. `npm run test:sky-artillery` chạy module, mọi script HTML offline, 25 ca cục bộ và 27 ca online. Runner tự mở/đóng server riêng, không dùng cổng preview đang chơi. Có thể chạy riêng `test:sky-modules`, `test:sky-offline`, `test:sky-browser`, `test:sky-online`.
+
+`npm run build:sky-offline` tạo `test-results/sky-artillery/phao-dai-gio.html`: tải về mở trực tiếp, không cần mạng để học chơi, đấu bot hoặc chuyền máy. CI giữ gói và ảnh trong artifact **sky-artillery-playtest**. Online cần chạy máy chủ Node riêng; bản HTML offline không quảng cáo online.
+
 ## Chơi cục bộ
 - Bấm **Vũ khí** cạnh **Bắn** để đổi đạn trong lượt. Trong trận qua phòng, mỗi đội có Pháo Hạt Gió và hai phát của vũ khí phụ đã chọn. Vào **1v1** trực tiếp từ **Luyện bắn** để thử mọi vũ khí. Ở Xưởng Mái Nổi lúc gió lặng, thử **45° / 68%** với Bình Xung Mây hoặc **45° / 56%** với Ống Mũi Diều. [Chọn vũ khí](../../docs/sky-artillery/LOADOUT-QA.md).
 - Chọn **Luyện bắn → Bài tập hiệu ứng** để tập cả sáu hiệu ứng với Bot Mây. Có gợi ý góc/lực và phản hồi sau mỗi bài. [Các bài và kiểm thử](../../docs/sky-artillery/TRAINING-QA.md).
@@ -33,3 +39,5 @@ Sau trận online, bấm **Phòng online** để xem **Tổng kết trận** the
 - Kiểm trình duyệt khi máy chủ đang chạy bằng `node --test prototypes/sky-artillery/tools/verify-browser.mjs`. Mặc định dùng Chromium. Đặt `SKY_BROWSER=webkit` để dùng WebKit. Có thể chọn tệp chạy bằng `PLAYWRIGHT_CHROMIUM_EXECUTABLE` hoặc `PLAYWRIGHT_WEBKIT_EXECUTABLE`.
 - Kiểm 1v1 online bằng `node --test prototypes/sky-artillery/tools/verify-online.mjs`. Bộ kiểm tự khởi động máy chủ trên cổng riêng.
 - [Kết quả kiểm trình duyệt và kịch bản cho 5 người chơi mới](../../docs/sky-artillery/MILESTONE-A-QA.md).
+- Kiểm lượt/gió sau khi chọn sân: dùng cùng `SKY_JSDOM`, chạy `node prototypes/sky-artillery/tools/verify-arena-context.cjs /tmp/phao-dai-gio.html`.
+- Kiểm chú thích đường đạn đã bay: dùng cùng `SKY_JSDOM`, chạy `node prototypes/sky-artillery/tools/verify-history-visibility.cjs /tmp/phao-dai-gio.html`.

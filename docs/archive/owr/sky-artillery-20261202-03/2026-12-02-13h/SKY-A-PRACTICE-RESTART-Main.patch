@@ -1,0 +1,210 @@
+diff --git a/docs/COMPLETED.md b/docs/COMPLETED.md
+index 356ed0813b5ef810769d4875873fc55f2ced9141..8509a871aedd4614f568e838992fdbe7f24378db 100644
+--- a/docs/COMPLETED.md
++++ b/docs/COMPLETED.md
+@@ -4,6 +4,15 @@
+ 
+ [Bản nguyên văn trước khi gom Pháo Đài Gió](archive/COMPLETED-2026-11-29-before-offline-sky-artillery.md).
+ 
++## 02/12/2026 · Pháo Đài Gió · 13h ICT
++
++- Mốc A / main `878cc541`, bản vá cục bộ.
++- Hạ bia khóa đổi bài; giữ kết quả, chỉ nút Thử lại.
++- Luyện lại giữ bài đã chọn, gió và HP về mốc cũ.
++- DOM mô phỏng: 48/48 module, 3/3 HTML nối.
++- Không đổi PNG, luật, sảnh hay máy chủ.
++- Mốc B và thiết bị thật vẫn chờ kiểm.
++
+ ## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
+ 
+ - Gom cảnh Xưởng Mái Nổi, luyện bắn/1v1 chuyền máy, 33 PNG đã duyệt, so gió/cột khí, lịch sử điểm chạm và điều khiển chỉ khi sân có tiêu điểm. 45/45 ca module, bản HTML lặp lại đúng byte. [Bản thử](../prototypes/sky-artillery/README.md). Không thêm sảnh, online hay đổi Vercel; Mốc B còn chờ thử người thật.
+diff --git a/docs/SESSION-HANDOFF.md b/docs/SESSION-HANDOFF.md
+index 793af60c7280f9eb05a111b616e93e936a48ef2f..81c7c87bd92200135e12529a9453978f67eaf9f0 100644
+--- a/docs/SESSION-HANDOFF.md
++++ b/docs/SESSION-HANDOFF.md
+@@ -9,3 +9,7 @@ Chủ dự án duyệt merge. [PR #52](https://github.com/ducpham2806/Arcade-x/p
+ ## Pháo Đài Gió · 29/11/2026
+ 
+ Ứng viên cục bộ trong [bản thử tách riêng](../prototypes/sky-artillery/README.md) và [kế hoạch](sky-artillery/PLAN-v0.2.md). Studio Design/Asset Pipeline/UX/QA; chưa chạy Graphify (truy vết ký hiệu và checksum). Tiếp theo là kiểm bàn phím trình duyệt, thiết bị và thử Mốc A với người mới. Giữ Mốc B, sảnh và production nguyên trạng.
++
++## Pháo Đài Gió · 02/12/2026 · 13h ICT
++
++Ứng viên cục bộ `878cc541`, đồng bộ hành vi đã có trong HTML 11h: hạ bia giữ nguyên bài cho tới khi bấm Thử lại; kết quả và tóm tắt không đổi. Studio UX/Input/QA; Acorn UI, Graphify không có CLI. Kiểm DOM và dựng offline, chưa bàn phím native/thiết bị/người mới. Mốc B, sảnh và Vercel chưa đụng.
+diff --git a/docs/WORKLOG.md b/docs/WORKLOG.md
+index 31a7969a287244ac0a702b0dfa9324ffc5c1a895..85790690af7986731f53c9d3a749f9d345dbdef8 100644
+--- a/docs/WORKLOG.md
++++ b/docs/WORKLOG.md
+@@ -2,6 +2,12 @@
+ 
+ Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom Pháo Đài Gió](archive/WORKLOG-2026-11-29-before-offline-sky-artillery.md).
+ 
++[Nhật ký trước lượt 13h](archive/WORKLOG-2026-12-02-before-sky-1300.md) giữ nguyên văn.
++
++## 02/12/2026 · Pháo Đài Gió · Mốc A · 13h ICT
++
++- Ứng viên cục bộ trên main `878cc541`. Đã hạ bia thì khóa đổi bài, giữ kết quả đã chốt, và chỉ rõ nút Thử lại cùng điều kiện. Kiểm ba bài: 0→3/3 exact, 3/3 HTML mới từ exact và HTML nối 11h; 48/48 mô-đun. Studio UX/Input/QA, AST Acorn hẹp vì không có CLI Graphify. Không đổi luật, ảnh, giải phóng Mốc B hay deploy.
++
+ ## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
+ 
+ - Gom cảnh Xưởng Mái Nổi, luyện bắn/1v1 chuyền máy, 33 PNG đã duyệt, so gió/cột khí, lịch sử điểm chạm và điều khiển chỉ khi sân có tiêu điểm. 45/45 ca module, bản HTML lặp lại đúng byte. [Bản thử](../prototypes/sky-artillery/README.md). Không thêm sảnh, online hay đổi Vercel; Mốc B còn chờ thử người thật.
+@@ -11,7 +17,3 @@ Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom
+ - Nhánh `codex/snake-full-campaign` tiếp trên PR #51 tại `9d9ead0`. Có 20 màn qua Thảo Nguyên Xanh, Suối Hổ Phách và Đền Bình Minh. Sáu Đường thử là nhánh tùy chọn. Tiến trình và mốc giữa màn hai vùng mới lưu theo hồ sơ trên thiết bị. [Thiết kế](snake/CAMPAIGN-LEVEL-DESIGN.md). [Log Đồng Cỏ](archive/WORKLOG-2026-11-26-before-snake-full-campaign.md).
+ - Engine thắng 20 màn chính và 6 Đường thử. Cả 10 màn mới đủ 3 sao. [QA](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
+ - 27/11 anh yêu cầu merge #52 vào `main`. CI #99 bắt lỗi nút Bắt đầu bị cắt ở 320×568. Thu gọn tiêu đề và khoảng cách trong Hành trình ở màn thấp, giữ yêu cầu nút hiện đủ. Chromium kiểm lại 5/5. [Chi tiết](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
+-
+-## 26/11/2026 · Snake Legend · Chặng 2
+-
+-- Nhánh `codex/snake-trial-second-stage` tiếp trên PR #50 tại `09c94e7`. Bờ Hồ Cong, Vườn Tuần Tra, Hẻm Đá Ba Cầu. Engine và joystick Chromium qua cả sáu đường, kỷ lục cũ đọc được. Build/bundle và HTML Chặng 2 offline qua. [QA](qa/SNAKE-STAGE-TWO-2026-11-26.md). [Log điều khiển R01](archive/WORKLOG-2026-11-26-before-snake-stage-two.md).
+diff --git a/docs/archive/WORKLOG-2026-12-02-before-sky-1300.md b/docs/archive/WORKLOG-2026-12-02-before-sky-1300.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..31a7969a287244ac0a702b0dfa9324ffc5c1a895
+--- /dev/null
++++ b/docs/archive/WORKLOG-2026-12-02-before-sky-1300.md
+@@ -0,0 +1,17 @@
++# Nhật ký công việc
++
++Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom Pháo Đài Gió](archive/WORKLOG-2026-11-29-before-offline-sky-artillery.md).
++
++## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
++
++- Gom cảnh Xưởng Mái Nổi, luyện bắn/1v1 chuyền máy, 33 PNG đã duyệt, so gió/cột khí, lịch sử điểm chạm và điều khiển chỉ khi sân có tiêu điểm. 45/45 ca module, bản HTML lặp lại đúng byte. [Bản thử](../prototypes/sky-artillery/README.md). Không thêm sảnh, online hay đổi Vercel; Mốc B còn chờ thử người thật.
++
++## 26/11/2026 · Snake Legend · Toàn hành trình
++
++- Nhánh `codex/snake-full-campaign` tiếp trên PR #51 tại `9d9ead0`. Có 20 màn qua Thảo Nguyên Xanh, Suối Hổ Phách và Đền Bình Minh. Sáu Đường thử là nhánh tùy chọn. Tiến trình và mốc giữa màn hai vùng mới lưu theo hồ sơ trên thiết bị. [Thiết kế](snake/CAMPAIGN-LEVEL-DESIGN.md). [Log Đồng Cỏ](archive/WORKLOG-2026-11-26-before-snake-full-campaign.md).
++- Engine thắng 20 màn chính và 6 Đường thử. Cả 10 màn mới đủ 3 sao. [QA](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
++- 27/11 anh yêu cầu merge #52 vào `main`. CI #99 bắt lỗi nút Bắt đầu bị cắt ở 320×568. Thu gọn tiêu đề và khoảng cách trong Hành trình ở màn thấp, giữ yêu cầu nút hiện đủ. Chromium kiểm lại 5/5. [Chi tiết](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
++
++## 26/11/2026 · Snake Legend · Chặng 2
++
++- Nhánh `codex/snake-trial-second-stage` tiếp trên PR #50 tại `09c94e7`. Bờ Hồ Cong, Vườn Tuần Tra, Hẻm Đá Ba Cầu. Engine và joystick Chromium qua cả sáu đường, kỷ lục cũ đọc được. Build/bundle và HTML Chặng 2 offline qua. [QA](qa/SNAKE-STAGE-TWO-2026-11-26.md). [Log điều khiển R01](archive/WORKLOG-2026-11-26-before-snake-stage-two.md).
+diff --git a/prototypes/sky-artillery/lesson-finish.test.mjs b/prototypes/sky-artillery/lesson-finish.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..360fea1e631ee5a34b2536c62898fce15f4fb4c7
+--- /dev/null
++++ b/prototypes/sky-artillery/lesson-finish.test.mjs
+@@ -0,0 +1,70 @@
++import assert from "node:assert/strict";
++import {readFile} from "node:fs/promises";
++import {pathToFileURL} from "node:url";
++import {test} from "node:test";
++const {JSDOM}=await import(process.env.SKY_JSDOM?pathToFileURL(process.env.SKY_JSDOM).href:"jsdom");
++const offline=process.env.SKY_FINISHED_HTML;
++const html=await readFile(offline||new URL("index.html",import.meta.url),"utf8");
++let seq=0;
++
++async function boot(){
++ const dom=new JSDOM(html,{url:"http://localhost/offline.html",pretendToBeVisual:true,runScripts:"outside-only"});
++ const w=dom.window,d=w.document;
++ const saved={document:globalThis.document,matchMedia:globalThis.matchMedia,requestAnimationFrame:globalThis.requestAnimationFrame};
++ const mm=()=>({matches:true,addEventListener(){}}),raf=()=>1;
++ globalThis.document=d;globalThis.matchMedia=w.matchMedia=mm;globalThis.requestAnimationFrame=w.requestAnimationFrame=raf;
++ try{
++  if(offline)w.eval([...d.scripts].at(-1).textContent);
++  else await import(`./ui.mjs?finished=${++seq}`);
++ }catch(e){w.close();Object.assign(globalThis,saved);throw e;}
++ const get=id=>d.getElementById(id),txt=id=>get(id).textContent;
++ const range=(id,value)=>{get(id).value=String(value);get(id).dispatchEvent(new w.Event("input",{bubbles:true}));};
++ const select=value=>{get("lesson-select").value=value;get("lesson-select").dispatchEvent(new w.Event("change",{bubbles:true}));};
++ const hp=()=>[...d.querySelectorAll("[data-hp]")].map(n=>n.textContent);
++ return {get,txt,range,select,hp,click:id=>get(id).click(),
++  close:()=>{get("restart").click();w.close();Object.assign(globalThis,saved);}};
++}
++function defeat(s){
++ for(const [i,[angle,power]] of [[15,92],[15,92],[15,95]].entries()){
++  s.range("angle",angle);s.range("power",power);s.click("fire");
++  assert.deepEqual(s.hp(),["100/100",`${Math.max(0,100-(i+1)*34)}/100`]);
++  assert.equal(s.get("fire").disabled,i===2);
++ }
++}
++const restart=/Thử lại cùng điều kiện/;
++for(const selected of ["free","aim","column"]){
++ test(`finished practice ${selected} points to Restart, retains lesson and refuses a changed selector event`,async()=>{
++  const s=await boot();
++  try{
++   s.select(selected);assert.equal(s.get("lesson-select").value,selected);assert.equal(s.get("lesson-select").disabled,false);
++   defeat(s);
++   const feedback=s.txt("lesson-feedback"),result=s.get("lesson-feedback").dataset.result;
++   const recap=s.txt("recap-detail"),wind=s.txt("wind-label");
++   const failures=[];
++   const check=(fn)=>{try{fn();}catch(err){failures.push(err.message);}};
++   check(()=>assert.equal(s.get("lesson-select").disabled,true));
++   check(()=>assert.equal(s.get("lesson-hint").hidden,false));
++   check(()=>assert.match(s.txt("lesson-hint"),restart));
++   check(()=>assert.match(s.txt("recap-note"),restart));
++   check(()=>assert.equal(s.get("retry-aim").disabled,true));
++   s.select(selected==="aim"?"column":"aim");
++   check(()=>assert.equal(s.get("lesson-select").value,selected));
++   check(()=>assert.equal(s.get("lesson-feedback").dataset.result,result));
++   check(()=>assert.equal(s.txt("lesson-feedback"),feedback));
++   assert.equal(s.txt("recap-detail"),recap);assert.equal(s.txt("wind-label"),wind);
++   assert.deepEqual(s.hp(),["100/100","0/100"]);
++   s.click("restart");
++   check(()=>assert.equal(s.get("lesson-select").value,selected));
++   assert.equal(s.get("lesson-select").disabled,false);
++   assert.equal(s.get("fire").disabled,false);
++   assert.equal(s.get("shot-recap").hidden,true);
++   assert.equal(s.get("lesson-hint").hidden,selected==="free");
++   assert.doesNotMatch(s.txt("lesson-hint"),restart);
++   assert.deepEqual(s.hp(),["100/100","100/100"]);
++   assert.match(s.txt("wind-label"),/lặng/);
++   s.select(selected==="aim"?"column":"aim");
++   assert.equal(s.get("lesson-select").value,selected==="aim"?"column":"aim");
++   assert.deepEqual(failures,[]);
++  }finally{s.close();}
++ });
++}
+diff --git a/prototypes/sky-artillery/ui.mjs b/prototypes/sky-artillery/ui.mjs
+index d9dae12939733a1d785346c8ee9a895f1137f538..eb5842300bc3b69d8ccc6b428efb19b252c5db3d 100644
+--- a/prototypes/sky-artillery/ui.mjs
++++ b/prototypes/sky-artillery/ui.mjs
+@@ -59,6 +59,7 @@ const lessonHints=Object.freeze({
+  aim:"Chỉnh góc hoặc lực khác thông số mở sân (45° / 65%), rồi chủ động bắn trúng bia. Khi gió lặng, thử 44° / 65%.",
+  column:"Bắn qua cột khí sao cho kết quả đổi so với cùng góc, lực và gió ngang khi bỏ cột khí. Khi gió lặng, thử 45° / 65%.",
+ });
++const defeatedPracticeHint="Đã hạ bia. Chọn Thử lại cùng điều kiện để tiếp tục luyện bắn.";
+ let lesson="free";
+ function clearLesson(leave=false){
+  if(leave){lesson="free";lessonSelect.value=lesson;}
+@@ -67,10 +68,11 @@ function clearLesson(leave=false){
+ }
+ function showLesson(){
+  const practice=match.mode==="practice";
++ const finished=practice&&match.winner!==null;
+  lessonPanel.hidden=!practice;
+- lessonSelect.disabled=!practice||busy||Boolean(charge);
+- lessonHint.hidden=lesson==="free";
+- const hint=lessonHints[lesson]||"";
++ lessonSelect.disabled=!practice||busy||Boolean(charge)||finished;
++ lessonHint.hidden=lesson==="free"&&!finished;
++ const hint=finished?defeatedPracticeHint:lessonHints[lesson]||"";
+  if(lessonHint.textContent!==hint)lessonHint.textContent=hint;
+ }
+ function judgeLesson(s){
+@@ -207,7 +209,7 @@ function consequence(s){
+  if(s.outcome==="terrain")return s.impact[0]>=400&&s.impact[0]<=560?"Đạn chạm gò giữa.":"Đạn chạm sàn.";
+  return s.outcome==="offboard"?"Đạn ra ngoài sân.":"Đã hết đường bay.";
+ }
+-const recapPanel=el("shot-recap"),recapDetail=el("recap-detail"),retryAim=el("retry-aim"),recapMessage=el("recap-message");
++const recapPanel=el("shot-recap"),recapDetail=el("recap-detail"),recapNote=el("recap-note"),retryAim=el("retry-aim"),recapMessage=el("recap-message");
+ function clearRecapMessage(){
+  if(recapMessage.textContent)recapMessage.textContent="";
+ }
+@@ -228,6 +230,8 @@ function renderRecap(){
+  const s=match.mode==="practice"?match.lastShot:null;
+  recapPanel.hidden=!s;
+  retryAim.disabled=!s||busy||Boolean(charge)||match.winner!==null;
++ const note=match.winner!==null?defeatedPracticeHint:"Chỉ lấy góc và lực cũ. Gió hiện tại không đổi; bấm Bắn để thử lại.";
++ if(recapNote.textContent!==note)recapNote.textContent=note;
+  const summary=s?`Góc ${s.angle}° · Lực ${s.power}% · Gió lúc bắn: ${windText(s.wind)}. ${consequence(s)}${practiceMissDetail(s)}`:"";
+  if(recapDetail.textContent!==summary)recapDetail.textContent=summary;
+ }
+@@ -436,7 +440,7 @@ document.defaultView?.addEventListener("blur",()=>{spaceHeld=false;cancelCharge(
+ document.addEventListener("visibilitychange",()=>{if(document.hidden){spaceHeld=false;cancelCharge();}});
+ lessonSelect.addEventListener("change",()=>{
+  const value=lessonSelect.value;
+- if(match.mode!=="practice"||busy||charge||!["free","aim","column"].includes(value)){
++ if(match.mode!=="practice"||busy||charge||match.winner!==null||!["free","aim","column"].includes(value)){
+   lessonSelect.value=lesson;return;
+  }
+  if(value===lesson)return;

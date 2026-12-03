@@ -1,0 +1,12 @@
+diff --git a/prototypes/sky-artillery/ui.mjs b/prototypes/sky-artillery/ui.mjs
+--- a/prototypes/sky-artillery/ui.mjs
++++ b/prototypes/sky-artillery/ui.mjs
+@@ -325,6 +325,8 @@
+   render();
+  };
+  if(motionQuery?.matches===true||!globalThis.requestAnimationFrame){complete();return;}
++ // Lesson feedback judges a settled shot, not the newly launched one.
++ if(match.mode==="practice"&&lesson!=="free")clearLesson();
+  busy=true;drawn=1;status.textContent="Đạn đang bay…";render();
+  let start;
+  const animate=now=>{

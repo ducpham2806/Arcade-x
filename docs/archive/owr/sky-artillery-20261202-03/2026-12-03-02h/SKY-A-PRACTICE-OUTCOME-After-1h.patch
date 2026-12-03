@@ -1,0 +1,297 @@
+diff --git a/docs/COMPLETED.md b/docs/COMPLETED.md
+index 5c3c65f..18237e2 100644
+--- a/docs/COMPLETED.md
++++ b/docs/COMPLETED.md
+@@ -66,9 +66,8 @@
+ - Full CI24/head5882adf success,5UI Nối Từ/13Tank/generated clean; CUA PC/phone320–390 qua. Netlify6aeebb61665214227ba314ef Published,4JS+2ảnh byte-match; bot “cấm địa”→“địa giới”, exit qua. [QA](qa/WC-L0-2026-11-07.md).
+ - Audit WC-R0 xác nhận source đã ở main, catalog thiếu game; WC-L0 xử lý bằng bundled entry. CI24ảnh bị dọn, đã sửa upload trong PR19/CI26–28. Lịch sử chi tiết giữ [nguyên văn](archive/COMPLETED-2026-11-08-before-word-chain-pilot.md).
+ 
+-### SKY-A · 03/12/2026 · 1h
++### SKY-A · 03/12/2026 · 2h
+ 
+-- [Tóm tắt 14–0h nguyên văn](archive/COMPLETED-2026-12-03-before-sky-0100-carry.md); liên kết cũ tính từ docs/.
+-- Chú thích đường ngắm đúng đường vẽ, đang bay/hết ván đều không báo có đường.
+-- Kiểm HTML ngoại tuyến 0→5/5 hai nền; không đổi vật lý, asset hay luồng bắn.
+-- Chờ trình duyệt gốc/người mới; Mốc B không mở.
++- [Tóm tắt tới 1h nguyên văn](archive/COMPLETED-2026-12-03-before-sky-0200-carry.md); liên kết cũ tính từ docs/.
++- Luyện bắn báo đã hạ bia và chỉ nút thử lại; kết quả 1v1 giữ tên đội.
++- Offline HTML 2→5/5 hai nền; không đổi luật/asset. Chờ trình duyệt gốc/người mới, Mốc B đóng.
+diff --git a/docs/SESSION-HANDOFF.md b/docs/SESSION-HANDOFF.md
+index 79f3b11..7c5d1d1 100644
+--- a/docs/SESSION-HANDOFF.md
++++ b/docs/SESSION-HANDOFF.md
+@@ -17,3 +17,7 @@ Team UI/Input/QA + AST Acorn: Thử lại/đổi chế độ dọn báo canh l
+ ## 03/12 · 1h · Pháo Đài Gió
+ 
+ Team UI/QA + AST Acorn: chú thích đường ngắm theo đường vẽ, bay/kết ván và thử lại. HTML 5/5 mỗi nền; không đổi physics/asset. Chờ trình duyệt gốc và chơi thử mới; Mốc B đóng.
++
++## 03/12 · 2h · Pháo Đài Gió
++
++Team UI/GD/QA, Acorn: HUD luyện báo hạ bia và thử lại, 1v1 giữ tên đội thắng. HTML 5/5 mỗi nền, không đổi luật/asset. Chờ thiết bị/trình duyệt gốc và chơi thử mới; Mốc B đóng.
+diff --git a/docs/WORKLOG.md b/docs/WORKLOG.md
+index 301e1d9..bd988ae 100644
+--- a/docs/WORKLOG.md
++++ b/docs/WORKLOG.md
+@@ -1,6 +1,10 @@
+ # Nhật ký công việc
+ 
+-Một nhật ký chính, tối đa 3 mục. [Main trước lượt 14h](archive/WORKLOG-2026-12-02-before-sky-1400.md); [mục 11h–13h nguyên văn](archive/WORKLOG-2026-12-02-sky-1100-1300.md). [Trước lượt 15h, nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1500-carry.md). [Bản trước 16h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1600-carry.md). [Bản trước 17h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1700-carry.md). [Bản trước 18h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1800-carry.md). [Trước 19h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1900-carry.md). [Trước 20h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-2000-carry.md). [Trước 21h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-2100-carry.md). [Trước 22h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-2200-carry.md). [Trước 23h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-2300-carry.md). [Trước 0h nguyên văn](archive/WORKLOG-2026-12-03-before-sky-0000-carry.md). [Trước 1h nguyên văn](archive/WORKLOG-2026-12-03-before-sky-0100-carry.md).
++Một nhật ký chính, tối đa 3 mục. [Main trước lượt 14h](archive/WORKLOG-2026-12-02-before-sky-1400.md); [mục 11h–13h nguyên văn](archive/WORKLOG-2026-12-02-sky-1100-1300.md). [Trước lượt 15h, nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1500-carry.md). [Bản trước 16h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1600-carry.md). [Bản trước 17h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1700-carry.md). [Bản trước 18h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1800-carry.md). [Trước 19h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1900-carry.md). [Trước 20h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-2000-carry.md). [Trước 21h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-2100-carry.md). [Trước 22h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-2200-carry.md). [Trước 23h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-2300-carry.md). [Trước 0h nguyên văn](archive/WORKLOG-2026-12-03-before-sky-0000-carry.md). [Trước 1h nguyên văn](archive/WORKLOG-2026-12-03-before-sky-0100-carry.md). [Trước 2h nguyên văn](archive/WORKLOG-2026-12-03-before-sky-0200-carry.md).
++
++## 03/12/2026 · Pháo Đài Gió · Mốc A · 2h ICT
++
++- Luyện bắn báo đã hạ bia, chỉ nút Thử lại; 1v1 vẫn báo tên đội thắng. Giữ thời điểm phát, HP, input và asset. HTML 2→5/5 trên hai nền. Không thử trình duyệt/thiết bị/người thật.
+ 
+ ## 03/12/2026 · Pháo Đài Gió · Mốc A · 1h ICT
+ 
+@@ -9,7 +13,3 @@ Một nhật ký chính, tối đa 3 mục. [Main trước lượt 14h](archive/
+ ## 03/12/2026 · Pháo Đài Gió · Mốc A · 0h ICT
+ 
+ - Thử lại/đổi chế độ dọn thông báo canh lực của ván cũ; khép Space hoặc kéo đang giữ, không bắn khi nhả cũ. Esc và chọn lại cùng chế độ vẫn báo hủy. HTML ngoại tuyến 1→5/5 hai nền, giữ luật/gió/33 PNG. Chưa thử trình duyệt gốc hoặc người mới, Mốc B đóng.
+-
+-## 02/12/2026 · Pháo Đài Gió · Mốc A · 23h ICT
+-
+-- Khi hạ bia, chú thích cạnh sân báo đã xong và chỉ đúng nút Thử lại. Sân tập thông thường, 1v1 và reset giữ hành vi. HTML ngoại tuyến 1→4/4 mỗi nền; không đổi engine, HP, gió hoặc raster. Chưa thử native/người mới.
+diff --git a/docs/archive/COMPLETED-2026-12-03-before-sky-0200-carry.md b/docs/archive/COMPLETED-2026-12-03-before-sky-0200-carry.md
+new file mode 100644
+index 0000000..5c3c65f
+--- /dev/null
++++ b/docs/archive/COMPLETED-2026-12-03-before-sky-0200-carry.md
+@@ -0,0 +1,74 @@
++# Tóm tắt công việc đã hoàn tất
++
++[Bản trước sửa badge](archive/COMPLETED-2026-11-13-before-hosting-badge.md). Merge, production và thiết bị có nghiệm thu riêng.
++
++[Bản nguyên văn trước khi gom Pháo Đài Gió](archive/COMPLETED-2026-11-29-before-offline-sky-artillery.md).
++
++## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
++
++- Gom cảnh Xưởng Mái Nổi, luyện bắn/1v1 chuyền máy, 33 PNG đã duyệt, so gió/cột khí, lịch sử điểm chạm và điều khiển chỉ khi sân có tiêu điểm. 45/45 ca module, bản HTML lặp lại đúng byte. [Bản thử](../prototypes/sky-artillery/README.md). Không thêm sảnh, online hay đổi Vercel; Mốc B còn chờ thử người thật.
++
++## Blossom Blast · 26/11/2026
++
++- PR #46 có 9-slice, ghép tại bàn, UI 64/64 và engine 21/21. Merge `657ec42` sau CI #89. [QA](qa/BLOSSOM-GARDEN-UI-2026-11-26.md).
++
++- PR #47 có vùng nổ, ghép, cổng và HUD. Sửa giảm chuyển động; 25 ca Playwright chuyển động, 60 ca UI Blossom và CI #92 qua. Merge `5cd1539`. Production và thiết bị thật còn chờ xác nhận. [QA](qa/BLOSSOM-VIVID-EFFECTS-2026-11-26.md).
++
++## Ba bàn cờ chiến trường · 25–26/11/2026
++
++- Bốn địa hình, quân pixel, bàn cổ điển và HTML offline. [QA](qa/THREE-BOARD-GAMES-2026-11-25.md).
++- Xem lại thế bàn, khay và điểm theo nước đã vào `main` qua #44, CI #84. [QA](qa/THREE-BOARD-REVIEW-2026-11-26.md).
++- Quét giáo, vòng phong cấp, hiệu ứng Pháo và khay vào `main@fc8bb2f` qua #45, CI #86. Lượt kiểm thêm 18/18 Chromium và `test:duel`/`test:folk-duel` qua. Thiết bị thật, hai tài khoản và trạng thái production còn chờ xác minh. [QA](qa/THREE-BOARD-VFX-2026-11-26.md).
++
++## FD-ON2 và sửa lỗi QA Folk · 19/11/2026
++
++- PR 42 sửa vạch lực online, khung thấp, focus, Chơi lại offline và xác nhận bỏ cuộc. [QA](qa/FOLK-POLISH-2026-11-19.md).
++- FD-ON2 kiểm bật và thu hồi online từng game, mặc định tắt. 21 ca Folk Node/PGlite, SQL và hồi quy trình duyệt. [Kiểm tra](WORKLOG.md).
++- 20/11 anh bỏ test staging và duyệt launcher offline. [Nhật ký](WORKLOG.md).
++
++## Folk và chat · merge/phát hành 19/11/2026
++
++- FD-L0/L1 có artwork, ván offline lưu/đấu lại và nhặt Chàm. Ô Ăn Quan thêm bốc/rải từng viên, mẹt và lịch sử hai ghế. Folk 12/12, UI 5/5. [Thẻ Folk](plans/FOLK-GAMES-PLAN.md), PR40/main `f154795` đã merge sau CI71, Netlify Published `6afe368bb6e8bc96958e23e5`. [Release](qa/FOLK-CHAT-RELEASE-2026-11-19.md).
++- FD-ON1 trên `codex/folk-duel-foundation` có Edge/Auth, CAS/PostgreSQL, queue, resume, rematch, scheduler và chat riêng. NLC server nhận từng thao tác. 21 ca Node và 7 ca browser cục bộ qua. Staging ref `khqipuipeawzlkqmdzdg` có Edge v2/scheduler 200 và RPC denial. Còn hai tài khoản thật, latency/thiết bị và duyệt, giữ cấp thưởng online tắt. [Báo cáo](qa/FOLK-ONLINE-2026-11-19.md).
++- Studio `fa7b1db`. PR 38 chat 27/27, preview Snake và native 3/3 cục bộ. PR38 đã vào main qua PR40. Staging hai tester do anh kiểm sau.
++- [Tóm tắt trước animation Ô Ăn Quan](archive/COMPLETED-2026-11-18-before-oaq-turn-art.md).
++
++## Snake Legend · 26/11/2026
++
++- PR #48 R01/cảm ứng qua CI #94. [QA](qa/SNAKE-R01-RESUME-2026-11-26.md).
++- PR #49 Đồng Cỏ qua CI #96. [QA](qa/SNAKE-MEADOW-2026-11-26.md).
++- PR #50 Xem đường. Chromium 15/15. [QA](qa/SNAKE-SCOUTING-2026-11-26.md).
++- PR #51 Chặng 2 qua 6 đường bằng engine và joystick. [QA](qa/SNAKE-STAGE-TWO-2026-11-26.md).
++- Toàn hành trình có 20 màn chính, 6 Đường thử. [QA](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
++
++## Snake R01 · kỹ thuật · 14/11/2026
++
++- PR #34 merge `533c0e7`. Lưu theo owner xuyên Story/Journey/Lab, bàn phím/focus và chỉ dấu boss. UI thắng 10/10 màn, 29 sao, boss 6 hit/3 pha, reload và cleanup qua. [QA kỹ thuật](qa/SNAKE-FINISH-2026-11-14.md).
++- Điện thoại, người mới, art/audio và backend thật còn chờ. [Nghiệm thu](snake/R01-ACCEPTANCE.md).
++
++## Snake R01 / Auth / Studio · phát hành · 13/11/2026
++
++- PR29 đưaR01 vào sảnh; PR31/head1909fa6 qua fullCI50 rồi merge8320385, gồmPR30. [QA phát hành](qa/SNAKE-PUBLIC-2026-11-13.md). Netlify6af6f590d7b4bd3516a37885 Published18:34GMT+7 đúng8320385.
++- Public36tệp/3.047.410byte khớp build; guest/card/detail/download/cache/offline reload/input/audio/exit qua, không pageerror/fixture. Tâm CTA/joystick/Dash online tới được; S3badge che một phần nhãn mobile còn theo dõi.
++- Badge S3: ứng viên `codex/fix-hosting-badge-safe-area` chừa vùng HUD giữ branding; hosting5/5/modal36/catalog/animation50+25/SnakeUI11+3guard qua. [QA ứng viên](qa/SNAKE-BADGE-2026-11-13.md); CI55/head2ca0b3c success cảverify/snake_ui, PR33 READY; merge/deploy còn riêng.
++- Auth6RPC bind tokenSession; unit7/7,UI11/11+3guard và save/sync qua. [QA Auth](qa/SNAKE-AUTH-XTAB-2026-11-13.md). Registered public/live JWT và thiết bị/humanQA còn riêng; FullCI51 sau merge success.
++- Studio116skill/21role/297blob + Graphify0.9.108 đã vào main; [nguồn/cách dùng](studio/GRAPHIFY.md). Bộ nhớ theo checkout, không nạp toàn bộ mỗi phiên.
++- Nguồn/bằng chứng local trước phát hành và tóm tắt cũ giữ [nguyên văn](archive/COMPLETED-2026-11-13-before-snake-release-close.md); không đổi engine/save/backend/rewards/commerce.
++
++## ONLINE-ERROR · đã phát hành · 08/11/2026
++
++- PR21 full CI36 → main9061bfd, Netlify Published và bundle byte-match. Nối Từ tạo/rời phòng, Tank tự nối lại sau khôi phục. [QA](qa/ONLINE-ERROR-2026-11-08.md).
++- Tank Render Free phục hồi thủ công c705100, chủ dự án chọn giữ Free. 409 cũ thiếu body, ON5/ON6 còn QA. [Tóm tắt nguyên văn trước phát hành Snake](archive/COMPLETED-2026-11-13-before-snake-public.md).
++
++## WC-L0 · DONE bot/offline ra sảnh · 07/11/2026
++
++- PR18/main3f943d9: bundled-free/policy server, icon512/banner1280×640 từ2master ImageGen, hash/offline package. Online=false, không SQL production.
++- Full CI24/head5882adf success,5UI Nối Từ/13Tank/generated clean; CUA PC/phone320–390 qua. Netlify6aeebb61665214227ba314ef Published,4JS+2ảnh byte-match; bot “cấm địa”→“địa giới”, exit qua. [QA](qa/WC-L0-2026-11-07.md).
++- Audit WC-R0 xác nhận source đã ở main, catalog thiếu game; WC-L0 xử lý bằng bundled entry. CI24ảnh bị dọn, đã sửa upload trong PR19/CI26–28. Lịch sử chi tiết giữ [nguyên văn](archive/COMPLETED-2026-11-08-before-word-chain-pilot.md).
++
++### SKY-A · 03/12/2026 · 1h
++
++- [Tóm tắt 14–0h nguyên văn](archive/COMPLETED-2026-12-03-before-sky-0100-carry.md); liên kết cũ tính từ docs/.
++- Chú thích đường ngắm đúng đường vẽ, đang bay/hết ván đều không báo có đường.
++- Kiểm HTML ngoại tuyến 0→5/5 hai nền; không đổi vật lý, asset hay luồng bắn.
++- Chờ trình duyệt gốc/người mới; Mốc B không mở.
+diff --git a/docs/archive/WORKLOG-2026-12-03-before-sky-0200-carry.md b/docs/archive/WORKLOG-2026-12-03-before-sky-0200-carry.md
+new file mode 100644
+index 0000000..301e1d9
+--- /dev/null
++++ b/docs/archive/WORKLOG-2026-12-03-before-sky-0200-carry.md
+@@ -0,0 +1,15 @@
++# Nhật ký công việc
++
++Một nhật ký chính, tối đa 3 mục. [Main trước lượt 14h](archive/WORKLOG-2026-12-02-before-sky-1400.md); [mục 11h–13h nguyên văn](archive/WORKLOG-2026-12-02-sky-1100-1300.md). [Trước lượt 15h, nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1500-carry.md). [Bản trước 16h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1600-carry.md). [Bản trước 17h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1700-carry.md). [Bản trước 18h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1800-carry.md). [Trước 19h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1900-carry.md). [Trước 20h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-2000-carry.md). [Trước 21h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-2100-carry.md). [Trước 22h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-2200-carry.md). [Trước 23h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-2300-carry.md). [Trước 0h nguyên văn](archive/WORKLOG-2026-12-03-before-sky-0000-carry.md). [Trước 1h nguyên văn](archive/WORKLOG-2026-12-03-before-sky-0100-carry.md).
++
++## 03/12/2026 · Pháo Đài Gió · Mốc A · 1h ICT
++
++- Chú thích dưới sân chỉ nói đường đang có: có/không đối chiếu cột khí và gió, tạm ẩn khi đạn bay, hoặc hết ván. Thử lại trả về chú thích chuẩn; xem đường cũ không nhầm với dự kiến. HTML 0→5/5 hai nền. Không đổi luật/assets, chưa thử thiết bị hoặc người chơi mới.
++
++## 03/12/2026 · Pháo Đài Gió · Mốc A · 0h ICT
++
++- Thử lại/đổi chế độ dọn thông báo canh lực của ván cũ; khép Space hoặc kéo đang giữ, không bắn khi nhả cũ. Esc và chọn lại cùng chế độ vẫn báo hủy. HTML ngoại tuyến 1→5/5 hai nền, giữ luật/gió/33 PNG. Chưa thử trình duyệt gốc hoặc người mới, Mốc B đóng.
++
++## 02/12/2026 · Pháo Đài Gió · Mốc A · 23h ICT
++
++- Khi hạ bia, chú thích cạnh sân báo đã xong và chỉ đúng nút Thử lại. Sân tập thông thường, 1v1 và reset giữ hành vi. HTML ngoại tuyến 1→4/4 mỗi nền; không đổi engine, HP, gió hoặc raster. Chưa thử native/người mới.
+diff --git a/prototypes/sky-artillery/practice-outcome.test.mjs b/prototypes/sky-artillery/practice-outcome.test.mjs
+new file mode 100644
+index 0000000..e447312
+--- /dev/null
++++ b/prototypes/sky-artillery/practice-outcome.test.mjs
+@@ -0,0 +1,92 @@
++import assert from "node:assert/strict";
++import {execFileSync} from "node:child_process";
++import {mkdtempSync,readFileSync,rmSync} from "node:fs";
++import {tmpdir} from "node:os";
++import {join} from "node:path";
++import {fileURLToPath,pathToFileURL} from "node:url";
++import {test} from "node:test";
++import {simulateShot} from "./engine.mjs";
++
++const {JSDOM,VirtualConsole}=await import(process.env.SKY_JSDOM?pathToFileURL(process.env.SKY_JSDOM).href:"jsdom");
++const prebuilt=process.env.SKY_PRACTICE_OUTCOME_HTML;
++const temp=prebuilt?null:mkdtempSync(join(tmpdir(),"sky-outcome-"));
++const file=prebuilt??join(temp,"phao-dai-gio.html");
++let html;
++try{
++ if(temp)execFileSync(process.execPath,[fileURLToPath(new URL("./tools/build-pixel-offline.mjs",import.meta.url)),fileURLToPath(new URL(".",import.meta.url)),file]);
++ html=readFileSync(file,"utf8");
++}finally{if(temp)rmSync(temp,{recursive:true,force:true});}
++const practiceEnd="Đã hạ bia. Chọn Thử lại cùng điều kiện để tiếp tục luyện bắn.";
++const names=["Đội Lá","Đội Mây"];
++function play(t,motion){
++ const errors=[], vc=new VirtualConsole();vc.on("jsdomError",e=>errors.push(e.message));
++ let callbacks=[],time=0;
++ const dom=new JSDOM(html,{url:pathToFileURL(file).href,runScripts:"dangerously",virtualConsole:vc,beforeParse(w){
++  w.matchMedia=()=>({matches:motion==="reduced"});
++  if(motion!=="no-raf")w.requestAnimationFrame=cb=>(callbacks.push(cb),callbacks.length);
++ }});
++ const w=dom.window,d=w.document,node=id=>d.getElementById(id);
++ t.after(()=>{w.close();assert.deepEqual(errors,[]);});
++ const text=id=>node(id).textContent;
++ const wind=()=>Number(text("wind-label").match(/\d+$/)?.[0]??0)*(text("wind-label").includes("trái")?-1:1);
++ const aim=(angle,power)=>{
++  for(const [id,v] of [["angle",angle],["power",power]]){
++   node(id).value=String(v);node(id).dispatchEvent(new w.Event("input",{bubbles:true}));
++  }
++ };
++ const frame=delta=>{time+=delta;const old=callbacks;callbacks=[];for(const cb of old)cb(time);};
++ const fire=()=>node("fire").click();
++ const hit=(side=0)=>{const power=Array.from({length:100},(_,i)=>i+1).find(power=>simulateShot({player:side,angle:45,power,wind:wind()}).outcome==="hit");assert.ok(power);aim(45,power);};
++ const flush=()=>{if(motion==="animated"){frame(10);frame(730);}};
++ const shot=(side)=>{hit(side);fire();flush();};
++ const hp=()=>[...d.querySelectorAll("[data-hp]")].map(n=>n.textContent);
++ return {node,text,aim,fire,hit,frame,shot,flush,hp};
++}
++for(const mode of ["reduced","no-raf","animated"]){
++ test(`Luyện bắn announces hạ bia and a usable replay only after resolution (${mode})`,t=>{
++  const p=play(t,mode);
++  assert.equal(p.node("shot-status").getAttribute("role"),"status");
++  assert.equal(p.node("shot-status").getAttribute("aria-live"),"polite");
++  p.shot(0);
++  assert.match(p.text("shot-status"),/Trúng bia\. Chỉnh và bắn thử tiếp\./);
++  assert.deepEqual(p.hp(),["100/100","66/100"]);
++  p.shot(0);
++  assert.deepEqual(p.hp(),["100/100","32/100"]);
++  p.hit(0);p.fire();
++  if(mode==="animated"){
++   assert.match(p.text("turn-label"),/ĐẠN ĐANG BAY/);
++   p.frame(10);p.frame(300);
++   assert.equal(p.text("shot-status"),"Đạn đang bay…");
++   assert.deepEqual(p.hp(),["100/100","32/100"]);
++   p.frame(420);
++  }
++  assert.deepEqual(p.hp(),["100/100","0/100"]);
++  assert.equal(p.text("turn-label"),"ĐÃ HẠ BIA");
++  assert.equal(p.text("shot-status"),practiceEnd);
++  assert.equal(p.node("fire").disabled,true);
++  p.fire();assert.equal(p.text("shot-status"),practiceEnd);
++  p.node("restart").click();
++  assert.match(p.text("turn-label"),/LẦN BẮN 1 · LUYỆN/);
++  assert.equal(p.text("shot-status"),"Đã về lượt đầu với cùng điều kiện.");
++  assert.deepEqual(p.hp(),["100/100","100/100"]);
++  assert.equal(p.node("fire").disabled,false);
++ });
++}
++for(const team of [0,1]){
++ test(`1v1 retains the named winner for ${names[team]}`,t=>{
++  const p=play(t,"reduced");
++  p.node("mode-local").click();
++  let shots=0;
++  for(;shots<6&&!p.node("fire").disabled;shots++){
++   if(shots%2===team)p.shot(team);
++   else {p.aim(15,1);p.fire();}
++  }
++  assert.equal(shots,team===0?5:6);
++  assert.equal(p.text("turn-label"),names[team].toUpperCase()+" THẮNG");
++  assert.match(p.text("shot-status"),new RegExp(names[team]+" thắng trận\\.$"));
++  assert.deepEqual(p.hp(),team===0?["100/100","0/100"]:["0/100","100/100"]);
++  p.node("restart").click();
++  assert.match(p.text("turn-label"),/LƯỢT 1 · ĐỘI LÁ/);
++  assert.deepEqual(p.hp(),["100/100","100/100"]);
++ });
++}
+diff --git a/prototypes/sky-artillery/ui.mjs b/prototypes/sky-artillery/ui.mjs
+index 5b4b780..bda3423 100644
+--- a/prototypes/sky-artillery/ui.mjs
++++ b/prototypes/sky-artillery/ui.mjs
+@@ -284,7 +284,7 @@ function render(){
+  if(windGlyph)windGlyph.src=rasterAsset(`ui/wind-${match.wind===0?"calm":match.wind>0?"right":"left"}.png`);
+  el("mode-practice").setAttribute("aria-pressed",String(practice));
+  el("mode-local").setAttribute("aria-pressed",String(!practice));
+- el("turn-label").textContent=busy?"ĐẠN ĐANG BAY":match.winner!==null?`${sideNames[match.winner].toUpperCase()} THẮNG`:practice?`LẦN BẮN ${match.turnNumber} · LUYỆN`:`LƯỢT ${match.turnNumber} · ${sideNames[match.turn].toUpperCase()}`;
++ el("turn-label").textContent=busy?"ĐẠN ĐANG BAY":match.winner!==null?(practice?"ĐÃ HẠ BIA":`${sideNames[match.winner].toUpperCase()} THẮNG`):practice?`LẦN BẮN ${match.turnNumber} · LUYỆN`:`LƯỢT ${match.turnNumber} · ${sideNames[match.turn].toUpperCase()}`;
+  el("wind-label").textContent=`Gió ngang: ${windText(match.wind)}`;
+  const compareColumn=practice&&lesson==="column";
+  el("angle-value").textContent=`${currentAim.angle}°`;el("power-value").textContent=`${currentAim.power}%`;
+@@ -349,7 +349,7 @@ function shot(returnKeyboardFocus=false){
+   const s=match.lastShot;
+   judgeLesson(s);
+   runImpact(s,id);
+-  status.textContent=`${consequence(s)} ${match.winner!==null?`${sideNames[match.winner]} thắng trận.`:match.mode==="practice"?"Chỉnh và bắn thử tiếp.":`Chuyền máy cho ${sideNames[match.turn]}.`}`;
++  status.textContent=match.mode==="practice"&&match.winner!==null?defeatedPracticeHint:`${consequence(s)} ${match.winner!==null?`${sideNames[match.winner]} thắng trận.`:match.mode==="practice"?"Chỉnh và bắn thử tiếp.":`Chuyền máy cho ${sideNames[match.turn]}.`}`;
+   render();
+  };
+  if(motionQuery?.matches===true||!globalThis.requestAnimationFrame){
+diff --git a/prototypes/sky-artillery/ui.test.mjs b/prototypes/sky-artillery/ui.test.mjs
+index 5ea809d..e8f47c5 100644
+--- a/prototypes/sky-artillery/ui.test.mjs
++++ b/prototypes/sky-artillery/ui.test.mjs
+@@ -111,7 +111,7 @@ test("wind and HP stay with the shot in flight, double fire is blocked, restart
+   assert.equal(p.at("fire").disabled,false);
+  }finally{p.close();}
+ });
+-test("a resolved winner stops firing and a restart restores the local sandbox",async()=>{
++test("a defeated practice target stops firing and a restart restores the training sandbox",async()=>{
+  const p=await load();
+  try{
+   for(const wind of [0,2,-2]){
+@@ -120,7 +120,7 @@ test("a resolved winner stops firing and a restart restores the local sandbox",a
+    p.range("power",a);p.key("f");
+   }
+   assert.equal(p.at("fire").disabled,true);
+-  assert.match(p.text("turn-label"),/ĐỘI LÁ THẮNG/);
++  assert.equal(p.text("turn-label"),"ĐÃ HẠ BIA");
+   assert.equal(p.at("arena").dataset.forecast,"none");
+   p.click("restart");
+   assert.equal(p.at("fire").disabled,false);
