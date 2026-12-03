@@ -2,7 +2,11 @@
 
 [Bản trước sửa badge](archive/COMPLETED-2026-11-13-before-hosting-badge.md). Merge, production và thiết bị có nghiệm thu riêng.
 
-[Bản nguyên văn trước vòng 13h](archive/COMPLETED-2026-12-03-before-moc-a-aria-charge.md).
+[Bản nguyên văn trước vòng 14h](archive/COMPLETED-2026-12-03-before-moc-a-feedback-routes.md).
+
+## 03/12/2026 · Pháo Đài Gió · Kiểm phản hồi góc/lực và chuyển động
+
+- Đã chuẩn bị ca đối chiếu ba đường chỉnh góc/lực và vòng đời va chạm khi bật/tắt giảm chuyển động. Chưa đo lời đọc thật. [QA ba đường chỉnh ngắm](qa/PHAO-DAI-GIO-MOC-A-PHAN-HOI-GOC-LUC-2026-12-03-14H.md) và [QA đổi chế độ chuyển động](qa/PHAO-DAI-GIO-DOI-GIAM-CHUYEN-DONG-VFX-2026-12-03-14H.md).
 
 ## 03/12/2026 · Pháo Đài Gió · Giá trị ngắm và hiệu ứng hủy nạp
 
