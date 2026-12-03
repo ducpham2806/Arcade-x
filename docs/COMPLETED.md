@@ -2,7 +2,12 @@
 
 [Bản trước sửa badge](archive/COMPLETED-2026-11-13-before-hosting-badge.md). Merge, production và thiết bị có nghiệm thu riêng.
 
-[Bản nguyên văn trước vòng 6h](archive/COMPLETED-2026-12-04-before-moc-a-6h.md).
+[Bản nguyên văn trước vòng 7h](archive/COMPLETED-2026-12-04-before-moc-a-7h.md).
+
+## 04/12/2026 · Pháo Đài Gió · Canh lực và giữ dấu phát trước
+
+- Kiểm khóa dấu phát trước khi đang canh lực và đồng bộ thanh lực với thao tác Space. Không đổi mã chạy hoặc raster. [Kiểm thử 1](qa/phao-dai-gio-moc-a-lich-su-khong-doi-khi-canh-luc.md) · [Kiểm thử 2](qa/phao-dai-gio-moc-a-thanh-luc-ban-phim.md).
+- Còn thiếu bằng chứng thiết bị thật và 4/5 người mới để mở Mốc B.
 
 ## 04/12/2026 · Pháo Đài Gió · Đổi trận khi đạn đang bay
 
@@ -83,7 +88,3 @@
 
 - Bản thử offline: so kết quả cùng lượt chơi mới sau khi bấm Thử lại và so lớp raster với sân. [QA chơi lại cùng điều kiện](qa/PHAO-DAI-GIO-MOC-A-CHOI-LAI-CUNG-DIEU-KIEN-2026-12-03-15H.md); [QA đăng ký lớp bản đồ](qa/PHAO-DAI-GIO-KHOP-LOP-SAN-2026-12-03-15H.md).
 - Giữ gameplay, ảnh đã duyệt, bố cục và khóa Mốc B. Kết quả kiểm tự động không thay thế chơi thử thực tế.
-
-## 03/12/2026 · Pháo Đài Gió · Kiểm phản hồi góc/lực và chuyển động
-
-- Đã chuẩn bị ca đối chiếu ba đường chỉnh góc/lực và vòng đời va chạm khi bật/tắt giảm chuyển động. Chưa đo lời đọc thật. [QA ba đường chỉnh ngắm](qa/PHAO-DAI-GIO-MOC-A-PHAN-HOI-GOC-LUC-2026-12-03-14H.md) và [QA đổi chế độ chuyển động](qa/PHAO-DAI-GIO-DOI-GIAM-CHUYEN-DONG-VFX-2026-12-03-14H.md).
