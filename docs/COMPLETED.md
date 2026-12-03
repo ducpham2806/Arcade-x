@@ -2,7 +2,12 @@
 
 [Bản trước sửa badge](archive/COMPLETED-2026-11-13-before-hosting-badge.md). Merge, production và thiết bị có nghiệm thu riêng.
 
-[Bản nguyên văn trước vòng 17h](archive/COMPLETED-2026-12-03-before-moc-a-flight-motion.md).
+[Bản nguyên văn trước vòng 18h](archive/COMPLETED-2026-12-03-before-moc-a-18h.md).
+
+## 03/12/2026 · Pháo Đài Gió · Đối chiếu điều khiển và hiệu ứng
+
+- Đối chiếu điều khiển và hiệu ứng trên HTML đóng gói; giữ nguyên giới hạn Mốc A. [Kiểm thử 1](qa/phao-dai-gio-moc-a-quyen-phim-to-hop.md) · [Kiểm thử 2](qa/phao-dai-gio-moc-a-tu-the-huy-doi-che-do-thu-lai.md).
+- Còn thiếu bằng chứng thiết bị thật và 4/5 người mới để mở Mốc B.
 
 ## 03/12/2026 · Pháo Đài Gió · Giảm chuyển động giữa đường đạn
 
@@ -81,10 +86,3 @@
 - PR 42 sửa vạch lực online, khung thấp, focus, Chơi lại offline và xác nhận bỏ cuộc. [QA](qa/FOLK-POLISH-2026-11-19.md).
 - FD-ON2 kiểm bật và thu hồi online từng game, mặc định tắt. 21 ca Folk Node/PGlite, SQL và hồi quy trình duyệt. [Kiểm tra](WORKLOG.md).
 - 20/11 anh bỏ test staging và duyệt launcher offline. [Nhật ký](WORKLOG.md).
-
-## Folk và chat · merge/phát hành 19/11/2026
-
-- FD-L0/L1 có artwork, ván offline lưu/đấu lại và nhặt Chàm. Ô Ăn Quan thêm bốc/rải từng viên, mẹt và lịch sử hai ghế. Folk 12/12, UI 5/5. [Thẻ Folk](plans/FOLK-GAMES-PLAN.md), PR40/main `f154795` đã merge sau CI71, Netlify Published `6afe368bb6e8bc96958e23e5`. [Release](qa/FOLK-CHAT-RELEASE-2026-11-19.md).
-- FD-ON1 trên `codex/folk-duel-foundation` có Edge/Auth, CAS/PostgreSQL, queue, resume, rematch, scheduler và chat riêng. NLC server nhận từng thao tác. 21 ca Node và 7 ca browser cục bộ qua. Staging ref `khqipuipeawzlkqmdzdg` có Edge v2/scheduler 200 và RPC denial. Còn hai tài khoản thật, latency/thiết bị và duyệt, giữ cấp thưởng online tắt. [Báo cáo](qa/FOLK-ONLINE-2026-11-19.md).
-- Studio `fa7b1db`. PR 38 chat 27/27, preview Snake và native 3/3 cục bộ. PR38 đã vào main qua PR40. Staging hai tester do anh kiểm sau.
-- [Tóm tắt trước animation Ô Ăn Quan](archive/COMPLETED-2026-11-18-before-oaq-turn-art.md).
