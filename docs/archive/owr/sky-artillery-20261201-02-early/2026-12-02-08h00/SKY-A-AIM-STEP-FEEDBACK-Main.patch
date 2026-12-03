@@ -1,0 +1,191 @@
+diff --git a/docs/COMPLETED.md b/docs/COMPLETED.md
+index 356ed0813b5ef810769d4875873fc55f2ced9141..ec7044efe1ef5301653f95d849dfd49c021ea490 100644
+--- a/docs/COMPLETED.md
++++ b/docs/COMPLETED.md
+@@ -4,6 +4,12 @@
+ 
+ [Bản nguyên văn trước khi gom Pháo Đài Gió](archive/COMPLETED-2026-11-29-before-offline-sky-artillery.md).
+ 
++## 02/12/2026 · SKY-A-AIM-STEP-FEEDBACK
++
++- +/− báo góc/lực đã chốt và giới hạn; không thay trạng thái bắn.
++- 8/8 ở module, HTML nối và HTML dựng lại.
++- Mốc A cục bộ; chưa nghe trình đọc màn hình hay kiểm thiết bị.
++
+ ## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
+ 
+ - Gom cảnh Xưởng Mái Nổi, luyện bắn/1v1 chuyền máy, 33 PNG đã duyệt, so gió/cột khí, lịch sử điểm chạm và điều khiển chỉ khi sân có tiêu điểm. 45/45 ca module, bản HTML lặp lại đúng byte. [Bản thử](../prototypes/sky-artillery/README.md). Không thêm sảnh, online hay đổi Vercel; Mốc B còn chờ thử người thật.
+diff --git a/docs/SESSION-HANDOFF.md b/docs/SESSION-HANDOFF.md
+index 793af60c7280f9eb05a111b616e93e936a48ef2f..5bee972326530cf59fcd21ac0cc629cec138789a 100644
+--- a/docs/SESSION-HANDOFF.md
++++ b/docs/SESSION-HANDOFF.md
+@@ -9,3 +9,5 @@ Chủ dự án duyệt merge. [PR #52](https://github.com/ducpham2806/Arcade-x/p
+ ## Pháo Đài Gió · 29/11/2026
+ 
+ Ứng viên cục bộ trong [bản thử tách riêng](../prototypes/sky-artillery/README.md) và [kế hoạch](sky-artillery/PLAN-v0.2.md). Studio Design/Asset Pipeline/UX/QA; chưa chạy Graphify (truy vết ký hiệu và checksum). Tiếp theo là kiểm bàn phím trình duyệt, thiết bị và thử Mốc A với người mới. Giữ Mốc B, sảnh và production nguyên trạng.
++
++Lượt 08h ngày 02/12 · `SKY-A-AIM-STEP-FEEDBACK` bản vá cục bộ trên `878cc541`. Nút +/− có phản hồi giá trị đã chốt, không đọc số canh lực mỗi khung. Module/HTML nối/HTML mới 8/8. Xem [hướng dẫn sân mẫu](../prototypes/sky-artillery/README.md). Chưa nghe trình đọc màn hình, thử thiết bị hoặc mốc 4/5 người mới.
+diff --git a/docs/WORKLOG.md b/docs/WORKLOG.md
+index 31a7969a287244ac0a702b0dfa9324ffc5c1a895..07e088ce91cf53f3b10468d03bf6b7c8a3ccaf67 100644
+--- a/docs/WORKLOG.md
++++ b/docs/WORKLOG.md
+@@ -2,6 +2,14 @@
+ 
+ Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom Pháo Đài Gió](archive/WORKLOG-2026-11-29-before-offline-sky-artillery.md).
+ 
++[Bản nguyên văn trước lượt phản hồi nút chỉnh](archive/WORKLOG-2026-12-02-before-aim-step-0800.md).
++
++## 02/12/2026 · Pháo Đài Gió · Báo góc/lực sau nút +/−
++
++- `SKY-A-AIM-STEP-FEEDBACK` trên `878cc541`: nút +/− báo giá trị đã chốt và mức tối thiểu/tối đa trong một vùng trạng thái. Không báo lại khi bấm tiếp tại cùng giới hạn, không lấy mất tiêu điểm hay ghi đè kết quả bắn.
++- Thanh trượt giữ tên và giá trị riêng. Phím mũi tên trên sân và số canh lực không tự ghi vào kênh nút +/−. Đổi chế độ, chơi lại, nhận phát bắn hoặc đặt lại ngắm dọn số cũ. Luật, raster và VFX không đổi.
++- Kiểm điểm vào module và HTML nối 3→8/8 mỗi nền, HTML dựng mới 8/8; Studio UX và QA; dùng Acorn hẹp (không có Graphify). Chưa nghe thiết bị/trình đọc màn hình thật, chưa đạt Mốc A, không lên sảnh hay mở Mốc B.
++
+ ## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
+ 
+ - Gom cảnh Xưởng Mái Nổi, luyện bắn/1v1 chuyền máy, 33 PNG đã duyệt, so gió/cột khí, lịch sử điểm chạm và điều khiển chỉ khi sân có tiêu điểm. 45/45 ca module, bản HTML lặp lại đúng byte. [Bản thử](../prototypes/sky-artillery/README.md). Không thêm sảnh, online hay đổi Vercel; Mốc B còn chờ thử người thật.
+@@ -11,7 +19,3 @@ Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom
+ - Nhánh `codex/snake-full-campaign` tiếp trên PR #51 tại `9d9ead0`. Có 20 màn qua Thảo Nguyên Xanh, Suối Hổ Phách và Đền Bình Minh. Sáu Đường thử là nhánh tùy chọn. Tiến trình và mốc giữa màn hai vùng mới lưu theo hồ sơ trên thiết bị. [Thiết kế](snake/CAMPAIGN-LEVEL-DESIGN.md). [Log Đồng Cỏ](archive/WORKLOG-2026-11-26-before-snake-full-campaign.md).
+ - Engine thắng 20 màn chính và 6 Đường thử. Cả 10 màn mới đủ 3 sao. [QA](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
+ - 27/11 anh yêu cầu merge #52 vào `main`. CI #99 bắt lỗi nút Bắt đầu bị cắt ở 320×568. Thu gọn tiêu đề và khoảng cách trong Hành trình ở màn thấp, giữ yêu cầu nút hiện đủ. Chromium kiểm lại 5/5. [Chi tiết](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
+-
+-## 26/11/2026 · Snake Legend · Chặng 2
+-
+-- Nhánh `codex/snake-trial-second-stage` tiếp trên PR #50 tại `09c94e7`. Bờ Hồ Cong, Vườn Tuần Tra, Hẻm Đá Ba Cầu. Engine và joystick Chromium qua cả sáu đường, kỷ lục cũ đọc được. Build/bundle và HTML Chặng 2 offline qua. [QA](qa/SNAKE-STAGE-TWO-2026-11-26.md). [Log điều khiển R01](archive/WORKLOG-2026-11-26-before-snake-stage-two.md).
+diff --git a/docs/archive/WORKLOG-2026-12-02-before-aim-step-0800.md b/docs/archive/WORKLOG-2026-12-02-before-aim-step-0800.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..31a7969a287244ac0a702b0dfa9324ffc5c1a895
+--- /dev/null
++++ b/docs/archive/WORKLOG-2026-12-02-before-aim-step-0800.md
+@@ -0,0 +1,17 @@
++# Nhật ký công việc
++
++Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom Pháo Đài Gió](archive/WORKLOG-2026-11-29-before-offline-sky-artillery.md).
++
++## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
++
++- Gom cảnh Xưởng Mái Nổi, luyện bắn/1v1 chuyền máy, 33 PNG đã duyệt, so gió/cột khí, lịch sử điểm chạm và điều khiển chỉ khi sân có tiêu điểm. 45/45 ca module, bản HTML lặp lại đúng byte. [Bản thử](../prototypes/sky-artillery/README.md). Không thêm sảnh, online hay đổi Vercel; Mốc B còn chờ thử người thật.
++
++## 26/11/2026 · Snake Legend · Toàn hành trình
++
++- Nhánh `codex/snake-full-campaign` tiếp trên PR #51 tại `9d9ead0`. Có 20 màn qua Thảo Nguyên Xanh, Suối Hổ Phách và Đền Bình Minh. Sáu Đường thử là nhánh tùy chọn. Tiến trình và mốc giữa màn hai vùng mới lưu theo hồ sơ trên thiết bị. [Thiết kế](snake/CAMPAIGN-LEVEL-DESIGN.md). [Log Đồng Cỏ](archive/WORKLOG-2026-11-26-before-snake-full-campaign.md).
++- Engine thắng 20 màn chính và 6 Đường thử. Cả 10 màn mới đủ 3 sao. [QA](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
++- 27/11 anh yêu cầu merge #52 vào `main`. CI #99 bắt lỗi nút Bắt đầu bị cắt ở 320×568. Thu gọn tiêu đề và khoảng cách trong Hành trình ở màn thấp, giữ yêu cầu nút hiện đủ. Chromium kiểm lại 5/5. [Chi tiết](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
++
++## 26/11/2026 · Snake Legend · Chặng 2
++
++- Nhánh `codex/snake-trial-second-stage` tiếp trên PR #50 tại `09c94e7`. Bờ Hồ Cong, Vườn Tuần Tra, Hẻm Đá Ba Cầu. Engine và joystick Chromium qua cả sáu đường, kỷ lục cũ đọc được. Build/bundle và HTML Chặng 2 offline qua. [QA](qa/SNAKE-STAGE-TWO-2026-11-26.md). [Log điều khiển R01](archive/WORKLOG-2026-11-26-before-snake-stage-two.md).
+diff --git a/prototypes/sky-artillery/README.md b/prototypes/sky-artillery/README.md
+index 7a099bddce028eb4ec0a9612ee1973234905cb7f..5235693971e556304e53907fb262872732eb7f1e 100644
+--- a/prototypes/sky-artillery/README.md
++++ b/prototypes/sky-artillery/README.md
+@@ -4,3 +4,5 @@ Không đăng ký sảnh, không dùng tài khoản/dịch vụ, chưa có onlin
+ - Tạo bản HTML mang đi: `node prototypes/sky-artillery/tools/build-pixel-offline.mjs prototypes/sky-artillery /tmp/phao-dai-gio.html`.
+ - Kiểm module: `SKY_JSDOM=/đường/dẫn/jsdom/lib/api.js node --test prototypes/sky-artillery/*.test.mjs`. Bộ local dùng jsdom 26.1.0 từ môi trường kiểm tách biệt; không đổi dependency ứng dụng. Có thể chạy `SKY_JSDOM=/đường/dẫn/jsdom/lib/api.js node prototypes/sky-artillery/tools/verify-miss-feedback.cjs /tmp/phao-dai-gio.html`.
+ - 45 ca module và các ca HTML độc lập qua JSDOM; không coi là kiểm trình duyệt, người mới hoặc điện thoại. Điều kiện mở Mốc B: thử thật với 5 người mới theo tài liệu.
++
++- Khi bấm **+/−**, bản mẫu báo giá trị vừa chọn và giới hạn nếu chạm đầu thanh. Thanh trượt vẫn có tên/giá trị riêng; kênh nút không đọc số thay đổi liên tục khi đang canh lực và không thay thông báo bắn.
+diff --git a/prototypes/sky-artillery/index.html b/prototypes/sky-artillery/index.html
+index 2aa7502146c005cccffdff0e3e080386f36c7dc1..ab290d391843180db96ea1a326e812e84e919044 100644
+--- a/prototypes/sky-artillery/index.html
++++ b/prototypes/sky-artillery/index.html
+@@ -50,15 +50,16 @@
+     <h2>Ngắm &amp; bắn</h2>
+     <p class="guide" id="mode-tip">Sân tập hiện toàn bộ đường đạn dự kiến.</p>
+     <div class="control">
+-      <div class="stat"><label for="angle">Góc</label><output id="angle-value" for="angle">45°</output></div>
++      <div class="stat"><label for="angle">Góc</label><output id="angle-value" aria-live="off" for="angle">45°</output></div>
+       <div class="stepper"><button type="button" data-adjust="angle" data-step="-1" aria-label="Giảm góc">−</button><input id="angle" type="range" min="15" max="85" value="45" step="1"><button type="button" data-adjust="angle" data-step="1" aria-label="Tăng góc">+</button></div>
+     </div>
+     <div class="control">
+-      <div class="stat"><label for="power">Lực bắn</label><output id="power-value" for="power">65%</output></div>
++      <div class="stat"><label for="power">Lực bắn</label><output id="power-value" aria-live="off" for="power">65%</output></div>
+       <div class="stepper"><button type="button" data-adjust="power" data-step="-1" aria-label="Giảm lực bắn">−</button><input id="power" type="range" min="1" max="100" value="65" step="1"><button type="button" data-adjust="power" data-step="1" aria-label="Tăng lực bắn">+</button></div>
+     </div>
++    <p id="aim-step-feedback" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+     <div class="charge">
+-      <div class="stat"><span id="charge-title">Kéo lực bắn</span><output id="charge-reading">65%</output></div>
++      <div class="stat"><span id="charge-title">Kéo lực bắn</span><output id="charge-reading" aria-live="off">65%</output></div>
+       <div id="charge-track" aria-hidden="true"><span id="charge-fill"></span><span class="charge-knob"></span></div>
+       <p id="charge-help">Khi sân đang được chọn, giữ Space rồi thả để bắn. Hoặc kéo thanh lực rồi thả; chạm nhanh không bắn.</p>
+       <p id="charge-status" class="sr-only" role="status"></p>
+diff --git a/prototypes/sky-artillery/ui.mjs b/prototypes/sky-artillery/ui.mjs
+index d9dae12939733a1d785346c8ee9a895f1137f538..a38543ca57c3b2af54f5bddecf882bd47e785f56 100644
+--- a/prototypes/sky-artillery/ui.mjs
++++ b/prototypes/sky-artillery/ui.mjs
+@@ -3,6 +3,10 @@ import { WIDTH, HEIGHT, GROUND_Y, COLUMN, AIM, createMatch, simulateShot, fire,
+ const el=id=>document.getElementById(id);
+ const arena=el("arena");
+ const angleInput=el("angle"),powerInput=el("power"),fireButton=el("fire");
++const aimStepFeedback=el("aim-step-feedback");
++function setAimStepFeedback(text){
++ if(aimStepFeedback.textContent!==text)aimStepFeedback.textContent=text;
++}
+ const chargeTrack=el("charge-track"),chargeReading=el("charge-reading"),chargeStatus=el("charge-status");
+ const status=el("shot-status"),motionQuery=globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
+ const baseAim=()=>({angle:45,power:65});
+@@ -234,6 +238,7 @@ function renderRecap(){
+ retryAim.addEventListener("click",()=>{
+  const s=match.mode==="practice"?match.lastShot:null;
+  if(!s||busy||charge||match.winner!==null)return;
++ setAimStepFeedback("");
+  aims[match.turn]={angle:s.angle,power:s.power};
+  render();
+  recapMessage.textContent=`Đã đặt lại góc ${s.angle} độ, lực ${s.power} phần trăm. Gió hiện tại: ${windText(match.wind)}. Chưa bắn.`;
+@@ -252,6 +257,7 @@ pathHistoryToggle.addEventListener("click",()=>{
+  renderPathHistory();drawArena();
+ });
+ function render(){
++ if(busy||charge||match.winner!==null)setAimStepFeedback("");
+  const practice=match.mode==="practice";
+  const currentAim=activeAim();
+  const turnGlyph=el("turn-glyph"),windGlyph=el("wind-glyph");
+@@ -283,6 +289,7 @@ function render(){
+ function mode(newMode){
+  cancelCharge();
+  if(match.mode===newMode)return;
++ setAimStepFeedback("");
+  clearLesson(true);
+  clearRecapMessage();
+  showPastPath=false;
+@@ -294,6 +301,7 @@ function mode(newMode){
+  arena.focus({preventScroll:true});
+ }
+ function restart(){
++ setAimStepFeedback("");
+  cancelCharge();
+  clearLesson();
+  clearRecapMessage();
+@@ -303,16 +311,21 @@ function restart(){
+  status.textContent="Đã về lượt đầu với cùng điều kiện.";
+  render();
+ }
+-function adjust(key,value){
++function adjust(key,value,stepButton=false){
+  if(busy||charge||match.winner!==null||!Number.isFinite(value))return;
+  const [min,max]=key==="angle"?[AIM.minAngle,AIM.maxAngle]:[AIM.minPower,AIM.maxPower];
+- aims[match.turn][key]=Math.max(min,Math.min(max,Math.round(value)));
++ const next=Math.max(min,Math.min(max,Math.round(value)));
++ aims[match.turn][key]=next;
++ const bound=next===min?" tối thiểu":next===max?" tối đa":"";
++ const name=key==="angle"?"Góc":"Lực", unit=key==="angle"?"độ":"phần trăm";
++ setAimStepFeedback(stepButton?`${name}${bound}: ${next} ${unit}.`:"");
+  render();
+ }
+ function shot(){
+  if(busy||charge||match.winner!==null)return;
+  const next=fire(match,{...aims[match.turn],turnNumber:match.turnNumber});
+  if(next===match)return;
++ setAimStepFeedback("");
+  pending=next;drawn=null;clearImpact();launchFx=-1;
+  const id=++animationId,complete=()=>{
+   if(id!==animationId)return;
+@@ -451,7 +464,7 @@ el("restart").addEventListener("click",restart);
+ for(const [key,node] of [["angle",angleInput],["power",powerInput]])node.addEventListener("input",()=>adjust(key,Number(node.value)));
+ for(const button of document.querySelectorAll("[data-adjust]"))button.addEventListener("click",()=>{
+  const key=button.dataset.adjust;
+- adjust(key,aims[match.turn][key]+Number(button.dataset.step));
++ adjust(key,aims[match.turn][key]+Number(button.dataset.step),true);
+ });
+ fireButton.addEventListener("click",shot);
+ arena.addEventListener("focusout",()=>{if(charge?.kind==="space")cancelCharge();});

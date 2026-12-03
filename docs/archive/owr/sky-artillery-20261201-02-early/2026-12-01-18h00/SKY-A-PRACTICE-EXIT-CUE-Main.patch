@@ -1,0 +1,318 @@
+diff --git a/docs/COMPLETED.md b/docs/COMPLETED.md
+index 356ed08..1b4d3dc 100644
+--- a/docs/COMPLETED.md
++++ b/docs/COMPLETED.md
+@@ -4,9 +4,13 @@
+ 
+ [Bản nguyên văn trước khi gom Pháo Đài Gió](archive/COMPLETED-2026-11-29-before-offline-sky-artillery.md).
+ 
+-## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
++## Pháo Đài Gió · Mốc A cục bộ · 01/12/2026 18h
+ 
+-- Gom cảnh Xưởng Mái Nổi, luyện bắn/1v1 chuyền máy, 33 PNG đã duyệt, so gió/cột khí, lịch sử điểm chạm và điều khiển chỉ khi sân có tiêu điểm. 45/45 ca module, bản HTML lặp lại đúng byte. [Bản thử](../prototypes/sky-artillery/README.md). Không thêm sảnh, online hay đổi Vercel; Mốc B còn chờ thử người thật.
++- Ở Luyện bắn, mũi chỉ mép trái/phải và dòng dự báo báo hướng đạn rời phần sân nhìn thấy. Không đổi điểm mô phỏng, mốc trúng hay 1v1.
++- JSDOM module và HTML: 5/5 mỗi điểm vào, cả hai nền; bản cũ đạt 3/5. Hồi quy module 45/45 main và 55/55 bản nối.
++- Chỉ sửa dấu dự báo và câu đọc trong UI cục bộ; không đổi điều khiển, lượt/gió, 33 PNG, 2 metadata, hoạt ảnh, VFX vị trí va chạm, markup gốc, CSS hoặc sảnh. Chưa merge/deploy.
++- Chưa kiểm trình duyệt native, thiết bị hoặc người mới. Mốc B chờ kiểm thật 4/5 người mới bắn có chủ đích trong 30 giây và hiểu lệch do gió.
++- [Nhật ký nguyên văn trước lượt 18h](archive/COMPLETED-2026-12-01-before-sky-a-practice-exit-cue.md). [Bản thử](../prototypes/sky-artillery/README.md).
+ 
+ ## Blossom Blast · 26/11/2026
+ 
+diff --git a/docs/SESSION-HANDOFF.md b/docs/SESSION-HANDOFF.md
+index 793af60..5b3efde 100644
+--- a/docs/SESSION-HANDOFF.md
++++ b/docs/SESSION-HANDOFF.md
+@@ -6,6 +6,8 @@ Studio Level Design, GDD Architect, QA & Playtest. Vai trò Team Level, Level De
+ 
+ Chủ dự án duyệt merge. [PR #52](https://github.com/ducpham2806/Arcade-x/pull/52) đích `main` gom đủ #48–#51. CI #99 qua `verify` và phát hiện nút Bắt đầu bị cắt ở 320×568 trong `snake_ui`. Đã thu gọn Hành trình trên màn thấp, 5/5 Chromium qua khi kiểm lại cả chương mới và R01. Studio Game Release & LiveOps, vai trò Release Lead. Graphify AST Snake 523 nút/1.342 cạnh, seed `mountJourney`, depth 1/budget 900. Kiểm đủ CI của bản sửa trước merge. Thiết bị thật và thử độ khó với người chơi mới còn chờ.
+ 
+-## Pháo Đài Gió · 29/11/2026
++## Pháo Đài Gió · 01/12/2026 18h ICT
+ 
+-Ứng viên cục bộ trong [bản thử tách riêng](../prototypes/sky-artillery/README.md) và [kế hoạch](sky-artillery/PLAN-v0.2.md). Studio Design/Asset Pipeline/UX/QA; chưa chạy Graphify (truy vết ký hiệu và checksum). Tiếp theo là kiểm bàn phím trình duyệt, thiết bị và thử Mốc A với người mới. Giữ Mốc B, sảnh và production nguyên trạng.
++[Bản thử](../prototypes/sky-artillery/README.md) · [Mốc A v0.2](sky-artillery/PLAN-v0.2.md). Ở Luyện bắn, mũi chỉ mép trái/phải và dòng dự báo báo hướng đạn rời phần sân nhìn thấy. Không đổi điểm mô phỏng, mốc trúng hay 1v1. JSDOM module và HTML: 5/5 mỗi điểm vào, cả hai nền; bản cũ đạt 3/5. Hồi quy module 45/45 main và 55/55 bản nối.
++
++Chọn đúng một bản vá: main `878cc54` hoặc nối sau 17h. Studio Router → Web thuần/Input Systems → QA & Playtest; Graphify ghim không có, dùng Acorn theo phạm vi và kiểm từ HTML. Chỉ sửa dấu dự báo và câu đọc trong UI cục bộ; không đổi điều khiển, lượt/gió, 33 PNG, 2 metadata, hoạt ảnh, VFX vị trí va chạm, markup gốc, CSS hoặc sảnh. Chưa merge/deploy. Chưa kiểm trình duyệt native, thiết bị hoặc người mới. Mốc B chờ kiểm thật 4/5 người mới bắn có chủ đích trong 30 giây và hiểu lệch do gió. [Nhật ký nguyên văn trước lượt 18h](archive/SESSION-HANDOFF-2026-12-01-before-sky-a-practice-exit-cue.md).
+diff --git a/docs/WORKLOG.md b/docs/WORKLOG.md
+index 31a7969..9be8b1a 100644
+--- a/docs/WORKLOG.md
++++ b/docs/WORKLOG.md
+@@ -1,6 +1,10 @@
+ # Nhật ký công việc
+ 
+-Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom Pháo Đài Gió](archive/WORKLOG-2026-11-29-before-offline-sky-artillery.md).
++Một nhật ký chính, tối đa 3 mục. [Nhật ký nguyên văn trước lượt 18h](archive/WORKLOG-2026-12-01-before-sky-a-practice-exit-cue.md).
++
++## 01/12/2026 · Pháo Đài Gió · SKY-A Dấu dự báo qua mép sân (18h ICT)
++
++- Ở Luyện bắn, mũi chỉ mép trái/phải và dòng dự báo báo hướng đạn rời phần sân nhìn thấy. Không đổi điểm mô phỏng, mốc trúng hay 1v1. JSDOM module và HTML: 5/5 mỗi điểm vào, cả hai nền; bản cũ đạt 3/5. Hồi quy module 45/45 main và 55/55 bản nối. Chọn đúng một bản vá: main `878cc54` hoặc nối sau 17h. Studio Router → Web thuần/Input Systems → QA & Playtest; Graphify ghim không có, dùng Acorn theo phạm vi và kiểm từ HTML. Chỉ sửa dấu dự báo và câu đọc trong UI cục bộ; không đổi điều khiển, lượt/gió, 33 PNG, 2 metadata, hoạt ảnh, VFX vị trí va chạm, markup gốc, CSS hoặc sảnh. Chưa merge/deploy. Chưa kiểm trình duyệt native, thiết bị hoặc người mới. Mốc B chờ kiểm thật 4/5 người mới bắn có chủ đích trong 30 giây và hiểu lệch do gió.
+ 
+ ## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
+ 
+@@ -11,7 +15,3 @@ Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom
+ - Nhánh `codex/snake-full-campaign` tiếp trên PR #51 tại `9d9ead0`. Có 20 màn qua Thảo Nguyên Xanh, Suối Hổ Phách và Đền Bình Minh. Sáu Đường thử là nhánh tùy chọn. Tiến trình và mốc giữa màn hai vùng mới lưu theo hồ sơ trên thiết bị. [Thiết kế](snake/CAMPAIGN-LEVEL-DESIGN.md). [Log Đồng Cỏ](archive/WORKLOG-2026-11-26-before-snake-full-campaign.md).
+ - Engine thắng 20 màn chính và 6 Đường thử. Cả 10 màn mới đủ 3 sao. [QA](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
+ - 27/11 anh yêu cầu merge #52 vào `main`. CI #99 bắt lỗi nút Bắt đầu bị cắt ở 320×568. Thu gọn tiêu đề và khoảng cách trong Hành trình ở màn thấp, giữ yêu cầu nút hiện đủ. Chromium kiểm lại 5/5. [Chi tiết](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
+-
+-## 26/11/2026 · Snake Legend · Chặng 2
+-
+-- Nhánh `codex/snake-trial-second-stage` tiếp trên PR #50 tại `09c94e7`. Bờ Hồ Cong, Vườn Tuần Tra, Hẻm Đá Ba Cầu. Engine và joystick Chromium qua cả sáu đường, kỷ lục cũ đọc được. Build/bundle và HTML Chặng 2 offline qua. [QA](qa/SNAKE-STAGE-TWO-2026-11-26.md). [Log điều khiển R01](archive/WORKLOG-2026-11-26-before-snake-stage-two.md).
+diff --git a/docs/archive/COMPLETED-2026-12-01-before-sky-a-practice-exit-cue.md b/docs/archive/COMPLETED-2026-12-01-before-sky-a-practice-exit-cue.md
+new file mode 100644
+index 0000000..356ed08
+--- /dev/null
++++ b/docs/archive/COMPLETED-2026-12-01-before-sky-a-practice-exit-cue.md
+@@ -0,0 +1,67 @@
++# Tóm tắt công việc đã hoàn tất
++
++[Bản trước sửa badge](archive/COMPLETED-2026-11-13-before-hosting-badge.md). Merge, production và thiết bị có nghiệm thu riêng.
++
++[Bản nguyên văn trước khi gom Pháo Đài Gió](archive/COMPLETED-2026-11-29-before-offline-sky-artillery.md).
++
++## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
++
++- Gom cảnh Xưởng Mái Nổi, luyện bắn/1v1 chuyền máy, 33 PNG đã duyệt, so gió/cột khí, lịch sử điểm chạm và điều khiển chỉ khi sân có tiêu điểm. 45/45 ca module, bản HTML lặp lại đúng byte. [Bản thử](../prototypes/sky-artillery/README.md). Không thêm sảnh, online hay đổi Vercel; Mốc B còn chờ thử người thật.
++
++## Blossom Blast · 26/11/2026
++
++- PR #46 có 9-slice, ghép tại bàn, UI 64/64 và engine 21/21. Merge `657ec42` sau CI #89. [QA](qa/BLOSSOM-GARDEN-UI-2026-11-26.md).
++
++- PR #47 có vùng nổ, ghép, cổng và HUD. Sửa giảm chuyển động; 25 ca Playwright chuyển động, 60 ca UI Blossom và CI #92 qua. Merge `5cd1539`. Production và thiết bị thật còn chờ xác nhận. [QA](qa/BLOSSOM-VIVID-EFFECTS-2026-11-26.md).
++
++## Ba bàn cờ chiến trường · 25–26/11/2026
++
++- Bốn địa hình, quân pixel, bàn cổ điển và HTML offline. [QA](qa/THREE-BOARD-GAMES-2026-11-25.md).
++- Xem lại thế bàn, khay và điểm theo nước đã vào `main` qua #44, CI #84. [QA](qa/THREE-BOARD-REVIEW-2026-11-26.md).
++- Quét giáo, vòng phong cấp, hiệu ứng Pháo và khay vào `main@fc8bb2f` qua #45, CI #86. Lượt kiểm thêm 18/18 Chromium và `test:duel`/`test:folk-duel` qua. Thiết bị thật, hai tài khoản và trạng thái production còn chờ xác minh. [QA](qa/THREE-BOARD-VFX-2026-11-26.md).
++
++## FD-ON2 và sửa lỗi QA Folk · 19/11/2026
++
++- PR 42 sửa vạch lực online, khung thấp, focus, Chơi lại offline và xác nhận bỏ cuộc. [QA](qa/FOLK-POLISH-2026-11-19.md).
++- FD-ON2 kiểm bật và thu hồi online từng game, mặc định tắt. 21 ca Folk Node/PGlite, SQL và hồi quy trình duyệt. [Kiểm tra](WORKLOG.md).
++- 20/11 anh bỏ test staging và duyệt launcher offline. [Nhật ký](WORKLOG.md).
++
++## Folk và chat · merge/phát hành 19/11/2026
++
++- FD-L0/L1 có artwork, ván offline lưu/đấu lại và nhặt Chàm. Ô Ăn Quan thêm bốc/rải từng viên, mẹt và lịch sử hai ghế. Folk 12/12, UI 5/5. [Thẻ Folk](plans/FOLK-GAMES-PLAN.md), PR40/main `f154795` đã merge sau CI71, Netlify Published `6afe368bb6e8bc96958e23e5`. [Release](qa/FOLK-CHAT-RELEASE-2026-11-19.md).
++- FD-ON1 trên `codex/folk-duel-foundation` có Edge/Auth, CAS/PostgreSQL, queue, resume, rematch, scheduler và chat riêng. NLC server nhận từng thao tác. 21 ca Node và 7 ca browser cục bộ qua. Staging ref `khqipuipeawzlkqmdzdg` có Edge v2/scheduler 200 và RPC denial. Còn hai tài khoản thật, latency/thiết bị và duyệt, giữ cấp thưởng online tắt. [Báo cáo](qa/FOLK-ONLINE-2026-11-19.md).
++- Studio `fa7b1db`. PR 38 chat 27/27, preview Snake và native 3/3 cục bộ. PR38 đã vào main qua PR40. Staging hai tester do anh kiểm sau.
++- [Tóm tắt trước animation Ô Ăn Quan](archive/COMPLETED-2026-11-18-before-oaq-turn-art.md).
++
++## Snake Legend · 26/11/2026
++
++- PR #48 R01/cảm ứng qua CI #94. [QA](qa/SNAKE-R01-RESUME-2026-11-26.md).
++- PR #49 Đồng Cỏ qua CI #96. [QA](qa/SNAKE-MEADOW-2026-11-26.md).
++- PR #50 Xem đường. Chromium 15/15. [QA](qa/SNAKE-SCOUTING-2026-11-26.md).
++- PR #51 Chặng 2 qua 6 đường bằng engine và joystick. [QA](qa/SNAKE-STAGE-TWO-2026-11-26.md).
++- Toàn hành trình có 20 màn chính, 6 Đường thử. [QA](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
++
++## Snake R01 · kỹ thuật · 14/11/2026
++
++- PR #34 merge `533c0e7`. Lưu theo owner xuyên Story/Journey/Lab, bàn phím/focus và chỉ dấu boss. UI thắng 10/10 màn, 29 sao, boss 6 hit/3 pha, reload và cleanup qua. [QA kỹ thuật](qa/SNAKE-FINISH-2026-11-14.md).
++- Điện thoại, người mới, art/audio và backend thật còn chờ. [Nghiệm thu](snake/R01-ACCEPTANCE.md).
++
++## Snake R01 / Auth / Studio · phát hành · 13/11/2026
++
++- PR29 đưaR01 vào sảnh; PR31/head1909fa6 qua fullCI50 rồi merge8320385, gồmPR30. [QA phát hành](qa/SNAKE-PUBLIC-2026-11-13.md). Netlify6af6f590d7b4bd3516a37885 Published18:34GMT+7 đúng8320385.
++- Public36tệp/3.047.410byte khớp build; guest/card/detail/download/cache/offline reload/input/audio/exit qua, không pageerror/fixture. Tâm CTA/joystick/Dash online tới được; S3badge che một phần nhãn mobile còn theo dõi.
++- Badge S3: ứng viên `codex/fix-hosting-badge-safe-area` chừa vùng HUD giữ branding; hosting5/5/modal36/catalog/animation50+25/SnakeUI11+3guard qua. [QA ứng viên](qa/SNAKE-BADGE-2026-11-13.md); CI55/head2ca0b3c success cảverify/snake_ui, PR33 READY; merge/deploy còn riêng.
++- Auth6RPC bind tokenSession; unit7/7,UI11/11+3guard và save/sync qua. [QA Auth](qa/SNAKE-AUTH-XTAB-2026-11-13.md). Registered public/live JWT và thiết bị/humanQA còn riêng; FullCI51 sau merge success.
++- Studio116skill/21role/297blob + Graphify0.9.108 đã vào main; [nguồn/cách dùng](studio/GRAPHIFY.md). Bộ nhớ theo checkout, không nạp toàn bộ mỗi phiên.
++- Nguồn/bằng chứng local trước phát hành và tóm tắt cũ giữ [nguyên văn](archive/COMPLETED-2026-11-13-before-snake-release-close.md); không đổi engine/save/backend/rewards/commerce.
++
++## ONLINE-ERROR · đã phát hành · 08/11/2026
++
++- PR21 full CI36 → main9061bfd, Netlify Published và bundle byte-match. Nối Từ tạo/rời phòng, Tank tự nối lại sau khôi phục. [QA](qa/ONLINE-ERROR-2026-11-08.md).
++- Tank Render Free phục hồi thủ công c705100, chủ dự án chọn giữ Free. 409 cũ thiếu body, ON5/ON6 còn QA. [Tóm tắt nguyên văn trước phát hành Snake](archive/COMPLETED-2026-11-13-before-snake-public.md).
++
++## WC-L0 · DONE bot/offline ra sảnh · 07/11/2026
++
++- PR18/main3f943d9: bundled-free/policy server, icon512/banner1280×640 từ2master ImageGen, hash/offline package. Online=false, không SQL production.
++- Full CI24/head5882adf success,5UI Nối Từ/13Tank/generated clean; CUA PC/phone320–390 qua. Netlify6aeebb61665214227ba314ef Published,4JS+2ảnh byte-match; bot “cấm địa”→“địa giới”, exit qua. [QA](qa/WC-L0-2026-11-07.md).
++- Audit WC-R0 xác nhận source đã ở main, catalog thiếu game; WC-L0 xử lý bằng bundled entry. CI24ảnh bị dọn, đã sửa upload trong PR19/CI26–28. Lịch sử chi tiết giữ [nguyên văn](archive/COMPLETED-2026-11-08-before-word-chain-pilot.md).
+diff --git a/docs/archive/SESSION-HANDOFF-2026-12-01-before-sky-a-practice-exit-cue.md b/docs/archive/SESSION-HANDOFF-2026-12-01-before-sky-a-practice-exit-cue.md
+new file mode 100644
+index 0000000..793af60
+--- /dev/null
++++ b/docs/archive/SESSION-HANDOFF-2026-12-01-before-sky-a-practice-exit-cue.md
+@@ -0,0 +1,11 @@
++# Bàn giao · 27/11/2026 · Snake Legend toàn hành trình
++
++`codex/snake-full-campaign` tiếp trên PR #51 tại `9d9ead0`. 20 màn chính qua Thảo Nguyên Xanh, Suối Hổ Phách và Đền Bình Minh. Có cổng mở chương, mốc giữa màn và đoạn kết. Hai vùng mới lưu theo hồ sơ trên máy. R01 dùng bản đồ, chữ ký và quy trình xác minh cũ. Sáu Đường thử vẫn có ở Hành trình. [Thẻ Snake](plans/SNAKE.md), [Thiết kế](snake/CAMPAIGN-LEVEL-DESIGN.md).
++
++Studio Level Design, GDD Architect, QA & Playtest. Vai trò Team Level, Level Designer và QA Lead. Graphify AST Snake 523 nút/1.342 cạnh, seed `campaignMap`, depth 1/budget 1.000. Engine qua 20 màn và 6 Đường thử. Mười màn mới đạt 30 sao, ba tim. Chromium kiểm mốc 2-1, thắng cả sáu Đường thử qua joystick và kiểm gói HTML chạy 3-1 khi tắt mạng. [QA](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
++
++Chủ dự án duyệt merge. [PR #52](https://github.com/ducpham2806/Arcade-x/pull/52) đích `main` gom đủ #48–#51. CI #99 qua `verify` và phát hiện nút Bắt đầu bị cắt ở 320×568 trong `snake_ui`. Đã thu gọn Hành trình trên màn thấp, 5/5 Chromium qua khi kiểm lại cả chương mới và R01. Studio Game Release & LiveOps, vai trò Release Lead. Graphify AST Snake 523 nút/1.342 cạnh, seed `mountJourney`, depth 1/budget 900. Kiểm đủ CI của bản sửa trước merge. Thiết bị thật và thử độ khó với người chơi mới còn chờ.
++
++## Pháo Đài Gió · 29/11/2026
++
++Ứng viên cục bộ trong [bản thử tách riêng](../prototypes/sky-artillery/README.md) và [kế hoạch](sky-artillery/PLAN-v0.2.md). Studio Design/Asset Pipeline/UX/QA; chưa chạy Graphify (truy vết ký hiệu và checksum). Tiếp theo là kiểm bàn phím trình duyệt, thiết bị và thử Mốc A với người mới. Giữ Mốc B, sảnh và production nguyên trạng.
+diff --git a/docs/archive/WORKLOG-2026-12-01-before-sky-a-practice-exit-cue.md b/docs/archive/WORKLOG-2026-12-01-before-sky-a-practice-exit-cue.md
+new file mode 100644
+index 0000000..31a7969
+--- /dev/null
++++ b/docs/archive/WORKLOG-2026-12-01-before-sky-a-practice-exit-cue.md
+@@ -0,0 +1,17 @@
++# Nhật ký công việc
++
++Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom Pháo Đài Gió](archive/WORKLOG-2026-11-29-before-offline-sky-artillery.md).
++
++## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
++
++- Gom cảnh Xưởng Mái Nổi, luyện bắn/1v1 chuyền máy, 33 PNG đã duyệt, so gió/cột khí, lịch sử điểm chạm và điều khiển chỉ khi sân có tiêu điểm. 45/45 ca module, bản HTML lặp lại đúng byte. [Bản thử](../prototypes/sky-artillery/README.md). Không thêm sảnh, online hay đổi Vercel; Mốc B còn chờ thử người thật.
++
++## 26/11/2026 · Snake Legend · Toàn hành trình
++
++- Nhánh `codex/snake-full-campaign` tiếp trên PR #51 tại `9d9ead0`. Có 20 màn qua Thảo Nguyên Xanh, Suối Hổ Phách và Đền Bình Minh. Sáu Đường thử là nhánh tùy chọn. Tiến trình và mốc giữa màn hai vùng mới lưu theo hồ sơ trên thiết bị. [Thiết kế](snake/CAMPAIGN-LEVEL-DESIGN.md). [Log Đồng Cỏ](archive/WORKLOG-2026-11-26-before-snake-full-campaign.md).
++- Engine thắng 20 màn chính và 6 Đường thử. Cả 10 màn mới đủ 3 sao. [QA](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
++- 27/11 anh yêu cầu merge #52 vào `main`. CI #99 bắt lỗi nút Bắt đầu bị cắt ở 320×568. Thu gọn tiêu đề và khoảng cách trong Hành trình ở màn thấp, giữ yêu cầu nút hiện đủ. Chromium kiểm lại 5/5. [Chi tiết](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
++
++## 26/11/2026 · Snake Legend · Chặng 2
++
++- Nhánh `codex/snake-trial-second-stage` tiếp trên PR #50 tại `09c94e7`. Bờ Hồ Cong, Vườn Tuần Tra, Hẻm Đá Ba Cầu. Engine và joystick Chromium qua cả sáu đường, kỷ lục cũ đọc được. Build/bundle và HTML Chặng 2 offline qua. [QA](qa/SNAKE-STAGE-TWO-2026-11-26.md). [Log điều khiển R01](archive/WORKLOG-2026-11-26-before-snake-stage-two.md).
+diff --git a/prototypes/sky-artillery/forecast-reader.test.mjs b/prototypes/sky-artillery/forecast-reader.test.mjs
+index 3451157..5e72c7e 100644
+--- a/prototypes/sky-artillery/forecast-reader.test.mjs
++++ b/prototypes/sky-artillery/forecast-reader.test.mjs
+@@ -64,7 +64,7 @@ test("column lesson describes the very same wind-and-geometry comparison as the
+   assert.notEqual(simulateShot({...now,withColumn:false,wind:0}).outcome,noColumn.outcome);
+   assert.equal(trace(s,"practice").getAttribute("points"),points(raw));
+   assert.equal(trace(s,"no-column").getAttribute("points"),points(noColumn));
+-  assert.equal(s.text("forecast-reader"),"Dự kiến phát tiếp: Đạn ra ngoài sân. Bỏ riêng cột khí, cùng gió ngang: Trúng bia.");
++  assert.equal(s.text("forecast-reader"),"Dự kiến phát tiếp: Đạn ra ngoài sân qua mép phải. Bỏ riêng cột khí, cùng gió ngang: Trúng bia.");
+   assert.match(s.text("recap-detail"),/gió lúc bắn: lặng.*Trúng bia/i);
+   assert.equal(s.text("lesson-feedback"),"");
+   assert.deepEqual(s.hp(),["100/100","66/100"]);
+diff --git a/prototypes/sky-artillery/tools/verify-practice-exit-cue.cjs b/prototypes/sky-artillery/tools/verify-practice-exit-cue.cjs
+new file mode 100644
+index 0000000..756ec43
+--- /dev/null
++++ b/prototypes/sky-artillery/tools/verify-practice-exit-cue.cjs
+@@ -0,0 +1,81 @@
++'use strict';
++const a=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{test}=require('node:test'),{pathToFileURL}=require('node:url');
++const {JSDOM,VirtualConsole}=require(process.env.SKY_JSDOM||'jsdom');
++const source=path.resolve(process.argv[2]),modular=fs.statSync(source).isDirectory();
++const html=fs.readFileSync(modular?path.join(source,'index.html'):source,'utf8');
++let serial=0;
++async function open(reduced=false){
++ const frames=[],errors=[],vc=new VirtualConsole();vc.on('jsdomError',e=>errors.push(e.message));
++ const w=new JSDOM(html,{pretendToBeVisual:true,runScripts:modular?'outside-only':'dangerously',virtualConsole:vc,beforeParse(w){
++  w.matchMedia=()=>({matches:reduced,addEventListener(){}});w.requestAnimationFrame=f=>(frames.push(f),frames.length);
++ }}).window;
++ const d=w.document,get=id=>d.getElementById(id),txt=id=>get(id).textContent;
++ const restore=modular?['document','matchMedia','requestAnimationFrame','setTimeout','clearTimeout'].map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)]):null;
++ function close(){
++  try{a.deepEqual(errors,[])}finally{w.close();for(const [k,p] of restore??[])if(p)Object.defineProperty(globalThis,k,p);else delete globalThis[k];}
++ }
++ if(modular){
++  const style=d.createElement('style');style.textContent=fs.readFileSync(path.join(source,'style.css'),'utf8');d.head.append(style);
++  Object.assign(globalThis,{document:d,matchMedia:w.matchMedia,requestAnimationFrame:w.requestAnimationFrame,setTimeout:()=>0,clearTimeout:()=>{}});
++  try{await import(pathToFileURL(path.join(source,'ui.mjs')).href+'?test='+ ++serial)}catch(e){close();throw e;}
++ }
++ let now=0;const tick=(ms=0)=>{now+=ms;for(const f of frames.splice(0))f(now);};const finish=()=>{tick();tick(760);};
++ const change=(id,v,type='input')=>{get(id).value=String(v);get(id).dispatchEvent(new w.Event(type,{bubbles:true}));};
++ return {w,get,txt,tick,finish,close,change,pick:id=>change('lesson-select',id,'change'),click:id=>get(id).click(),busy:()=>txt('turn-label')==='ĐẠN ĐANG BAY'};
++}
++function run(name,fn,reduced=false){test(name,async()=>{const s=await open(reduced);try{fn(s)}finally{s.close();}});}
++
++const arena=s=>s.get('arena');
++const edge=s=>arena(s).querySelector('[data-practice-exit]');
++const trace=(s,k='practice')=>arena(s).querySelector(`[data-aim-path="${k}"]`);
++const pointEnd=s=>trace(s).getAttribute('points').split(' ').at(-1);
++function cue(s,dir){
++ const n=edge(s);a.ok(n,'directional cue is present');
++ a.equal(n.dataset.practiceExit,dir);
++ const pos=['left','top','width','height'].map(p=>parseFloat(n.style[p]));
++ a.ok(pos.every(Number.isFinite));
++ a.ok(pos[0]>=0&&pos[1]>=0&&pos[0]+pos[2]<=100.000001&&pos[1]+pos[3]<=100.000001,'cue fits within the clipped arena');
++ a.ok(dir==='right'?pos[0]+pos[2]>99.99:pos[0]<.001,'cue abuts the matching edge');
++ a.equal(n.style.transform,dir==='left'?'scaleX(-1)':'');
++ a.match(s.txt('forecast-reader'),new RegExp(dir==='left'?'qua mép trái':'qua mép phải'));
++}
++run('visible canonical right exit at 45° / 100%, actual trace endpoint untouched',s=>{
++ s.change('power',100);
++ a.equal(pointEnd(s),'961.96,56.27');
++ cue(s,'right');
++ a.match(s.txt('turn-label'),/LẦN BẮN 1/);
++ a.ok(s.get('teams').textContent.includes('100/100'));
++});
++run('visible left exit only after two real shots advance wind and turn',s=>{
++ s.change('power',1);
++ s.click('fire');s.finish();s.click('fire');s.finish();
++ a.match(s.txt('wind-label'),/trái 2/);
++ s.change('angle',85);s.change('power',100);
++ a.equal(pointEnd(s),'-0.2,287.29');
++ cue(s,'left');
++ a.match(s.txt('turn-label'),/LẦN BẮN 3/);
++});
++run('standard practice hit still has original impact square and accuracy',s=>{
++ const [x,y]=pointEnd(s).split(',').map(Number);
++ a.equal(x,803.26);a.equal(y,368.08);
++ a.equal(edge(s),null);
++ a.match(s.txt('forecast-reader'),/Trúng bia/);
++ const square=[...arena(s).querySelectorAll('span')].find(n=>n.style.border==='2px solid rgb(91, 57, 43)');
++ a.ok(square,'normal square');
++ a.ok(Math.abs(parseFloat(square.style.left)-(x-7)/9.6)<.002);
++ a.ok(Math.abs(parseFloat(square.style.top)-(y-7)/4.8)<.002);
++});
++run('edge cue is not a shot; Fire / recap keep original result and restart clears the cue',s=>{
++ s.change('power',100);
++ a.equal(arena(s).querySelector('[data-projectile-raster]'),null);
++ s.click('fire');a.ok(s.busy());a.equal(edge(s),null);
++ s.finish();a.match(s.txt('recap-detail'),/Góc 45°.*Lực 100%.*Đạn ra ngoài sân.*mép phải/);
++ a.match(s.txt('turn-label'),/LẦN BẮN 2/);
++ s.click('restart');a.equal(edge(s),null);a.match(s.txt('turn-label'),/LẦN BẮN 1/);
++});
++run('local 1v1 has only short lead, no cue or reading even at matching aim',s=>{
++ s.click('mode-local');s.change('power',100);
++ a.ok(trace(s,'local'));a.equal(trace(s),null);a.equal(edge(s),null);
++ a.equal(s.get('forecast-reader').hidden,true);a.doesNotMatch(s.txt('mode-tip'),/qua mép/);
++ s.click('fire');s.finish();a.equal(edge(s),null);a.match(s.txt('turn-label'),/LƯỢT 2 · ĐỘI MÂY/);
++});
+diff --git a/prototypes/sky-artillery/ui.mjs b/prototypes/sky-artillery/ui.mjs
+index d9dae12..fc47bb4 100644
+--- a/prototypes/sky-artillery/ui.mjs
++++ b/prototypes/sky-artillery/ui.mjs
+@@ -149,9 +149,30 @@ function trace(points,kind,color,interval){
+ function getForecast(withColumn=match.withColumn,wind=match.wind){
+  return simulateShot({player:match.turn,...activeAim(),wind,withColumn});
+ }
++// The rule engine keeps its offboard endpoint. Draw only a Practice-side cue
++// inside the visible arena, never a hit square outside the clipped field.
++function practiceExit(forecast){
++ const [x,y]=forecast.impact;
++ return forecast.outcome==="offboard"&&y>=0&&y<=HEIGHT?(x<0?"left":x>WIDTH?"right":""):"";
++}
++function practiceEndpoint(forecast){
++ const [x,y]=forecast.impact;
++ const edge=practiceExit(forecast);
++ if(!edge)return forecast.outcome==="offboard"?"":`<span style="${box(x-7,y-7,14,14)}border:2px solid #5b392b;"></span>`;
++ const size=26;
++ const top=Math.max(0,Math.min(HEIGHT-size,y-size/2));
++ const at=edge==="left"?0:WIDTH-size;
++ const flip=edge==="left"?"transform:scaleX(-1);":"";
++ const arrow="polygon(0 8%, 42% 8%, 100% 50%, 42% 92%, 0 92%, 58% 50%)";
++ return `<span data-practice-exit="${edge}" style="${box(at,top,size,size)}background:#f6e7b3;clip-path:${arrow};${flip}"><b style="position:absolute;inset:2px;background:#5b392b;clip-path:${arrow}"></b></span>`;
++}
++function describePracticeForecast(forecast){
++ const edge=practiceExit(forecast);
++ return edge?`Đạn ra ngoài sân qua mép ${edge==="left"?"trái":"phải"}.`:consequence(forecast);
++}
+ const forecastReader=el("forecast-reader");
+ function describeForecast(forecast,compared){
+- const reading=forecast?`Dự kiến phát tiếp: ${consequence(forecast)}${compared?` Bỏ riêng cột khí, cùng gió ngang: ${consequence(compared)}`:""}`:"";
++ const reading=forecast?`Dự kiến phát tiếp: ${describePracticeForecast(forecast)}${compared?` Bỏ riêng cột khí, cùng gió ngang: ${consequence(compared)}`:""}`:"";
+  if(forecastReader.textContent!==reading)forecastReader.textContent=reading;
+  forecastReader.hidden=!reading;
+  const description=reading?"charge-help forecast-reader":"charge-help";
+@@ -169,8 +190,7 @@ function drawArena(){
+    }
+    else if(match.wind!==0||forecast.usedColumn)preview+=trace(getForecast(false,0).points,"calm","#35606b",4);
+    preview+=trace(forecast.points,"practice","#57392a",3);
+-   const [x,y]=forecast.impact;
+-   preview+=`<span style="${box(x-7,y-7,14,14)}border:2px solid #5b392b;"></span>`;
++   preview+=practiceEndpoint(forecast);
+   }else preview+=trace(forecast.points.slice(0,13),"local","#57392a",3);
+  }
+  describeForecast(match.mode==="practice"?forecast:undefined,columnCompare);

@@ -1,0 +1,307 @@
+diff --git a/docs/COMPLETED.md b/docs/COMPLETED.md
+index 00d7f19..52e11d3 100644
+--- a/docs/COMPLETED.md
++++ b/docs/COMPLETED.md
+@@ -4,13 +4,13 @@
+ 
+ [Bản nguyên văn trước khi gom Pháo Đài Gió](archive/COMPLETED-2026-11-29-before-offline-sky-artillery.md).
+ 
+-## Pháo Đài Gió · Mốc A cục bộ · 01/12/2026 9h
++## Pháo Đài Gió · Mốc A cục bộ · 01/12/2026 10h
+ 
+-- Bài Luyện bắn đã chọn chỉ nhắc chờ kết quả khi đạn đang bay. Kết thúc phát bắn sẽ khôi phục hướng dẫn theo bài và gió hiện tại; không đổi kết quả bài, mẫu ngắm hay 1v1.
+-- JSDOM 6/6 nền main và 8/8 bản nối, mỗi bản qua điểm vào module và HTML độc lập (cũ 4/6 và 4/8; chỉ sửa bài Ngắm 5/6 và 5/8); hồi quy 45/45 main và 55/55 bản nối.
++- Bài Luyện bắn: dưới Dùng lại góc/lực, lời nhắc không mời bấm Bắn khi đang canh lực hoặc khi đạn bay; hạ bia thì chỉ dẫn thử lại. Tóm tắt phát đã bắn và gió lúc sẵn sàng giữ nguyên.
++- JSDOM 6/6 ở mỗi nền, mỗi bản qua điểm vào module và HTML độc lập (cũ 1/6 main và 3/6 bản nối; thiếu nhánh canh lực 3/6 cả hai); hồi quy 45/45 main và 55/55 bản nối.
+ - Giữ nguyên cách bắn, sát thương, gió, 33 PNG, 2 metadata, hoạt ảnh, VFX, markup và sảnh. Chưa merge/deploy.
+-- Chưa kiểm trình duyệt native, thiết bị hoặc người mới. Mốc B chờ 4/5 người mới bắn có chủ đích trong 30 giây và hiểu cú lệch do gió.
+-- [Nhật ký nguyên văn trước lượt 9h](archive/COMPLETED-2026-12-01-before-sky-a-lesson-flight-copy.md). [Bản thử](../prototypes/sky-artillery/README.md).
++- Chưa kiểm trình duyệt native, thiết bị hoặc người mới. Mốc B chờ kiểm thật 4/5 người mới bắn có chủ đích trong 30 giây và hiểu lệch do gió.
++- [Nhật ký nguyên văn trước lượt 10h](archive/COMPLETED-2026-12-01-before-sky-a-recap-action-note.md). [Bản thử](../prototypes/sky-artillery/README.md).
+ 
+ ## Blossom Blast · 26/11/2026
+ 
+diff --git a/docs/SESSION-HANDOFF.md b/docs/SESSION-HANDOFF.md
+index a482a59..d581f04 100644
+--- a/docs/SESSION-HANDOFF.md
++++ b/docs/SESSION-HANDOFF.md
+@@ -6,8 +6,8 @@ Studio Level Design, GDD Architect, QA & Playtest. Vai trò Team Level, Level De
+ 
+ Chủ dự án duyệt merge. [PR #52](https://github.com/ducpham2806/Arcade-x/pull/52) đích `main` gom đủ #48–#51. CI #99 qua `verify` và phát hiện nút Bắt đầu bị cắt ở 320×568 trong `snake_ui`. Đã thu gọn Hành trình trên màn thấp, 5/5 Chromium qua khi kiểm lại cả chương mới và R01. Studio Game Release & LiveOps, vai trò Release Lead. Graphify AST Snake 523 nút/1.342 cạnh, seed `mountJourney`, depth 1/budget 900. Kiểm đủ CI của bản sửa trước merge. Thiết bị thật và thử độ khó với người chơi mới còn chờ.
+ 
+-## Pháo Đài Gió · 01/12/2026 9h ICT
++## Pháo Đài Gió · 01/12/2026 10h ICT
+ 
+-[Bản thử](../prototypes/sky-artillery/README.md) · [Mốc A v0.2](sky-artillery/PLAN-v0.2.md). Bài Luyện bắn đã chọn chỉ nhắc chờ kết quả khi đạn đang bay. Kết thúc phát bắn sẽ khôi phục hướng dẫn theo bài và gió hiện tại; không đổi kết quả bài, mẫu ngắm hay 1v1. JSDOM 6/6 nền main và 8/8 bản nối, mỗi bản qua điểm vào module và HTML độc lập (cũ 4/6 và 4/8; chỉ sửa bài Ngắm 5/6 và 5/8); hồi quy 45/45 main và 55/55 bản nối.
++[Bản thử](../prototypes/sky-artillery/README.md) · [Mốc A v0.2](sky-artillery/PLAN-v0.2.md). Bài Luyện bắn: dưới Dùng lại góc/lực, lời nhắc không mời bấm Bắn khi đang canh lực hoặc khi đạn bay; hạ bia thì chỉ dẫn thử lại. Tóm tắt phát đã bắn và gió lúc sẵn sàng giữ nguyên. JSDOM 6/6 ở mỗi nền, mỗi bản qua điểm vào module và HTML độc lập (cũ 1/6 main và 3/6 bản nối; thiếu nhánh canh lực 3/6 cả hai); hồi quy 45/45 main và 55/55 bản nối.
+ 
+-Chọn đúng một bản vá: main `878cc54` hoặc nối sau 8h. Studio Router → Web thuần → QA & Playtest; Graphify ghim không có, dùng Acorn theo phạm vi và kiểm từ HTML. Giữ nguyên cách bắn, sát thương, gió, 33 PNG, 2 metadata, hoạt ảnh, VFX, markup và sảnh. Chưa merge/deploy. Chưa kiểm trình duyệt native, thiết bị hoặc người mới. Mốc B chờ 4/5 người mới bắn có chủ đích trong 30 giây và hiểu cú lệch do gió. [Nhật ký nguyên văn trước lượt 9h](archive/SESSION-HANDOFF-2026-12-01-before-sky-a-lesson-flight-copy.md).
++Chọn đúng một bản vá: main `878cc54` hoặc nối sau 9h. Studio Router → Web thuần → QA & Playtest; Graphify ghim không có, dùng Acorn theo phạm vi và kiểm từ HTML. Giữ nguyên cách bắn, sát thương, gió, 33 PNG, 2 metadata, hoạt ảnh, VFX, markup và sảnh. Chưa merge/deploy. Chưa kiểm trình duyệt native, thiết bị hoặc người mới. Mốc B chờ kiểm thật 4/5 người mới bắn có chủ đích trong 30 giây và hiểu lệch do gió. [Nhật ký nguyên văn trước lượt 10h](archive/SESSION-HANDOFF-2026-12-01-before-sky-a-recap-action-note.md).
+diff --git a/docs/WORKLOG.md b/docs/WORKLOG.md
+index 2e9a181..ed0e8c3 100644
+--- a/docs/WORKLOG.md
++++ b/docs/WORKLOG.md
+@@ -1,6 +1,10 @@
+ # Nhật ký công việc
+ 
+-Một nhật ký chính, tối đa 3 mục. [Nhật ký nguyên văn trước lượt 9h](archive/WORKLOG-2026-12-01-before-sky-a-lesson-flight-copy.md).
++Một nhật ký chính, tối đa 3 mục. [Nhật ký nguyên văn trước lượt 10h](archive/WORKLOG-2026-12-01-before-sky-a-recap-action-note.md).
++
++## 01/12/2026 · Pháo Đài Gió · SKY-A Lời nhắc dùng lại góc/lực theo trạng thái (10h ICT)
++
++- Bài Luyện bắn: dưới Dùng lại góc/lực, lời nhắc không mời bấm Bắn khi đang canh lực hoặc khi đạn bay; hạ bia thì chỉ dẫn thử lại. Tóm tắt phát đã bắn và gió lúc sẵn sàng giữ nguyên. JSDOM 6/6 ở mỗi nền, mỗi bản qua điểm vào module và HTML độc lập (cũ 1/6 main và 3/6 bản nối; thiếu nhánh canh lực 3/6 cả hai); hồi quy 45/45 main và 55/55 bản nối. Chọn đúng một bản vá: main `878cc54` hoặc nối sau 9h. Studio Router → Web thuần → QA & Playtest; Graphify ghim không có, dùng Acorn theo phạm vi và kiểm từ HTML. Giữ nguyên cách bắn, sát thương, gió, 33 PNG, 2 metadata, hoạt ảnh, VFX, markup và sảnh. Chưa merge/deploy. Chưa kiểm trình duyệt native, thiết bị hoặc người mới. Mốc B chờ kiểm thật 4/5 người mới bắn có chủ đích trong 30 giây và hiểu lệch do gió.
+ 
+ ## 01/12/2026 · Pháo Đài Gió · SKY-A Hướng dẫn bài tập khi đạn đang bay (8h ICT)
+ 
+@@ -9,7 +13,3 @@ Một nhật ký chính, tối đa 3 mục. [Nhật ký nguyên văn trước l
+ ## 01/12/2026 · Pháo Đài Gió · SKY-A Giữ quyền nút chính khi kéo lực (8h ICT)
+ 
+ - Nếu nhả nút chính khi nút phụ còn giữ, hủy kéo lực ngay. Nhấn rồi nhả lại trong cùng chuỗi không bắn nhầm; giữ nút chính xuyên suốt vẫn bắn khi thả. JSDOM 8/8 cả module và HTML offline trên mỗi nền (cũ 5/8, chặn cả kéo đúng 2/8); hồi quy 45/45 main và 55/55 bản nối. Chọn đúng một bản vá: main `878cc54` hoặc nối sau 7h. Studio Router → Web thuần → Input Systems, QA; Graphify ghim không có, dùng Acorn theo phạm vi và kiểm từ HTML. Không đổi cách bắn, sát thương, gió, 33 PNG, 2 metadata, hoạt ảnh/VFX hay sảnh. Chưa merge/deploy. Chưa kiểm trình duyệt native, thiết bị hoặc người mới. Mốc B chờ 4/5 người mới bắn có chủ đích trong 30 giây và hiểu cú lệch do gió.
+-
+-## 01/12/2026 · Pháo Đài Gió · SKY-A Giữ quyền phím Shift ở sân ngắm (7h ICT)
+-
+-- Sân ngắm không bắt Shift+Space, Shift+F hoặc Shift+mũi tên. Nếu giữ Space thường rồi nhả có Shift, hủy canh lực; lần Space thường tiếp theo vẫn dùng được. JSDOM bản HTML offline 7/7 mỗi nền (cũ 0/7, chỉ chặn nhấn 5/7), module 45/45 main và 55/55 bản nối. Chọn đúng một bản vá: main `878cc54` hoặc nối sau 6h15. Studio Router → Web thuần → Input Systems, QA; Graphify ghim không có, dùng Acorn theo phạm vi và kiểm từ HTML. Không đổi cách bắn, sát thương, gió, 33 PNG, 2 metadata, hoạt ảnh/VFX hay sảnh. Chưa merge/deploy. Chưa kiểm trình duyệt native, thiết bị hoặc người mới. Mốc B chờ 4/5 người mới bắn có chủ đích trong 30 giây và hiểu cú lệch do gió.
+diff --git a/docs/archive/COMPLETED-2026-12-01-before-sky-a-recap-action-note.md b/docs/archive/COMPLETED-2026-12-01-before-sky-a-recap-action-note.md
+new file mode 100644
+index 0000000..00d7f19
+--- /dev/null
++++ b/docs/archive/COMPLETED-2026-12-01-before-sky-a-recap-action-note.md
+@@ -0,0 +1,71 @@
++# Tóm tắt công việc đã hoàn tất
++
++[Bản trước sửa badge](archive/COMPLETED-2026-11-13-before-hosting-badge.md). Merge, production và thiết bị có nghiệm thu riêng.
++
++[Bản nguyên văn trước khi gom Pháo Đài Gió](archive/COMPLETED-2026-11-29-before-offline-sky-artillery.md).
++
++## Pháo Đài Gió · Mốc A cục bộ · 01/12/2026 9h
++
++- Bài Luyện bắn đã chọn chỉ nhắc chờ kết quả khi đạn đang bay. Kết thúc phát bắn sẽ khôi phục hướng dẫn theo bài và gió hiện tại; không đổi kết quả bài, mẫu ngắm hay 1v1.
++- JSDOM 6/6 nền main và 8/8 bản nối, mỗi bản qua điểm vào module và HTML độc lập (cũ 4/6 và 4/8; chỉ sửa bài Ngắm 5/6 và 5/8); hồi quy 45/45 main và 55/55 bản nối.
++- Giữ nguyên cách bắn, sát thương, gió, 33 PNG, 2 metadata, hoạt ảnh, VFX, markup và sảnh. Chưa merge/deploy.
++- Chưa kiểm trình duyệt native, thiết bị hoặc người mới. Mốc B chờ 4/5 người mới bắn có chủ đích trong 30 giây và hiểu cú lệch do gió.
++- [Nhật ký nguyên văn trước lượt 9h](archive/COMPLETED-2026-12-01-before-sky-a-lesson-flight-copy.md). [Bản thử](../prototypes/sky-artillery/README.md).
++
++## Blossom Blast · 26/11/2026
++
++- PR #46 có 9-slice, ghép tại bàn, UI 64/64 và engine 21/21. Merge `657ec42` sau CI #89. [QA](qa/BLOSSOM-GARDEN-UI-2026-11-26.md).
++
++- PR #47 có vùng nổ, ghép, cổng và HUD. Sửa giảm chuyển động; 25 ca Playwright chuyển động, 60 ca UI Blossom và CI #92 qua. Merge `5cd1539`. Production và thiết bị thật còn chờ xác nhận. [QA](qa/BLOSSOM-VIVID-EFFECTS-2026-11-26.md).
++
++## Ba bàn cờ chiến trường · 25–26/11/2026
++
++- Bốn địa hình, quân pixel, bàn cổ điển và HTML offline. [QA](qa/THREE-BOARD-GAMES-2026-11-25.md).
++- Xem lại thế bàn, khay và điểm theo nước đã vào `main` qua #44, CI #84. [QA](qa/THREE-BOARD-REVIEW-2026-11-26.md).
++- Quét giáo, vòng phong cấp, hiệu ứng Pháo và khay vào `main@fc8bb2f` qua #45, CI #86. Lượt kiểm thêm 18/18 Chromium và `test:duel`/`test:folk-duel` qua. Thiết bị thật, hai tài khoản và trạng thái production còn chờ xác minh. [QA](qa/THREE-BOARD-VFX-2026-11-26.md).
++
++## FD-ON2 và sửa lỗi QA Folk · 19/11/2026
++
++- PR 42 sửa vạch lực online, khung thấp, focus, Chơi lại offline và xác nhận bỏ cuộc. [QA](qa/FOLK-POLISH-2026-11-19.md).
++- FD-ON2 kiểm bật và thu hồi online từng game, mặc định tắt. 21 ca Folk Node/PGlite, SQL và hồi quy trình duyệt. [Kiểm tra](WORKLOG.md).
++- 20/11 anh bỏ test staging và duyệt launcher offline. [Nhật ký](WORKLOG.md).
++
++## Folk và chat · merge/phát hành 19/11/2026
++
++- FD-L0/L1 có artwork, ván offline lưu/đấu lại và nhặt Chàm. Ô Ăn Quan thêm bốc/rải từng viên, mẹt và lịch sử hai ghế. Folk 12/12, UI 5/5. [Thẻ Folk](plans/FOLK-GAMES-PLAN.md), PR40/main `f154795` đã merge sau CI71, Netlify Published `6afe368bb6e8bc96958e23e5`. [Release](qa/FOLK-CHAT-RELEASE-2026-11-19.md).
++- FD-ON1 trên `codex/folk-duel-foundation` có Edge/Auth, CAS/PostgreSQL, queue, resume, rematch, scheduler và chat riêng. NLC server nhận từng thao tác. 21 ca Node và 7 ca browser cục bộ qua. Staging ref `khqipuipeawzlkqmdzdg` có Edge v2/scheduler 200 và RPC denial. Còn hai tài khoản thật, latency/thiết bị và duyệt, giữ cấp thưởng online tắt. [Báo cáo](qa/FOLK-ONLINE-2026-11-19.md).
++- Studio `fa7b1db`. PR 38 chat 27/27, preview Snake và native 3/3 cục bộ. PR38 đã vào main qua PR40. Staging hai tester do anh kiểm sau.
++- [Tóm tắt trước animation Ô Ăn Quan](archive/COMPLETED-2026-11-18-before-oaq-turn-art.md).
++
++## Snake Legend · 26/11/2026
++
++- PR #48 R01/cảm ứng qua CI #94. [QA](qa/SNAKE-R01-RESUME-2026-11-26.md).
++- PR #49 Đồng Cỏ qua CI #96. [QA](qa/SNAKE-MEADOW-2026-11-26.md).
++- PR #50 Xem đường. Chromium 15/15. [QA](qa/SNAKE-SCOUTING-2026-11-26.md).
++- PR #51 Chặng 2 qua 6 đường bằng engine và joystick. [QA](qa/SNAKE-STAGE-TWO-2026-11-26.md).
++- Toàn hành trình có 20 màn chính, 6 Đường thử. [QA](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
++
++## Snake R01 · kỹ thuật · 14/11/2026
++
++- PR #34 merge `533c0e7`. Lưu theo owner xuyên Story/Journey/Lab, bàn phím/focus và chỉ dấu boss. UI thắng 10/10 màn, 29 sao, boss 6 hit/3 pha, reload và cleanup qua. [QA kỹ thuật](qa/SNAKE-FINISH-2026-11-14.md).
++- Điện thoại, người mới, art/audio và backend thật còn chờ. [Nghiệm thu](snake/R01-ACCEPTANCE.md).
++
++## Snake R01 / Auth / Studio · phát hành · 13/11/2026
++
++- PR29 đưaR01 vào sảnh; PR31/head1909fa6 qua fullCI50 rồi merge8320385, gồmPR30. [QA phát hành](qa/SNAKE-PUBLIC-2026-11-13.md). Netlify6af6f590d7b4bd3516a37885 Published18:34GMT+7 đúng8320385.
++- Public36tệp/3.047.410byte khớp build; guest/card/detail/download/cache/offline reload/input/audio/exit qua, không pageerror/fixture. Tâm CTA/joystick/Dash online tới được; S3badge che một phần nhãn mobile còn theo dõi.
++- Badge S3: ứng viên `codex/fix-hosting-badge-safe-area` chừa vùng HUD giữ branding; hosting5/5/modal36/catalog/animation50+25/SnakeUI11+3guard qua. [QA ứng viên](qa/SNAKE-BADGE-2026-11-13.md); CI55/head2ca0b3c success cảverify/snake_ui, PR33 READY; merge/deploy còn riêng.
++- Auth6RPC bind tokenSession; unit7/7,UI11/11+3guard và save/sync qua. [QA Auth](qa/SNAKE-AUTH-XTAB-2026-11-13.md). Registered public/live JWT và thiết bị/humanQA còn riêng; FullCI51 sau merge success.
++- Studio116skill/21role/297blob + Graphify0.9.108 đã vào main; [nguồn/cách dùng](studio/GRAPHIFY.md). Bộ nhớ theo checkout, không nạp toàn bộ mỗi phiên.
++- Nguồn/bằng chứng local trước phát hành và tóm tắt cũ giữ [nguyên văn](archive/COMPLETED-2026-11-13-before-snake-release-close.md); không đổi engine/save/backend/rewards/commerce.
++
++## ONLINE-ERROR · đã phát hành · 08/11/2026
++
++- PR21 full CI36 → main9061bfd, Netlify Published và bundle byte-match. Nối Từ tạo/rời phòng, Tank tự nối lại sau khôi phục. [QA](qa/ONLINE-ERROR-2026-11-08.md).
++- Tank Render Free phục hồi thủ công c705100, chủ dự án chọn giữ Free. 409 cũ thiếu body, ON5/ON6 còn QA. [Tóm tắt nguyên văn trước phát hành Snake](archive/COMPLETED-2026-11-13-before-snake-public.md).
++
++## WC-L0 · DONE bot/offline ra sảnh · 07/11/2026
++
++- PR18/main3f943d9: bundled-free/policy server, icon512/banner1280×640 từ2master ImageGen, hash/offline package. Online=false, không SQL production.
++- Full CI24/head5882adf success,5UI Nối Từ/13Tank/generated clean; CUA PC/phone320–390 qua. Netlify6aeebb61665214227ba314ef Published,4JS+2ảnh byte-match; bot “cấm địa”→“địa giới”, exit qua. [QA](qa/WC-L0-2026-11-07.md).
++- Audit WC-R0 xác nhận source đã ở main, catalog thiếu game; WC-L0 xử lý bằng bundled entry. CI24ảnh bị dọn, đã sửa upload trong PR19/CI26–28. Lịch sử chi tiết giữ [nguyên văn](archive/COMPLETED-2026-11-08-before-word-chain-pilot.md).
+diff --git a/docs/archive/SESSION-HANDOFF-2026-12-01-before-sky-a-recap-action-note.md b/docs/archive/SESSION-HANDOFF-2026-12-01-before-sky-a-recap-action-note.md
+new file mode 100644
+index 0000000..a482a59
+--- /dev/null
++++ b/docs/archive/SESSION-HANDOFF-2026-12-01-before-sky-a-recap-action-note.md
+@@ -0,0 +1,13 @@
++# Bàn giao · 27/11/2026 · Snake Legend toàn hành trình
++
++`codex/snake-full-campaign` tiếp trên PR #51 tại `9d9ead0`. 20 màn chính qua Thảo Nguyên Xanh, Suối Hổ Phách và Đền Bình Minh. Có cổng mở chương, mốc giữa màn và đoạn kết. Hai vùng mới lưu theo hồ sơ trên máy. R01 dùng bản đồ, chữ ký và quy trình xác minh cũ. Sáu Đường thử vẫn có ở Hành trình. [Thẻ Snake](plans/SNAKE.md), [Thiết kế](snake/CAMPAIGN-LEVEL-DESIGN.md).
++
++Studio Level Design, GDD Architect, QA & Playtest. Vai trò Team Level, Level Designer và QA Lead. Graphify AST Snake 523 nút/1.342 cạnh, seed `campaignMap`, depth 1/budget 1.000. Engine qua 20 màn và 6 Đường thử. Mười màn mới đạt 30 sao, ba tim. Chromium kiểm mốc 2-1, thắng cả sáu Đường thử qua joystick và kiểm gói HTML chạy 3-1 khi tắt mạng. [QA](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
++
++Chủ dự án duyệt merge. [PR #52](https://github.com/ducpham2806/Arcade-x/pull/52) đích `main` gom đủ #48–#51. CI #99 qua `verify` và phát hiện nút Bắt đầu bị cắt ở 320×568 trong `snake_ui`. Đã thu gọn Hành trình trên màn thấp, 5/5 Chromium qua khi kiểm lại cả chương mới và R01. Studio Game Release & LiveOps, vai trò Release Lead. Graphify AST Snake 523 nút/1.342 cạnh, seed `mountJourney`, depth 1/budget 900. Kiểm đủ CI của bản sửa trước merge. Thiết bị thật và thử độ khó với người chơi mới còn chờ.
++
++## Pháo Đài Gió · 01/12/2026 9h ICT
++
++[Bản thử](../prototypes/sky-artillery/README.md) · [Mốc A v0.2](sky-artillery/PLAN-v0.2.md). Bài Luyện bắn đã chọn chỉ nhắc chờ kết quả khi đạn đang bay. Kết thúc phát bắn sẽ khôi phục hướng dẫn theo bài và gió hiện tại; không đổi kết quả bài, mẫu ngắm hay 1v1. JSDOM 6/6 nền main và 8/8 bản nối, mỗi bản qua điểm vào module và HTML độc lập (cũ 4/6 và 4/8; chỉ sửa bài Ngắm 5/6 và 5/8); hồi quy 45/45 main và 55/55 bản nối.
++
++Chọn đúng một bản vá: main `878cc54` hoặc nối sau 8h. Studio Router → Web thuần → QA & Playtest; Graphify ghim không có, dùng Acorn theo phạm vi và kiểm từ HTML. Giữ nguyên cách bắn, sát thương, gió, 33 PNG, 2 metadata, hoạt ảnh, VFX, markup và sảnh. Chưa merge/deploy. Chưa kiểm trình duyệt native, thiết bị hoặc người mới. Mốc B chờ 4/5 người mới bắn có chủ đích trong 30 giây và hiểu cú lệch do gió. [Nhật ký nguyên văn trước lượt 9h](archive/SESSION-HANDOFF-2026-12-01-before-sky-a-lesson-flight-copy.md).
+diff --git a/docs/archive/WORKLOG-2026-12-01-before-sky-a-recap-action-note.md b/docs/archive/WORKLOG-2026-12-01-before-sky-a-recap-action-note.md
+new file mode 100644
+index 0000000..2e9a181
+--- /dev/null
++++ b/docs/archive/WORKLOG-2026-12-01-before-sky-a-recap-action-note.md
+@@ -0,0 +1,15 @@
++# Nhật ký công việc
++
++Một nhật ký chính, tối đa 3 mục. [Nhật ký nguyên văn trước lượt 9h](archive/WORKLOG-2026-12-01-before-sky-a-lesson-flight-copy.md).
++
++## 01/12/2026 · Pháo Đài Gió · SKY-A Hướng dẫn bài tập khi đạn đang bay (8h ICT)
++
++- Bài Luyện bắn đã chọn chỉ nhắc chờ kết quả khi đạn đang bay. Kết thúc phát bắn sẽ khôi phục hướng dẫn theo bài và gió hiện tại; không đổi kết quả bài, mẫu ngắm hay 1v1. JSDOM 6/6 nền main và 8/8 bản nối, mỗi bản qua điểm vào module và HTML độc lập (cũ 4/6 và 4/8; chỉ sửa bài Ngắm 5/6 và 5/8); hồi quy 45/45 main và 55/55 bản nối. Chọn đúng một bản vá: main `878cc54` hoặc nối sau 8h. Studio Router → Web thuần → QA & Playtest; Graphify ghim không có, dùng Acorn theo phạm vi và kiểm từ HTML. Giữ nguyên cách bắn, sát thương, gió, 33 PNG, 2 metadata, hoạt ảnh, VFX, markup và sảnh. Chưa merge/deploy. Chưa kiểm trình duyệt native, thiết bị hoặc người mới. Mốc B chờ 4/5 người mới bắn có chủ đích trong 30 giây và hiểu cú lệch do gió.
++
++## 01/12/2026 · Pháo Đài Gió · SKY-A Giữ quyền nút chính khi kéo lực (8h ICT)
++
++- Nếu nhả nút chính khi nút phụ còn giữ, hủy kéo lực ngay. Nhấn rồi nhả lại trong cùng chuỗi không bắn nhầm; giữ nút chính xuyên suốt vẫn bắn khi thả. JSDOM 8/8 cả module và HTML offline trên mỗi nền (cũ 5/8, chặn cả kéo đúng 2/8); hồi quy 45/45 main và 55/55 bản nối. Chọn đúng một bản vá: main `878cc54` hoặc nối sau 7h. Studio Router → Web thuần → Input Systems, QA; Graphify ghim không có, dùng Acorn theo phạm vi và kiểm từ HTML. Không đổi cách bắn, sát thương, gió, 33 PNG, 2 metadata, hoạt ảnh/VFX hay sảnh. Chưa merge/deploy. Chưa kiểm trình duyệt native, thiết bị hoặc người mới. Mốc B chờ 4/5 người mới bắn có chủ đích trong 30 giây và hiểu cú lệch do gió.
++
++## 01/12/2026 · Pháo Đài Gió · SKY-A Giữ quyền phím Shift ở sân ngắm (7h ICT)
++
++- Sân ngắm không bắt Shift+Space, Shift+F hoặc Shift+mũi tên. Nếu giữ Space thường rồi nhả có Shift, hủy canh lực; lần Space thường tiếp theo vẫn dùng được. JSDOM bản HTML offline 7/7 mỗi nền (cũ 0/7, chỉ chặn nhấn 5/7), module 45/45 main và 55/55 bản nối. Chọn đúng một bản vá: main `878cc54` hoặc nối sau 6h15. Studio Router → Web thuần → Input Systems, QA; Graphify ghim không có, dùng Acorn theo phạm vi và kiểm từ HTML. Không đổi cách bắn, sát thương, gió, 33 PNG, 2 metadata, hoạt ảnh/VFX hay sảnh. Chưa merge/deploy. Chưa kiểm trình duyệt native, thiết bị hoặc người mới. Mốc B chờ 4/5 người mới bắn có chủ đích trong 30 giây và hiểu cú lệch do gió.
+diff --git a/prototypes/sky-artillery/tools/verify-recap-action-note.cjs b/prototypes/sky-artillery/tools/verify-recap-action-note.cjs
+new file mode 100644
+index 0000000..db7565f
+--- /dev/null
++++ b/prototypes/sky-artillery/tools/verify-recap-action-note.cjs
+@@ -0,0 +1,107 @@
++'use strict';
++const a=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{test}=require('node:test'),{pathToFileURL}=require('node:url');
++const {JSDOM,VirtualConsole}=require(process.env.SKY_JSDOM||'jsdom');
++const source=path.resolve(process.argv[2]),modular=fs.statSync(source).isDirectory();
++const html=fs.readFileSync(modular?path.join(source,'index.html'):source,'utf8');
++let serial=0;
++async function open(reduced=false){
++ const frames=[],errors=[],vc=new VirtualConsole();vc.on('jsdomError',e=>errors.push(e.message));
++ const w=new JSDOM(html,{pretendToBeVisual:true,runScripts:modular?'outside-only':'dangerously',virtualConsole:vc,beforeParse(w){
++  w.matchMedia=()=>({matches:reduced,addEventListener(){}});w.requestAnimationFrame=f=>(frames.push(f),frames.length);
++ }}).window;
++ const d=w.document,get=id=>d.getElementById(id),txt=id=>get(id).textContent;
++ const restore=modular?['document','matchMedia','requestAnimationFrame','setTimeout','clearTimeout'].map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)]):null;
++ function close(){
++  try{a.deepEqual(errors,[])}finally{w.close();for(const [k,p] of restore??[])if(p)Object.defineProperty(globalThis,k,p);else delete globalThis[k];}
++ }
++ if(modular){
++  const style=d.createElement('style');style.textContent=fs.readFileSync(path.join(source,'style.css'),'utf8');d.head.append(style);
++  Object.assign(globalThis,{document:d,matchMedia:w.matchMedia,requestAnimationFrame:w.requestAnimationFrame,setTimeout:()=>0,clearTimeout:()=>{}});
++  try{await import(pathToFileURL(path.join(source,'ui.mjs')).href+'?test='+ ++serial)}catch(e){close();throw e;}
++ }
++ let now=0;const tick=(ms=0)=>{now+=ms;for(const f of frames.splice(0))f(now);};const finish=()=>{tick();tick(760);};
++ const change=(id,v,type='input')=>{get(id).value=String(v);get(id).dispatchEvent(new w.Event(type,{bubbles:true}));};
++ return {w,get,txt,tick,finish,close,change,pick:id=>change('lesson-select',id,'change'),click:id=>get(id).click(),busy:()=>txt('turn-label')==='ĐẠN ĐANG BAY'};
++}
++function run(name,fn,reduced=false){test(name,async()=>{const s=await open(reduced);try{fn(s)}finally{s.close();}});}
++const holding='Kết thúc thao tác canh lực rồi mới dùng lại góc/lực.';
++const waiting='Đạn đang bay. Chờ phát này kết thúc.';
++const ended='Đã hạ bia. Chọn Thử lại cùng điều kiện để luyện tiếp.';
++const playMiss=s=>{s.change('angle',15);s.change('power',1);s.click('fire');s.finish();};
++function key(s,type,key,stamp,extras={}){
++ const a=s.get('arena');
++ const e=new s.w.KeyboardEvent(type,{key,code:key===' '?'Space':key,bubbles:true,cancelable:true,...extras});
++ Object.defineProperty(e,'timeStamp',{value:stamp});
++ a.dispatchEvent(e);
++}
++function pointer(s){
++ const track=s.get('charge-track');let cap=null;
++ track.getBoundingClientRect=()=>({left:100,top:0,width:400,height:40,right:500,bottom:40});
++ track.setPointerCapture=id=>{cap=id;};
++ track.hasPointerCapture=id=>cap===id;
++ track.releasePointerCapture=id=>{a.equal(cap,id);cap=null;};
++ return (type,x,{pointerId=4,pointerType='touch'}={})=>{
++  const e=new s.w.Event(type,{bubbles:true,cancelable:true});
++  for(const [key,value] of Object.entries({pointerId,clientX:x,clientY:22,button:0,buttons:type==='pointermove'?1:0,isPrimary:true,pointerType}))Object.defineProperty(e,key,{value});
++  track.dispatchEvent(e);
++ };
++}
++run('Practice Space: during hold only finish action; cancel restores the prior ready advice without a shot',s=>{
++ playMiss(s);
++ const before=s.txt('recap-note'),recap=s.txt('recap-detail'),turn=s.txt('turn-label');
++ a.match(before,/bấm Bắn/i);
++ a.equal(s.get('retry-aim').getAttribute('aria-describedby'),'recap-note');
++ s.get('arena').focus();key(s,'keydown',' ',100);
++ a.equal(s.get('retry-aim').disabled,true);a.equal(s.get('fire').disabled,true);
++ a.equal(s.txt('recap-note'),holding);
++ s.tick(236);a.equal(s.txt('recap-note'),holding);a.equal(s.txt('recap-detail'),recap);
++ const obs=new s.w.MutationObserver(()=>{});obs.observe(s.get('recap-note'),{childList:true,characterData:true,subtree:true});
++ s.tick(323);a.equal(obs.takeRecords().length,0);obs.disconnect();
++ key(s,'keydown','Escape',650);key(s,'keyup',' ',660);
++ a.equal(s.txt('recap-note'),before);a.equal(s.txt('recap-detail'),recap);
++ a.equal(s.txt('turn-label'),turn);a.equal(s.get('retry-aim').disabled,false);
++});
++run('Practice pointer: a pending touch suppresses ready advice; cancellation does not change prior recap or fire',s=>{
++ playMiss(s);
++ const emit=pointer(s),before=s.txt('recap-note'),recap=s.txt('recap-detail'),turn=s.txt('turn-label');
++ emit('pointerdown',160);a.equal(s.get('retry-aim').disabled,true);
++ a.equal(s.txt('recap-note'),holding);
++ emit('pointermove',310);a.equal(s.txt('recap-note'),holding);
++ emit('pointercancel',310);emit('pointerup',310);
++ a.equal(s.txt('recap-note'),before);a.equal(s.txt('recap-detail'),recap);a.equal(s.txt('turn-label'),turn);
++ a.equal(s.get('retry-aim').disabled,false);
++});
++run('Practice second shot: committed Space moves from holding to flight to ready; old detail stays until settlement',s=>{
++ playMiss(s);const recap=s.txt('recap-detail');
++ s.get('arena').focus();key(s,'keydown',' ',100);
++ a.equal(s.txt('recap-note'),holding);key(s,'keyup',' ',550);
++ a.equal(s.busy(),true);a.equal(s.txt('recap-note'),waiting);a.equal(s.txt('recap-detail'),recap);
++ s.finish();a.equal(s.busy(),false);a.match(s.txt('recap-note'),/bấm Bắn/i);a.notEqual(s.txt('recap-detail'),recap);
++});
++run('Practice direct second shot: no charge is necessary to show the flight note; Local has no recap',s=>{
++ playMiss(s);const recap=s.txt('recap-detail');s.click('fire');
++ a.equal(s.busy(),true);a.equal(s.txt('recap-note'),waiting);a.equal(s.txt('recap-detail'),recap);
++ s.click('mode-local');s.finish();
++ a.equal(s.get('shot-recap').hidden,true);a.equal(s.get('retry-aim').disabled,true);a.equal(s.txt('recap-note'),'');
++ a.match(s.txt('turn-label'),/LƯỢT 1.*ĐỘI LÁ/);
++ s.click('fire');s.finish();
++ a.equal(s.get('shot-recap').hidden,true);a.equal(s.txt('recap-note'),'');
++ a.match(s.txt('turn-label'),/LƯỢT 2.*ĐỘI MÂY/);
++});
++run('Final in reduced motion: recap says restart, not fire; restart withdraws note and preserves selected lesson',s=>{
++ s.pick('aim');
++ for(const p of [92,92,95]){s.change('angle',15);s.change('power',p);s.click('fire');}
++ a.match(s.txt('turn-label'),/ĐÃ HẠ BIA|ĐỘI LÁ THẮNG/);
++ a.equal(s.get('shot-recap').hidden,false);a.equal(s.get('retry-aim').disabled,true);
++ a.equal(s.txt('recap-note'),ended);
++ s.click('restart');a.equal(s.get('shot-recap').hidden,true);a.equal(s.txt('recap-note'),'');
++ a.equal(s.get('lesson-select').value,'aim');a.equal(s.get('fire').disabled,false);
++},true);
++run('No prior shot: charging, cancelling and switching mode never creates a visible recap',s=>{
++ a.equal(s.get('shot-recap').hidden,true);
++ const before=s.txt('recap-note');s.get('arena').focus();key(s,'keydown',' ',100);
++ a.equal(s.get('shot-recap').hidden,true);a.equal(s.txt('recap-note'),before);
++ key(s,'keydown','Escape',300);key(s,'keyup',' ',320);
++ a.equal(s.get('shot-recap').hidden,true);
++ s.click('mode-local');a.equal(s.get('shot-recap').hidden,true);
++});
+diff --git a/prototypes/sky-artillery/ui.mjs b/prototypes/sky-artillery/ui.mjs
+index 4edd23a..edd3092 100644
+--- a/prototypes/sky-artillery/ui.mjs
++++ b/prototypes/sky-artillery/ui.mjs
+@@ -387,7 +387,8 @@ function renderRecap(){
+  const summary=s?`Góc ${s.angle}° · Lực ${s.power}% · Gió lúc bắn: ${windText(s.wind)}. ${consequence(s)}${practiceMissDetail(s)}`:"";
+  if(recapDetail.textContent!==summary)recapDetail.textContent=summary;
+  // Describe the next attempt separately from the settled shot.
+- const note=s?describeRetryWind(s.wind,match.wind):"";
++ const note=!s?"":charge?"Kết thúc thao tác canh lực rồi mới dùng lại góc/lực.":
++  describeRetryWind(s.wind,match.wind);
+  if(recapNote.textContent!==note)recapNote.textContent=note;
+ }
+ function describeRetryWind(shotWind,nextWind){
