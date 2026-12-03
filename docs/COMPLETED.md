@@ -2,7 +2,12 @@
 
 [Bản trước sửa badge](archive/COMPLETED-2026-11-13-before-hosting-badge.md). Merge, production và thiết bị có nghiệm thu riêng.
 
-[Bản nguyên văn trước vòng 3h](archive/COMPLETED-2026-12-04-before-moc-a-3h.md).
+[Bản nguyên văn trước vòng 4h](archive/COMPLETED-2026-12-04-before-moc-a-4h.md).
+
+## 04/12/2026 · Pháo Đài Gió · Giữ thao tác kéo và tách nhịp hiệu ứng
+
+- Kéo lực không mất khi đổi tiêu điểm; xác nhận hai nhịp giật lùi và hiệu ứng đầu nòng riêng. Kiểm thử mô phỏng, không đổi mã chạy hoặc raster. [Kiểm thử 1](qa/phao-dai-gio-moc-a-giat-lui-va-dau-nong.md) · [Kiểm thử 2](qa/phao-dai-gio-moc-a-keo-luc-qua-doi-tieu-diem.md).
+- Còn thiếu bằng chứng thiết bị thật và 4/5 người mới để mở Mốc B.
 
 ## 04/12/2026 · Pháo Đài Gió · Không phát lại hiệu ứng đã hết
 
@@ -84,7 +89,3 @@
 ## 03/12/2026 · Pháo Đài Gió · Điều phối thử Mốc A
 
 - Phiếu thử không mớm đáp án; tách ca có trợ giúp và lỗi tiếp cận. [Quy trình thử người mới](qa/PHAO-DAI-GIO-MOC-A-PREFLIGHT-2026-12-03.md); chưa có kết quả thử người thật.
-
-## 03/12/2026 · Pháo Đài Gió · Kiểm trước Mốc A
-
-- Tái lập phép so gió trên HTML độc lập; kiểm cả chế độ giảm chuyển động. [Quy trình thử người mới](qa/PHAO-DAI-GIO-MOC-A-PREFLIGHT-2026-12-03.md); chưa có kết quả thử người thật.
