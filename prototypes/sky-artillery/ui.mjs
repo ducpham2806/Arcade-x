@@ -129,8 +129,8 @@ function runImpact(s,id){
  const frame=now=>{
   if(id!==animationId||impactFx!==sprite)return;
   started??=now;
-  if(motionQuery?.matches===true){sprite.index=null;holdImpactStill(sprite,id);drawArena();return;}
   const index=frameAt(name,now-started);
+  if(index>=0&&motionQuery?.matches===true){sprite.index=null;holdImpactStill(sprite,id);drawArena();return;}
   if(index!==sprite.index){sprite.index=index;drawArena();}
   if(index>=0)requestAnimationFrame(frame);
  };

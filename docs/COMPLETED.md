@@ -2,7 +2,12 @@
 
 [Bản trước sửa badge](archive/COMPLETED-2026-11-13-before-hosting-badge.md). Merge, production và thiết bị có nghiệm thu riêng.
 
-[Bản nguyên văn trước vòng 2h](archive/COMPLETED-2026-12-04-before-moc-a-2h.md).
+[Bản nguyên văn trước vòng 3h](archive/COMPLETED-2026-12-04-before-moc-a-3h.md).
+
+## 04/12/2026 · Pháo Đài Gió · Không phát lại hiệu ứng đã hết
+
+- Khóa lượt khi đạn bay; đổi giảm chuyển động không làm hiện lại hiệu ứng đã hết. [Kiểm thử 1](qa/phao-dai-gio-moc-a-khong-dat-truoc-phat-ban.md) · [Kiểm thử 2](qa/phao-dai-gio-moc-a-vfx-het-han-khi-doi-giam-chuyen-dong.md).
+- Còn thiếu bằng chứng thiết bị thật và 4/5 người mới để mở Mốc B.
 
 ## 04/12/2026 · Pháo Đài Gió · Kiểm điều khiển và hiệu ứng sân mẫu
 
@@ -83,17 +88,3 @@
 ## 03/12/2026 · Pháo Đài Gió · Kiểm trước Mốc A
 
 - Tái lập phép so gió trên HTML độc lập; kiểm cả chế độ giảm chuyển động. [Quy trình thử người mới](qa/PHAO-DAI-GIO-MOC-A-PREFLIGHT-2026-12-03.md); chưa có kết quả thử người thật.
-
-## 03/12/2026 · `SKY-A-RECALL-FOCUS` · Pháo Đài Gió
-
-- Nền `76e559f`: kích hoạt dùng lại góc/lực bằng phím nay trở về sân.
-- Không tự bắn hay giành tiêu điểm của chuột; giữ lượt, gió và art.
-- HTML JSDOM 7/8 → 8/8; hồi quy 117/117, build lặp đúng byte.
-- Chưa nghiệm thu thiết bị thật hay Mốc B; kiểm lại phím trên trình duyệt thật.
-
-## 03/12/2026 · `SKY-A-HISTORY-VISIBILITY` · Pháo Đài Gió
-
-- Nền `f489f2f`: chú thích lịch sử nay khớp với dấu vết thật.
-- Giữ gió của phát đã xong khi phát kế tiếp đang bay.
-- HTML JSDOM 4/4, hồi quy 114/114; không đổi art hay mô phỏng.
-- Chưa thử thiết bị/người mới; giữ nguyên điều kiện Mốc B.
