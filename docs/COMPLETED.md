@@ -2,7 +2,12 @@
 
 [Bản trước sửa badge](archive/COMPLETED-2026-11-13-before-hosting-badge.md). Merge, production và thiết bị có nghiệm thu riêng.
 
-[Bản nguyên văn trước vòng 1h](archive/COMPLETED-2026-12-04-before-moc-a-1h.md).
+[Bản nguyên văn trước vòng 2h](archive/COMPLETED-2026-12-04-before-moc-a-2h.md).
+
+## 04/12/2026 · Pháo Đài Gió · Kiểm điều khiển và hiệu ứng sân mẫu
+
+- Kiểm điều khiển và hiệu ứng sân mẫu trên HTML đóng gói; giữ nguyên giới hạn Mốc A. [Kiểm thử 1](qa/phao-dai-gio-moc-a-canh-luc-doi-kich-thuoc-vfx.md) · [Kiểm thử 2](qa/phao-dai-gio-moc-a-goc-luc-hai-doi.md).
+- Còn thiếu bằng chứng thiết bị thật và 4/5 người mới để mở Mốc B.
 
 ## 04/12/2026 · Pháo Đài Gió · Kiểm điều khiển và hiệu ứng sân mẫu
 
@@ -92,10 +97,3 @@
 - Giữ gió của phát đã xong khi phát kế tiếp đang bay.
 - HTML JSDOM 4/4, hồi quy 114/114; không đổi art hay mô phỏng.
 - Chưa thử thiết bị/người mới; giữ nguyên điều kiện Mốc B.
-
-## 03/12/2026 · Ngữ cảnh sân Pháo Đài Gió
-
-- Nhãn lượt và gió hiện có được gắn vào mô tả sân.
-- Dự kiến đầy đủ vẫn chỉ xuất hiện lúc luyện bắn.
-- HTML JSDOM 3/3 và module 45/45; không đổi art/mô phỏng.
-- Mốc A cục bộ, chưa duyệt thiết bị thật/Mốc B.

@@ -4,7 +4,12 @@ Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom
 
 [Nhật ký nguyên văn trước sửa ngữ cảnh sân](archive/WORKLOG-2026-12-03-before-arena-context.md).
 
-[Bản nguyên văn trước vòng 1h](archive/WORKLOG-2026-12-04-before-moc-a-1h.md).
+[Bản nguyên văn trước vòng 2h](archive/WORKLOG-2026-12-04-before-moc-a-2h.md).
+
+## 04/12/2026 · Pháo Đài Gió · Kiểm điều khiển và hiệu ứng sân mẫu
+
+- Kiểm điều khiển và hiệu ứng sân mẫu trên HTML đóng gói; giữ nguyên giới hạn Mốc A. [Kiểm thử 1](qa/phao-dai-gio-moc-a-canh-luc-doi-kich-thuoc-vfx.md) · [Kiểm thử 2](qa/phao-dai-gio-moc-a-goc-luc-hai-doi.md).
+- Còn thiếu bằng chứng thiết bị thật và 4/5 người mới để mở Mốc B.
 
 ## 04/12/2026 · Pháo Đài Gió · Kiểm điều khiển và hiệu ứng sân mẫu
 
@@ -14,9 +19,4 @@ Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom
 ## 04/12/2026 · Pháo Đài Gió · Kiểm điều khiển và hiệu ứng sân mẫu
 
 - Kiểm điều khiển và hiệu ứng sân mẫu trên HTML đóng gói; giữ nguyên giới hạn Mốc A. [Kiểm thử 1](qa/phao-dai-gio-moc-a-space-mat-tieu-diem.md) · [Kiểm thử 2](qa/phao-dai-gio-moc-a-vfx-doi-che-do-sau-ket-thuc.md).
-- Còn thiếu bằng chứng thiết bị thật và 4/5 người mới để mở Mốc B.
-
-## 03/12/2026 · Pháo Đài Gió · Kiểm thao tác hủy và hiệu ứng cột khí
-
-- Kiểm thao tác hủy và hiệu ứng cột khí trên HTML đóng gói; giữ nguyên giới hạn Mốc A. [Kiểm thử 1](qa/phao-dai-gio-moc-a-cot-khi-so-sanh-vfx.md) · [Kiểm thử 2](qa/phao-dai-gio-moc-a-esc-space.md).
 - Còn thiếu bằng chứng thiết bị thật và 4/5 người mới để mở Mốc B.
