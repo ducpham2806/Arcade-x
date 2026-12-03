@@ -2,7 +2,12 @@
 
 [Bản trước sửa badge](archive/COMPLETED-2026-11-13-before-hosting-badge.md). Merge, production và thiết bị có nghiệm thu riêng.
 
-[Bản nguyên văn trước vòng 22h](archive/COMPLETED-2026-12-03-before-moc-a-22h.md).
+[Bản nguyên văn trước vòng 23h](archive/COMPLETED-2026-12-03-before-moc-a-23h.md).
+
+## 03/12/2026 · Pháo Đài Gió · Kiểm thao tác hủy và hiệu ứng cột khí
+
+- Kiểm thao tác hủy và hiệu ứng cột khí trên HTML đóng gói; giữ nguyên giới hạn Mốc A. [Kiểm thử 1](qa/phao-dai-gio-moc-a-cot-khi-so-sanh-vfx.md) · [Kiểm thử 2](qa/phao-dai-gio-moc-a-esc-space.md).
+- Còn thiếu bằng chứng thiết bị thật và 4/5 người mới để mở Mốc B.
 
 ## 03/12/2026 · Pháo Đài Gió · Đối chiếu thao tác và hiệu ứng
 
