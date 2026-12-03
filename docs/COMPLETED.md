@@ -2,13 +2,11 @@
 
 [Bản trước sửa badge](archive/COMPLETED-2026-11-13-before-hosting-badge.md). Merge, production và thiết bị có nghiệm thu riêng.
 
-[Bản nguyên văn trước khi gom Pháo Đài Gió](archive/COMPLETED-2026-11-29-before-offline-sky-artillery.md).
+[Bản nguyên văn trước vòng 13h](archive/COMPLETED-2026-12-03-before-moc-a-aria-charge.md).
 
-[Bản nguyên văn trước kiểm cửa Mốc A](archive/COMPLETED-2026-12-03-before-moc-a-wind-preflight.md).
+## 03/12/2026 · Pháo Đài Gió · Giá trị ngắm và hiệu ứng hủy nạp
 
-[Bản nguyên văn trước chỉnh phiếu Mốc A](archive/COMPLETED-2026-12-03-before-moc-a-neutral-protocol.md).
-
-[Bản nguyên văn trước sửa nhãn phím Mốc A](archive/COMPLETED-2026-12-03-before-moc-a-keyboard-label.md).
+- Ba ô số góc/lực khai báo `aria-live=off`; chỉ dẫn và luật giữ nguyên. Ca hủy nạp không phát hiệu ứng bắn giả. [QA giá trị ngắm](qa/PHAO-DAI-GIO-NHAN-LUC-KHONG-LAP-2026-12-03-13H.md) và [QA hủy nạp](qa/PHAO-DAI-GIO-HUY-CANH-LUC-ART-2026-12-03-13H.md).
 
 ## 03/12/2026 · Pháo Đài Gió · Nhãn phím trong Mốc A
 

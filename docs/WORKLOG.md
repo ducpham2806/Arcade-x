@@ -4,11 +4,12 @@ Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom
 
 [Nhật ký nguyên văn trước sửa ngữ cảnh sân](archive/WORKLOG-2026-12-03-before-arena-context.md).
 
-[Bản nguyên văn trước kiểm cửa Mốc A](archive/WORKLOG-2026-12-03-before-moc-a-wind-preflight.md).
+[Bản nguyên văn trước vòng 13h](archive/WORKLOG-2026-12-03-before-moc-a-aria-charge.md).
 
-[Bản nguyên văn trước chỉnh phiếu Mốc A](archive/WORKLOG-2026-12-03-before-moc-a-neutral-protocol.md).
+## 03/12/2026 · Pháo Đài Gió · Giá trị ngắm và hiệu ứng hủy nạp
 
-[Bản nguyên văn trước sửa nhãn phím Mốc A](archive/WORKLOG-2026-12-03-before-moc-a-keyboard-label.md).
+- Nền `d495303`. Góc và lực vẫn hiển thị; ba ô số khai báo `aria-live=off` khi giữ nút. Kênh canh lực/kết quả giữ nguyên.
+- OWR theo Studio, Core và Art/VFX tách riêng. [QA giá trị ngắm](qa/PHAO-DAI-GIO-NHAN-LUC-KHONG-LAP-2026-12-03-13H.md) và [QA hủy nạp](qa/PHAO-DAI-GIO-HUY-CANH-LUC-ART-2026-12-03-13H.md). Chưa thử trình đọc màn hình, thiết bị hay người chơi mới; giữ khóa Mốc B.
 
 ## 03/12/2026 · Pháo Đài Gió · Nhãn phím trong Mốc A
 
@@ -22,8 +23,3 @@ Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom
 - OWR: Studio Router + QA, Core và Art/VFX kiểm riêng. [Bài kiểm, hướng dẫn và giới hạn](qa/PHAO-DAI-GIO-MOC-A-PREFLIGHT-2026-12-03.md). Chưa chấm 4/5 người mới hay nghiệm thu thiết bị thật; chưa mở Mốc B.
 
 - VFX: [giai đoạn nối hai phát](qa/PHAO-DAI-GIO-NOI-NHIP-VFX-2026-12-03-11H.md) kiểm 14/14, 33 PNG giữ nguyên; bộ hồi quy 118/118.
-
-## 03/12/2026 · Pháo Đài Gió · Kiểm trước Mốc A
-
-- Nền `a0408a5`: cùng góc/lực 44°/65%, lượt tập đầu gió lặng trúng bia, lượt kế gió phải 2 ra ngoài. Cả hai đi qua cột khí; không đổi cơ chế, đồ họa hay điều khiển.
-- OWR: Studio Router + QA, Core và Art/VFX kiểm riêng. [Bài kiểm, hướng dẫn và giới hạn](qa/PHAO-DAI-GIO-MOC-A-PREFLIGHT-2026-12-03.md). Chưa chấm 4/5 người mới hay nghiệm thu thiết bị thật; chưa mở Mốc B.

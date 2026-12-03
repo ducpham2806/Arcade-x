@@ -50,15 +50,15 @@
     <h2>Ngắm &amp; bắn</h2>
     <p class="guide" id="mode-tip">Sân tập hiện toàn bộ đường đạn dự kiến.</p>
     <div class="control">
-      <div class="stat"><label for="angle">Góc</label><output id="angle-value" for="angle">45°</output></div>
+      <div class="stat"><label for="angle">Góc</label><output id="angle-value" aria-live="off" for="angle">45°</output></div>
       <div class="stepper"><button type="button" data-adjust="angle" data-step="-1" aria-label="Giảm góc">−</button><input id="angle" type="range" min="15" max="85" value="45" step="1"><button type="button" data-adjust="angle" data-step="1" aria-label="Tăng góc">+</button></div>
     </div>
     <div class="control">
-      <div class="stat"><label for="power">Lực bắn</label><output id="power-value" for="power">65%</output></div>
+      <div class="stat"><label for="power">Lực bắn</label><output id="power-value" aria-live="off" for="power">65%</output></div>
       <div class="stepper"><button type="button" data-adjust="power" data-step="-1" aria-label="Giảm lực bắn">−</button><input id="power" type="range" min="1" max="100" value="65" step="1"><button type="button" data-adjust="power" data-step="1" aria-label="Tăng lực bắn">+</button></div>
     </div>
     <div class="charge">
-      <div class="stat"><span id="charge-title">Kéo lực bắn</span><output id="charge-reading">65%</output></div>
+      <div class="stat"><span id="charge-title">Kéo lực bắn</span><output id="charge-reading" aria-live="off">65%</output></div>
       <div id="charge-track" aria-hidden="true"><span id="charge-fill"></span><span class="charge-knob"></span></div>
       <p id="charge-help">Khi sân đang được chọn và có thể bắn, dùng phím mũi tên lên/xuống (↑/↓) để chỉnh góc, bấm F để bắn ngay với lực đang chọn hoặc giữ Space rồi thả để bắn. Hoặc kéo thanh lực rồi thả; chạm nhanh không bắn.</p>
       <p id="charge-status" class="sr-only" role="status"></p>
