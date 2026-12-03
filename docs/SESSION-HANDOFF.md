@@ -12,4 +12,4 @@ Chủ dự án duyệt merge. [PR #52](https://github.com/ducpham2806/Arcade-x/p
 
 ### 03/12/2026 · Pháo Đài Gió · Đối chiếu thao tác và hiệu ứng
 
-[Kiểm thử 1](qa/phao-dai-gio-moc-a-can-luc-khi-an-trang.md) · [Kiểm thử 2](qa/phao-dai-gio-moc-a-lop-duong-da-bay.md). [Bản nguyên văn trước vòng 20h](archive/SESSION-HANDOFF-2026-12-03-before-moc-a-20h.md). Còn thiếu bằng chứng thiết bị thật và 4/5 người mới để mở Mốc B.
+[Kiểm thử 1](qa/phao-dai-gio-moc-a-bai-tap-doi-che-do.md) · [Kiểm thử 2](qa/phao-dai-gio-moc-a-the-doi-va-thanh-hp.md). [Bản nguyên văn trước vòng 21h](archive/SESSION-HANDOFF-2026-12-03-before-moc-a-21h.md). Còn thiếu bằng chứng thiết bị thật và 4/5 người mới để mở Mốc B.

@@ -2,7 +2,12 @@
 
 [Bản trước sửa badge](archive/COMPLETED-2026-11-13-before-hosting-badge.md). Merge, production và thiết bị có nghiệm thu riêng.
 
-[Bản nguyên văn trước vòng 20h](archive/COMPLETED-2026-12-03-before-moc-a-20h.md).
+[Bản nguyên văn trước vòng 21h](archive/COMPLETED-2026-12-03-before-moc-a-21h.md).
+
+## 03/12/2026 · Pháo Đài Gió · Đối chiếu thao tác và hiệu ứng
+
+- Đối chiếu thao tác và hiệu ứng trên HTML đóng gói; giữ nguyên giới hạn Mốc A. [Kiểm thử 1](qa/phao-dai-gio-moc-a-bai-tap-doi-che-do.md) · [Kiểm thử 2](qa/phao-dai-gio-moc-a-the-doi-va-thanh-hp.md).
+- Còn thiếu bằng chứng thiết bị thật và 4/5 người mới để mở Mốc B.
 
 ## 03/12/2026 · Pháo Đài Gió · Đối chiếu thao tác và hiệu ứng
 
@@ -90,9 +95,3 @@
 - Bốn địa hình, quân pixel, bàn cổ điển và HTML offline. [QA](qa/THREE-BOARD-GAMES-2026-11-25.md).
 - Xem lại thế bàn, khay và điểm theo nước đã vào `main` qua #44, CI #84. [QA](qa/THREE-BOARD-REVIEW-2026-11-26.md).
 - Quét giáo, vòng phong cấp, hiệu ứng Pháo và khay vào `main@fc8bb2f` qua #45, CI #86. Lượt kiểm thêm 18/18 Chromium và `test:duel`/`test:folk-duel` qua. Thiết bị thật, hai tài khoản và trạng thái production còn chờ xác minh. [QA](qa/THREE-BOARD-VFX-2026-11-26.md).
-
-## FD-ON2 và sửa lỗi QA Folk · 19/11/2026
-
-- PR 42 sửa vạch lực online, khung thấp, focus, Chơi lại offline và xác nhận bỏ cuộc. [QA](qa/FOLK-POLISH-2026-11-19.md).
-- FD-ON2 kiểm bật và thu hồi online từng game, mặc định tắt. 21 ca Folk Node/PGlite, SQL và hồi quy trình duyệt. [Kiểm tra](WORKLOG.md).
-- 20/11 anh bỏ test staging và duyệt launcher offline. [Nhật ký](WORKLOG.md).
