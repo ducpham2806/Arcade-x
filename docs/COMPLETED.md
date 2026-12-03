@@ -2,19 +2,16 @@
 
 [Bản trước sửa badge](archive/COMPLETED-2026-11-13-before-hosting-badge.md). Merge, production và thiết bị có nghiệm thu riêng.
 
-[Bản nguyên văn trước khi gom Pháo Đài Gió](archive/COMPLETED-2026-11-29-before-offline-sky-artillery.md).
+[Lịch sử Pháo Đài Gió](archive/COMPLETED-2026-12-03-before-sky-exit-recovery.md).
 
 ## 02–03/12/2026 · Pháo Đài Gió
 
+- [Hủy ghép khi mất mạng](sky-artillery/EXIT-RECOVERY-QA.md), nhánh `codex/sky-artillery-exit-recovery` từ `e870ace`, giữ yêu cầu qua tải lại. 24/24 online Chromium, 5/5 WebKit, 106/106 module, 2/2 HTML offline. Còn thiết bị thật.
 - [Mốc A](sky-artillery/MILESTONE-A-QA.md), [dự báo gió](sky-artillery/WIND-FORECAST-QA.md).
 - [Online 4v4](sky-artillery/ONLINE-FORMATS-QA.md), [tủ đồ](sky-artillery/WARDROBE-QA.md), [nối lại](sky-artillery/NETWORK-RECOVERY-QA.md).
 - Đấu bot offline mức Dễ/Tiêu chuẩn. [QA](sky-artillery/BOT-PRACTICE-QA.md).
 - [VFX](sky-artillery/VFX-QA.md), [hiệu ứng](sky-artillery/TACTICS-QA.md) và [sáu bài tập](sky-artillery/TRAINING-QA.md).
 - [Hẻm Cánh Diều](sky-artillery/KITE-RAVINE-QA.md), [Bến Mây Vỡ](sky-artillery/ROOF-BOLT-QA.md) và [chọn vũ khí phụ](sky-artillery/LOADOUT-QA.md).
-
-## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
-
-- Xưởng Mái Nổi, luyện bắn/1v1, 33 PNG, so gió/cột khí và lịch sử điểm chạm. 45/45 ca module và HTML lặp lại. [Bản thử](../prototypes/sky-artillery/README.md).
 
 ## Blossom Blast · 26/11/2026
 

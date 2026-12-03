@@ -137,9 +137,16 @@ quickSize.addEventListener("keydown", event => {
 const onlineTeams = el("online-teams");
 const sideNames = ["Đội Lá", "Đội Mây"];
 const storageKey = "arcadex.sky-artillery.online-token";
+const exitKey = "arcadex.sky-artillery.online-exit";
 const profileKey = "arcadex.sky-artillery.match-profile";
 let token;
 try { token = sessionStorage.getItem(storageKey); } catch {}
+let pendingExit;
+try {
+  const saved = JSON.parse(sessionStorage.getItem(exitKey));
+  if (token && saved?.token === token && ["cancel", "leave"].includes(saved.action)) pendingExit = saved.action;
+  else sessionStorage.removeItem(exitKey);
+} catch {}
 let state, actionPending, pendingPoll, timer;
 let entrySecondary = DEFAULT_SECONDARY;
 let localProfile = normalizeMatchProfile();
@@ -235,6 +242,23 @@ function saveToken(value) {
   } catch {}
 }
 
+function saveExit(action) {
+  pendingExit = action;
+  try {
+    if (action) sessionStorage.setItem(exitKey, JSON.stringify({ token, action }));
+    else sessionStorage.removeItem(exitKey);
+  } catch {}
+}
+
+function finishExit(action) {
+  saveToken(null);
+  saveExit(null);
+  state = null;
+  uncertainShot = undefined;
+  connected = true;
+  feedback = action === "cancel" ? "Đã hủy tìm trận." : "Đã rời phòng.";
+}
+
 function openDialog() {
   if (!dialog.open) dialog.showModal();
 }
@@ -251,6 +275,9 @@ function inviteLink(code) {
 }
 
 function roomText(snapshot) {
+  if (pendingExit) return pendingExit === "cancel"
+    ? "Đang xác nhận hủy tìm trận… Sẽ thử lại khi có mạng."
+    : "Đang xác nhận rời phòng… Sẽ thử lại khi có mạng.";
   if (!connected) return "Đang kết nối lại…";
   if (!snapshot) return "Chọn cỡ trận trước khi tạo phòng hoặc ghép nhanh.";
   if (snapshot.phase === "queue") {
@@ -289,7 +316,7 @@ function render() {
   const room = Boolean(state?.code);
   const waiting = phase === "queue";
   const configuring = phase === "lobby" || (phase === "countdown" && !quickCountdown(state));
-  const disabled = Boolean(actionPending) || !connected;
+  const disabled = Boolean(actionPending || pendingExit) || !connected;
   el("online-setup").hidden = !setup;
   profileDetails.hidden = !setup && !configuring;
   const ownProfile = state?.seats?.[state.side]?.profile ?? localProfile;
@@ -313,8 +340,8 @@ function render() {
   if (detail.textContent !== description) detail.textContent = description;
   el("online-invite").hidden = !room || state.quick || !configuring;
   el("online-leave").hidden = setup;
-  el("online-leave").textContent = searching(state) ? "Hủy tìm trận" : "Rời phòng";
-  el("online-leave").disabled = Boolean(actionPending);
+  el("online-leave").textContent = pendingExit === "cancel" ? "Đang hủy…" : pendingExit === "leave" ? "Đang rời…" : searching(state) ? "Hủy tìm trận" : "Rời phòng";
+  el("online-leave").disabled = Boolean(actionPending || pendingExit);
   roomSize.disabled = Boolean(actionPending);
   for (const button of document.querySelectorAll("#online-setup button")) button.disabled = Boolean(actionPending);
   for (const check of quickChecks) check.disabled = Boolean(actionPending);
@@ -438,12 +465,25 @@ function accept(reply) {
 const connectionError = error => !error.status || error.status >= 500;
 
 function showError(error, action) {
-  if (error.status === 401 || (action === "leave" && connectionError(error))) {
+  if (pendingExit) {
+    if (error.status === 401) {
+      // A lost successful response and an expired seat both mean the exit is complete.
+      finishExit(pendingExit);
+      return;
+    }
+    if (connectionError(error)) {
+      connected = false;
+      return;
+    }
+    // A quick match may already have started. Keep its seat and recover its snapshot.
+    saveExit(null);
+  }
+  if (error.status === 401) {
     saveToken(null);
     state = null;
     uncertainShot = undefined;
     connected = true;
-    feedback = error.status === 401 ? error.message : "Đã thoát. Máy chủ sẽ giải phóng ghế khi hết thời gian kết nối lại.";
+    feedback = error.message;
     openDialog();
   } else if (!connectionError(error) || (!token && error.status)) {
     feedback = error.message;
@@ -483,6 +523,10 @@ function stopPolling() {
 
 async function poll() {
   if (!pageActive || !token || actionPending || pendingPoll) return;
+  if (pendingExit) {
+    await runAction(pendingExit);
+    return;
+  }
   const current = {};
   pendingPoll = current;
   try {
@@ -503,8 +547,9 @@ async function poll() {
 }
 
 async function runAction(action, fields = {}) {
-  if (actionPending) return;
+  if (actionPending || (pendingExit && action !== pendingExit)) return;
   stopPolling();
+  if (action === "leave" || action === "cancel") saveExit(action);
   actionPending = action;
   feedback = "";
   render();
@@ -515,8 +560,7 @@ async function runAction(action, fields = {}) {
       feedback = "Máy chủ đã nhận phát bắn.";
     }
     if (action === "leave" || action === "cancel") {
-      saveToken(null);
-      uncertainShot = undefined;
+      finishExit(action);
     }
   } catch (error) {
     if (action === "shot") {
@@ -527,7 +571,9 @@ async function runAction(action, fields = {}) {
   } finally {
     actionPending = null;
     render();
-    if (action === "cancel" && !token && dialog.open) el("online-queue").focus({ preventScroll: true });
+    if (["cancel", "leave"].includes(action) && !token && dialog.open) {
+      el(action === "cancel" ? "online-queue" : "online-create").focus({ preventScroll: true });
+    }
     if (action === "profile" && !profileDetails.open && !profileDetails.hidden && dialog.open) {
       profileDetails.querySelector("summary").focus({ preventScroll: true });
     }
@@ -618,4 +664,5 @@ if (/^[0-9a-f]{6}$/i.test(invited ?? "")) {
   openDialog();
 }
 render();
+if (pendingExit) openDialog();
 if (token) poll();

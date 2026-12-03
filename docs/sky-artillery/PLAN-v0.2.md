@@ -75,6 +75,8 @@ Art Lead chốt một cảnh mẫu, hai dáng chibi, một bộ mặc định v�
 
 Bản thử hiện xác nhận phát bắn đã nhận qua mã lệnh riêng của ghế. Khi thiếu phản hồi, trình duyệt đọc lại trạng thái máy chủ trước khi gửi lại và chỉ gửi lại một lần trong đúng lượt. [QA mạng và mất phản hồi](NETWORK-RECOVERY-QA.md).
 
+Hủy ghép/rời phòng khi mất mạng giữ ý định qua tải lại, thử lại đến khi máy chủ xác nhận. Hủy đến sau lúc trận bắt đầu báo rõ và giữ trận đang chơi. [QA hủy và rời](EXIT-RECOVERY-QA.md).
+
 | Mốc | Công việc được đề xuất | Qua mốc khi |
 | --- | --- | --- |
 | **A. Sân mẫu nhỏ** | Một sân, một pháo, gió hiện rõ; luyện bắn và 1v1 chuyền máy; greybox trước art đầy đủ. Có thể dựng phần mô phỏng độc lập song song với mẫu UI phòng chưa nối mạng. | 4/5 người mới bắn có chủ đích trong 30 giây vào sân tập và hiểu một cú lệch do gió; cùng seed/lệnh tái lập cùng kết quả; chưa gọi đây là game online. |

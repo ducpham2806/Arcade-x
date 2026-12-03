@@ -1,20 +1,16 @@
 # Bàn giao · 03/12/2026
 
+## Pháo Đài Gió · Hủy ghép khi mất mạng
+
+`codex/sky-artillery-exit-recovery` từ `e870ace`. Giữ yêu cầu hủy/rời đến khi xác nhận, kể cả tải lại. Studio UI/UX và QA & Playtest. Graphify `runAction`/`poll`/`showError`, sâu 1. Qua 24/24 online Chromium, 5/5 ca phục hồi WebKit, 106/106 module và 2/2 HTML offline. Giữ trận khi hủy đến quá muộn. [QA](sky-artillery/EXIT-RECOVERY-QA.md). Tiếp: thử hai thiết bị thật và ma trận beta theo lộ trình.
+
 ## Pháo Đài Gió · Dự báo gió
 
 `codex/sky-artillery-wind-forecast` từ `9fdbdd5`. Dự báo gió, tùy chọn Bình lặng. Studio Game Design, UI/UX, QA & Playtest. Graphify `windFor`/`nextTeamTurn`/`mountLocalRoom`, sâu 1. Còn thử thiết bị thật và beta. [QA](sky-artillery/WIND-FORECAST-QA.md).
 
-## Pháo Đài Gió · Đấu bot offline
+## Pháo Đài Gió · Nền đã có
 
-Nhánh `codex/sky-artillery-bot-practice` từ `8fb9ab6`. Phòng chờ mở đấu tập Dễ/Tiêu chuẩn, bot dùng bộ luật hiện có. Sửa tràn thanh chế độ ở 320 px. Chromium 13/13 ca sân và offline, 2/2 online, module 52/52. WebKit qua cửa phòng và đổi lượt bot. Studio Game AI và QA & Playtest, Graphify seed `planBotShot`, depth 1. Còn thử độ khó với người thật. [Kiểm thử](sky-artillery/BOT-PRACTICE-QA.md).
-
-## Pháo Đài Gió · Bản thử online 1v1
-
-Nhánh `codex/sky-artillery-online-1v1` từ `39b8966`. Máy chủ Node có phòng riêng, ghép nhanh, đổi đội, đồng hồ, kết quả, đấu lại và giữ ghế 30 giây. Chromium 2/2 và WebKit 2/2 ca online, 11/11 ca Chromium cục bộ, 50/50 module. Chạy trên máy chủ thử nghiệm, trạng thái phòng lưu trong RAM. [QA và cách chạy](sky-artillery/MILESTONE-B-QA.md).
-
-Studio Backend Architect và QA & Playtest, vai trò Backend Architect/QA Lead. Graphify trong prototype, seed `shot` và `createOnlineService`, depth 1. Còn kiểm hai thiết bị thật và mạng chậm trước khi phát hành. [Lộ trình](sky-artillery/PLAN-v0.2.md).
-
-Mốc A có bản offline, sân tập gió ngang và phòng chờ chuyền máy. Vẫn chờ năm người mới, mục tiêu 4/5 bắn có chủ đích trong 30 giây và hiểu một cú lệch do gió. [QA Mốc A](sky-artillery/MILESTONE-A-QA.md).
+Phòng riêng/ghép nhanh 1v1–4v4, ba sân, bốn vũ khí, bot offline, tủ đồ bốn ô và phục hồi phát bắn. Máy chủ thử lưu phòng trong RAM. [Online](sky-artillery/ONLINE-FORMATS-QA.md), [bot](sky-artillery/BOT-PRACTICE-QA.md), [tủ đồ](sky-artillery/WARDROBE-QA.md), [mất phản hồi](sky-artillery/NETWORK-RECOVERY-QA.md). Chưa merge/deploy game. Còn kiểm hai thiết bị thật, mạng chậm và 5 người mới (4/5 bắn có chủ đích trong 30 giây, hiểu một cú lệch do gió). [Lộ trình](sky-artillery/PLAN-v0.2.md).
 
 ## Snake Legend · 27/11/2026 · Toàn hành trình
 

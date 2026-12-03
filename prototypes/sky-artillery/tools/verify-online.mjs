@@ -188,6 +188,115 @@ test("private invite, two browser sessions, reconnect, result and rematch", asyn
   await expect(button(guest, "Bắn")).toBeEnabled();
 });
 
+for (const action of ["cancel", "leave"]) {
+  for (const reachedServer of [false, true]) {
+    test(`exit recovery ${action} ${reachedServer ? "lost response" : "dropped request"} survives reload`, async t => {
+      const host = await newPage(t, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+      const guest = await newPage(t);
+      await open(host);
+      await button(host, action === "cancel" ? "Ghép nhanh" : "Tạo phòng").click();
+      await expect(button(host, action === "cancel" ? "Hủy tìm trận" : "Rời phòng")).toBeVisible();
+      let invite;
+      if (action === "leave") {
+        invite = await host.getByLabel("Link mời").inputValue();
+        await guest.goto(invite);
+        await button(guest, "Vào phòng").click();
+      }
+      let restored = false;
+      const attempts = [];
+      await host.route("**/api/sky", async route => {
+        const command = route.request().postDataJSON();
+        attempts.push(command.action);
+        if (restored) return route.continue();
+        if (reachedServer && attempts.length === 1) {
+          await route.fetch();
+          return route.fulfill({ status: 502, json: { error: "Phản hồi bị mất" } });
+        }
+        return route.abort("internetdisconnected");
+      });
+      await button(host, action === "cancel" ? "Hủy tìm trận" : "Rời phòng").click();
+      await expect(host.locator("#online-state")).toContainText("Đang xác nhận");
+      await expect(button(host, "Tạo phòng")).toBeHidden();
+      await host.reload();
+      await expect(room(host)).toBeVisible();
+      await expect(host.locator("#online-state")).toContainText("Đang xác nhận");
+      await expect(host.locator("#online-leave")).toBeDisabled();
+      const evidence = process.env.SKY_EVIDENCE_DIR;
+      if (evidence && action === "cancel" && !reachedServer) {
+        await host.screenshot({ path: join(evidence, "exit-recovery-320.png"), animations: "disabled" });
+      }
+      restored = true;
+      await expect(button(host, "Tạo phòng")).toBeVisible();
+      await expect(host.locator("#online-feedback")).toHaveText(action === "cancel" ? "Đã hủy tìm trận." : "Đã rời phòng.");
+      assert.ok(attempts.length >= 2);
+      assert.ok(attempts.every(value => value === action), JSON.stringify(attempts));
+      assert.equal(await host.evaluate(() => sessionStorage.getItem("arcadex.sky-artillery.online-token")), null);
+      if (action === "cancel") {
+        await open(guest);
+        await button(guest, "Ghép nhanh").click();
+        await expect(guest.locator("#online-state")).toHaveText("Đang tìm đối thủ 1v1…");
+        await button(guest, "Hủy tìm trận").click();
+      } else {
+        await expect(guest.locator("#online-teams")).toContainText("Bạn · Chủ phòng");
+        await expect(guest.locator("#online-teams")).toContainText("Ghế trống");
+        await button(guest, "Rời phòng").click();
+      }
+      // A new action must not inherit the previous exit request after a reload.
+      await host.reload();
+      await button(host, "Online").click();
+      await button(host, "Tạo phòng").click();
+      await expect(host.getByLabel("Link mời")).toHaveValue(/room=/);
+      await button(host, "Rời phòng").click();
+    });
+  }
+}
+
+test("exit recovery keeps a started quick match when cancellation arrives too late", async t => {
+  const host = await newPage(t);
+  const guest = await newPage(t);
+  await open(host);
+  await button(host, "Ghép nhanh").click();
+  await expect(host.locator("#online-state")).toHaveText("Đang tìm đối thủ 1v1…");
+  const token = await host.evaluate(() => sessionStorage.getItem("arcadex.sky-artillery.online-token"));
+  let restored = false;
+  let attempts = 0;
+  await host.route("**/api/sky", route => {
+    if (route.request().postDataJSON().action === "cancel") {
+      attempts++;
+      if (!restored) return route.abort("internetdisconnected");
+    }
+    return route.continue();
+  });
+  await button(host, "Hủy tìm trận").click();
+  await expect(host.locator("#online-state")).toContainText("Đang xác nhận");
+  await open(guest);
+  await button(guest, "Ghép nhanh").click();
+  // Keep the seat connected at the server while the canceled client has stale state.
+  // This deterministically models a command arriving after countdown, without racing 3 s timers.
+  let snapshot;
+  await expect.poll(async () => {
+    const response = await guest.request.post(`${url}api/sky`, {
+      headers: { Authorization: `Bearer ${token}` }, data: { action: "state" },
+    });
+    snapshot = (await response.json()).state;
+    return snapshot.phase;
+  }, { intervals: [200], timeout: 6000 }).toBe("playing");
+  restored = true;
+  await expect(room(host)).toBeHidden();
+  await expect(host.locator("#online-turn")).toHaveText("Trận đã bắt đầu.");
+  await expect(hp(host)).toHaveText(["100/100", "100/100"]);
+  assert.equal(await host.evaluate(() => sessionStorage.getItem("arcadex.sky-artillery.online-token")), token);
+  assert.equal(await host.evaluate(() => sessionStorage.getItem("arcadex.sky-artillery.online-exit")), null);
+  assert.ok(attempts >= 2);
+  await expect(button(host, "Bắn")).toBeEnabled();
+  await shoot(host, 65);
+  await expect(hp(guest)).toHaveText(["100/100", "66/100"]);
+  // A subsequent explicit leave still releases the seat and settles the opponent's win.
+  await button(host, "Phòng online").click();
+  await button(host, "Rời phòng").click();
+  await expect(guest.locator("#online-turn")).toContainText("Bạn thắng trận.");
+});
+
 test("quick queue can be canceled before the next two players are matched", async t => {
   const host = await newPage(t);
   const guest = await newPage(t);
