@@ -4,7 +4,12 @@ Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom
 
 [Nhật ký nguyên văn trước sửa ngữ cảnh sân](archive/WORKLOG-2026-12-03-before-arena-context.md).
 
-[Bản nguyên văn trước vòng 15h](archive/WORKLOG-2026-12-03-before-moc-a-retry-map.md).
+[Bản nguyên văn trước vòng 16h](archive/WORKLOG-2026-12-03-before-moc-a-offline-verification.md).
+
+## 03/12/2026 · Pháo Đài Gió · Đối chiếu bản thử ngoại tuyến
+
+- Bản thử offline: kiểm điều khiển và hiệu ứng trên đúng HTML đóng gói. [QA điều khiển](qa/PHAO-DAI-GIO-MOC-A-HAI-NGON-2026-12-03-16H.md); [QA hình và hiệu ứng](qa/PHAO-DAI-GIO-BIEU-TUONG-GIO-VA-LUOT-2026-12-03-16H.md).
+- Giữ gameplay, ảnh đã duyệt, bố cục và khóa Mốc B. Kết quả kiểm tự động không thay thế chơi thử thực tế.
 
 ## 03/12/2026 · Pháo Đài Gió · Chơi lại và lớp bản đồ
 
@@ -15,8 +20,3 @@ Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom
 
 - Nền `9718d35`. Đối chiếu góc/lực qua thanh trượt, nút tăng và phím sân. Không đổi runtime hoặc tài nguyên.
 - OWR theo Studio, Core và Art/VFX tách riêng. [QA ba đường chỉnh ngắm](qa/PHAO-DAI-GIO-MOC-A-PHAN-HOI-GOC-LUC-2026-12-03-14H.md) và [QA đổi chế độ chuyển động](qa/PHAO-DAI-GIO-DOI-GIAM-CHUYEN-DONG-VFX-2026-12-03-14H.md). Chưa thử trình đọc màn hình, thiết bị hay người chơi mới; giữ khóa Mốc B.
-
-## 03/12/2026 · Pháo Đài Gió · Giá trị ngắm và hiệu ứng hủy nạp
-
-- Nền `d495303`. Góc và lực vẫn hiển thị; ba ô số khai báo `aria-live=off` khi giữ nút. Kênh canh lực/kết quả giữ nguyên.
-- OWR theo Studio, Core và Art/VFX tách riêng. [QA giá trị ngắm](qa/PHAO-DAI-GIO-NHAN-LUC-KHONG-LAP-2026-12-03-13H.md) và [QA hủy nạp](qa/PHAO-DAI-GIO-HUY-CANH-LUC-ART-2026-12-03-13H.md). Chưa thử trình đọc màn hình, thiết bị hay người chơi mới; giữ khóa Mốc B.

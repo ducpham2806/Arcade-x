@@ -2,7 +2,12 @@
 
 [Bản trước sửa badge](archive/COMPLETED-2026-11-13-before-hosting-badge.md). Merge, production và thiết bị có nghiệm thu riêng.
 
-[Bản nguyên văn trước vòng 15h](archive/COMPLETED-2026-12-03-before-moc-a-retry-map.md).
+[Bản nguyên văn trước vòng 16h](archive/COMPLETED-2026-12-03-before-moc-a-offline-verification.md).
+
+## 03/12/2026 · Pháo Đài Gió · Đối chiếu bản thử ngoại tuyến
+
+- Bản thử offline: kiểm điều khiển và hiệu ứng trên đúng HTML đóng gói. [QA điều khiển](qa/PHAO-DAI-GIO-MOC-A-HAI-NGON-2026-12-03-16H.md); [QA hình và hiệu ứng](qa/PHAO-DAI-GIO-BIEU-TUONG-GIO-VA-LUOT-2026-12-03-16H.md).
+- Giữ gameplay, ảnh đã duyệt, bố cục và khóa Mốc B. Kết quả kiểm tự động không thay thế chơi thử thực tế.
 
 ## 03/12/2026 · Pháo Đài Gió · Chơi lại và lớp bản đồ
 
@@ -86,8 +91,3 @@
 - PR #50 Xem đường. Chromium 15/15. [QA](qa/SNAKE-SCOUTING-2026-11-26.md).
 - PR #51 Chặng 2 qua 6 đường bằng engine và joystick. [QA](qa/SNAKE-STAGE-TWO-2026-11-26.md).
 - Toàn hành trình có 20 màn chính, 6 Đường thử. [QA](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
-
-## Snake R01 · kỹ thuật · 14/11/2026
-
-- PR #34 merge `533c0e7`. Lưu theo owner xuyên Story/Journey/Lab, bàn phím/focus và chỉ dấu boss. UI thắng 10/10 màn, 29 sao, boss 6 hit/3 pha, reload và cleanup qua. [QA kỹ thuật](qa/SNAKE-FINISH-2026-11-14.md).
-- Điện thoại, người mới, art/audio và backend thật còn chờ. [Nghiệm thu](snake/R01-ACCEPTANCE.md).

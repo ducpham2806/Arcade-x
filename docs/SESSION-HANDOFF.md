@@ -10,6 +10,6 @@ Chủ dự án duyệt merge. [PR #52](https://github.com/ducpham2806/Arcade-x/p
 
 Ứng viên cục bộ trong [bản thử tách riêng](../prototypes/sky-artillery/README.md) và [kế hoạch](sky-artillery/PLAN-v0.2.md). Studio Design/Asset Pipeline/UX/QA; chưa chạy Graphify (truy vết ký hiệu và checksum). Tiếp theo là kiểm bàn phím trình duyệt, thiết bị và thử Mốc A với người mới. Giữ Mốc B, sảnh và production nguyên trạng.
 
-### 03/12/2026 · Pháo Đài Gió · Chơi lại và lớp bản đồ
+### 03/12/2026 · Pháo Đài Gió · Đối chiếu bản thử ngoại tuyến
 
-[QA chơi lại cùng điều kiện](qa/PHAO-DAI-GIO-MOC-A-CHOI-LAI-CUNG-DIEU-KIEN-2026-12-03-15H.md); [QA đăng ký lớp bản đồ](qa/PHAO-DAI-GIO-KHOP-LOP-SAN-2026-12-03-15H.md). [Bản nguyên văn trước vòng 15h](archive/SESSION-HANDOFF-2026-12-03-before-moc-a-retry-map.md). Chờ bàn phím và trình đọc màn hình thật, thiết bị và thử người mới tại Mốc A; chưa mở Mốc B.
+[QA điều khiển](qa/PHAO-DAI-GIO-MOC-A-HAI-NGON-2026-12-03-16H.md); [QA hình và hiệu ứng](qa/PHAO-DAI-GIO-BIEU-TUONG-GIO-VA-LUOT-2026-12-03-16H.md). [Bản nguyên văn trước vòng 16h](archive/SESSION-HANDOFF-2026-12-03-before-moc-a-offline-verification.md). Chờ bàn phím và trình đọc màn hình thật, thiết bị và thử người mới tại Mốc A; chưa mở Mốc B.
