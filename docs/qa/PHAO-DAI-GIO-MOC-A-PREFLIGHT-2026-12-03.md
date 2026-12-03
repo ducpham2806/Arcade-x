@@ -6,6 +6,8 @@ Theo [kế hoạch v0.2](../sky-artillery/PLAN-v0.2.md): ít nhất **4/5 ngư�
 
 Kiểm trên đúng bản HTML sẽ đưa cho người chơi; ghi mã commit và SHA-256 của tệp. Trên thiết bị/trình duyệt dự kiến, xác nhận Luyện bắn mở được, Góc/Lực/Bắn dùng được, nhãn gió và kết quả sau phát đọc được. Cho người thử dùng đầu vào và công cụ hỗ trợ tiếp cận quen thuộc; chúng không phải là gợi ý. Nếu họ không thể nhận dấu hiệu cần thiết từ chính giao diện, đánh dấu riêng **bị chặn tiếp cận**, không chấm là hiểu sai. Trình đọc màn hình, bố cục thiết bị và bàn phím thật là kiểm riêng, không suy ra từ JSDOM.
 
+Nếu cần kiểm riêng đường chỉ dùng bàn phím, làm ngoài lượt tính giờ theo [bài kiểm dành cho người điều phối](PHAO-DAI-GIO-MOC-A-BAN-PHIM-2026-12-03-12H.md). Không đọc các phím này cho người thử trong phần chấm.
+
 ## Kịch bản chấm
 
 1. Mỗi người dùng lượt **Luyện bắn** mới. Bắt đầu đồng hồ khi sân đã hiện và nút Bắn dùng được. Chỉ nói “Hãy thử bắn một phát có chủ đích vào bia.” Không chỉ mục điều khiển, không yêu cầu trúng bia, không tính cú vô tình. Ghi thời gian đến phát chủ đích đầu tiên (≤30 giây mới đạt); nếu cần gợi ý để bắn, đánh dấu có hỗ trợ, không tính đạt độc lập phần này.

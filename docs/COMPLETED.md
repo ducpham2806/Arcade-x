@@ -8,6 +8,12 @@
 
 [Bản nguyên văn trước chỉnh phiếu Mốc A](archive/COMPLETED-2026-12-03-before-moc-a-neutral-protocol.md).
 
+[Bản nguyên văn trước sửa nhãn phím Mốc A](archive/COMPLETED-2026-12-03-before-moc-a-keyboard-label.md).
+
+## 03/12/2026 · Pháo Đài Gió · Nhãn phím trong Mốc A
+
+- Đối chiếu phạm vi phím F và nhãn nút Bắn; kiểm hai phát cùng góc/lực trên HTML mô phỏng. [Quy trình thử người mới](qa/PHAO-DAI-GIO-MOC-A-PREFLIGHT-2026-12-03.md); chưa có kết quả thử người thật.
+
 ## 03/12/2026 · Pháo Đài Gió · Điều phối thử Mốc A
 
 - Phiếu thử không mớm đáp án; tách ca có trợ giúp và lỗi tiếp cận. [Quy trình thử người mới](qa/PHAO-DAI-GIO-MOC-A-PREFLIGHT-2026-12-03.md); chưa có kết quả thử người thật.
