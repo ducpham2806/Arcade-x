@@ -10,10 +10,6 @@ Chủ dự án duyệt merge. [PR #52](https://github.com/ducpham2806/Arcade-x/p
 
 Ứng viên cục bộ trong [bản thử tách riêng](../prototypes/sky-artillery/README.md) và [kế hoạch](sky-artillery/PLAN-v0.2.md). Studio Design/Asset Pipeline/UX/QA; chưa chạy Graphify (truy vết ký hiệu và checksum). Tiếp theo là kiểm bàn phím trình duyệt, thiết bị và thử Mốc A với người mới. Giữ Mốc B, sảnh và production nguyên trạng.
 
-### 03/12/2026 · Ngữ cảnh sân
+### 03/12/2026 · Pháo Đài Gió · Chuẩn bị thử Mốc A
 
-Nhãn lượt và gió ngang có trong mô tả sân khi chọn bằng bàn phím. Đường ngắm đầy đủ giữ riêng cho luyện bắn. Studio Router + QA Playtest; truy vết hẹp HTML/mô tả sân, chưa chạy Graphify. [Kiểm lại HTML](../prototypes/sky-artillery/README.md). Tiếp theo: thử bàn phím, trình đọc màn hình và điện thoại thật; không mở Mốc B.
-
-### 03/12/2026 · Pháo Đài Gió · `SKY-A-RECALL-FOCUS`
-
-Nền `76e559f`: kích hoạt dùng lại góc/lực bằng phím đưa tiêu điểm về sân, không tự bắn. OWR: Router + QA Studio `4bb7c55`; Graphify CLI không có, truy vết UI/DOM hẹp. HTML JSDOM 8/8, hồi quy 117/117. [Nhật ký](WORKLOG.md). Tiếp theo: kiểm phím và trình đọc màn hình thật; không mở Mốc B.
+[Preflight HTML và phiếu thử](qa/PHAO-DAI-GIO-MOC-A-PREFLIGHT-2026-12-03.md). Cùng 44°/65%: gió lặng trúng, gió phải 2 ra ngoài. Chưa thử người/thiết bị thật; giữ khóa Mốc B. [Bàn giao nguyên văn trước vòng](archive/SESSION-HANDOFF-2026-12-03-before-moc-a-wind-preflight.md).

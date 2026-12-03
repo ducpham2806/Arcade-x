@@ -4,9 +4,11 @@
 
 [Bản nguyên văn trước khi gom Pháo Đài Gió](archive/COMPLETED-2026-11-29-before-offline-sky-artillery.md).
 
-[Bản đầy đủ trước vòng 08h](archive/COMPLETED-2026-12-03-before-history-visibility.md).
+[Bản nguyên văn trước kiểm cửa Mốc A](archive/COMPLETED-2026-12-03-before-moc-a-wind-preflight.md).
 
-[Bản đầy đủ trước vòng 09h](archive/COMPLETED-2026-12-03-before-recall-focus.md).
+## 03/12/2026 · Pháo Đài Gió · Kiểm trước Mốc A
+
+- Tái lập phép so gió trên HTML độc lập; kiểm cả chế độ giảm chuyển động. [Quy trình thử người mới](qa/PHAO-DAI-GIO-MOC-A-PREFLIGHT-2026-12-03.md); chưa có kết quả thử người thật.
 
 ## 03/12/2026 · `SKY-A-RECALL-FOCUS` · Pháo Đài Gió
 
@@ -79,8 +81,3 @@
 - Auth6RPC bind tokenSession; unit7/7,UI11/11+3guard và save/sync qua. [QA Auth](qa/SNAKE-AUTH-XTAB-2026-11-13.md). Registered public/live JWT và thiết bị/humanQA còn riêng; FullCI51 sau merge success.
 - Studio116skill/21role/297blob + Graphify0.9.108 đã vào main; [nguồn/cách dùng](studio/GRAPHIFY.md). Bộ nhớ theo checkout, không nạp toàn bộ mỗi phiên.
 - Nguồn/bằng chứng local trước phát hành và tóm tắt cũ giữ [nguyên văn](archive/COMPLETED-2026-11-13-before-snake-release-close.md); không đổi engine/save/backend/rewards/commerce.
-
-## ONLINE-ERROR · đã phát hành · 08/11/2026
-
-- PR21 full CI36 → main9061bfd, Netlify Published và bundle byte-match. Nối Từ tạo/rời phòng, Tank tự nối lại sau khôi phục. [QA](qa/ONLINE-ERROR-2026-11-08.md).
-- Tank Render Free phục hồi thủ công c705100, chủ dự án chọn giữ Free. 409 cũ thiếu body, ON5/ON6 còn QA. [Tóm tắt nguyên văn trước phát hành Snake](archive/COMPLETED-2026-11-13-before-snake-public.md).

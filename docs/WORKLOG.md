@@ -4,9 +4,12 @@ Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom
 
 [Nhật ký nguyên văn trước sửa ngữ cảnh sân](archive/WORKLOG-2026-12-03-before-arena-context.md).
 
-[Bản nguyên văn trước sửa chú thích đường đã bay](archive/WORKLOG-2026-12-03-before-history-visibility.md).
+[Bản nguyên văn trước kiểm cửa Mốc A](archive/WORKLOG-2026-12-03-before-moc-a-wind-preflight.md).
 
-[Bản nguyên văn trước sửa tiêu điểm khi dùng lại góc/lực](archive/WORKLOG-2026-12-03-before-recall-focus.md).
+## 03/12/2026 · Pháo Đài Gió · Kiểm trước Mốc A
+
+- Nền `a0408a5`: cùng góc/lực 44°/65%, lượt tập đầu gió lặng trúng bia, lượt kế gió phải 2 ra ngoài. Cả hai đi qua cột khí; không đổi cơ chế, đồ họa hay điều khiển.
+- OWR: Studio Router + QA, Core và Art/VFX kiểm riêng. [Bài kiểm, hướng dẫn và giới hạn](qa/PHAO-DAI-GIO-MOC-A-PREFLIGHT-2026-12-03.md). Chưa chấm 4/5 người mới hay nghiệm thu thiết bị thật; chưa mở Mốc B.
 
 ## 03/12/2026 · Pháo Đài Gió · `SKY-A-RECALL-FOCUS`
 
@@ -17,8 +20,3 @@ Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom
 
 - Nền nhánh `codex/owr-20261203-0700` ở `f489f2f`, Mốc A. Trong Luyện bắn, chú thích nói đúng khi đường đã bay đang tắt, đang hiện hoặc tạm ẩn lúc phát mới bay; vẫn giữ lựa chọn và gió của phát đã xong cho tới khi có kết quả mới.
 - HTML offline/JSDOM 1/4 → 4/4; bộ hồi quy 114/114. Không đổi lượt, HP, lực, dự báo, mô phỏng, giao diện 1v1 hay 33 PNG. [Lệnh kiểm](../prototypes/sky-artillery/README.md). Chưa kiểm trình duyệt/trình đọc màn hình thật hoặc người mới.
-
-## 03/12/2026 · Pháo Đài Gió · Ngữ cảnh sân khi dùng phím
-
-- Nền `878cc541`, Mốc A. Tiêu điểm chuyển về sân khi đổi chế độ; mô tả nay có đúng lượt và gió ngang từ nhãn đang hiển thị. Đường ngắm đầy đủ chỉ dành cho luyện bắn.
-- HTML độc lập JSDOM 3/3, module 45/45. Không đổi mô phỏng, điều khiển hay 33 PNG. Chưa thử trình đọc màn hình, trình duyệt/điện thoại thật hoặc Mốc B. [Cách kiểm](../prototypes/sky-artillery/README.md).
