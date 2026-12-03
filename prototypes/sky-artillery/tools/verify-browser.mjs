@@ -393,10 +393,13 @@ test("airflow, charge, launch, damage and both miss effects follow the committed
   await expect(effect.locator(".burst-damage")).toHaveCount(0);
 });
 
-test("offline tactics select, cancel, travel with the shot and change the next turn at 320px", async t => {
+for (const font of [null, "DejaVu Sans"]) {
+// Ubuntu CI and user machines can use a wider system font than the local browser.
+test(`offline tactics select, cancel, travel with the shot and change the next turn at 320px (${font ?? "system font"})`, async t => {
   const page = await newPage(t, { offline: true, viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
   await page.clock.install();
   await page.setContent(await standaloneHtml(t));
+  if (font) await page.addStyleTag({ content: `:root { font-family: "${font}" }` });
   const picker = page.locator("#tactic-picker");
   const dialog = page.getByRole("dialog", { name: "Hiệu ứng phát bắn" });
   const fire = page.getByRole("button", { name: "Bắn", exact: true });
@@ -425,7 +428,7 @@ test("offline tactics select, cancel, travel with the shot and change the next t
   await expect(page.locator("#tactic-aim")).toHaveAttribute("title", "Nặng Nòng · Lực thực tế 57%");
   await expect(page.locator("#tactic-aim")).toBeInViewport({ ratio: 1 });
   await expect(fire).toBeInViewport({ ratio: 1 });
-  if (evidence) await page.screenshot({ path: join(evidence, "tactic-drag-320.png") });
+  if (evidence) await page.screenshot({ path: join(evidence, `tactic-drag-320-${font ?? "system"}.png`) });
   await fire.tap();
   await page.clock.runFor(820);
   await expect(team).toBeHidden();
@@ -437,6 +440,7 @@ test("offline tactics select, cancel, travel with the shot and change the next t
   await picker.tap();
   await expect(dialog.getByRole("button", { name: /^Nặng Nòng/ })).toBeEnabled();
 });
+}
 
 test("the standalone training course teaches six tactics, retries a miss and exits cleanly", async t => {
   const page = await newPage(t, { offline: true, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
@@ -861,10 +865,13 @@ test("room requires both players, cancels stale countdowns and carries the selec
   await expect(turn).toHaveText("LƯỢT 2 · ĐỘI MÂY");
 });
 
-test("bot takes its own turn and waits while its room is open", async t => {
+for (const font of [null, "DejaVu Sans"]) {
+// Ubuntu CI and user machines can use a wider system font than the local browser.
+test(`bot takes its own turn and waits while its room is open (${font ?? "system font"})`, async t => {
   const page = await newPage(t, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
   await page.clock.install();
   await page.goto(preview);
+  if (font) await page.addStyleTag({ content: `:root { font-family: "${font}" }` });
   const room = page.getByRole("dialog", { name: "Phòng chờ 1v1" });
   await page.getByRole("button", { name: "Phòng chờ", exact: true }).tap();
   await expect(room).toBeInViewport({ ratio: 1 });
@@ -873,7 +880,7 @@ test("bot takes its own turn and waits while its room is open", async t => {
   await expect(room.locator("#bot-weapon")).toHaveText("Bot Mây dùng Bình Xung Mây.");
   const start = room.getByRole("button", { name: "Đấu với bot" });
   await expect(start).toBeInViewport({ ratio: 1 });
-  if (evidence) await page.screenshot({ path: join(evidence, "bot-room-320x568.png") });
+  if (evidence) await page.screenshot({ path: join(evidence, `bot-room-320x568-${font ?? "system"}.png`) });
   await start.tap();
   const turn = page.locator("#turn-label");
   const fire = page.getByRole("button", { name: "Bắn", exact: true });
@@ -912,6 +919,7 @@ test("bot takes its own turn and waits while its room is open", async t => {
   await expect(page.locator("[data-hp]")).toHaveText(["100/100", "100/100"]);
   await expect(page.locator("#weapon-toggle")).toHaveAttribute("title", "Ống Mũi Diều còn 2 phát");
 });
+}
 
 test("standalone HTML plays a whole bot duel with the network off", async t => {
   const page = await newPage(t, { offline: true });

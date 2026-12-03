@@ -26,3 +26,11 @@ Lịch sử tài liệu của cả hai nhánh được giữ nguyên trong `docs
 - Studio Game Release & LiveOps và QA & Playtest; vai trò Release Lead. Graphify AST module: 685 nút/1660 cạnh sau tích hợp, đọc quan hệ render/forecast/charge cùng diff hai nhánh. Các helper test không có symbol được kiểm trực tiếp. Ảnh ở `test-results/sky-artillery/`.
 
 CI GitHub của đúng commit tích hợp cần qua cả `verify`, `snake_ui`, `sky_artillery` trước merge; CI xanh của PR #54 cũ không được dùng thay thế. Chưa nghiệm thu 20 trận 4v4 có người chơi, Android/iOS thật, người mới và hạ tầng public. Main có mã game không đồng nghĩa game đã xuất hiện trong launcher hoặc online công khai.
+
+## Sửa lỗi bố cục từ CI tích hợp
+
+Run [47180134535](https://github.com/ducpham2806/Arcade-x/actions/runs/47180134535) tại `4116ae6` phát hiện hai lỗi ở 320×568: nút Bắn chỉ hiện 76% khi có Nặng Nòng, nút đấu bot bị vùng cuộn che. Tái hiện bằng DejaVu Sans (font rộng hơn font mặc định trong Cloud), không đổi tiêu chuẩn `toBeInViewport({ratio: 1})`.
+
+Thu chiều ngang sân 1v1 xuống 240px chỉ ở màn ≤360×600 để dành chỗ cho điều khiển; nút Đấu với bot chuyển vào chân phòng chờ cố định, độ khó và mô tả vẫn trong phần cuộn. Hai ca kiểm chạy cả font mặc định và DejaVu Sans, nâng bộ Chromium cục bộ lên 27 ca; ảnh theo từng font được giữ trong artifact. Không thay luật trận hoặc giảm VFX. Chờ CI của commit sửa trước merge.
+
+Bản sửa qua 188/188 module, 27/27 Chromium cục bộ và toàn bộ script HTML offline; log `/tmp/sky-font-{modules,browser,offline}.log`. Đã xem ảnh Nặng Nòng và phòng bot bằng DejaVu Sans ở 320×568.
