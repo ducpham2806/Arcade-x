@@ -6,6 +6,12 @@
 
 [Bản nguyên văn trước kiểm cửa Mốc A](archive/COMPLETED-2026-12-03-before-moc-a-wind-preflight.md).
 
+[Bản nguyên văn trước chỉnh phiếu Mốc A](archive/COMPLETED-2026-12-03-before-moc-a-neutral-protocol.md).
+
+## 03/12/2026 · Pháo Đài Gió · Điều phối thử Mốc A
+
+- Phiếu thử không mớm đáp án; tách ca có trợ giúp và lỗi tiếp cận. [Quy trình thử người mới](qa/PHAO-DAI-GIO-MOC-A-PREFLIGHT-2026-12-03.md); chưa có kết quả thử người thật.
+
 ## 03/12/2026 · Pháo Đài Gió · Kiểm trước Mốc A
 
 - Tái lập phép so gió trên HTML độc lập; kiểm cả chế độ giảm chuyển động. [Quy trình thử người mới](qa/PHAO-DAI-GIO-MOC-A-PREFLIGHT-2026-12-03.md); chưa có kết quả thử người thật.
@@ -72,12 +78,3 @@
 
 - PR #34 merge `533c0e7`. Lưu theo owner xuyên Story/Journey/Lab, bàn phím/focus và chỉ dấu boss. UI thắng 10/10 màn, 29 sao, boss 6 hit/3 pha, reload và cleanup qua. [QA kỹ thuật](qa/SNAKE-FINISH-2026-11-14.md).
 - Điện thoại, người mới, art/audio và backend thật còn chờ. [Nghiệm thu](snake/R01-ACCEPTANCE.md).
-
-## Snake R01 / Auth / Studio · phát hành · 13/11/2026
-
-- PR29 đưaR01 vào sảnh; PR31/head1909fa6 qua fullCI50 rồi merge8320385, gồmPR30. [QA phát hành](qa/SNAKE-PUBLIC-2026-11-13.md). Netlify6af6f590d7b4bd3516a37885 Published18:34GMT+7 đúng8320385.
-- Public36tệp/3.047.410byte khớp build; guest/card/detail/download/cache/offline reload/input/audio/exit qua, không pageerror/fixture. Tâm CTA/joystick/Dash online tới được; S3badge che một phần nhãn mobile còn theo dõi.
-- Badge S3: ứng viên `codex/fix-hosting-badge-safe-area` chừa vùng HUD giữ branding; hosting5/5/modal36/catalog/animation50+25/SnakeUI11+3guard qua. [QA ứng viên](qa/SNAKE-BADGE-2026-11-13.md); CI55/head2ca0b3c success cảverify/snake_ui, PR33 READY; merge/deploy còn riêng.
-- Auth6RPC bind tokenSession; unit7/7,UI11/11+3guard và save/sync qua. [QA Auth](qa/SNAKE-AUTH-XTAB-2026-11-13.md). Registered public/live JWT và thiết bị/humanQA còn riêng; FullCI51 sau merge success.
-- Studio116skill/21role/297blob + Graphify0.9.108 đã vào main; [nguồn/cách dùng](studio/GRAPHIFY.md). Bộ nhớ theo checkout, không nạp toàn bộ mỗi phiên.
-- Nguồn/bằng chứng local trước phát hành và tóm tắt cũ giữ [nguyên văn](archive/COMPLETED-2026-11-13-before-snake-release-close.md); không đổi engine/save/backend/rewards/commerce.
