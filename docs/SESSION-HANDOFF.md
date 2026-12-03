@@ -12,4 +12,4 @@ Chủ dự án duyệt merge. [PR #52](https://github.com/ducpham2806/Arcade-x/p
 
 ### 04/12/2026 · Pháo Đài Gió · Kiểm điều khiển và hiệu ứng sân mẫu
 
-[Kiểm thử 1](qa/phao-dai-gio-moc-a-space-mat-tieu-diem.md) · [Kiểm thử 2](qa/phao-dai-gio-moc-a-vfx-doi-che-do-sau-ket-thuc.md). [Bản nguyên văn trước vòng 0h](archive/SESSION-HANDOFF-2026-12-04-before-moc-a-0h.md). Còn thiếu bằng chứng thiết bị thật và 4/5 người mới để mở Mốc B.
+[Kiểm thử 1](qa/phao-dai-gio-moc-a-cu-het-vfx-trong-luc-canh-luc.md) · [Kiểm thử 2](qa/phao-dai-gio-moc-a-quyen-so-huu-canh-luc.md). [Bản nguyên văn trước vòng 1h](archive/SESSION-HANDOFF-2026-12-04-before-moc-a-1h.md). Còn thiếu bằng chứng thiết bị thật và 4/5 người mới để mở Mốc B.
