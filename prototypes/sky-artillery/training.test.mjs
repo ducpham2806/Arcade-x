@@ -1,9 +1,35 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { fire } from "./engine.mjs";
-import { TACTIC_DRILLS, createDrillMatch, drillInstruction, judgeDrill } from "./training.mjs";
+import { TACTIC_DRILLS, createDrillMatch, drillInstruction, judgeDrill, basicProgress, createBasicMatch, judgeBasicLesson } from "./training.mjs";
 
 const aim = { angle: 45, power: 65 };
+
+test("the basic course grades aim, changed wind outcome and the actual broken roof", () => {
+  const first = createBasicMatch(0);
+  assert.equal(judgeBasicLesson(0, first), null);
+  assert.equal(judgeBasicLesson(0, fire(first, { angle: 45, power: 55 })).result, "retry");
+  assert.equal(judgeBasicLesson(0, fire(first, aim)).result, "pass");
+  const windy = createBasicMatch(1);
+  assert.notEqual(windy.wind, 0);
+  assert.equal(judgeBasicLesson(1, fire(windy, { angle: 15, power: 1 })).result, "retry");
+  assert.equal(judgeBasicLesson(1, fire(windy, aim)).result, "pass");
+  assert.equal(judgeBasicLesson(1, fire(first, aim)).result, "retry");
+  const roof = createBasicMatch(2);
+  const roofAim = { angle: 27, power: 93 };
+  assert.equal(judgeBasicLesson(2, fire(roof, roofAim)).result, "retry");
+  const broken = fire(roof, { ...roofAim, weapon: "cloud" });
+  assert.equal(judgeBasicLesson(2, broken).result, "pass");
+  assert.deepEqual(broken.brokenPanels, ["left"]);
+  assert.equal(broken.players[0].ammo.cloud, 1);
+  assert.deepEqual(createBasicMatch(2), roof, "retry restores the roof and ammunition");
+});
+
+test("saved basic progress rejects invalid or future steps", () => {
+  for (const value of [null, undefined, "2", {}, [], -1, 0.5, 4, 99, Infinity]) assert.equal(basicProgress(value), 0);
+  for (const value of [0, 1, 2, 3]) assert.equal(basicProgress(value), value);
+  assert.throws(() => createBasicMatch(3), RangeError);
+});
 const finish = [
   { id: "amber", replies: [], message: /46 sát thương/ },
   { id: "bamboo", replies: [aim], message: /chặn 18.*16 sát thương/ },

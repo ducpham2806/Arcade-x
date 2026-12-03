@@ -1,8 +1,12 @@
 # Bàn giao · 03/12/2026
 
+## Pháo Đài Gió · Học chơi ba bước
+
+`codex/sky-artillery-guided-course` từ `4cc3559`. Nối góc/lực, đọc gió, phá mái thành khóa ngắn, lưu bước đã đạt và sang đấu bot. Studio Game Designer, UI/UX, QA & Playtest. Graphify `startDrill`/`renderDrill`/`playShot`, sâu 1. Qua 108 module, 24 Chromium cục bộ, 25 online, 3 WebKit và năm script HTML. [QA](sky-artillery/GUIDED-COURSE-QA.md). Tiếp: chọn chỗ đứng theo mục 2, rồi QA người mới/thiết bị thật.
+
 ## Pháo Đài Gió · Hủy ghép khi mất mạng
 
-`codex/sky-artillery-exit-recovery` từ `e870ace`. Giữ yêu cầu hủy/rời đến khi xác nhận, kể cả tải lại. Studio UI/UX và QA & Playtest. Graphify `runAction`/`poll`/`showError`, sâu 1. Qua 24/24 online Chromium, 5/5 ca phục hồi WebKit, 106/106 module và 2/2 HTML offline. Giữ trận khi hủy đến quá muộn. [QA](sky-artillery/EXIT-RECOVERY-QA.md). Tiếp: thử hai thiết bị thật và ma trận beta theo lộ trình.
+`codex/sky-artillery-exit-recovery` từ `e870ace`. Giữ yêu cầu hủy/rời đến khi xác nhận, kể cả tải lại. Studio UI/UX và QA & Playtest. Graphify `runAction`/`poll`/`showError`, sâu 1. Qua 24/24 online Chromium, 5/5 ca phục hồi WebKit, 106/106 module và 2/2 HTML offline. [QA](sky-artillery/EXIT-RECOVERY-QA.md). Còn thử hai thiết bị thật.
 
 ## Pháo Đài Gió · Dự báo gió
 

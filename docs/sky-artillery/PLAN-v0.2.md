@@ -23,6 +23,8 @@ Mốc C có **phòng riêng từ 1v1 đến 4v4** trên cả ba sân. Chủ phò
 
 ## 1. Từ sảnh tới trận
 
+Đã có **Học chơi · 3 bước** trong Luyện bắn: góc/lực, so gió ngang, Bình Xung Mây phá mái. Lưu bước đã đạt trên trình duyệt, học tiếp sau tải lại và sang đấu bot Dễ khi hoàn thành. Chạy trong HTML offline. [Thiết kế và QA](GUIDED-COURSE-QA.md).
+
 | Lối vào | Người chơi thấy gì | Quy tắc |
 | --- | --- | --- |
 | **Đấu nhanh** | Chọn một hoặc nhiều cỡ chấp nhận (1v1/2v2/3v3/4v4), thấy trạng thái chờ và có thể hủy | Ghép theo đúng lựa chọn, đủ người thật và cân đội mới lập trận; không chèn bot hoặc tự giảm cỡ. Nếu chỉ chọn 4v4, sau thời gian chờ có thể gợi ý nới cỡ, nhưng phải bấm đồng ý. Không có rank trong đích đầu. |

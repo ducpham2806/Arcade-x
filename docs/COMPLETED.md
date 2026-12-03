@@ -2,16 +2,15 @@
 
 [Bản trước sửa badge](archive/COMPLETED-2026-11-13-before-hosting-badge.md). Merge, production và thiết bị có nghiệm thu riêng.
 
-[Lịch sử Pháo Đài Gió](archive/COMPLETED-2026-12-03-before-sky-exit-recovery.md).
+[Lịch sử Pháo Đài Gió](archive/COMPLETED-2026-12-03-before-guided-course.md).
 
 ## 02–03/12/2026 · Pháo Đài Gió
 
-- [Hủy ghép khi mất mạng](sky-artillery/EXIT-RECOVERY-QA.md), nhánh `codex/sky-artillery-exit-recovery` từ `e870ace`, giữ yêu cầu qua tải lại. 24/24 online Chromium, 5/5 WebKit, 106/106 module, 2/2 HTML offline. Còn thiết bị thật.
-- [Mốc A](sky-artillery/MILESTONE-A-QA.md), [dự báo gió](sky-artillery/WIND-FORECAST-QA.md).
-- [Online 4v4](sky-artillery/ONLINE-FORMATS-QA.md), [tủ đồ](sky-artillery/WARDROBE-QA.md), [nối lại](sky-artillery/NETWORK-RECOVERY-QA.md).
-- Đấu bot offline mức Dễ/Tiêu chuẩn. [QA](sky-artillery/BOT-PRACTICE-QA.md).
-- [VFX](sky-artillery/VFX-QA.md), [hiệu ứng](sky-artillery/TACTICS-QA.md) và [sáu bài tập](sky-artillery/TRAINING-QA.md).
-- [Hẻm Cánh Diều](sky-artillery/KITE-RAVINE-QA.md), [Bến Mây Vỡ](sky-artillery/ROOF-BOLT-QA.md) và [chọn vũ khí phụ](sky-artillery/LOADOUT-QA.md).
+- [Học chơi ba bước](sky-artillery/GUIDED-COURSE-QA.md), `codex/sky-artillery-guided-course` từ `4cc3559`: lưu bước đã đạt, sang đấu bot. Qua 108 module, 24 ca Chromium cục bộ, 25 online, 3 WebKit và năm script HTML. Còn người mới/thiết bị thật.
+- [Mốc A](sky-artillery/MILESTONE-A-QA.md), [bot](sky-artillery/BOT-PRACTICE-QA.md), [gió](sky-artillery/WIND-FORECAST-QA.md).
+- [Online 4v4](sky-artillery/ONLINE-FORMATS-QA.md), [tủ đồ](sky-artillery/WARDROBE-QA.md), [nối lại](sky-artillery/NETWORK-RECOVERY-QA.md), [hủy ghép](sky-artillery/EXIT-RECOVERY-QA.md).
+- [VFX](sky-artillery/VFX-QA.md), [hiệu ứng](sky-artillery/TACTICS-QA.md), [sáu bài tập](sky-artillery/TRAINING-QA.md).
+- [Hẻm Cánh Diều](sky-artillery/KITE-RAVINE-QA.md), [Bến Mây Vỡ](sky-artillery/ROOF-BOLT-QA.md), [vũ khí](sky-artillery/LOADOUT-QA.md).
 
 ## Blossom Blast · 26/11/2026
 

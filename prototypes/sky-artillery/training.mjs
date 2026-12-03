@@ -1,4 +1,43 @@
-import { TACTICS, createMatch } from "./engine.mjs";
+import { TACTICS, createMatch, simulateShot } from "./engine.mjs";
+
+export const BASIC_LESSONS = Object.freeze([
+  Object.freeze({ name: "Chỉnh góc và lực", goal: "Tăng lực từ 55% lên 65%, giữ góc 45° rồi bấm Bắn để trúng bia.", angle: 45, power: 55 }),
+  Object.freeze({ name: "Đọc gió ngang", goal: "Giữ 45° / 65% rồi bắn. Đường xanh là khi gió lặng; quan sát gió đẩy phát bắn lệch khỏi bia.", angle: 45, power: 65 }),
+  Object.freeze({ name: "Phá mái mở đường", goal: "Mở Vũ khí, chọn Bình Xung Mây. Đặt 27° / 93% rồi bắn để phá mái chắn trái.", angle: 45, power: 65 }),
+]);
+
+export function basicProgress(value) {
+  return Number.isInteger(value) && value >= 0 && value <= BASIC_LESSONS.length ? value : 0;
+}
+
+export function createBasicMatch(index) {
+  if (!BASIC_LESSONS[index]) throw new RangeError("Unknown basic lesson");
+  return index === 2 ? createMatch("local", { map: "pier", loadout: ["cloud", "cloud"] }) :
+    createMatch("practice", { seed: index });
+}
+
+export function judgeBasicLesson(index, match) {
+  const shot = match.lastShot;
+  if (!shot) return null;
+  if (index === 0) {
+    return shot.outcome === "hit" && (shot.angle !== 45 || shot.power !== 55)
+      ? pass("Đã trúng bia! Góc đổi hướng nòng, lực quyết định đạn đi xa đến đâu.")
+      : retry("Chưa trúng bia. Giữ góc 45° và tăng lực lên 65%, rồi thử lại bài.");
+  }
+  if (index === 1) {
+    const calm = simulateShot({ player: shot.player, angle: shot.angle, power: shot.power, wind: 0,
+      withColumn: shot.withColumn, map: shot.map });
+    return shot.wind !== 0 && (shot.outcome === "hit") !== (calm.outcome === "hit")
+      ? pass("Cùng góc và lực, gió làm đổi kết quả trúng/trượt. Khi vào trận, đọc mũi tên gió trước khi chỉnh lực.")
+      : retry("Thử lại ở 45° / 65% để thấy kết quả khác nhau giữa đường có gió và đường xanh gió lặng.");
+  }
+  if (index === 2) {
+    return shot.weapon === "cloud" && shot.brokenPanel === "left"
+      ? pass("Mái chắn trái đã vỡ! Bình Xung Mây mở đường nhưng chỉ có hai phát mỗi trận. Bạn đã xong ba bước học chơi.")
+      : retry("Hãy thử lại bài, chọn Bình Xung Mây rồi bắn ở 27° / 93%. Đạn thường không phá được mái.");
+  }
+  throw new RangeError("Unknown basic lesson");
+}
 
 const trainingGoals = [
   ["amber", "Dùng Tụ Lực và bắn trúng để tăng sát thương."],

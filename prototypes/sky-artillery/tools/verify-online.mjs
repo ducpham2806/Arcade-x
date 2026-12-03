@@ -68,6 +68,33 @@ async function shoot(page, power) {
   await button(page, "Bắn").click();
 }
 
+test("online play replaces a guided lesson without changing its saved progress", async t => {
+  const host = await newPage(t);
+  const guest = await newPage(t);
+  await host.goto(url);
+  await host.locator("#course-start").click();
+  await host.locator("#power").fill("65");
+  await button(host, "Bắn").click();
+  await expect(host.locator("#drill-result")).toContainText("Đã trúng bia");
+  await host.locator("#drill-next").click();
+  await button(host, "Online").click();
+  await button(host, "Tạo phòng").click();
+  await expect(host.getByLabel("Link mời")).toHaveValue(/room=/);
+  await guest.goto(await host.getByLabel("Link mời").inputValue());
+  await button(guest, "Vào phòng").click();
+  await start(host, guest);
+  await expect(host.locator("#drill-panel")).toBeHidden();
+  await expect(host.locator("#lesson-panel")).toBeHidden();
+  await shoot(host, 65);
+  await expect(hp(guest)).toHaveText(["100/100", "66/100"]);
+  await button(host, "Phòng online").click();
+  await button(host, "Rời phòng").click();
+  await button(host, "Đóng").click();
+  await expect(host.locator("#course-start")).toHaveText("Học tiếp · Bước 2/3");
+  await host.locator("#course-start").click();
+  await expect(host.locator("#drill-title")).toHaveText("Đọc gió ngang");
+});
+
 for (const reachedServer of [true, false]) {
   test(`shot recovery ${reachedServer ? "acknowledges a lost response" : "resends a dropped request once"}`, async t => {
     const host = await newPage(t, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });

@@ -890,6 +890,8 @@ button:not(:disabled, [aria-disabled=true]):active { transform: translateY(2px);
 .drill-panel[data-result=retry] #drill-result { color: var(--amber) }
 .drill-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px }
 .drill-actions button { flex: 1 1 auto; padding-inline: 7px; font-size: .8rem }
+#course-start { width: 100%; color: var(--mint); border-color: var(--mint) }
+#course-progress { color: var(--quiet); font-size: .8rem }
 #drill-next { border-color: var(--mint); color: var(--mint) }
 #tactic-options [data-drill-target] { outline: 2px solid var(--effect-color); outline-offset: -4px }
 

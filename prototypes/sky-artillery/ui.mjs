@@ -1,6 +1,6 @@
 import { WIDTH, HEIGHT, PLAYER_FOOT_OFFSET, DEFAULT_MAP, DEFAULT_WIND_PRESET, getMap, nextRoundWind, AIM, BOT_LEVELS, MATCH_TRAILS, MATCH_WARDROBE, TACTICS, WEAPONS, DEFAULT_WEAPON, weaponAmmo, weaponAngleLimit, canUseTactic, effectivePower, createMatch, simulateShot, fire, resetMatch, planBotShot, teamFor, isMatchOver, teamHealth } from "./engine.mjs";
 import { mountLocalRoom } from "./room.mjs";
-import { TACTIC_DRILLS, createDrillMatch, drillInstruction, judgeDrill } from "./training.mjs";
+import { TACTIC_DRILLS, createDrillMatch, drillInstruction, judgeDrill, BASIC_LESSONS, basicProgress, createBasicMatch, judgeBasicLesson } from "./training.mjs";
 
 const el=id=>document.getElementById(id);
 const arena=el("arena");
@@ -38,7 +38,7 @@ angleInput.min=String(AIM.minAngle);angleInput.max=String(AIM.maxAngle);
 powerInput.min=String(AIM.minPower);powerInput.max=String(AIM.maxPower);
 const aimSeat=()=>onlineGame&&match.teamSize>1?onlineGame.side:match.turn;
 const activeAim=()=>charge?{...aims[aimSeat()],power:charge.power}:aims[aimSeat()];
-const hasBot=()=>Boolean(botLevel||drill);
+const hasBot=()=>Boolean(botLevel||(drill&&drill.kind!=="basics"));
 const canAim=()=>!busy&&!isMatchOver(match)&&!drill?.outcome&&(!onlineGame||onlineGame.canShoot)&&(!hasBot()||match.turn===0);
 const canAdjust=()=>canAim()||Boolean(onlineGame&&match.teamSize>1&&!busy&&!isMatchOver(match)&&match.players[aimSeat()].hp>0);
 const sideNames=["Đội Lá","Đội Mây"];
@@ -183,7 +183,7 @@ function tacticIcon(id){
 }
 function renderTactics(){
  const blocked=!canAim()||Boolean(charge);
- tacticPicker.hidden=match.mode!=="local";
+ tacticPicker.hidden=match.mode!=="local"||drill?.kind==="basics";
  tacticPicker.disabled=blocked;
  if(tacticDialog.open&&blocked)tacticDialog.close();
  const label=armedTactic?TACTICS[armedTactic].label:"Hiệu ứng";
@@ -193,7 +193,7 @@ function renderTactics(){
 }
 function renderWeapon(blocked){
  const player=match.players[onlineGame?.side??(botLevel?0:match.turn)];
- weaponToggle.hidden=match.mode!=="local"||Boolean(drill)||(Boolean(onlineGame)&&!player.ammo);
+ weaponToggle.hidden=match.mode!=="local"||Boolean(drill&&drill.kind!=="basics")||(Boolean(onlineGame)&&!player.ammo);
  weaponToggle.disabled=blocked;
  if((blocked||weaponToggle.hidden)&&weaponDialog.open)weaponDialog.close();
  const active=armedWeapon!==DEFAULT_WEAPON;
@@ -343,32 +343,54 @@ function syncChargeFx(power){
 const skinSelect=el("skin-select");
 const drillStart=el("drill-start"),drillPanel=el("drill-panel"),drillTitle=el("drill-title");
 const drillCount=el("drill-count"),drillGoal=el("drill-goal"),drillResult=el("drill-result"),drillNext=el("drill-next");
+const courseStart=el("course-start"),courseBot=el("course-bot");
+const courseProgressKey="arcadex.sky-artillery.basic-course-v1";
+let completedBasics=0;
+try{completedBasics=basicProgress(JSON.parse(document.defaultView.localStorage.getItem(courseProgressKey)));}catch{}
+
+function rememberBasic(index){
+ completedBasics=Math.max(completedBasics,index+1);
+ try{document.defaultView.localStorage.setItem(courseProgressKey,JSON.stringify(completedBasics));}catch{}
+}
 
 function renderDrill(){
  drillPanel.hidden=!drill;
  drillStart.disabled=match.mode!=="practice"||busy||Boolean(charge)||Boolean(onlineGame);
+ courseStart.disabled=drillStart.disabled;
+ courseStart.textContent=completedBasics===BASIC_LESSONS.length?"Ôn lại · 3 bước":completedBasics?`Học tiếp · Bước ${completedBasics+1}/3`:"Học chơi · 3 bước";
+ el("course-progress").textContent=completedBasics?`Đã hoàn thành ${completedBasics}/3 bước trên máy này.`:"Góc và lực → đọc gió → phá mái. Có thể dừng và học tiếp.";
+ courseBot.hidden=true;
  if(!drill)return;
- const {index,outcome}=drill;
- const finished=outcome?.result==="pass"&&index===TACTIC_DRILLS.length-1;
+ const {index,outcome,kind}=drill;
+ const basics=kind==="basics";
+ const lessons=basics?BASIC_LESSONS:TACTIC_DRILLS;
+ const finished=outcome?.result==="pass"&&index===lessons.length-1;
  drillPanel.dataset.result=finished?"complete":outcome?.result??"playing";
- drillTitle.textContent=TACTIC_DRILLS[index].name;
- drillCount.textContent=finished?"Đã hoàn thành khóa tập":`Bài tập hiệu ứng · ${index+1}/${TACTIC_DRILLS.length}`;
- drillGoal.textContent=outcome?"":drillInstruction(index,match);
+ drillTitle.textContent=lessons[index].name;
+ drillCount.textContent=finished?"Đã hoàn thành khóa tập":`${basics?"Học chơi":"Bài tập hiệu ứng"} · ${index+1}/${lessons.length}`;
+ drillGoal.textContent=outcome?"":basics?lessons[index].goal:drillInstruction(index,match);
  drillGoal.hidden=Boolean(outcome);
  drillResult.hidden=!outcome;
  if(drillResult.textContent!==(outcome?.message??""))drillResult.textContent=outcome?.message??"";
  drillNext.hidden=outcome?.result!=="pass"||finished;
+ courseBot.hidden=!basics||!finished;
 }
 
-function startDrill(index){
- if(onlineGame||!TACTIC_DRILLS[index])return;
+function startDrill(index,kind="tactics"){
+ const basics=kind==="basics";
+ const lessons=basics?BASIC_LESSONS:TACTIC_DRILLS;
+ if(onlineGame||!lessons[index])return;
  clearLesson(true);
  clearRecapMessage();
  showPastPath=false;
  resetShotMotion();
- drill={index,outcome:null};
- match=createDrillMatch(index);aims=[baseAim(),baseAim()];roomPlayers=null;botLevel=null;
- status.textContent="Đến lượt bạn. Mở Hiệu ứng cạnh nút Bắn.";
+ drill={index,kind,outcome:null};
+ match=basics?createBasicMatch(index):createDrillMatch(index);aims=[baseAim(),baseAim()];roomPlayers=null;botLevel=null;
+ if(basics){
+  aims[0]={angle:lessons[index].angle,power:lessons[index].power};
+  if(index===1){lesson="wind";lessonSelect.value=lesson;}
+ }
+ status.textContent=basics?`Học chơi · Bước ${index+1}/3. Đọc mục tiêu bên dưới rồi thử bắn.`:"Đến lượt bạn. Mở Hiệu ứng cạnh nút Bắn.";
  render();
  replayCue(arena,"arena-enter");
  arena.focus();
@@ -406,7 +428,7 @@ function clearLesson(leave=false){
 }
 function showLesson(){
  const practice=match.mode==="practice";
- lessonPanel.hidden=!practice;
+ lessonPanel.hidden=!practice||Boolean(drill);
  lessonSelect.disabled=!practice||busy||Boolean(charge);
  lessonHint.hidden=lesson==="free";
  const hint=lessonHints[lesson]||"";
@@ -719,11 +741,11 @@ function render(){
  arena.toggleAttribute("data-in-flight",busy);
  if(turnGlyph)turnGlyph.src=rasterAsset(`ui/turn-${busy||finished?"wait":teamFor(match.turn)===0?"a":"b"}.png`);
  if(windGlyph)windGlyph.src=rasterAsset(`ui/wind-${windDirection}.png`);
- el("mode-practice").setAttribute("aria-pressed",String(practice));
- el("mode-local").setAttribute("aria-pressed",String(!practice&&!onlineGame&&!hasBot()));
+ el("mode-practice").setAttribute("aria-pressed",String(practice||drill?.kind==="basics"));
+ el("mode-local").setAttribute("aria-pressed",String(!practice&&!onlineGame&&!hasBot()&&!drill));
  el("online-entry").toggleAttribute("data-active",Boolean(onlineGame));
  skinSelect?.closest(".skin-control")?.toggleAttribute("hidden",Boolean(onlineGame));
- el("edition").textContent=onlineGame?match.teamSize>1?`MỐC C · ONLINE ${match.teamSize}v${match.teamSize}`:"MỐC B · THỬ ONLINE":drill?"LUYỆN HIỆU ỨNG":botLevel?`BOT · ${BOT_LEVELS[botLevel].label.toUpperCase()}`:"MỐC A · CHƠI CỤC BỘ";
+ el("edition").textContent=onlineGame?match.teamSize>1?`MỐC C · ONLINE ${match.teamSize}v${match.teamSize}`:"MỐC B · THỬ ONLINE":drill?drill.kind==="basics"?"HỌC CHƠI · 3 BƯỚC":"LUYỆN HIỆU ỨNG":botLevel?`BOT · ${BOT_LEVELS[botLevel].label.toUpperCase()}`:"MỐC A · CHƠI CỤC BỘ";
  for(const id of ["mode-practice","mode-local","room-entry"])el(id).disabled=Boolean(onlineGame);
  el("restart").hidden=Boolean(onlineGame||drill);
  el("restart").textContent=botLevel?"Đấu lại":"Thử lại cùng điều kiện";
@@ -746,7 +768,7 @@ function render(){
  const comparison=practice?comparisonRules[lesson]:undefined;
  el("mode-tip").textContent=practice
   ? comparison?"Đường đậm dùng điều kiện hiện tại. Hai đường dùng cùng góc và lực.":"Đường đậm là dự kiến. Đường nhạt so sánh khi bỏ gió và cột khí."
-  : onlineGame?(match.roundLimit?`Có thể chỉnh góc và lực trước lượt. Hạ hết pháo đối phương hoặc dẫn HP sau ${match.roundLimit} vòng.`:"Lượt bắn và gió theo máy chủ. Chỉnh góc và lực khi đến lượt."):hasBot()?"Chỉnh góc và lực khi đến lượt Đội Lá. Bot Mây tự ngắm và bắn.":"Chuyền máy khi đổi lượt. Chỉ hiện đoạn đầu đường ngắm trước khi bắn.";
+  : drill?.kind==="basics"?"Bài tập hiện toàn bộ đường ngắm. Chọn vũ khí phù hợp để mở đường qua mái chắn.":onlineGame?(match.roundLimit?`Có thể chỉnh góc và lực trước lượt. Hạ hết pháo đối phương hoặc dẫn HP sau ${match.roundLimit} vòng.`:"Lượt bắn và gió theo máy chủ. Chỉnh góc và lực khi đến lượt."):hasBot()?"Chỉnh góc và lực khi đến lượt Đội Lá. Bot Mây tự ngắm và bắn.":"Chuyền máy khi đổi lượt. Chỉ hiện đoạn đầu đường ngắm trước khi bắn.";
  const legendPath=el("legend-path");
  legendPath.textContent=comparison?.legend??(practice||drill?"Quỹ đạo dự kiến":"Đoạn đầu đường ngắm");
  legendPath.previousElementSibling.classList.toggle("legend-wind-reference",practice&&lesson==="wind");
@@ -791,7 +813,7 @@ function resetShotMotion(){
 function mode(newMode,{players=null,bot=null,map=DEFAULT_MAP,loadout,windPreset=DEFAULT_WIND_PRESET}={}){
  if(onlineGame)return;
  cancelCharge();
- if(match.mode===newMode&&match.map===map&&match.windPreset===windPreset&&!players&&!bot&&!hasBot())return;
+ if(match.mode===newMode&&match.map===map&&match.windPreset===windPreset&&!players&&!bot&&!hasBot()&&!drill)return;
  clearLesson(true);
  clearRecapMessage();
  showPastPath=false;
@@ -857,7 +879,10 @@ function playShot(next){
   match=pending;pending=null;busy=false;
   const s=match.lastShot;
   judgeLesson(s);
-  if(drill)drill.outcome=judgeDrill(drill.index,match);
+  if(drill){
+   drill.outcome=drill.kind==="basics"?judgeBasicLesson(drill.index,match):judgeDrill(drill.index,match);
+   if(drill.kind==="basics"&&drill.outcome?.result==="pass")rememberBasic(drill.index);
+  }
   clearRecapMessage();
   runImpact(s,id);
   paintTacticEvents(match.effectEvents);
@@ -865,7 +890,9 @@ function playShot(next){
   const nickname=match.profiles?.[match.turn]?.nickname;
   const turnText=onlineGame?`Đến lượt ${sideName(match.turn)}${nickname?` · ${nickname}`:""}.`:
    drill?.outcome?"":hasBot()?match.turn===1?"Bot Mây đang ngắm…":"Đến lượt bạn.":`Chuyền máy cho ${sideNames[match.turn]}${handoff}.`;
-  const report=[consequence(s),tacticReport(match.effectEvents),isMatchOver(match)?matchResultText(match,handoff):match.mode==="practice"?"Chỉnh và bắn thử tiếp.":turnText].filter(Boolean).join(" ");
+  const report=drill?.kind==="basics"?(drill.outcome.result!=="pass"?"Chưa đạt. Bấm Thử lại bài để chỉnh lại.":
+   drill.index===BASIC_LESSONS.length-1?"Đã xong 3 bước. Bạn có thể đấu thử với bot.":`Đạt bước ${drill.index+1}/3. Bấm Bài tiếp theo.`):
+   [consequence(s),tacticReport(match.effectEvents),isMatchOver(match)?matchResultText(match,handoff):match.mode==="practice"?"Chỉnh và bắn thử tiếp.":turnText].filter(Boolean).join(" ");
   cueText(status,report,"status-cue");
   render();
   scheduleBotTurn();
@@ -1040,16 +1067,25 @@ document.addEventListener("close",scheduleBotTurn,true);
 drillStart.addEventListener("click",()=>{
  if(!drillStart.disabled)startDrill(0);
 });
+courseStart.addEventListener("click",()=>{
+ if(!courseStart.disabled)startDrill(completedBasics===BASIC_LESSONS.length?0:completedBasics,"basics");
+});
+courseBot.addEventListener("click",()=>{
+ if(drill?.kind==="basics"&&drill.index===BASIC_LESSONS.length-1&&drill.outcome?.result==="pass"){
+  mode("local",{bot:"easy",loadout:["cloud","cloud"]});
+ }
+});
 drillNext.addEventListener("click",()=>{
- if(drill?.outcome?.result==="pass")startDrill(drill.index+1);
+ if(drill?.outcome?.result==="pass")startDrill(drill.index+1,drill.kind);
 });
 el("drill-retry").addEventListener("click",()=>{
- if(drill)startDrill(drill.index);
+ if(drill)startDrill(drill.index,drill.kind);
 });
 el("drill-exit").addEventListener("click",()=>{
  if(!drill)return;
+ const basics=drill.kind==="basics";
  mode("practice");
- drillStart.focus();
+ (basics?courseStart:drillStart).focus();
 });
 lessonSelect.addEventListener("change",()=>{
  const value=lessonSelect.value;
