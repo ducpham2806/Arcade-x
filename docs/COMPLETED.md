@@ -2,7 +2,12 @@
 
 [Bản trước sửa badge](archive/COMPLETED-2026-11-13-before-hosting-badge.md). Merge, production và thiết bị có nghiệm thu riêng.
 
-[Bản nguyên văn trước vòng 16h](archive/COMPLETED-2026-12-03-before-moc-a-offline-verification.md).
+[Bản nguyên văn trước vòng 17h](archive/COMPLETED-2026-12-03-before-moc-a-flight-motion.md).
+
+## 03/12/2026 · Pháo Đài Gió · Giảm chuyển động giữa đường đạn
+
+- Đối chiếu khi bật giảm chuyển động giữa đường đạn, giữ đúng lượt, phát trúng, hiệu ứng và bản đồ. Không đổi luật chơi, mã vận hành hay ảnh. [Kiểm thử](qa/phao-dai-gio-moc-a-vfx-giam-chuyen-dong-khi-dang-bay.md).
+- Mốc A vẫn chờ kiểm thiết bị và 4/5 lượt người mới; không mở Mốc B.
 
 ## 03/12/2026 · Pháo Đài Gió · Đối chiếu bản thử ngoại tuyến
 
@@ -83,11 +88,3 @@
 - FD-ON1 trên `codex/folk-duel-foundation` có Edge/Auth, CAS/PostgreSQL, queue, resume, rematch, scheduler và chat riêng. NLC server nhận từng thao tác. 21 ca Node và 7 ca browser cục bộ qua. Staging ref `khqipuipeawzlkqmdzdg` có Edge v2/scheduler 200 và RPC denial. Còn hai tài khoản thật, latency/thiết bị và duyệt, giữ cấp thưởng online tắt. [Báo cáo](qa/FOLK-ONLINE-2026-11-19.md).
 - Studio `fa7b1db`. PR 38 chat 27/27, preview Snake và native 3/3 cục bộ. PR38 đã vào main qua PR40. Staging hai tester do anh kiểm sau.
 - [Tóm tắt trước animation Ô Ăn Quan](archive/COMPLETED-2026-11-18-before-oaq-turn-art.md).
-
-## Snake Legend · 26/11/2026
-
-- PR #48 R01/cảm ứng qua CI #94. [QA](qa/SNAKE-R01-RESUME-2026-11-26.md).
-- PR #49 Đồng Cỏ qua CI #96. [QA](qa/SNAKE-MEADOW-2026-11-26.md).
-- PR #50 Xem đường. Chromium 15/15. [QA](qa/SNAKE-SCOUTING-2026-11-26.md).
-- PR #51 Chặng 2 qua 6 đường bằng engine và joystick. [QA](qa/SNAKE-STAGE-TWO-2026-11-26.md).
-- Toàn hành trình có 20 màn chính, 6 Đường thử. [QA](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
