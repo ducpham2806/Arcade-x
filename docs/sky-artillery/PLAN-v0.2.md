@@ -33,6 +33,8 @@ Mốc C có **phòng riêng từ 1v1 đến 4v4** trên cả ba sân. Chủ phò
 
 Vòng đời: **phòng mở → sẵn sàng → khóa đội/map/vũ khí → đếm ngược → vào trận → kết quả → đấu lại hoặc về phòng**. Rời ghế trước khi bắt đầu hủy đếm ngược. Đổi chủ phòng trước trận theo thứ tự tham gia còn hợp lệ; sau khi vào trận, máy chủ tiếp tục dù chủ rời. Giai đoạn đầu không vào thay người giữa trận. Mất mạng giữ ghế trong cửa sổ thử (đề xuất 30 giây); đồng hồ không dừng, đến lượt thì bỏ lượt nếu quá giờ. Hết cửa sổ, xử lý bỏ cuộc; đồng đội còn người thì trận tiếp tục. Vào lại nhận đúng HP, trạng thái và lượt; không được bắn lại phát đã nhận. Bot lấp phòng riêng, khán giả và chat/tổ đội vào hàng đợi là quyết định riêng, không làm ngầm ở đích đầu.
 
+Sau trận online, mở **Phòng online** để xem **Tổng kết trận**: thời lượng và số phát/sát thương đạn/pháo hạ theo từng người. Máy chủ giữ đến khi cả phòng quay lại sảnh hoặc bị xóa; đây là số liệu của trận hiện tại, không phải lịch sử tài khoản hay phần thưởng. [Luật và QA](MATCH-SUMMARY-QA.md).
+
 ## 2. Luật pháo chiến và nhịp 8 người
 
 Bản thử có **di chuyển trước khi bắn**: mỗi lượt hai bước 12 đơn vị, trong ±24 quanh điểm xuất phát. Nút trái/phải hoặc A/D khi sân có tiêu điểm. Dùng trên cả ba sân và 1v1–4v4, máy chủ giữ vị trí/số bước và không kéo dài đồng hồ. Bot hiện giữ chỗ và ngắm vị trí thật của người chơi. [Luật và QA](MOVEMENT-QA.md).

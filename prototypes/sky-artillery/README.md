@@ -13,6 +13,8 @@ Sân tập, 1v1 chuyền máy và đấu bot chạy offline. Máy chủ Node th�
 - 2v2–4v4 có tối đa **4 vòng**. Hạ hết pháo đối phương để thắng sớm hoặc dẫn tổng HP khi hết vòng cuối. Hai đội bằng HP sẽ hòa. Người chờ có thể chỉnh góc và lực cho lượt của mình. [Cách thử kết quả](../../docs/sky-artillery/ROUND-LIMIT-QA.md).
 - Phiên giữ chỗ 30 giây khi mất kết nối. Khi báo **Nối lại…**, game kiểm máy chủ đã nhận phát bắn chưa trước khi gửi lại. Phòng lưu trong RAM. [Kiểm thử mạng](../../docs/sky-artillery/NETWORK-RECOVERY-QA.md).
 
+Sau trận online, bấm **Phòng online** để xem **Tổng kết trận** theo hai đội. Bảng giữ qua tải lại trang trong cùng phiên phòng; bấm **Đấu lại** sẽ xóa bảng của trận cũ. [Chi tiết](../../docs/sky-artillery/MATCH-SUMMARY-QA.md).
+
 ## Chơi cục bộ
 - Bấm **Vũ khí** cạnh **Bắn** để đổi đạn trong lượt. Trong trận qua phòng, mỗi đội có Pháo Hạt Gió và hai phát của vũ khí phụ đã chọn. Vào **1v1** trực tiếp từ **Luyện bắn** để thử mọi vũ khí. Ở Xưởng Mái Nổi lúc gió lặng, thử **45° / 68%** với Bình Xung Mây hoặc **45° / 56%** với Ống Mũi Diều. [Chọn vũ khí](../../docs/sky-artillery/LOADOUT-QA.md).
 - Chọn **Luyện bắn → Bài tập hiệu ứng** để tập cả sáu hiệu ứng với Bot Mây. Có gợi ý góc/lực và phản hồi sau mỗi bài. [Các bài và kiểm thử](../../docs/sky-artillery/TRAINING-QA.md).

@@ -1,8 +1,12 @@
 # Bàn giao · 03/12/2026
 
+## Pháo Đài Gió · Tổng kết online
+
+`codex/sky-artillery-match-summary` từ `f66f7cc`. Máy chủ giữ phát bắn, sát thương đạn, pháo hạ và thời lượng. Hai bảng đội ở Phòng online sau trận; giữ qua tải lại, xóa khi đấu lại. Qua 115 module, Chromium 1v1/4v4, WebKit 1v1 và năm script offline. Studio Game UI/UX, QA & Playtest; QA Lead. Graphify module 462 nút, seed createOnlineService sâu 1/budget 900. [QA](sky-artillery/MATCH-SUMMARY-QA.md). Chờ người thật/thiết bị, không triển khai production.
+
 ## Pháo Đài Gió · Di chuyển
 
-`codex/sky-artillery-movement` từ `70aa568`. Hai bước 12 đơn vị/lượt, phạm vi ±24 quanh điểm xuất phát. Chặn trùng bước, sai lượt, đi xuyên pháo và vách dốc. UI A/D + nút cảm ứng, bụi chân, tọa độ thật cho đạn/bot. Qua 114 module, 25 Chromium cục bộ, 27 online, 3 WebKit và năm script HTML. Studio Game Designer, Input Systems, QA & Playtest. Graphify `resolveTurn`/`searchBotAim`, sâu 1. [QA](sky-artillery/MOVEMENT-QA.md). Tiếp: đo 20 trận 4v4, cân bằng di chuyển/thiết bị thật và tích hợp launcher theo gate phát hành.
+`f66f7cc`: hai bước 12 đơn vị/lượt, phạm vi ±24 quanh điểm xuất phát; A/D + cảm ứng, tọa độ thật cho đạn/bot. Qua 114 module, 25 cục bộ, 27 online, 3 WebKit. [QA](sky-artillery/MOVEMENT-QA.md). Tiếp: đo 20 trận 4v4, cân bằng di chuyển/thiết bị thật và tích hợp launcher theo gate phát hành.
 
 ## Pháo Đài Gió · Nền đã có
 

@@ -25,6 +25,41 @@ function fixture() {
   return { command, create, read, ready, advance, join, start };
 }
 
+test("match summary counts accepted projectiles once, caps damage at HP, freezes and resets on rematch", () => {
+  const f = fixture(), host = f.create(), guest = f.join(host.state.code);
+  const tokens = [host.token, guest.token];
+  let current = f.start(...tokens);
+  assert.equal(current.summary, null);
+  const startedAt = current.serverNow;
+  const powers = [65, 65, 59, 74, 74];
+  for (const [index, power] of powers.entries()) {
+    const fields = { angle: 45, power, round: current.round, turn: current.match.turnNumber,
+      shotId: index.toString(16).padStart(16, "0") };
+    const actor = tokens[current.match.turn];
+    if (index === 0) {
+      assert.throws(() => f.command(guest.token, "shot", fields), { status: 409 });
+      assert.throws(() => f.command(actor, "shot", { ...fields, power: -1 }), { status: 400 });
+    }
+    current = f.command(actor, "shot", fields).state;
+    assert.deepEqual(f.command(actor, "shot", fields).state.summary, current.summary);
+    f.advance(750);
+    tokens.forEach(f.read);
+  }
+  assert.equal(current.phase, "finished");
+  assert.deepEqual(current.summary, { elapsedMs: current.serverNow - startedAt, players: [
+    { shots: 3, damage: 100, knockouts: 1 }, { shots: 2, damage: 68, knockouts: 0 },
+  ] });
+  f.advance(1000);
+  for (const token of tokens) assert.deepEqual(f.read(token).summary, current.summary);
+  assert.equal(f.command(host.token, "return").state.summary, null);
+  const next = f.start(...tokens);
+  assert.equal(next.summary, null);
+  f.command(guest.token, "leave");
+  assert.deepEqual(f.read(host.token).summary, { elapsedMs: 0, players: [
+    { shots: 0, damage: 0, knockouts: 0 }, { shots: 0, damage: 0, knockouts: 0 },
+  ] });
+});
+
 test("authoritative movement rejects replays and wrong turns without extending the deadline", () => {
   const f=fixture(),host=f.create(),guest=f.join(host.state.code);
   const initial=f.start(host.token,guest.token);
@@ -272,6 +307,9 @@ test("3v3 and 4v4 finish four rounds in both private rooms and quick matchmaking
     assert.equal(match.phase, "finished");
     assert.equal(match.result, "roundLimit");
     assert.equal(match.match.winner, null);
+    assert.deepEqual(match.summary, { elapsedMs: capacity * 4 * 12000,
+      players: Array.from({ length: capacity }, () => ({ shots: 0, damage: 0, knockouts: 0 })) });
+    for (const player of players) assert.deepEqual(f.read(player).summary, match.summary);
     for (const player of players) assert.deepEqual(f.read(player).match, match.match);
     f.command(players[0], "return");
     const rematch = f.start(...players);
@@ -566,6 +604,10 @@ test("the server resolves tactics, rejects repeated use and restores effects fro
   assert.deepEqual(afterTimeout.players[1].effects, { ember: 1 });
   assert.throws(() => f.command(a.token, "shot", { ...aim, turn: 3, tactic: "ember" }), { status: 400 });
   assert.equal(f.read(a.token).match.turnNumber, 3);
+  f.command(b.token, "leave");
+  assert.deepEqual(f.read(a.token).summary.players, [
+    { shots: 1, damage: 34, knockouts: 0 }, { shots: 0, damage: 0, knockouts: 0 },
+  ]);
 });
 
 test("queue cancellation and departure before the first match do not strand the other player", () => {

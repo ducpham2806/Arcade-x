@@ -254,8 +254,21 @@ test("private invite, two browser sessions, reconnect, result and rematch", asyn
     await expect(page.locator(".arena-result")).toHaveText(page === host ? "Bạn thắng trận" : "Bạn thua trận");
     await button(page, "Phòng online").click();
   }
+  for (const page of [host, guest]) {
+    await expect(page.locator("#online-summary")).toBeVisible();
+    await expect(page.locator('[data-summary-seat="0"] td')).toHaveText(["3", "100", "1"]);
+    await expect(page.locator('[data-summary-seat="1"] td')).toHaveText(["2", "68", "0"]);
+    await expect(button(page, "Đấu lại")).toBeInViewport({ ratio: 1 });
+  }
+  const duration = await guest.locator("#online-duration").textContent();
+  if (evidence) await guest.screenshot({ path: join(evidence, "match-summary-320.png"), animations: "disabled" });
+  await guest.reload();
+  await expect(room(guest)).toBeVisible();
+  await expect(guest.locator("#online-duration")).toHaveText(duration);
+  await expect(guest.locator('[data-summary-seat="0"] td')).toHaveText(["3", "100", "1"]);
   await button(host, "Đấu lại").click();
   await expect(guest.locator("#online-state")).toHaveText("Hai người xác nhận sẵn sàng để bắt đầu.");
+  await expect(guest.locator("#online-summary")).toBeHidden();
   await start(host, guest);
   await expect(turn(guest)).toHaveText("LƯỢT 1 · ĐỘI MÂY");
   await expect(hp(guest)).toHaveText(["100/100", "100/100"]);
@@ -874,6 +887,19 @@ test("private 4v4 plays four rounds on Bến Mây Vỡ with eight browser sessio
     await expect(page.locator(".arena-result strong")).toHaveText(seat % 2 === 0 ? "Bạn thắng trận" : "Bạn thua trận");
   }
   if (evidence) await host.screenshot({ path: join(evidence, "online-4v4-result-320.png"), animations: "disabled" });
+  await button(host, "Phòng online").click();
+  await expect(host.locator("[data-summary-seat]")).toHaveCount(8);
+  await expect(host.locator('[data-summary-seat="0"] th')).toHaveText("Gió Sớm · Bạn");
+  await expect(host.locator('[data-summary-seat="0"] td')).toHaveText(["4", "34", "0"]);
+  await expect(host.locator('[data-summary-seat="7"] td')).toHaveText(["4", "0", "0"]);
+  await expect(button(host, "Đấu lại")).toBeInViewport({ ratio: 1 });
+  assert.ok(await host.locator("#online-scoreboards").evaluate(node => node.scrollWidth <= node.clientWidth));
+  if (evidence) await host.screenshot({ path: join(evidence, "match-summary-4v4-320.png"), animations: "disabled" });
+  await host.locator('[data-summary-seat="7"]').scrollIntoViewIfNeeded();
+  await expect(host.locator('[data-summary-seat="7"]')).toBeInViewport({ ratio: 1 });
+  await expect(button(host, "Đấu lại")).toBeInViewport({ ratio: 1 });
+  if (evidence) await host.screenshot({ path: join(evidence, "match-summary-4v4-bottom-320.png"), animations: "disabled" });
+
 });
 
 test("match profiles sync names, wardrobe and trail colors and restore them after reload", async t => {

@@ -62,7 +62,7 @@ export function createOnlineService(now = Date.now) {
   function openLobby(room, resetReady = true) {
     room.phase = "lobby";
     room.startsAt = room.opensAt = room.deadline = null;
-    room.match = room.result = null;
+    room.match = room.result = room.summary = null;
     if (resetReady) for (const player of room.seats) if (player) player.ready = false;
   }
 
@@ -94,13 +94,17 @@ export function createOnlineService(now = Date.now) {
       }),
       profiles: room.seats.map(player => player.profile),
     };
+    room.startedAt = time;
+    room.stats = room.seats.map(() => ({ shots: 0, damage: 0, knockouts: 0 }));
+    room.summary = null;
     room.startsAt = null;
     room.phase = "playing";
     room.opensAt = time;
     room.deadline = time + turnDuration(room);
   }
 
-  function finish(room, reason) {
+  function finish(room, reason, time) {
+    room.summary = { elapsedMs: Math.max(0, time - room.startedAt), players: room.stats.map(stats => ({ ...stats })) };
     room.phase = "finished";
     room.result = room.match.roundLimitReached ? "roundLimit" : reason;
     room.opensAt = room.deadline = null;
@@ -143,7 +147,7 @@ export function createOnlineService(now = Date.now) {
       const turn = room.match.turnNumber;
       room.match = room.teamSize > 1 ? forfeitTeamSeat(room.match, side) :
         { ...room.match, turn: 1 - side, winner: 1 - side, lastShot: null };
-      if (isMatchOver(room.match)) finish(room, "forfeit");
+      if (isMatchOver(room.match)) finish(room, "forfeit", time);
       else if (room.match.turnNumber !== turn) {
         room.opensAt = Math.max(time, room.opensAt);
         room.deadline = room.opensAt + turnDuration(room);
@@ -201,7 +205,7 @@ export function createOnlineService(now = Date.now) {
       if (room.phase === "countdown" && time >= room.startsAt) beginMatch(room, time);
       if (room.phase === "playing" && time >= room.deadline) {
         room.match = expireLocalTurn(room.match);
-        if (isMatchOver(room.match)) finish(room, "timeout");
+        if (isMatchOver(room.match)) finish(room, "timeout", time);
         else {
           room.opensAt = time;
           room.deadline = time + turnDuration(room);
@@ -228,7 +232,7 @@ export function createOnlineService(now = Date.now) {
         profile: guest.profile,
       })),
       startsAt: room.startsAt, opensAt: room.opensAt, deadline: room.deadline,
-      round: room.round, map: room.map, match: room.match, result: room.result, windPreset: room.windPreset,
+      round: room.round, map: room.map, match: room.match, summary: room.summary ?? null, result: room.result, windPreset: room.windPreset,
       ...(player.shotReceipt?.code === room.code && player.shotReceipt.round === room.round ?
         { shotReceipt: player.shotReceipt.id } : {}),
       ...(room.quick ? { teamSizes: player.teamSizes } : {}),
@@ -381,8 +385,14 @@ export function createOnlineService(now = Date.now) {
       if (next === room.match) throw new OnlineError(400, "Góc, lực bắn, hiệu ứng hoặc vũ khí không hợp lệ.");
       player.shotReceipt = body.shotId === undefined ? undefined :
         { id: body.shotId, code: room.code, round: room.round, turn: body.turn };
+      const shot = next.lastShot;
+      const stats = room.stats[shot.player];
+      stats.shots += 1;
+      // Use resolved projectile damage: armor, healing, burn and forfeits must not inflate it.
+      stats.damage += shot.damage;
+      if (shot.damage > 0 && next.players[shot.hitIndex].hp === 0) stats.knockouts += 1;
       room.match = next;
-      if (isMatchOver(next)) finish(room, "hit");
+      if (isMatchOver(next)) finish(room, "hit", time);
       else {
         room.opensAt = time + FLIGHT_MS;
         room.deadline = room.opensAt + turnDuration(room);

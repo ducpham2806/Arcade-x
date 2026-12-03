@@ -1017,3 +1017,16 @@ button:not(:disabled, [aria-disabled=true]):active { transform: translateY(2px);
   55% { opacity: .78; scale: 1 }
   100% { opacity: 0; scale: 1 }
 }
+
+/* Post-match stats stay inside the scrollable room body, with actions always reachable. */
+#online-summary h3 { margin: 0 0 8px }
+#online-scoreboards { display: grid; gap: 12px }
+#online-scoreboards table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 14px }
+#online-scoreboards caption { text-align: left; font-weight: 800; padding: 8px 0; color: var(--text) }
+#online-scoreboards th, #online-scoreboards td { padding: 8px 4px; border-bottom: 1px solid var(--line); text-align: center; overflow-wrap: anywhere }
+#online-scoreboards th:first-child { width: 43%; text-align: left }
+#online-scoreboards th:nth-child(2) { width: 16% }
+#online-scoreboards th:nth-child(3) { width: 29% }
+#online-scoreboards th:nth-child(4) { width: 12% }
+#online-scoreboards [data-you] { background: #5ee4b41c }
+#online-summary .summary-note { font-size: 13px; line-height: 1.5; margin-bottom: 0 }

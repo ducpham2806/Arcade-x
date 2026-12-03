@@ -66,6 +66,12 @@ document.body.insertAdjacentHTML("beforeend", `
           </div>
         </form>
       </div>
+      <section id="online-summary" aria-labelledby="online-summary-title" hidden>
+        <h3 id="online-summary-title">Tổng kết trận</h3>
+        <p id="online-duration"></p>
+        <div id="online-scoreboards"></div>
+        <p class="summary-note">Sát thương và Hạ chỉ tính đạn trúng, sau giáp và giới hạn HP; không tính Tàn Hồng hay bỏ cuộc.</p>
+      </section>
       <section id="online-room" aria-label="Hai đội trong phòng" hidden>
         <div class="room-arena" id="online-map-control" hidden>
           <label for="online-room-size">Đổi cỡ phòng</label>
@@ -274,6 +280,45 @@ function inviteLink(code) {
   return url.href;
 }
 
+function renderSummary() {
+  const summary = state?.phase === "finished" ? state.summary : null;
+  const section = el("online-summary");
+  section.hidden = !summary;
+  if (!summary) {
+    delete section.dataset.match;
+    return;
+  }
+  const key = `${state.code}/${state.round}/${state.side}`;
+  if (section.dataset.match === key) return;
+  section.dataset.match = key;
+  const seconds = Math.floor(summary.elapsedMs / 1000);
+  el("online-duration").textContent = `Thời lượng trận · ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  const boards = el("online-scoreboards");
+  boards.replaceChildren();
+  for (const team of [0, 1]) {
+    const table = document.createElement("table");
+    table.innerHTML = `<caption>${sideNames[team]}</caption><thead><tr><th scope="col">Người chơi</th><th scope="col">Phát</th><th scope="col">Sát thương</th><th scope="col">Hạ</th></tr></thead><tbody></tbody>`;
+    summary.players.forEach((stats, seat) => {
+      if (teamFor(seat) !== team) return;
+      const row = document.createElement("tr");
+      row.dataset.summarySeat = seat;
+      row.toggleAttribute("data-you", seat === state.side);
+      const name = document.createElement("th");
+      name.scope = "row";
+      const nickname = state.match.profiles?.[seat]?.nickname;
+      name.textContent = `${nickname || seatName(seat, state.teamSize)}${seat === state.side ? " · Bạn" : ""}`;
+      row.append(name);
+      for (const value of [stats.shots, stats.damage, stats.knockouts]) {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        row.append(cell);
+      }
+      table.tBodies[0].append(row);
+    });
+    boards.append(table);
+  }
+}
+
 function roomText(snapshot) {
   if (pendingExit) return pendingExit === "cancel"
     ? "Đang xác nhận hủy tìm trận… Sẽ thử lại khi có mạng."
@@ -328,7 +373,8 @@ function render() {
   el("online-trail-preview").style.setProperty("--trail", MATCH_TRAILS[trailInput.value]?.color || "#fff6d4");
   const hasSize = room || state?.teamSizes?.length === 1;
   el("online-title").textContent = hasSize ? `Đấu online ${teamSize}v${teamSize}` : "Đấu online";
-  el("online-room").hidden = !room;
+  renderSummary();
+  el("online-room").hidden = !room || (phase === "finished" && Boolean(state.summary));
   const ownSecondary = state?.secondary ?? state?.seats?.[state.side]?.secondary;
   el("online-secondary-control").hidden = !setup && !waiting && (!configuring || !ownSecondary ||
     (state.quick && phase === "countdown"));
