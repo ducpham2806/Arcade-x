@@ -6,6 +6,15 @@
 
 [Bản đầy đủ trước vòng 08h](archive/COMPLETED-2026-12-03-before-history-visibility.md).
 
+[Bản đầy đủ trước vòng 09h](archive/COMPLETED-2026-12-03-before-recall-focus.md).
+
+## 03/12/2026 · `SKY-A-RECALL-FOCUS` · Pháo Đài Gió
+
+- Nền `76e559f`: kích hoạt dùng lại góc/lực bằng phím nay trở về sân.
+- Không tự bắn hay giành tiêu điểm của chuột; giữ lượt, gió và art.
+- HTML JSDOM 7/8 → 8/8; hồi quy 117/117, build lặp đúng byte.
+- Chưa nghiệm thu thiết bị thật hay Mốc B; kiểm lại phím trên trình duyệt thật.
+
 ## 03/12/2026 · `SKY-A-HISTORY-VISIBILITY` · Pháo Đài Gió
 
 - Nền `f489f2f`: chú thích lịch sử nay khớp với dấu vết thật.

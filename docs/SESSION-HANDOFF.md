@@ -14,6 +14,6 @@ Chủ dự án duyệt merge. [PR #52](https://github.com/ducpham2806/Arcade-x/p
 
 Nhãn lượt và gió ngang có trong mô tả sân khi chọn bằng bàn phím. Đường ngắm đầy đủ giữ riêng cho luyện bắn. Studio Router + QA Playtest; truy vết hẹp HTML/mô tả sân, chưa chạy Graphify. [Kiểm lại HTML](../prototypes/sky-artillery/README.md). Tiếp theo: thử bàn phím, trình đọc màn hình và điện thoại thật; không mở Mốc B.
 
-### 03/12/2026 · Chú thích đường đã bay
+### 03/12/2026 · Pháo Đài Gió · `SKY-A-RECALL-FOCUS`
 
-Trên `f489f2f`, phần lịch sử nói rõ đường trước đang ẩn/hiện và giữ đúng gió lúc bắn. Studio Router + QA; truy vết hẹp UI/DOM, không dùng Graphify. HTML offline JSDOM 4/4, hồi quy 114/114. [Lệnh kiểm](../prototypes/sky-artillery/README.md). Chưa thử thiết bị thật hay người mới; vẫn Mốc A.
+Nền `76e559f`: kích hoạt dùng lại góc/lực bằng phím đưa tiêu điểm về sân, không tự bắn. OWR: Router + QA Studio `4bb7c55`; Graphify CLI không có, truy vết UI/DOM hẹp. HTML JSDOM 8/8, hồi quy 117/117. [Nhật ký](WORKLOG.md). Tiếp theo: kiểm phím và trình đọc màn hình thật; không mở Mốc B.

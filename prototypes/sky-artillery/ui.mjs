@@ -257,12 +257,14 @@ function renderRecap(){
  const summary=s?`Góc ${s.angle}° · Lực ${s.power}% · Gió lúc bắn: ${windText(s.wind)}. ${consequence(s)}${practiceMissDetail(s)}`:"";
  if(recapDetail.textContent!==summary)recapDetail.textContent=summary;
 }
-retryAim.addEventListener("click",()=>{
+retryAim.addEventListener("click",event=>{
  const s=match.mode==="practice"?match.lastShot:null;
  if(!s||busy||charge||match.winner!==null)return;
+ const fromFocusedKey=event.detail===0&&document.activeElement===retryAim;
  aims[match.turn]={angle:s.angle,power:s.power};
  render();
  recapMessage.textContent=`Đã đặt lại góc ${s.angle} độ, lực ${s.power} phần trăm. Gió hiện tại: ${windText(match.wind)}. Chưa bắn.`;
+ if(fromFocusedKey)arena.focus({preventScroll:true});
 });
 function renderPathHistory(){
  const past=match.mode==="practice"?match.lastShot:null;

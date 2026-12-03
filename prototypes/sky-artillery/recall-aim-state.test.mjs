@@ -49,7 +49,10 @@ function boot(t,shotAngle=44,shotPower=65){
   assert.equal(id('path-history-toggle').getAttribute('aria-pressed'),'true');
   assert.match(text('turn-label'),/LẦN BẮN 2/);
  };
- return {d,id,text,input,key,step,recall,tick,check,message};
+ const clickRecall=detail=>id('retry-aim').dispatchEvent(new w.MouseEvent('click',{detail,bubbles:true,cancelable:true}));
+ const activeKey=name=>d.activeElement.dispatchEvent(new w.KeyboardEvent('keydown',{key:name,bubbles:true,cancelable:true}));
+ const marks=()=>['turn-label','wind-label','recap-detail','angle-value','power-value'].map(text).concat([...d.querySelectorAll('[data-hp]')].map(n=>n.textContent));
+ return {d,id,text,input,key,step,recall,tick,check,message,clickRecall,activeKey,marks};
 }
 test('manual angle slider supersedes recall without touching prior shot or slider focus',t=>{
  const s=boot(t);s.id('angle').focus();s.input('angle',47);
@@ -82,4 +85,43 @@ test('rejected adjustment while canh lực and Escape cancellation keep recall',
  s.key('Escape','keydown',1200);s.key(' ','keyup',1250);
  assert.equal(s.text('angle-value'),'44°');assert.equal(s.text('power-value'),'65%');
  s.check();assert.equal(s.text('recap-message'),s.message);
+});
+
+test('keyboard-like recall returns to arena, not a shot; next explicit F works',t=>{
+ const s=boot(t),arena=s.id('arena'),button=s.id('retry-aim');
+ const sameShot=s.marks();
+ s.input('angle',70);s.input('power',20);
+ const focus=arena.focus.bind(arena),calls=[];
+ arena.focus=options=>{calls.push(options?.preventScroll);focus(options);};
+ button.focus();assert.equal(s.d.activeElement,button);
+ s.clickRecall(0);
+ assert.deepEqual(s.marks(),sameShot);
+ s.check();assert.match(s.text('recap-message'),/Chưa bắn\./);
+ assert.equal(s.d.activeElement,arena);
+ assert.deepEqual(calls,[true]);
+ assert.equal(s.activeKey('f'),false);
+ assert.match(s.text('turn-label'),/ĐẠN ĐANG BAY/);
+ s.tick(900);s.tick(1620);
+ assert.match(s.text('turn-label'),/LẦN BẮN 3/);
+});
+test('pointer recall and unfocused synthetic recall still apply aim without moving focus',t=>{
+ const s=boot(t),button=s.id('retry-aim'),restart=s.id('restart');
+ s.input('angle',70);button.focus();s.clickRecall(1);
+ assert.equal(s.text('angle-value'),'44°');assert.equal(s.d.activeElement,button);
+ s.input('power',20);restart.focus();s.clickRecall(0);
+ assert.equal(s.text('power-value'),'65%');assert.equal(s.d.activeElement,restart);
+ s.check();
+});
+test('guarded recall during flight does not change focus or launch another shot',t=>{
+ const s=boot(t),arena=s.id('arena'),button=s.id('retry-aim');
+ button.focus();s.id('fire').click();
+ assert.equal(button.disabled,true);
+ const sameFlight=s.marks(),focus=s.d.activeElement;
+ let focusCalls=0;arena.focus=()=>{focusCalls++;};
+ s.clickRecall(0);
+ assert.equal(focusCalls,0);assert.equal(s.d.activeElement,focus);
+ assert.deepEqual(s.marks(),sameFlight);assert.match(s.text('turn-label'),/ĐẠN ĐANG BAY/);
+ assert.equal(s.text('recap-message'),'');
+ s.tick(900);s.tick(1620);
+ assert.match(s.text('turn-label'),/LẦN BẮN 3/);
 });
