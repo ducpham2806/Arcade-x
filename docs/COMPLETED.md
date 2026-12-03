@@ -4,6 +4,15 @@
 
 [Bản nguyên văn trước khi gom Pháo Đài Gió](archive/COMPLETED-2026-11-29-before-offline-sky-artillery.md).
 
+[Bản đầy đủ trước vòng 08h](archive/COMPLETED-2026-12-03-before-history-visibility.md).
+
+## 03/12/2026 · `SKY-A-HISTORY-VISIBILITY` · Pháo Đài Gió
+
+- Nền `f489f2f`: chú thích lịch sử nay khớp với dấu vết thật.
+- Giữ gió của phát đã xong khi phát kế tiếp đang bay.
+- HTML JSDOM 4/4, hồi quy 114/114; không đổi art hay mô phỏng.
+- Chưa thử thiết bị/người mới; giữ nguyên điều kiện Mốc B.
+
 ## 03/12/2026 · Ngữ cảnh sân Pháo Đài Gió
 
 - Nhãn lượt và gió hiện có được gắn vào mô tả sân.
@@ -66,9 +75,3 @@
 
 - PR21 full CI36 → main9061bfd, Netlify Published và bundle byte-match. Nối Từ tạo/rời phòng, Tank tự nối lại sau khôi phục. [QA](qa/ONLINE-ERROR-2026-11-08.md).
 - Tank Render Free phục hồi thủ công c705100, chủ dự án chọn giữ Free. 409 cũ thiếu body, ON5/ON6 còn QA. [Tóm tắt nguyên văn trước phát hành Snake](archive/COMPLETED-2026-11-13-before-snake-public.md).
-
-## WC-L0 · DONE bot/offline ra sảnh · 07/11/2026
-
-- PR18/main3f943d9: bundled-free/policy server, icon512/banner1280×640 từ2master ImageGen, hash/offline package. Online=false, không SQL production.
-- Full CI24/head5882adf success,5UI Nối Từ/13Tank/generated clean; CUA PC/phone320–390 qua. Netlify6aeebb61665214227ba314ef Published,4JS+2ảnh byte-match; bot “cấm địa”→“địa giới”, exit qua. [QA](qa/WC-L0-2026-11-07.md).
-- Audit WC-R0 xác nhận source đã ở main, catalog thiếu game; WC-L0 xử lý bằng bundled entry. CI24ảnh bị dọn, đã sửa upload trong PR19/CI26–28. Lịch sử chi tiết giữ [nguyên văn](archive/COMPLETED-2026-11-08-before-word-chain-pilot.md).

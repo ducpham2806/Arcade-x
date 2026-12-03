@@ -269,7 +269,9 @@ function renderPathHistory(){
  pathHistory.hidden=!past;
  pathHistoryToggle.disabled=!past||busy||Boolean(charge);
  pathHistoryToggle.setAttribute("aria-pressed",String(showPastPath));
- const text=past?`Ô vuông rỗng: đường đã bay. Gió lúc bắn: ${windText(past.wind)}.`:"";
+ const caption=busy?(showPastPath?"Đường đã bay tạm ẩn khi đạn đang bay; sẽ hiện lại sau phát này.":"Đường đã bay đang ẩn; có thể bật sau phát này."):
+  showPastPath?"Ô vuông rỗng: đường đã bay.":"Đường đã bay đang ẩn.";
+ const text=past?`${caption} Gió lúc bắn: ${windText(past.wind)}.`:"";
  if(pathHistoryWind.textContent!==text)pathHistoryWind.textContent=text;
 }
 pathHistoryToggle.addEventListener("click",()=>{
