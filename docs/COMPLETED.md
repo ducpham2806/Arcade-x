@@ -2,7 +2,12 @@
 
 [Bản trước sửa badge](archive/COMPLETED-2026-11-13-before-hosting-badge.md). Merge, production và thiết bị có nghiệm thu riêng.
 
-[Bản nguyên văn trước vòng 4h](archive/COMPLETED-2026-12-04-before-moc-a-4h.md).
+[Bản nguyên văn trước vòng 5h](archive/COMPLETED-2026-12-04-before-moc-a-5h.md).
+
+## 04/12/2026 · Pháo Đài Gió · Đổi ngón kéo và giữ đường bay khớp đạn
+
+- Kiểm lượt kéo mới không nhận sự kiện cũ; đầu vệt bay bám đạn trong sân tập. Không đổi mã chạy hoặc raster. [Kiểm thử 1](qa/phao-dai-gio-moc-a-dan-khop-dau-duong-bay.md) · [Kiểm thử 2](qa/phao-dai-gio-moc-a-keo-moi-sau-khi-mat-capture.md).
+- Còn thiếu bằng chứng thiết bị thật và 4/5 người mới để mở Mốc B.
 
 ## 04/12/2026 · Pháo Đài Gió · Giữ thao tác kéo và tách nhịp hiệu ứng
 
@@ -81,11 +86,3 @@
 ## 03/12/2026 · Pháo Đài Gió · Giá trị ngắm và hiệu ứng hủy nạp
 
 - Ba ô số góc/lực khai báo `aria-live=off`; chỉ dẫn và luật giữ nguyên. Ca hủy nạp không phát hiệu ứng bắn giả. [QA giá trị ngắm](qa/PHAO-DAI-GIO-NHAN-LUC-KHONG-LAP-2026-12-03-13H.md) và [QA hủy nạp](qa/PHAO-DAI-GIO-HUY-CANH-LUC-ART-2026-12-03-13H.md).
-
-## 03/12/2026 · Pháo Đài Gió · Nhãn phím trong Mốc A
-
-- Đối chiếu phạm vi phím F và nhãn nút Bắn; kiểm hai phát cùng góc/lực trên HTML mô phỏng. [Quy trình thử người mới](qa/PHAO-DAI-GIO-MOC-A-PREFLIGHT-2026-12-03.md); chưa có kết quả thử người thật.
-
-## 03/12/2026 · Pháo Đài Gió · Điều phối thử Mốc A
-
-- Phiếu thử không mớm đáp án; tách ca có trợ giúp và lỗi tiếp cận. [Quy trình thử người mới](qa/PHAO-DAI-GIO-MOC-A-PREFLIGHT-2026-12-03.md); chưa có kết quả thử người thật.
