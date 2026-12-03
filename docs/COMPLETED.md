@@ -2,7 +2,12 @@
 
 [Bản trước sửa badge](archive/COMPLETED-2026-11-13-before-hosting-badge.md). Merge, production và thiết bị có nghiệm thu riêng.
 
-[Bản nguyên văn trước vòng 14h](archive/COMPLETED-2026-12-03-before-moc-a-feedback-routes.md).
+[Bản nguyên văn trước vòng 15h](archive/COMPLETED-2026-12-03-before-moc-a-retry-map.md).
+
+## 03/12/2026 · Pháo Đài Gió · Chơi lại và lớp bản đồ
+
+- Bản thử offline: so kết quả cùng lượt chơi mới sau khi bấm Thử lại và so lớp raster với sân. [QA chơi lại cùng điều kiện](qa/PHAO-DAI-GIO-MOC-A-CHOI-LAI-CUNG-DIEU-KIEN-2026-12-03-15H.md); [QA đăng ký lớp bản đồ](qa/PHAO-DAI-GIO-KHOP-LOP-SAN-2026-12-03-15H.md).
+- Giữ gameplay, ảnh đã duyệt, bố cục và khóa Mốc B. Kết quả kiểm tự động không thay thế chơi thử thực tế.
 
 ## 03/12/2026 · Pháo Đài Gió · Kiểm phản hồi góc/lực và chuyển động
 
