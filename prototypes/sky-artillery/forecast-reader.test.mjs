@@ -43,7 +43,10 @@ test("open practice forecast has an accessible textual outcome without claiming 
   assert.equal(readout.hidden,false);
   assert.deepEqual(desc(s),["turn-label","wind-label","charge-help","forecast-reader"]);
   assert.equal(readout.getAttribute("aria-live"),null);
-  assert.equal(s.text("forecast-reader"),"Dự kiến phát tiếp: Trúng bia.");
+  const calm=simulateShot({player:0,angle:45,power:65,wind:0,withColumn:false});
+  assert.equal(calm.outcome,"terrain");
+  assert.equal(trace(s,"calm").getAttribute("points"),points(calm));
+  assert.equal(s.text("forecast-reader"),"Dự kiến phát tiếp: Trúng bia. Bỏ cả gió ngang và cột khí: Đạn chạm sàn.");
   s.range("power",41);
   assert.match(s.text("forecast-reader"),/Dự kiến phát tiếp: Đạn chạm gò giữa/);
   assert.match(s.text("turn-label"),/LẦN BẮN 1/);

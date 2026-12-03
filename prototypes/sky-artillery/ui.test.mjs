@@ -111,7 +111,7 @@ test("wind and HP stay with the shot in flight, double fire is blocked, restart 
   assert.equal(p.at("fire").disabled,false);
  }finally{p.close();}
 });
-test("a resolved winner stops firing and a restart restores the local sandbox",async()=>{
+test("a defeated practice target stops firing and a restart restores the training sandbox",async()=>{
  const p=await load();
  try{
   for(const wind of [0,2,-2]){
@@ -120,7 +120,7 @@ test("a resolved winner stops firing and a restart restores the local sandbox",a
    p.range("power",a);p.key("f");
   }
   assert.equal(p.at("fire").disabled,true);
-  assert.match(p.text("turn-label"),/ĐỘI LÁ THẮNG/);
+  assert.equal(p.text("turn-label"),"ĐÃ HẠ BIA");
   assert.equal(p.at("arena").dataset.forecast,"none");
   p.click("restart");
   assert.equal(p.at("fire").disabled,false);
