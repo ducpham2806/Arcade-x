@@ -48,6 +48,8 @@ Vòng đời: **phòng mở → sẵn sàng → khóa đội/map/vũ khí → đ
 
 Khi thêm điều kiện tự nhiên, triển khai từng biến: cột khí cố định → gió ngang → thử mưa. Dùng seed/phiên bản của trận và **báo trước lượt đầu của vòng**; cả hai đội chơi dưới cùng điều kiện trong vòng. Sét chỉ làm nền nếu có, không tự đánh mất lượt, không thay đổi lực gió giữa lúc đạn bay. Phòng bạn bè có thể chọn preset bình lặng; Đấu nhanh dùng danh sách map/điều kiện chuẩn, không cho một đội ưu tiên thời tiết.
 
+Bản thử hiển thị **Gió vòng sau** cho cả hai đội. Phòng riêng và phòng cục bộ có thể chọn **Bình lặng**. Ghép nhanh dùng gió mặc định của sân. [QA dự báo gió](WIND-FORECAST-QA.md).
+
 | Vũ khí thử | Sát thương trực tiếp / sát thương vùng | Đặc tính riêng và giới hạn sơ bộ |
 | --- | --- | --- |
 | **Pháo Hạt Gió** | 34 / không | Tốc độ trung bình, góc rộng, dễ tập đọc gió; không giới hạn đạn cơ bản. |

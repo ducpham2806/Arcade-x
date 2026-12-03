@@ -80,7 +80,9 @@ test("forecast clears in flight and in 1v1 instead of revealing a complete traje
   assert.equal(readout.hidden,false);assert.match(s.text("forecast-reader"),/Dự kiến phát tiếp/);
   s.click("mode-local");
   assert.equal(s.get("arena").ownerDocument.activeElement,s.get("arena"));
-  assert.equal(readout.hidden,true);assert.equal(readout.textContent,"");assert.deepEqual(desc(s),["charge-help"]);
+  assert.equal(readout.hidden,true);assert.equal(readout.textContent,"");
+  assert.deepEqual(desc(s),["wind-forecast","charge-help"]);
+  assert.equal(s.text("wind-forecast"),"Gió vòng sau: → phải 2");
   assert.equal(trace(s,"local").getAttribute("points").split(" ").length,13);
   assert.equal(trace(s,"practice"),null);
   s.click("mode-practice");assert.equal(readout.hidden,false);

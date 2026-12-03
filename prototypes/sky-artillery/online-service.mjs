@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { DEFAULT_MAP, MAPS, DEFAULT_SECONDARY, ONLINE_TEAM_SIZES, SECONDARY_WEAPONS, createMatch, expireLocalTurn, fire, forfeitTeamSeat, isMatchOver, normalizeMatchProfile, sameMatchProfile, teamFor } from "./engine.mjs";
+import { DEFAULT_MAP, MAPS, DEFAULT_SECONDARY, DEFAULT_WIND_PRESET, WIND_PRESETS, ONLINE_TEAM_SIZES, SECONDARY_WEAPONS, createMatch, expireLocalTurn, fire, forfeitTeamSeat, isMatchOver, normalizeMatchProfile, sameMatchProfile, teamFor } from "./engine.mjs";
 
 const COUNTDOWN_MS = 3_000;
 const TURN_MS = Object.freeze([0, 18_000, 15_000, 12_000, 12_000]);
@@ -51,7 +51,7 @@ export function createOnlineService(now = Date.now) {
     } while (rooms.has(code));
     const room = {
       code, quick, teamSize, owner: player, seats: Array(teamSize * 2).fill(null), phase: "lobby", map: DEFAULT_MAP,
-      startsAt: null, opensAt: null, deadline: null, round: 0, match: null, result: null,
+      startsAt: null, opensAt: null, deadline: null, round: 0, match: null, result: null, windPreset: DEFAULT_WIND_PRESET,
     };
     room.seats[0] = player;
     player.room = room;
@@ -89,7 +89,9 @@ export function createOnlineService(now = Date.now) {
     room.round += 1;
     const loadout = room.seats.map(player => player.secondary);
     room.match = {
-      ...createMatch("local", { map: room.map, loadout, teamSize: room.teamSize, opener: (room.round - 1) % 2 }),
+      ...createMatch("local", {
+        map: room.map, loadout, teamSize: room.teamSize, opener: (room.round - 1) % 2, windPreset: room.windPreset,
+      }),
       profiles: room.seats.map(player => player.profile),
     };
     room.startsAt = null;
@@ -226,7 +228,7 @@ export function createOnlineService(now = Date.now) {
         profile: guest.profile,
       })),
       startsAt: room.startsAt, opensAt: room.opensAt, deadline: room.deadline,
-      round: room.round, map: room.map, match: room.match, result: room.result,
+      round: room.round, map: room.map, match: room.match, result: room.result, windPreset: room.windPreset,
       ...(player.shotReceipt?.code === room.code && player.shotReceipt.round === room.round ?
         { shotReceipt: player.shotReceipt.id } : {}),
       ...(room.quick ? { teamSizes: player.teamSizes } : {}),
@@ -327,6 +329,14 @@ export function createOnlineService(now = Date.now) {
       }
       if (body.map !== room.map) {
         room.map = body.map;
+        openLobby(room);
+      }
+    } else if (beforeMatch && action === "wind" && room.owner === player && !room.quick) {
+      if (typeof body.windPreset !== "string" || !Object.hasOwn(WIND_PRESETS, body.windPreset)) {
+        throw new OnlineError(400, "Gió ngang không hợp lệ.");
+      }
+      if (body.windPreset !== room.windPreset) {
+        room.windPreset = body.windPreset;
         openLobby(room);
       }
     } else if (beforeMatch && action === "swap") {

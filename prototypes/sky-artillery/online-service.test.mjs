@@ -89,6 +89,36 @@ test("an accepted shot receipt is private and acknowledges resends without repea
   assert.throws(() => f.command(host.token, "shot", shot), { status: 409 });
 });
 
+test("only a private host can select calm wind and changing it invalidates the ready check", () => {
+  const f = fixture();
+  const host = f.create();
+  const guest = f.join(host.state.code);
+  assert.throws(() => f.command(guest.token, "wind", { windPreset: "calm" }), { status: 409 });
+  assert.throws(() => f.command(host.token, "wind", { windPreset: "missing" }), { status: 400 });
+  f.ready(host.token);
+  f.ready(guest.token);
+  f.command(host.token, "start");
+  assert.equal(f.command(host.token, "wind", { windPreset: "map" }).state.phase, "countdown");
+  const changed = f.command(host.token, "wind", { windPreset: "calm" }).state;
+  assert.equal(changed.phase, "lobby");
+  assert.ok(changed.seats.every(seat => !seat.ready));
+  assert.equal(f.read(guest.token).windPreset, "calm");
+  const initial = f.start(host.token, guest.token);
+  assert.equal(initial.match.windPreset, "calm");
+  assert.throws(() => f.command(host.token, "wind", { windPreset: "map" }), { status: 409 });
+  f.command(host.token, "shot", { round: 1, turn: 1, angle: 45, power: 65 });
+  f.advance(750);
+  const next = f.command(guest.token, "shot", { round: 1, turn: 2, angle: 45, power: 65 }).state;
+  assert.equal(next.match.wind, 0);
+  assert.deepEqual(next.match.players.map(player => player.hp), [66, 66]);
+  assert.deepEqual(f.read(host.token).match, next.match);
+
+  const first = f.command(null, "queue");
+  f.command(null, "queue");
+  assert.throws(() => f.command(first.token, "wind", { windPreset: "calm" }), { status: 409 });
+  assert.equal(f.read(first.token).windPreset, "map");
+});
+
 test("2v2 keeps the surviving teammate active after a disconnect expires and transfers the host", () => {
   const f = fixture();
   const a = f.command(null, "create", { teamSize: 2 });

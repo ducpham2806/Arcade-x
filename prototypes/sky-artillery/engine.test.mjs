@@ -38,6 +38,33 @@ test('fresh practice and local state begin with correct HP, turn, wind, and name
   assert.throws(() => g.createMatch('local', { seed: 1.5 }), RangeError);
 });
 
+test('the next wind matches the next round on every map and the calm preset survives a restart', () => {
+  assert.equal(g.nextRoundWind(g.createMatch('practice')), null);
+  assert.throws(() => g.createMatch('local', { windPreset: ['calm'] }), RangeError);
+  for (const map of Object.keys(g.MAPS)) {
+    for (const teamSize of g.ONLINE_TEAM_SIZES) {
+      for (const windPreset of Object.keys(g.WIND_PRESETS)) {
+        let match = g.createMatch('local', { map, teamSize, windPreset, opener: 1, seed: 2 });
+        for (let round = 0; round < 3; round++) {
+          const forecast = g.nextRoundWind(match);
+          for (let turn = 0; turn < teamSize * 2; turn++) {
+            assert.equal(g.nextRoundWind(match), forecast);
+            match = g.expireLocalTurn(match);
+          }
+          const expected = windPreset === 'calm' ? 0 : g.MAPS[map].wind[(3 + round) % g.MAPS[map].wind.length];
+          assert.equal(match.wind, expected);
+          assert.equal(match.wind, forecast);
+        }
+        if (teamSize > 1) assert.equal(g.nextRoundWind(match), null);
+        assert.equal(g.resetMatch(match).windPreset, windPreset);
+      }
+    }
+  }
+  const calm = g.createMatch('local', { windPreset: 'calm', seed: 3 });
+  assert.ok(calm.withColumn);
+  assert.equal(g.fire(calm, aim(45, 65, 1)).lastShot.damage, 34);
+});
+
 test('2v2 on the workshop can target both opponents in every wind without hitting friendly seats', () => {
   assert.throws(() => g.createMatch('practice', { teamSize: 2 }), RangeError);
   assert.throws(() => g.createMatch('local', { teamSize: 5 }), RangeError);

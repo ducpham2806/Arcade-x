@@ -15,7 +15,8 @@ try{
  assert.match(id("recap-detail").textContent,/lặng/);
  id("mode-local").click();
  assert.equal(readout.hidden,true);assert.equal(readout.textContent,"");
- assert.equal(arena.getAttribute("aria-describedby"),"charge-help");
+ assert.equal(arena.getAttribute("aria-describedby"),"wind-forecast charge-help");
+ assert.equal(id("wind-forecast").textContent,"Gió vòng sau: → phải 2");
  assert.equal(arena.querySelector("[data-aim-path=local]").getAttribute("points").split(" ").length,13);
  assert.equal(errors.length,0,errors.map(e=>e.message).join("; "));
  console.log("PASS inline accessible forecast, same-wind comparator, exact 1v1 short preview, zero DOM errors");

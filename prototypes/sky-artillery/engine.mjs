@@ -22,7 +22,7 @@ export const MAPS = Object.freeze({
     wind: Object.freeze([0, 2, -2, 1, -1]),
   }),
   ravine: Object.freeze({
-    name: 'Hẻm Cánh Diều', description: 'Hai sườn cao, hẻm thấp và gió ngang mạnh theo vòng.',
+    name: 'Hẻm Cánh Diều', description: 'Hai sườn cao bao quanh hẻm thấp.',
     terrain: Object.freeze([[0,326],[208,326],[288,376],[344,376],[416,426],
       [544,426],[616,376],[672,376],[752,326],[960,326]].map(Object.freeze)),
     spawns: Object.freeze([{ x: 144, y: 306, facing: 1 }, { x: 816, y: 306, facing: -1 }].map(Object.freeze)),
@@ -57,6 +57,8 @@ export const TEAM_ROUND_LIMIT = 4;
 export const DIRECT_DAMAGE = 34;
 export const DEFAULT_WEAPON = 'seed';
 export const DEFAULT_SECONDARY = 'cloud';
+export const DEFAULT_WIND_PRESET = 'map';
+export const WIND_PRESETS = Object.freeze({ map: 'Theo bản đồ', calm: 'Bình lặng' });
 export const MAX_NICKNAME_LENGTH = 18;
 export const MATCH_TRAILS = Object.freeze({
   base: Object.freeze({ name: 'Mặc định', color: '' }),
@@ -297,19 +299,29 @@ export function simulateShot(aim = {}) {
   return finish('limit', x, y);
 }
 
-function windFor(seed, mode, turnNumber, map) {
+function windFor(seed, mode, turnNumber, map, windPreset) {
   const round = mode === 'local' ? Math.floor((turnNumber - 1) / 2) : turnNumber - 1;
-  return windAtRound(seed, map, round);
+  return windAtRound(seed, map, round, windPreset);
 }
 
-function windAtRound(seed, map, round) {
+function windAtRound(seed, map, round, windPreset) {
+  if (windPreset === 'calm') return 0;
   const { wind } = getMap(map);
   return wind[(seed % wind.length + round % wind.length) % wind.length];
 }
 
-export function createMatch(mode = 'practice', { seed = 0, map = DEFAULT_MAP, loadout, teamSize = 1, opener = 0 } = {}) {
+export function nextRoundWind(state) {
+  if (state.mode !== 'local' || isMatchOver(state)) return null;
+  if (!(state.teamSize > 1)) return windFor(state.seed, state.mode, state.turnNumber + 2, state.map, state.windPreset);
+  const nextRound = state.windRound + 1;
+  return nextRound < (state.roundLimit ?? TEAM_ROUND_LIMIT) ?
+    windAtRound(state.seed, state.map, nextRound, state.windPreset) : null;
+}
+
+export function createMatch(mode = 'practice', { seed = 0, map = DEFAULT_MAP, loadout, teamSize = 1, opener = 0, windPreset = DEFAULT_WIND_PRESET } = {}) {
   if (!VALID_MODES.has(mode)) throw new RangeError('Mode is practice or local');
   if (!Number.isSafeInteger(seed) || seed < 0) throw new RangeError('Seed must be a nonnegative safe integer');
+  if (typeof windPreset !== 'string' || !Object.hasOwn(WIND_PRESETS, windPreset)) throw new RangeError('Unknown wind preset');
   const arena = getMap(map);
   if (!ONLINE_TEAM_SIZES.includes(teamSize) || (teamSize > 1 && mode !== 'local'))
     throw new RangeError('Unsupported team size');
@@ -326,8 +338,8 @@ export function createMatch(mode = 'practice', { seed = 0, map = DEFAULT_MAP, lo
       .map(weapon => [weapon, WEAPONS[weapon].capacity])) } : {}),
   }));
   return {
-    version: VERSION, mode, seed, map, players, turn: opener, turnNumber: 1,
-    wind: windFor(seed, mode, 1, map), withColumn: Boolean(arena.column), lastShot: null, winner: null, effectEvents: [],
+    version: VERSION, mode, seed, map, players, turn: opener, turnNumber: 1, windPreset,
+    wind: windFor(seed, mode, 1, map, windPreset), withColumn: Boolean(arena.column), lastShot: null, winner: null, effectEvents: [],
     ...(teamSize > 1 ? { teamSize, opener, windRound: 0, roundLimit: TEAM_ROUND_LIMIT } : {}),
     ...(arena.panels ? { brokenPanels: [] } : {}),
   };
@@ -361,7 +373,7 @@ function nextTeamTurn(state, players) {
       const winner = difference === 0 ? null : difference > 0 ? 0 : 1;
       return { roundLimit, roundLimitReached: true, winner };
     }
-    return { turn, windRound, wind: windAtRound(state.seed, state.map, windRound) };
+    return { turn, windRound, wind: windAtRound(state.seed, state.map, windRound, state.windPreset) };
   }
   return {};
 }
@@ -446,7 +458,7 @@ function resolveTurn(state, command, path) {
   const winner = players.some(player => teamFor(player.id) !== attackingTeam && player.hp > 0) ? null : attackingTeam;
   const next = winner !== null ? { turn: from, wind: state.wind } : state.teamSize > 1 ? nextTeamTurn(state, players) : {
     turn: state.mode === 'practice' ? from : to,
-    wind: windFor(state.seed, state.mode, turnNumber, state.map),
+    wind: windFor(state.seed, state.mode, turnNumber, state.map, state.windPreset),
   };
   return {
     ...state, winner, ...next, players, effectEvents: events, turnNumber,
@@ -475,7 +487,7 @@ export function fire(state, shot = {}) {
 
 export function resetMatch(state) {
   const loadout = state.players[0].secondary ? state.players.map(player => player.secondary) : undefined;
-  return createMatch(state.mode, { seed: state.seed, map: state.map, loadout, teamSize: state.teamSize });
+  return createMatch(state.mode, { seed: state.seed, map: state.map, loadout, teamSize: state.teamSize, windPreset: state.windPreset });
 }
 
 export function expireLocalTurn(state) {

@@ -828,6 +828,33 @@ test("standalone HTML plays a whole bot duel with the network off", async t => {
   assert.deepEqual(network, []);
 });
 
+test("standalone HTML keeps calm wind after two turns and a restart", async t => {
+  const page = await newPage(t, { offline: true, viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+  await page.clock.install();
+  await page.setContent(await standaloneHtml(t));
+  await expect(page.locator("#wind-forecast")).toBeHidden();
+  await page.getByRole("button", { name: "Phòng chờ", exact: true }).click();
+  const room = page.getByRole("dialog", { name: "Phòng chờ 1v1" });
+  const start = room.getByRole("button", { name: "Vào trận" });
+  for (const number of [1, 2]) await room.getByRole("button", { name: `Người chơi ${number} sẵn sàng` }).click();
+  await start.click();
+  await room.getByLabel("Gió ngang").selectOption("calm");
+  await expect(start).toBeDisabled();
+  for (const number of [1, 2]) await room.getByRole("button", { name: `Người chơi ${number} sẵn sàng` }).click();
+  await start.click();
+  await page.clock.runFor(3100);
+  await expect(room).toBeHidden();
+  for (const expected of [["100/100", "66/100"], ["66/100", "66/100"]]) {
+    await page.getByRole("button", { name: "Bắn", exact: true }).click();
+    await page.clock.runFor(830);
+    await expect(page.locator("[data-hp]")).toHaveText(expected);
+  }
+  await expect(page.locator("#wind-label")).toHaveText("Gió: lặng");
+  await expect(page.locator("#wind-forecast")).toHaveText("Gió vòng sau: lặng");
+  await page.locator("#restart").click();
+  await expect(page.locator("#wind-forecast")).toHaveText("Gió vòng sau: lặng");
+});
+
 test("standalone HTML plays a full 1v1 and restarts with the network off", async t => {
   const page = await newPage(t, { offline: true, reducedMotion: "reduce" });
   const network = [];

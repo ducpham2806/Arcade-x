@@ -7,7 +7,7 @@ Sân tập, 1v1 chuyền máy và đấu bot chạy offline. Máy chủ Node th�
 - Chạy `node prototypes/sky-artillery/online-server.mjs` rồi mở `http://127.0.0.1:3000/` trong hai phiên trình duyệt độc lập.
 - Chọn **Online → Tạo phòng** ở phiên thứ nhất. Mở link mời hoặc nhập mã trong phiên còn lại. Mỗi người chọn một **Vũ khí phụ**, rồi bấm **Sẵn sàng** để chủ phòng **Vào trận**.
 - Trong **Online → Hồ sơ trận**, nhập tên, chọn màu vệt đạn, phối **Tủ đồ** và lưu. Đổi trong phòng sẽ yêu cầu người đổi bấm **Sẵn sàng** lại. [Cách thử](../../docs/sky-artillery/WARDROBE-QA.md).
-- Chủ phòng riêng chọn **Bản đồ** và có thể **Đổi cỡ phòng** khi còn ở phòng chờ. Khi đổi sân hoặc cỡ, tất cả xác nhận sẵn sàng lại. Ghép nhanh chơi tại Xưởng Mái Nổi.
+- Chủ phòng riêng có thể đổi **Bản đồ**, **Gió ngang** và **Cỡ phòng**. Đổi một mục sẽ yêu cầu cả phòng xác nhận sẵn sàng lại. Ghép nhanh dùng gió chuẩn ở Xưởng Mái Nổi. [Dự báo gió](../../docs/sky-artillery/WIND-FORECAST-QA.md).
 - Thử **phòng riêng 4v4** bằng tám phiên trình duyệt độc lập. Chủ phòng chọn **Cỡ phòng riêng → 4v4**, tạo phòng rồi gửi link cho bảy người. Đủ tám người **Sẵn sàng** thì vào trận. [Kịch bản online](../../docs/sky-artillery/ONLINE-FORMATS-QA.md).
 - Để thử **Ghép nhanh**, chọn vũ khí, mở **Cỡ ghép nhanh**, đánh dấu những cỡ chấp nhận rồi bấm **Ghép nhanh**. Đủ người tương thích thì trận tự bắt đầu. [Kiểm thử hàng chờ](../../docs/sky-artillery/ONLINE-FORMATS-QA.md).
 - 2v2–4v4 có tối đa **4 vòng**. Hạ hết pháo đối phương để thắng sớm hoặc dẫn tổng HP khi hết vòng cuối. Hai đội bằng HP sẽ hòa. Người chờ có thể chỉnh góc và lực cho lượt của mình. [Cách thử kết quả](../../docs/sky-artillery/ROUND-LIMIT-QA.md).
@@ -20,6 +20,7 @@ Sân tập, 1v1 chuyền máy và đấu bot chạy offline. Máy chủ Node th�
 - Gió, nhân vật, VFX khi bắn và hiệu ứng phòng chờ chạy đầy đủ mặc định, kể cả khi hệ điều hành bật giảm chuyển động. Muốn giảm hiệu ứng riêng trong game, bật **Giảm chuyển động** dưới mục Ngoại hình Lá. Bản web nhớ lựa chọn trong trình duyệt. [QA hiệu ứng](../../docs/sky-artillery/VFX-QA.md).
 - Trong **Luyện bắn → Bài tập tự chọn → 3 · Đọc gió ngang**, giữ 45° và 65% rồi bắn hai lần từ đầu lượt. Đường xanh dự báo lúc gió ngang lặng với cùng góc, lực và cột khí.
 - Chọn **Phòng chờ** để thử luồng 1v1 trên cùng máy. Có thể đổi đội, xác nhận sẵn sàng cho từng người rồi bấm **Vào trận**. Khi xác nhận thay đổi trong lúc đếm ngược, phòng hủy lần bắt đầu đó.
+- Trong **Phòng chờ → Gió ngang**, chọn **Bình lặng** cho 1v1 chuyền máy hoặc đấu bot. Trên sân, **Gió vòng sau** báo trước hướng và độ mạnh.
 - Trong **Phòng chờ → Bản đồ**, chọn **Hẻm Cánh Diều** rồi vào trận chuyền máy hoặc đấu bot. Ở lượt mở màn gió lặng, thử 45° / 73%. [Kiểm đường bắn và bản đồ](../../docs/sky-artillery/KITE-RAVINE-QA.md).
 - Chọn **Bến Mây Vỡ** trong **Bản đồ** để thử mái chắn. Khi gió lặng, dùng Bình Xung Mây ở 27° / 93% để phá tấm gần bên bắn. [Cách thử và kiểm đồng bộ](../../docs/sky-artillery/CLOUD-PIER-QA.md).
 - Để thử sàn sập ở **Bến Mây Vỡ**, chọn **Bulông Tách Mái** cho Đội Lá trong phòng. Bắn ở 45° / 74% ngay lượt đầu để Đội Mây rơi xuống bậc dưới. Lượt kế, Đội Mây dùng **Pháo Hạt Gió** ở 45° / 76% để bắn trúng từ độ cao mới. [Luật và kiểm thử](../../docs/sky-artillery/ROOF-BOLT-QA.md).

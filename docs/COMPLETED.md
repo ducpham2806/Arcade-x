@@ -6,7 +6,7 @@
 
 ## 02–03/12/2026 · Pháo Đài Gió
 
-- Mốc A có VFX mặc định và bài Đọc gió ngang. [QA](sky-artillery/MILESTONE-A-QA.md).
+- [Mốc A](sky-artillery/MILESTONE-A-QA.md), [dự báo gió](sky-artillery/WIND-FORECAST-QA.md).
 - [Online 4v4](sky-artillery/ONLINE-FORMATS-QA.md), [tủ đồ](sky-artillery/WARDROBE-QA.md), [nối lại](sky-artillery/NETWORK-RECOVERY-QA.md).
 - Đấu bot offline mức Dễ/Tiêu chuẩn. [QA](sky-artillery/BOT-PRACTICE-QA.md).
 - [VFX](sky-artillery/VFX-QA.md), [hiệu ứng](sky-artillery/TACTICS-QA.md) và [sáu bài tập](sky-artillery/TRAINING-QA.md).

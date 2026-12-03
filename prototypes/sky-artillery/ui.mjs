@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT, PLAYER_FOOT_OFFSET, DEFAULT_MAP, getMap, AIM, BOT_LEVELS, MATCH_TRAILS, MATCH_WARDROBE, TACTICS, WEAPONS, DEFAULT_WEAPON, weaponAmmo, weaponAngleLimit, canUseTactic, effectivePower, createMatch, simulateShot, fire, resetMatch, planBotShot, teamFor, isMatchOver, teamHealth } from "./engine.mjs";
+import { WIDTH, HEIGHT, PLAYER_FOOT_OFFSET, DEFAULT_MAP, DEFAULT_WIND_PRESET, getMap, nextRoundWind, AIM, BOT_LEVELS, MATCH_TRAILS, MATCH_WARDROBE, TACTICS, WEAPONS, DEFAULT_WEAPON, weaponAmmo, weaponAngleLimit, canUseTactic, effectivePower, createMatch, simulateShot, fire, resetMatch, planBotShot, teamFor, isMatchOver, teamHealth } from "./engine.mjs";
 import { mountLocalRoom } from "./room.mjs";
 import { TACTIC_DRILLS, createDrillMatch, drillInstruction, judgeDrill } from "./training.mjs";
 
@@ -9,6 +9,7 @@ const chargeTrack=el("charge-track"),chargeReading=el("charge-reading"),chargeSt
 const status=el("shot-status"),motionToggle=el("reduce-motion");
 const roomReturn=el("room-return");
 const roundCount=el("round-count");
+const windForecast=el("wind-forecast");
 const tacticPicker=el("tactic-picker"),tacticAim=el("tactic-aim");
 const weaponToggle=el("weapon-toggle");
 const weaponDialog=el("weapon-dialog"),weaponOptions=el("weapon-options");
@@ -539,7 +540,7 @@ function describeForecast(forecast,comparisonDetail){
  forecastReader.hidden=!reading;
  const context=drill?`drill-title ${drill.outcome?"drill-result":"drill-goal"} `:"";
  const cover=(coverState.hidden?"":"cover-state ")+(deckState.hidden?"":"deck-state ");
- const description=context+cover+(roundCount.hidden?"":"round-count ")+(reading?"charge-help forecast-reader":"charge-help");
+ const description=context+cover+(roundCount.hidden?"":"round-count ")+(windForecast.hidden?"":"wind-forecast ")+(reading?"charge-help forecast-reader":"charge-help");
  if(arena.getAttribute("aria-describedby")!==description)arena.setAttribute("aria-describedby",description);
 }
 function drawArena(){
@@ -732,6 +733,9 @@ function render(){
   practice?`LẦN BẮN ${match.turnNumber} · LUYỆN`:`LƯỢT ${match.turnNumber} · ${sideName(match.turn).toUpperCase()}`;
  cueText(el("turn-label"),turnText,"turn-cue");
  cueText(el("wind-label"),`Gió: ${windText(match.wind)}`,"wind-cue");
+ const followingWind=nextRoundWind(match);
+ windForecast.hidden=followingWind===null;
+ if(!windForecast.hidden)cueText(windForecast,`Gió vòng sau: ${windText(followingWind)}`,"wind-cue");
  roundCount.hidden=!match.roundLimit||finished;
  if(!roundCount.hidden){
   const number=match.windRound+1;
@@ -784,16 +788,16 @@ function resetShotMotion(){
  arena.classList.remove("impact-kick");
  for(const {slot} of teamSlots)slot.classList.remove("hp-cue");
 }
-function mode(newMode,{players=null,bot=null,map=DEFAULT_MAP,loadout}={}){
+function mode(newMode,{players=null,bot=null,map=DEFAULT_MAP,loadout,windPreset=DEFAULT_WIND_PRESET}={}){
  if(onlineGame)return;
  cancelCharge();
- if(match.mode===newMode&&match.map===map&&!players&&!bot&&!hasBot())return;
+ if(match.mode===newMode&&match.map===map&&match.windPreset===windPreset&&!players&&!bot&&!hasBot())return;
  clearLesson(true);
  clearRecapMessage();
  showPastPath=false;
  resetShotMotion();
  drill=null;
- match=createMatch(newMode,{map,loadout});aims=[baseAim(),baseAim()];roomPlayers=players;botLevel=bot;
+ match=createMatch(newMode,{map,loadout,windPreset});aims=[baseAim(),baseAim()];roomPlayers=players;botLevel=bot;
  status.textContent=newMode==="practice"?"Thử góc 45° và lực 65%, rồi bấm Bắn.":
   botLevel?`Bạn đi trước. Bot Mây · ${BOT_LEVELS[botLevel].label}.`:`Đội Lá${players?` (P${players[0]})`:""} mở lượt. Chỉnh góc và lực, sau đó bấm Bắn.`;
  render();
@@ -1085,8 +1089,8 @@ el("mode-practice").addEventListener("click",()=>mode("practice"));
 el("mode-local").addEventListener("click",()=>mode("local"));
 const openRoom=mountLocalRoom(
  el("room-dialog"),
- (players,map,loadout)=>mode("local",{players,map,loadout}),
- (level,map,loadout)=>{if(Object.hasOwn(BOT_LEVELS,level))mode("local",{bot:level,map,loadout});}
+ (players,map,loadout,windPreset)=>mode("local",{players,map,loadout,windPreset}),
+ (level,map,loadout,windPreset)=>{if(Object.hasOwn(BOT_LEVELS,level))mode("local",{bot:level,map,loadout,windPreset});}
 );
 for(const button of [el("room-entry"),roomReturn])button.addEventListener("click",()=>{
  if(onlineGame)return;

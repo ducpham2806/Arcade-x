@@ -33,6 +33,7 @@
     <div class="field">
       <div id="arena" tabindex="0" aria-describedby="charge-help" role="img" aria-label="Sân Xưởng Mái Nổi, hai pháo trên một mặt sàn có gò giữa và cột khí."></div>
       <span id="round-count" hidden></span>
+      <span id="wind-forecast" hidden></span>
     </div>
     <div class="teams" id="teams"></div>
   </section>
@@ -128,7 +129,11 @@
     <button id="room-close" type="button" autofocus>Đóng</button>
   </header>
   <div class="room-content">
-    <div class="room-arena"><label for="room-map">Bản đồ</label><select id="room-map" aria-describedby="room-map-detail"></select><p id="room-map-detail"></p></div>
+    <div class="room-arena local-room-conditions">
+      <div><label for="room-map">Bản đồ</label><select id="room-map" aria-describedby="room-map-detail"></select></div>
+      <div><label for="room-wind">Gió ngang</label><select id="room-wind"></select></div>
+      <p id="room-map-detail"></p>
+    </div>
     <div class="room-teams">
       <section class="room-team" aria-labelledby="room-leaf">
         <h3 id="room-leaf"><img src="./pixel/ui/turn-a.png" width="28" height="28" alt="" class="pixel-glyph">Đội Lá</h3>

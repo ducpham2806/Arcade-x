@@ -306,6 +306,7 @@ test("a private host selects Hẻm Cánh Diều and both browsers resolve shots 
   for (const page of [host, guest]) {
     await expect(page.locator("#arena")).toHaveAttribute("data-map", "ravine");
     await expect(page.locator("#power")).toHaveValue("73");
+    await expect(page.locator("#wind-forecast")).toHaveText("Gió vòng sau: → phải 3");
   }
   await shoot(host, 73);
   await expect(hp(guest)).toHaveText(["100/100", "66/100"]);
@@ -315,9 +316,41 @@ test("a private host selects Hẻm Cánh Diều and both browsers resolve shots 
   for (const page of [host, guest]) {
     await expect(hp(page)).toHaveText(["66/100", "66/100"]);
     await expect(page.locator("#wind-label")).toContainText("→ phải 3");
+    await expect(page.locator("#wind-forecast")).toHaveText("Gió vòng sau: ← trái 3");
   }
   const evidence = process.env.SKY_EVIDENCE_DIR;
   if (evidence) await host.screenshot({ path: join(evidence, "kite-ravine-online-desktop.png") });
+});
+
+test("the private calm wind preset cancels countdown and survives reload at the next round", async t => {
+  const host = await newPage(t, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+  const guest = await newPage(t);
+  await open(host);
+  await button(host, "Tạo phòng").click();
+  await expect(host.getByLabel("Link mời")).toHaveValue(/room=/);
+  await guest.goto(await host.getByLabel("Link mời").inputValue());
+  await button(guest, "Vào phòng").click();
+  await button(host, "Sẵn sàng").click();
+  await button(guest, "Sẵn sàng").click();
+  await button(host, "Vào trận").click();
+  await room(host).getByLabel("Gió ngang").selectOption("calm");
+  await expect(guest.locator("#online-intro")).toContainText("Bình lặng");
+  await expect(button(host, "Sẵn sàng")).toHaveAttribute("aria-pressed", "false");
+  await expect(button(guest, "Sẵn sàng")).toHaveAttribute("aria-pressed", "false");
+  await expect(room(guest).getByLabel("Gió ngang")).toBeHidden();
+  await start(host, guest);
+  await expect(host.locator("#wind-forecast")).toHaveText("Gió vòng sau: lặng");
+  await expect(button(host, "Bắn")).toBeInViewport({ ratio: 1 });
+  await shoot(host, 65);
+  await shoot(guest, 65);
+  await guest.reload();
+  for (const page of [host, guest]) {
+    await expect(hp(page)).toHaveText(["66/100", "66/100"]);
+    await expect(page.locator("#wind-label")).toHaveText("Gió: lặng");
+    await expect(page.locator("#wind-forecast")).toHaveText("Gió vòng sau: lặng");
+  }
+  const evidence = process.env.SKY_EVIDENCE_DIR;
+  if (evidence) await host.screenshot({ path: join(evidence, "calm-wind-online-320.png"), animations: "disabled" });
 });
 
 test("Bình Xung Mây damage and remaining ammunition persist online and after reload", async t => {
@@ -643,11 +676,15 @@ test("private 4v4 plays four rounds on Bến Mây Vỡ with eight browser sessio
   await expect(hp(host)).toHaveCount(8);
   await expect(host.locator("#teams .team-nickname")).toHaveText(names);
   await expect(host.locator('#arena [data-wardrobe-layer]')).toHaveCount(12);
+  await expect(host.locator("#wind-forecast")).toHaveText("Gió vòng sau: → phải 1");
   if (evidence) await host.screenshot({ path: join(evidence, "online-4v4-arena-320.png"), animations: "disabled" });
   await expect(button(host, "Bắn")).toBeInViewport({ ratio: 1 });
   await host.locator("#angle").fill("30");
   await shoot(host, 77);
-  for (let index = 1; index < 32; index++) await shoot(players[index % 8], 1);
+  for (let index = 1; index < 32; index++) {
+    await shoot(players[index % 8], 1);
+    if (index === 23) await expect(host.locator("#wind-forecast")).toBeHidden();
+  }
   for (const [seat, page] of players.entries()) {
     await expect(turn(page)).toHaveText("ĐỘI LÁ THẮNG");
     await expect(page.locator(".arena-result small")).toHaveText("Hết 4 vòng · Lá 400/400 HP · Mây 366/400 HP");

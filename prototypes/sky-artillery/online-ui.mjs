@@ -1,6 +1,6 @@
 import { clearOnlineMatch, matchLookMarkup, updateOnlineMatch, roundLimitSummary } from "./ui.mjs";
-import { DEFAULT_MAP, DEFAULT_SECONDARY, MATCH_TRAILS, MATCH_WARDROBE, MAX_NICKNAME_LENGTH, ONLINE_TEAM_SIZES, TEAM_ROUND_LIMIT, WEAPONS, getMap, normalizeMatchProfile, sameMatchProfile, teamFor } from "./engine.mjs";
-import { populateMapSelect, populateSecondarySelect } from "./room.mjs";
+import { DEFAULT_MAP, DEFAULT_SECONDARY, DEFAULT_WIND_PRESET, WIND_PRESETS, MATCH_TRAILS, MATCH_WARDROBE, MAX_NICKNAME_LENGTH, ONLINE_TEAM_SIZES, TEAM_ROUND_LIMIT, WEAPONS, getMap, normalizeMatchProfile, sameMatchProfile, teamFor } from "./engine.mjs";
+import { populateMapSelect, populateSecondarySelect, populateWindSelect } from "./room.mjs";
 
 const entry = document.getElementById("online-entry");
 const sizeLabel = teamSize => `${teamSize}v${teamSize}`;
@@ -73,6 +73,8 @@ document.body.insertAdjacentHTML("beforeend", `
           <label for="online-map">Bản đồ</label>
           <select id="online-map" aria-describedby="online-map-detail"></select>
           <p id="online-map-detail"></p>
+          <label for="online-wind">Gió ngang</label>
+          <select id="online-wind"></select>
         </div>
         <div id="online-invite" hidden>
           <label for="online-link">Link mời</label>
@@ -106,6 +108,7 @@ document.getElementById("turn-label").insertAdjacentHTML("afterend", '<span id="
 const el = id => document.getElementById(id);
 const dialog = el("online-dialog");
 const mapInput = el("online-map");
+const windInput = el("online-wind");
 const roomSize = el("online-size");
 const activeRoomSize = el("online-room-size");
 const quickSize = el("online-quick-size");
@@ -119,8 +122,10 @@ const selectedQuickSizes = () => quickChecks.filter(check => check.checked).map(
 const secondaryInput = el("online-secondary");
 const mapPreview = dialog.querySelector(".room-map-preview");
 populateMapSelect(mapInput);
+populateWindSelect(windInput);
 populateSecondarySelect(secondaryInput);
 mapInput.addEventListener("change", () => runAction("map", { map: mapInput.value }));
+windInput.addEventListener("change", () => runAction("wind", { windPreset: windInput.value }));
 activeRoomSize.addEventListener("change", () => runAction("size", { teamSize: Number(activeRoomSize.value) }));
 quickSize.addEventListener("change", render);
 quickSize.addEventListener("keydown", event => {
@@ -332,14 +337,18 @@ function render() {
   el("online-return").disabled = disabled;
   el("online-return").textContent = state?.quick && state.seats?.some(seat => !seat) ? "Tìm trận mới" : "Đấu lại";
   const map = state?.map ?? DEFAULT_MAP;
+  const windPreset = state?.windPreset ?? DEFAULT_WIND_PRESET;
   const { name, description: mapDescription } = getMap(map);
   const activity = searching(state) || state?.quick ? "Ghép nhanh" : room ? `Phòng ${state.code}` : "Bản thử nghiệm";
-  el("online-intro").textContent = `${name} · ${activity}${teamSize > 1 ? ` · ${TEAM_ROUND_LIMIT} vòng` : ""}`;
+  const conditions = windPreset === DEFAULT_WIND_PRESET ? "" : ` · ${WIND_PRESETS[windPreset]}`;
+  el("online-intro").textContent = `${name} · ${activity}${teamSize > 1 ? ` · ${TEAM_ROUND_LIMIT} vòng` : ""}${conditions}`;
   el("online-map-control").hidden = !configuring || !host || Boolean(state?.quick);
   activeRoomSize.disabled = disabled;
   if (activeRoomSize.value !== String(teamSize)) activeRoomSize.value = String(teamSize);
   mapInput.disabled = disabled;
   if (mapInput.value !== map) mapInput.value = map;
+  windInput.disabled = disabled;
+  if (windInput.value !== windPreset) windInput.value = windPreset;
   el("online-map-detail").textContent = mapDescription;
   mapPreview.dataset.map = map;
   mapPreview.hidden = !room && !waiting;

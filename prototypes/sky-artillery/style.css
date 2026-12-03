@@ -148,6 +148,8 @@ button:focus-visible::after{
 }
 .room-arena label { font-size: .83rem; font-weight: 700 }
 .room-arena p { grid-column: 1/-1; color: var(--quiet); font-size: .82rem }
+.local-room-conditions { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end }
+.local-room-conditions label { display: block; margin-bottom: 3px }
 .room-teams, .room-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -274,6 +276,7 @@ button:focus-visible::after{
   color: var(--text);
   font: inherit;
 }
+.local-room-conditions select { font-size: .84rem }
 #bot-weapon { grid-column: 1/-1; color: var(--quiet); font-size: .82rem }
 #online-secondary-control { margin-bottom: 12px }
 #online-secondary-control select { max-width: 24rem }
@@ -381,6 +384,19 @@ button:focus-visible::after{
   pointer-events: none;
 }
 #round-count[data-final] { border-color: var(--amber); color: var(--amber) }
+#wind-forecast {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  padding: 2px 5px;
+  border: 1px solid #8aa9c5;
+  border-radius: 4px;
+  background: #181e32f5;
+  color: #def0ff;
+  font-size: .72rem;
+  font-weight: 700;
+  pointer-events: none;
+}
 #teams[data-squads] { gap: 4px 6px; padding-block: 4px }
 #teams[data-squads] .team { padding-block: 3px }
 #teams[data-squads] .tank-hp { margin-top: 3px; height: 4px }
