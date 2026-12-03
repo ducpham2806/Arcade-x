@@ -105,8 +105,12 @@ scenario("secondary-only mouse or pen chord cancels before a later fresh primary
   assert.match(s.turn(),ready);
  }
 });
-if(!offline)scenario("already-qualified main drag still uses its final position even back inside the dead zone",s=>{
+scenario("already-qualified drag uses final power inside the dead zone and fires only once",s=>{
  s.pointer("pointerdown",22,150);s.pointer("pointermove",22,420);
- assert.equal(s.power(),"80%");
+ assert.equal(s.captures(),22);assert.equal(s.power(),"80%");assert.match(s.turn(),ready);
+ s.pointer("pointerup",23,151);assert.equal(s.captures(),22);assert.match(s.turn(),ready);
  s.pointer("pointerup",22,151);assert.match(s.turn(),fired);assert.equal(s.power(),"14%");
+ assert.equal(s.captures(),null);
+ s.pointer("pointerup",22,420);s.track.click();
+ assert.match(s.turn(),fired);assert.equal(s.power(),"14%");
 });
