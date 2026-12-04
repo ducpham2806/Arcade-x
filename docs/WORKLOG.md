@@ -4,7 +4,12 @@ Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom
 
 [Nhật ký nguyên văn trước sửa ngữ cảnh sân](archive/WORKLOG-2026-12-03-before-arena-context.md).
 
-[Bản nguyên văn trước vòng 7h](archive/WORKLOG-2026-12-04-before-moc-a-7h.md).
+[Bản nguyên văn trước vòng 8h](archive/WORKLOG-2026-12-04-before-moc-a-8h.md).
+
+## 04/12/2026 · Pháo Đài Gió · Ngưỡng kéo cảm ứng và hiệu ứng khi đổi ngoại hình
+
+- Kiểm ngưỡng kéo ngang/dọc đúng 8 px trên cảm ứng, và việc đổi ngoại hình không dời hay kéo dài hiệu ứng. Không đổi mã chạy hoặc raster. [Kiểm thử 1](qa/phao-dai-gio-moc-a-doi-ngoai-hinh-khong-doi-hieu-ung.md) · [Kiểm thử 2](qa/phao-dai-gio-moc-a-nguong-keo-cam-ung.md).
+- Còn thiếu bằng chứng thiết bị thật và 4/5 người mới để mở Mốc B.
 
 ## 04/12/2026 · Pháo Đài Gió · Canh lực và giữ dấu phát trước
 
@@ -14,9 +19,4 @@ Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom
 ## 04/12/2026 · Pháo Đài Gió · Đổi trận khi đạn đang bay
 
 - Kiểm trận mới không nhận khung bay cũ; biểu tượng gió và lượt cập nhật đúng khi đổi chế độ. Không đổi mã chạy hoặc raster. [Kiểm thử 1](qa/phao-dai-gio-moc-a-doi-che-do-giu-dung-dau-gio.md) · [Kiểm thử 2](qa/phao-dai-gio-moc-a-khung-cu-khi-dan-moi-dang-bay.md).
-- Còn thiếu bằng chứng thiết bị thật và 4/5 người mới để mở Mốc B.
-
-## 04/12/2026 · Pháo Đài Gió · Đổi ngón kéo và giữ đường bay khớp đạn
-
-- Kiểm lượt kéo mới không nhận sự kiện cũ; đầu vệt bay bám đạn trong sân tập. Không đổi mã chạy hoặc raster. [Kiểm thử 1](qa/phao-dai-gio-moc-a-dan-khop-dau-duong-bay.md) · [Kiểm thử 2](qa/phao-dai-gio-moc-a-keo-moi-sau-khi-mat-capture.md).
 - Còn thiếu bằng chứng thiết bị thật và 4/5 người mới để mở Mốc B.

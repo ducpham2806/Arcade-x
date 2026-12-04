@@ -2,7 +2,12 @@
 
 [Bản trước sửa badge](archive/COMPLETED-2026-11-13-before-hosting-badge.md). Merge, production và thiết bị có nghiệm thu riêng.
 
-[Bản nguyên văn trước vòng 7h](archive/COMPLETED-2026-12-04-before-moc-a-7h.md).
+[Bản nguyên văn trước vòng 8h](archive/COMPLETED-2026-12-04-before-moc-a-8h.md).
+
+## 04/12/2026 · Pháo Đài Gió · Ngưỡng kéo cảm ứng và hiệu ứng khi đổi ngoại hình
+
+- Kiểm ngưỡng kéo ngang/dọc đúng 8 px trên cảm ứng, và việc đổi ngoại hình không dời hay kéo dài hiệu ứng. Không đổi mã chạy hoặc raster. [Kiểm thử 1](qa/phao-dai-gio-moc-a-doi-ngoai-hinh-khong-doi-hieu-ung.md) · [Kiểm thử 2](qa/phao-dai-gio-moc-a-nguong-keo-cam-ung.md).
+- Còn thiếu bằng chứng thiết bị thật và 4/5 người mới để mở Mốc B.
 
 ## 04/12/2026 · Pháo Đài Gió · Canh lực và giữ dấu phát trước
 
@@ -82,9 +87,4 @@
 ## 03/12/2026 · Pháo Đài Gió · Đối chiếu bản thử ngoại tuyến
 
 - Bản thử offline: kiểm điều khiển và hiệu ứng trên đúng HTML đóng gói. [QA điều khiển](qa/PHAO-DAI-GIO-MOC-A-HAI-NGON-2026-12-03-16H.md); [QA hình và hiệu ứng](qa/PHAO-DAI-GIO-BIEU-TUONG-GIO-VA-LUOT-2026-12-03-16H.md).
-- Giữ gameplay, ảnh đã duyệt, bố cục và khóa Mốc B. Kết quả kiểm tự động không thay thế chơi thử thực tế.
-
-## 03/12/2026 · Pháo Đài Gió · Chơi lại và lớp bản đồ
-
-- Bản thử offline: so kết quả cùng lượt chơi mới sau khi bấm Thử lại và so lớp raster với sân. [QA chơi lại cùng điều kiện](qa/PHAO-DAI-GIO-MOC-A-CHOI-LAI-CUNG-DIEU-KIEN-2026-12-03-15H.md); [QA đăng ký lớp bản đồ](qa/PHAO-DAI-GIO-KHOP-LOP-SAN-2026-12-03-15H.md).
 - Giữ gameplay, ảnh đã duyệt, bố cục và khóa Mốc B. Kết quả kiểm tự động không thay thế chơi thử thực tế.
