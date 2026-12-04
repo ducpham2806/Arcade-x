@@ -34,3 +34,11 @@ Run [47180134535](https://github.com/ducpham2806/Arcade-x/actions/runs/471801345
 Thu chiều ngang sân 1v1 xuống 240px chỉ ở màn ≤360×600 để dành chỗ cho điều khiển; nút Đấu với bot chuyển vào chân phòng chờ cố định, độ khó và mô tả vẫn trong phần cuộn. Hai ca kiểm chạy cả font mặc định và DejaVu Sans, nâng bộ Chromium cục bộ lên 27 ca; ảnh theo từng font được giữ trong artifact. Không thay luật trận hoặc giảm VFX. Chờ CI của commit sửa trước merge.
 
 Bản sửa qua 188/188 module, 27/27 Chromium cục bộ và toàn bộ script HTML offline; log `/tmp/sky-font-{modules,browser,offline}.log`. Đã xem ảnh Nặng Nòng và phòng bot bằng DejaVu Sans ở 320×568.
+
+## 04/12 · Hồi quy online 2v2 từ CI
+
+Run [47182135256](https://github.com/ducpham2806/Arcade-x/actions/runs/47182135256) tại `a1363c0` qua `verify`, `snake_ui`, 188 module, toàn bộ HTML offline, 27/27 browser cục bộ và 26/27 online. Ca 2v2 còn cắt 1,625px ở nút Bắn: luật CSS dành cho đội nhiều người vẫn ghi đè chiều rộng sân thành 248px. Tái hiện cục bộ đúng tỷ lệ 0,963068 với DejaVu Sans trước sửa.
+
+Giảm sân đội xuống 232px chỉ ở màn ≤360×600, giữ vùng chạm 44px. Fixture 2v2 dùng DejaVu Sans trên điện thoại chủ phòng (kể cả reload), font mặc định ở điện thoại đối thủ, kiểm nút Bắn hiện đủ ở cả hai. Luật trận, server, VFX và chuẩn assert không đổi. 2v2 qua trọn loại người/kết nối lại/tái đấu; 4v4 qua bốn vòng với tám phiên, dùng chung CSS. Bằng chứng `/tmp/sky-2v2-{before,after}.log`, `/tmp/sky-4v4-after.log`, ảnh `two-v-two-arena-320.png`.
+
+Đây là bản ghi trước thao tác merge. [PR #55](https://github.com/ducpham2806/Arcade-x/pull/55) giữ trạng thái CI và SHA merge cuối cùng; automation cần kiểm PR và lịch sử main trước khi bắt đầu lượt mới, không áp lại các nhánh đã tích hợp.

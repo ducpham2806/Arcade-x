@@ -693,6 +693,11 @@ test("private 2v2 plays through elimination, reconnect and a rematch in four bro
   const mobile = { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true };
   const leaf = await newPage(t, mobile);
   const cloud = await newPage(t, mobile);
+  // Cover Ubuntu's wider system font on one phone, keeping the other on its default.
+  // The init script also preserves this coverage through the reconnect reload.
+  await leaf.addInitScript(() => document.addEventListener("DOMContentLoaded", () => {
+    document.documentElement.style.fontFamily = '"DejaVu Sans"';
+  }));
   const partner = await newPage(t);
   const last = await newPage(t);
   const players = [leaf, cloud, partner, last];
@@ -728,6 +733,7 @@ test("private 2v2 plays through elimination, reconnect and a rematch in four bro
   }
   if (evidence) await leaf.screenshot({ path: join(evidence, "two-v-two-arena-320.png"), animations: "disabled" });
   await expect(button(leaf, "Bắn")).toBeInViewport({ ratio: 1 });
+  await expect(button(cloud, "Bắn")).toBeInViewport({ ratio: 1 });
   const shots = [[leaf, 66], [cloud, 1], [partner, 55], [last, 1], [leaf, 61], [partner, 41], [last, 1], [leaf, 64], [partner, 51]];
   for (const [index, [page, power]] of shots.entries()) {
     await expect(button(page, "Bắn")).toBeEnabled();

@@ -1,14 +1,14 @@
-# Bàn giao · 03/12/2026
+# Bàn giao · 04/12/2026 (trước merge)
 
 ## ACTIVE · Pháo Đài Gió · Tích hợp main
 
-Chủ dự án yêu cầu làm tiếp và **merge toàn bộ vào main sau lượt này**. Nhánh `codex/sky-artillery-main-integration` gom `527ab53` và PR #54 (`9718d35`), nền main `878cc54`. Đang chốt kiểm tra, chưa merge main. Không hỏi lại quyền merge; chỉ merge khi đủ CI.
+Chủ dự án yêu cầu làm tiếp và **merge toàn bộ vào main sau lượt này**. Nhánh `codex/sky-artillery-main-integration` gom `527ab53` và PR #54 (`9718d35`), nền main `878cc54`. Trạng thái merge/SHA cuối xem [PR #55](https://github.com/ducpham2806/Arcade-x/pull/55). Không hỏi lại quyền merge; chỉ merge khi đủ CI.
 
 Có offline, bot, phòng riêng/ghép nhanh 1v1–4v4, ba sân, bốn vũ khí, sáu hiệu ứng, tủ đồ, khóa học, di chuyển và tổng kết. Tích hợp các sửa OWR về kéo lực, hướng dẫn, replay và trợ năng. Nút Bắn giữ focus bằng aria-disabled; VFX vẫn bật mặc định. [Bản tích hợp](sky-artillery/MAIN-INTEGRATION-QA.md), [kế hoạch](sky-artillery/PLAN-v0.2.md).
 
 Qua 188 module, 27 Chromium cục bộ, 27 online. Bổ sung runner npm và CI riêng Pháo Đài Gió, giữ HTML offline/ảnh thành artifact. Studio Game Release & LiveOps, QA & Playtest; Release Lead. Graphify AST module 685 nút/1660 cạnh; tra luồng render/forecast/charge sâu 1.
 
-PR #55 đã mở. CI đầu phát hiện font rộng che nút ở 320×568; đã sửa bố cục và thêm hai ca kiểm font. Tiếp tục: chờ đủ CI verify/snake_ui/sky_artillery rồi merge theo yêu cầu. Sau đó ghi SHA main và trạng thái thật. Chưa có hạ tầng online công khai, tài khoản, launcher hoặc nghiệm thu người thật/Android/iOS; không tuyên bố hoàn tất phát hành. [Bàn giao trước](archive/SESSION-HANDOFF-2026-12-03-before-main-integration.md); [nhánh OWR](archive/SESSION-HANDOFF-2026-12-03-before-owr-integration.md).
+PR #55 đã mở. CI tìm thấy font rộng che nút 1v1/2v2 và bot ở 320×568; đã sửa và thêm kiểm font. Tiếp tục: chờ đủ CI verify/snake_ui/sky_artillery rồi merge theo yêu cầu. Kiểm trạng thái PR và lịch sử main trước lượt mới; không áp lại nhánh đã gom. Chưa có hạ tầng online công khai, tài khoản, launcher hoặc nghiệm thu người thật/Android/iOS; không tuyên bố hoàn tất phát hành. [Bàn giao trước](archive/SESSION-HANDOFF-2026-12-03-before-main-integration.md); [nhánh OWR](archive/SESSION-HANDOFF-2026-12-03-before-owr-integration.md).
 
 ## Snake Legend · 27/11/2026 · Toàn hành trình
 

@@ -755,7 +755,7 @@ button:not(:disabled, [aria-disabled=true]):active { transform: translateY(2px);
 @media (max-width: 360px) and (max-height: 600px) {
   /* Leave room for the full fire hit area with wider system fonts and a status effect. */
   .layout:has(#tactic-picker:not([hidden])) #arena { max-width: 240px; margin-inline: auto }
-  .layout:has(#teams[data-squads]) #arena { max-width: 248px; margin-inline: auto }
+  .layout:has(#teams[data-squads]) #arena { max-width: 232px; margin-inline: auto }
   main:has(#teams[data-dense]) .headline { flex-direction: row; align-items: end }
   main:has(#teams[data-dense]) .modes { display: flex; width: auto; align-self: end }
   main:has(#teams[data-dense]) .modes button:disabled { display: none }
