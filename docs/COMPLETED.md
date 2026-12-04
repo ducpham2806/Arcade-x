@@ -2,7 +2,12 @@
 
 [Bản trước sửa badge](archive/COMPLETED-2026-11-13-before-hosting-badge.md). Merge, production và thiết bị có nghiệm thu riêng.
 
-[Bản nguyên văn trước vòng 9h](archive/COMPLETED-2026-12-04-before-moc-a-9h.md).
+[Bản nguyên văn trước vòng 10h](archive/COMPLETED-2026-12-04-before-moc-a-10h.md).
+
+## 04/12/2026 · Pháo Đài Gió · Ngữ cảnh sau trận và chỉ báo thời tiết
+
+- Kiểm mô tả sân sau khi kết thúc và khi thử lại; đối chiếu cỡ biểu tượng thời tiết ở mốc 450 px và chữ vẫn đọc được khi ẩn biểu tượng. Không đổi mã chạy hoặc raster. [Kiểm thử 1](qa/phao-dai-gio-moc-a-dau-luot-va-gio-tren-man-hep.md) · [Kiểm thử 2](qa/phao-dai-gio-moc-a-doc-ket-qua-va-thu-lai.md).
+- Còn thiếu bằng chứng thiết bị thật và 4/5 người mới để mở Mốc B.
 
 ## 04/12/2026 · Pháo Đài Gió · Đổi bài luyện và đường đạn qua mép trên
 
@@ -78,13 +83,3 @@
 
 - Đối chiếu thao tác kéo và hiệu ứng trên HTML đóng gói; giữ nguyên giới hạn Mốc A. [Kiểm thử 1](qa/phao-dai-gio-moc-a-keo-ve-vung-chet.md) · [Kiểm thử 2](qa/phao-dai-gio-moc-a-khung-nut-ban.md).
 - Còn thiếu bằng chứng thiết bị thật và 4/5 người mới để mở Mốc B.
-
-## 03/12/2026 · Pháo Đài Gió · Đối chiếu điều khiển và hiệu ứng
-
-- Đối chiếu điều khiển và hiệu ứng trên HTML đóng gói; giữ nguyên giới hạn Mốc A. [Kiểm thử 1](qa/phao-dai-gio-moc-a-quyen-phim-to-hop.md) · [Kiểm thử 2](qa/phao-dai-gio-moc-a-tu-the-huy-doi-che-do-thu-lai.md).
-- Còn thiếu bằng chứng thiết bị thật và 4/5 người mới để mở Mốc B.
-
-## 03/12/2026 · Pháo Đài Gió · Giảm chuyển động giữa đường đạn
-
-- Đối chiếu khi bật giảm chuyển động giữa đường đạn, giữ đúng lượt, phát trúng, hiệu ứng và bản đồ. Không đổi luật chơi, mã vận hành hay ảnh. [Kiểm thử](qa/phao-dai-gio-moc-a-vfx-giam-chuyen-dong-khi-dang-bay.md).
-- Mốc A vẫn chờ kiểm thiết bị và 4/5 lượt người mới; không mở Mốc B.
