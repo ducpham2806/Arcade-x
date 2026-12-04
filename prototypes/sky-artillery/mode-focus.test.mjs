@@ -11,8 +11,9 @@ async function boot(){
  const w=dom.window,d=w.document,id=x=>d.getElementById(x),focuses=[];
  const arena=id("arena"),focus=arena.focus.bind(arena);
  arena.focus=options=>{focuses.push(options);focus(options);};
- const save={document:globalThis.document,matchMedia:globalThis.matchMedia,requestAnimationFrame:globalThis.requestAnimationFrame};
- globalThis.document=d;globalThis.matchMedia=()=>({matches:true});
+ const save={document:globalThis.document,requestAnimationFrame:globalThis.requestAnimationFrame};
+ globalThis.document=d;
+ w.localStorage.setItem("arcadex.sky-artillery.reduce-motion","true");
  globalThis.requestAnimationFrame=()=>1;
  try{await import(`./ui.mjs?mode-focus=${++seq}`);}
  catch(e){w.close();Object.assign(globalThis,save);throw e;}
@@ -47,7 +48,7 @@ test("mode change transfers actual focus and Space shot to arena, keeping native
   assert.match(s.id("turn-label").textContent,/LẦN BẮN 2/);
  }finally{s.close();}
 });
-test("same mode, native Space on an input/button, and restart do not move focus or arm",async()=>{
+test("same mode, native Space on an input/button, and pointer restart do not move focus or arm",async()=>{
  const s=await boot();
  try{
   s.choose("mode-practice");
@@ -59,7 +60,8 @@ test("same mode, native Space on an input/button, and restart do not move focus 
    assert.equal(s.key("keyup"," ",700),true);
    assert.equal(s.armed(),false);
   }
-  s.id("restart").click();assert.equal(s.d.activeElement,s.id("restart"));
+  s.id("restart").dispatchEvent(new s.d.defaultView.MouseEvent("click",{bubbles:true,detail:1}));
+  assert.equal(s.d.activeElement,s.id("restart"));
   assert.match(s.id("turn-label").textContent,/LẦN BẮN 1/);
  }finally{s.close();}
 });

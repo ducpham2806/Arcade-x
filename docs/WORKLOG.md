@@ -1,17 +1,15 @@
 # Nhật ký công việc
 
-Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom Pháo Đài Gió](archive/WORKLOG-2026-11-29-before-offline-sky-artillery.md).
+Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước kiểm Pháo Đài Gió trên trình duyệt](archive/WORKLOG-2026-12-02-before-sky-artillery-browser-qa.md).
 
-## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
+## 03/12/2026 · Pháo Đài Gió · Tích hợp main
 
-- Gom cảnh Xưởng Mái Nổi, luyện bắn/1v1 chuyền máy, 33 PNG đã duyệt, so gió/cột khí, lịch sử điểm chạm và điều khiển chỉ khi sân có tiêu điểm. 45/45 ca module, bản HTML lặp lại đúng byte. [Bản thử](../prototypes/sky-artillery/README.md). Không thêm sảnh, online hay đổi Vercel; Mốc B còn chờ thử người thật.
+Anh duyệt gom toàn bộ game vào main. Nhánh `codex/sky-artillery-main-integration` hợp nhất 27 commit từ `527ab53` với 9 commit PR #54 (`9718d35`). Giữ offline/online/VFX, đưa sửa thao tác và hướng dẫn OWR vào luật hiện tại; fixture giảm chuyển động dùng lựa chọn trong game, không dùng OS. Qua 188 module, 27 browser cục bộ, 27 online. Thêm npm runner và job CI có gói HTML tải về. 04/12 sửa nút bị cắt theo font ở 1v1/2v2 và bot; chờ CI bản cuối của PR #55 trước merge. [QA](sky-artillery/MAIN-INTEGRATION-QA.md). [Nhật ký trước](archive/WORKLOG-2026-12-03-before-main-integration.md); [OWR nguyên văn](archive/WORKLOG-2026-12-03-before-owr-integration.md).
 
-## 26/11/2026 · Snake Legend · Toàn hành trình
+## 03/12/2026 · Pháo Đài Gió · Tổng kết online
 
-- Nhánh `codex/snake-full-campaign` tiếp trên PR #51 tại `9d9ead0`. Có 20 màn qua Thảo Nguyên Xanh, Suối Hổ Phách và Đền Bình Minh. Sáu Đường thử là nhánh tùy chọn. Tiến trình và mốc giữa màn hai vùng mới lưu theo hồ sơ trên thiết bị. [Thiết kế](snake/CAMPAIGN-LEVEL-DESIGN.md). [Log Đồng Cỏ](archive/WORKLOG-2026-11-26-before-snake-full-campaign.md).
-- Engine thắng 20 màn chính và 6 Đường thử. Cả 10 màn mới đủ 3 sao. [QA](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
-- 27/11 anh yêu cầu merge #52 vào `main`. CI #99 bắt lỗi nút Bắt đầu bị cắt ở 320×568. Thu gọn tiêu đề và khoảng cách trong Hành trình ở màn thấp, giữ yêu cầu nút hiện đủ. Chromium kiểm lại 5/5. [Chi tiết](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
+`codex/sky-artillery-match-summary` từ `f66f7cc`. Máy chủ giữ số phát bắn, sát thương đạn sau giáp/giới hạn HP, số pháo hạ và thời lượng trận; không cộng lại lệnh trùng, Tàn Hồng, hết giờ hoặc bỏ cuộc. Hai bảng đội ở kết quả giữ tên từ hồ sơ trận, tải lại vẫn có và đấu lại xóa số liệu cũ. Qua 115 module, Chromium 1v1/4v4, WebKit 1v1 và năm script HTML offline; chi tiết ở [QA](sky-artillery/MATCH-SUMMARY-QA.md). Chưa có đo nhịp với 20 trận người thật, Android/iOS thật hay phát hành. [Nhật ký trước](archive/WORKLOG-2026-12-03-before-match-summary.md).
 
-## 26/11/2026 · Snake Legend · Chặng 2
+## 03/12/2026 · Pháo Đài Gió · Di chuyển trước khi bắn
 
-- Nhánh `codex/snake-trial-second-stage` tiếp trên PR #50 tại `09c94e7`. Bờ Hồ Cong, Vườn Tuần Tra, Hẻm Đá Ba Cầu. Engine và joystick Chromium qua cả sáu đường, kỷ lục cũ đọc được. Build/bundle và HTML Chặng 2 offline qua. [QA](qa/SNAKE-STAGE-TWO-2026-11-26.md). [Log điều khiển R01](archive/WORKLOG-2026-11-26-before-snake-stage-two.md).
+`codex/sky-artillery-movement` từ `70aa568`: hai bước/lượt, phạm vi riêng mỗi ghế, địa hình và sàn sập theo tọa độ thật. A/D và nút cảm ứng dùng cùng lệnh, có trượt bước và bụi chân, giữ giảm chuyển động. Máy chủ chặn sai lượt/trùng bước và không gia hạn đồng hồ. Đạn và bot ngắm vị trí đã di chuyển. 114 module, 27 Chromium cục bộ, 3 WebKit và năm script HTML qua; 27/27 online qua đến 4v4. [QA](sky-artillery/MOVEMENT-QA.md). Còn thử cân bằng người thật; bot hiện giữ chỗ. [Nhật ký trước](archive/WORKLOG-2026-12-03-before-movement.md).

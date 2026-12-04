@@ -5,66 +5,97 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101e25">
 <title>Pháo Đài Gió · Arcade-X Lab</title>
+<link rel="icon" href="./pixel/ui/turn-a.png">
 <link rel="stylesheet" href="./style.css">
 <script type="module" src="./ui.mjs"></script>
 </head>
 <body>
 <header class="topbar"><div class="shell top-inner">
   <div class="identity"><img class="mark pixel-glyph" src="./pixel/ui/turn-a.png" width="40" height="40" alt=""><span>Arcade-X <i>Lab</i></span></div>
-  <span class="edition">MỐC A <span></span> BẢN THỬ CỤC BỘ</span>
+  <span class="edition" id="edition">MỐC A · CHƠI CỤC BỘ</span>
 </div></header>
 <main class="shell">
 <div class="headline">
-  <div><p class="eyebrow">XƯỞNG MÁI NỔI</p><h1>Pháo Đài Gió</h1><p class="lede">Đấu pháo chibi theo lượt. Đọc gió, chọn góc và bấm bắn.</p></div>
-  <div class="modes" role="group" aria-label="Chế độ"><button id="mode-practice" type="button" aria-pressed="true">Luyện bắn</button><button id="mode-local" type="button" aria-pressed="false">1v1 chuyền máy</button></div>
+  <div><p class="eyebrow" id="arena-name">XƯỞNG MÁI NỔI</p><h1>Pháo Đài Gió</h1></div>
+  <div class="modes" role="group" aria-label="Chế độ">
+    <button id="mode-practice" type="button" aria-pressed="true">Luyện bắn</button>
+    <button id="mode-local" type="button" aria-pressed="false" aria-label="1v1 chuyền máy">1v1<span class="mode-local-detail"> chuyền máy</span></button>
+    <button id="room-entry" type="button" aria-haspopup="dialog" aria-controls="room-dialog">Phòng chờ</button>
+    <button id="online-entry" type="button" aria-haspopup="dialog" aria-controls="online-dialog" hidden>Online</button>
+  </div>
 </div>
 <div class="layout">
   <section class="card play" aria-label="Sân pháo">
     <div class="board-head">
       <div class="turn"><img id="turn-glyph" class="pixel-glyph" src="./pixel/ui/turn-wait.png" width="40" height="40" alt=""><span id="turn-label">Đang mở sân…</span></div>
-      <div class="wind" id="wind"><img id="wind-glyph" class="wind-icon pixel-glyph" src="./pixel/ui/wind-calm.png" width="46" height="32" alt=""><span id="wind-label">Gió ngang: lặng</span></div>
+      <div class="wind" id="wind"><img id="wind-glyph" class="wind-icon pixel-glyph" src="./pixel/ui/wind-calm.png" width="46" height="32" alt=""><span id="wind-label">Gió: lặng</span></div>
     </div>
     <div class="field">
-      <div id="arena" tabindex="0" aria-describedby="charge-help" role="img" aria-label="Sân Xưởng Mái Nổi, hai pháo trên một mặt sàn có gò giữa và cột khí."></div>
+      <div id="arena" tabindex="0" aria-describedby="turn-label wind-label charge-help" role="img" aria-label="Sân Xưởng Mái Nổi, hai pháo trên một mặt sàn có gò giữa và cột khí."></div>
+      <span id="round-count" hidden></span>
+      <span id="wind-forecast" hidden></span>
     </div>
     <div class="teams" id="teams"></div>
-    <div class="legend"><span><i class="legend-gust"></i>Cột khí nâng đạn</span><span><i class="legend-path"></i><span id="legend-path">Quỹ đạo dự kiến</span></span></div>
-    <p id="forecast-reader" class="forecast-reader" hidden></p>
-    <div id="path-history" class="path-history" hidden>
-      <button type="button" id="path-history-toggle" aria-pressed="false" aria-controls="arena" aria-describedby="path-history-wind">Đường đạn vừa bay</button>
-      <p id="path-history-wind"></p>
-    </div>
   </section>
-  <section class="card console" aria-label="Điều khiển pháo">
+  <section class="card console" aria-label="Điều khiển Pháo Hạt Gió">
+    <h2>Pháo Hạt Gió</h2>
+    <div class="control">
+      <div class="stat"><label for="angle">Góc</label><output id="angle-value" aria-live="off" for="angle">45°</output></div>
+      <div class="stepper"><button type="button" data-adjust="angle" data-step="-1" aria-label="Giảm góc">−</button><input id="angle" type="range" min="15" max="85" value="45" step="1"><button type="button" data-adjust="angle" data-step="1" aria-label="Tăng góc">+</button></div>
+    </div>
+    <div class="control">
+      <div class="stat"><label for="power">Lực bắn</label><span class="power-display"><output id="power-value" aria-live="off" for="power">65%</output><span id="tactic-aim" hidden></span></span></div>
+      <div class="stepper"><button type="button" data-adjust="power" data-step="-1" aria-label="Giảm lực bắn">−</button><input id="power" type="range" min="1" max="100" value="65" step="1" aria-describedby="tactic-aim"><button type="button" data-adjust="power" data-step="1" aria-label="Tăng lực bắn">+</button></div>
+    </div>
+    <div class="launch-controls">
+      <button class="fire" id="fire" type="button" aria-disabled="true">Bắn</button>
+      <button id="weapon-toggle" type="button" aria-haspopup="dialog" aria-controls="weapon-dialog" hidden>Vũ khí</button>
+      <button id="tactic-picker" type="button" aria-haspopup="dialog" aria-controls="tactic-dialog" hidden>Hiệu ứng</button>
+    </div>
+    <p id="shot-status" role="status" aria-live="polite">Đang mở sân…</p>
+    <div id="move-controls" class="move-controls" role="group" aria-label="Di chuyển trước khi bắn" hidden>
+      <button type="button" data-move="-1" aria-label="Di chuyển sang trái">← <kbd>A</kbd></button>
+      <span id="move-status" role="status"></span>
+      <button type="button" data-move="1" aria-label="Di chuyển sang phải">D <span aria-hidden="true">→</span></button>
+    </div>
+    <section class="drill-panel" id="drill-panel" aria-labelledby="drill-title" hidden>
+      <span id="drill-count"></span>
+      <h3 id="drill-title" tabindex="-1"></h3>
+      <p id="drill-goal"></p>
+      <p id="drill-result" role="status" aria-atomic="true" hidden></p>
+      <div class="drill-actions">
+        <button id="drill-next" type="button" hidden>Bài tiếp theo</button>
+        <button id="course-bot" type="button" hidden>Đấu thử với bot</button>
+        <button id="drill-retry" type="button">Thử lại bài</button>
+        <button id="drill-exit" type="button">Về luyện bắn</button>
+      </div>
+    </section>
+    <button class="text-button" id="room-return" type="button" aria-haspopup="dialog" aria-controls="room-dialog" hidden>Về phòng chờ</button>
+    <div class="charge">
+      <div class="stat"><span id="charge-title">Kéo lực bắn</span><output id="charge-reading" aria-live="off">65%</output></div>
+      <div id="charge-track" aria-hidden="true"><span id="charge-fill"></span><span class="charge-knob"></span></div>
+      <p id="charge-help">Khi sân đang được chọn và có thể bắn, dùng phím mũi tên lên/xuống (↑/↓) để chỉnh góc, bấm F để bắn ngay với lực đang chọn hoặc giữ Space rồi thả để bắn. Hoặc kéo thanh lực rồi thả; chạm nhanh không bắn.</p>
+      <p id="charge-status" class="sr-only" role="status"></p>
+    </div>
+    <div class="aim-guide">
+      <p class="guide" id="mode-tip">Sân tập hiện toàn bộ đường đạn dự kiến.</p>
+      <div class="legend"><span id="legend-column"><i class="legend-gust"></i>Cột khí nâng đạn</span><span id="cover-state" hidden></span><span id="deck-state" hidden></span><span><i class="legend-path"></i><span id="legend-path">Quỹ đạo dự kiến</span></span></div>
+      <p id="forecast-reader" class="forecast-reader" hidden></p>
+    </div>
     <section class="lesson-panel" id="lesson-panel" aria-labelledby="lesson-title">
+      <button id="course-start" type="button">Học chơi · 3 bước</button>
+      <p id="course-progress">Góc và lực → đọc gió → phá mái. Có thể dừng và học tiếp.</p>
       <label id="lesson-title" for="lesson-select">Bài tập tự chọn</label>
       <select id="lesson-select" aria-describedby="lesson-hint">
         <option value="free">Luyện tự do</option>
         <option value="aim">1 · Ngắm và trúng bia</option>
         <option value="column">2 · Đọc cột khí</option>
+        <option value="wind">3 · Đọc gió ngang</option>
       </select>
       <p id="lesson-hint" hidden></p>
       <p id="lesson-feedback" role="status" aria-atomic="true" data-result="idle"></p>
+      <button id="drill-start" type="button">Bài tập hiệu ứng</button>
     </section>
-    <p class="eyebrow">PHÁO HẠT GIÓ</p>
-    <h2>Ngắm &amp; bắn</h2>
-    <p class="guide" id="mode-tip">Sân tập hiện toàn bộ đường đạn dự kiến.</p>
-    <div class="control">
-      <div class="stat"><label for="angle">Góc</label><output id="angle-value" for="angle">45°</output></div>
-      <div class="stepper"><button type="button" data-adjust="angle" data-step="-1" aria-label="Giảm góc">−</button><input id="angle" type="range" min="15" max="85" value="45" step="1"><button type="button" data-adjust="angle" data-step="1" aria-label="Tăng góc">+</button></div>
-    </div>
-    <div class="control">
-      <div class="stat"><label for="power">Lực bắn</label><output id="power-value" for="power">65%</output></div>
-      <div class="stepper"><button type="button" data-adjust="power" data-step="-1" aria-label="Giảm lực bắn">−</button><input id="power" type="range" min="1" max="100" value="65" step="1"><button type="button" data-adjust="power" data-step="1" aria-label="Tăng lực bắn">+</button></div>
-    </div>
-    <div class="charge">
-      <div class="stat"><span id="charge-title">Kéo lực bắn</span><output id="charge-reading">65%</output></div>
-      <div id="charge-track" aria-hidden="true"><span id="charge-fill"></span><span class="charge-knob"></span></div>
-      <p id="charge-help">Khi sân đang được chọn, giữ Space rồi thả để bắn. Hoặc kéo thanh lực rồi thả; chạm nhanh không bắn.</p>
-      <p id="charge-status" class="sr-only" role="status"></p>
-    </div>
-    <button class="fire" id="fire" type="button" disabled>Bắn <kbd>F</kbd></button>
-    <p id="shot-status" role="status" aria-live="polite">Đang mở sân…</p>
     <section class="shot-recap" id="shot-recap" aria-labelledby="recap-title" hidden>
       <p id="recap-title">Phát vừa bắn</p>
       <p id="recap-detail"></p>
@@ -72,6 +103,10 @@
       <p id="recap-note">Chỉ lấy góc và lực cũ. Gió hiện tại không đổi; bấm Bắn để thử lại.</p>
       <p id="recap-message" class="sr-only" role="status" aria-atomic="true"></p>
     </section>
+    <div id="path-history" class="path-history" hidden>
+      <button type="button" id="path-history-toggle" aria-pressed="false" aria-controls="arena" aria-describedby="path-history-wind">Đường đạn vừa bay</button>
+      <p id="path-history-wind"></p>
+    </div>
     <button class="text-button" id="restart" type="button">Thử lại cùng điều kiện</button>
     <div class="skin-control">
       <label for="skin-select">Ngoại hình Lá</label>
@@ -81,13 +116,90 @@
       </select>
       <p id="skin-help">Chỉ đổi hình, không đổi sức bắn.</p>
     </div>
+    <label class="motion-control">
+      <input id="reduce-motion" type="checkbox" autocomplete="off">
+      Giảm chuyển động
+    </label>
   </section>
 </div>
 <section class="card explain" aria-label="Hướng dẫn đọc sân">
   <div><p class="eyebrow">ĐỌC SÂN</p><h2>Gió đổi đường đạn thế nào?</h2><p id="wind-explain">Mũi gió báo hướng đẩy ngang; sọc đứng đánh dấu vùng nâng đạn.</p></div>
-  <div class="keys"><p class="eyebrow">BÀN PHÍM</p><p>Dùng Tab để chọn sân, rồi dùng <kbd>↑</kbd> <kbd>↓</kbd> đổi góc &nbsp; <kbd>Space</kbd> giữ lực, thả bắn &nbsp; <kbd>F</kbd> bắn theo lực đã chỉnh</p><p>Thanh góc/lực thường không tự bắn. Esc hủy đang canh lực. Hai người dùng chung máy; chưa có bot hay phòng online.</p></div>
+  <div class="keys"><p class="eyebrow">BÀN PHÍM</p><p>Dùng Tab để chọn sân, rồi dùng <kbd>↑</kbd> <kbd>↓</kbd> đổi góc &nbsp; <kbd>Space</kbd> giữ lực, thả bắn &nbsp; <kbd>F</kbd> bắn theo lực đã chỉnh</p><p>Esc hủy đang canh lực. Trong đấu bot hoặc 1v1, mở Hiệu ứng để chọn một hiệu ứng cho phát tiếp theo.</p></div>
 </section>
 </main>
-<footer class="shell foot">Arcade-X Lab · Sân mẫu Mốc A · Không ghi điểm, thưởng hoặc xếp hạng.</footer>
+<footer class="shell foot">Arcade-X Lab · Không ghi điểm, thưởng hoặc xếp hạng.</footer>
+<dialog id="room-dialog" class="room-dialog card" aria-labelledby="room-title" aria-describedby="room-intro">
+  <header class="room-header">
+    <div>
+      <h2 id="room-title">Phòng chờ 1v1</h2>
+      <p id="room-intro">Mỗi đội chọn một vũ khí phụ.</p>
+    </div>
+    <button id="room-close" type="button" autofocus>Đóng</button>
+  </header>
+  <div class="room-content">
+    <div class="room-arena local-room-conditions">
+      <div><label for="room-map">Bản đồ</label><select id="room-map" aria-describedby="room-map-detail"></select></div>
+      <div><label for="room-wind">Gió ngang</label><select id="room-wind"></select></div>
+      <p id="room-map-detail"></p>
+    </div>
+    <div class="room-teams">
+      <section class="room-team" aria-labelledby="room-leaf">
+        <h3 id="room-leaf"><img src="./pixel/ui/turn-a.png" width="28" height="28" alt="" class="pixel-glyph">Đội Lá</h3>
+        <p data-room-player></p>
+        <div class="secondary-field">
+          <label for="room-secondary-leaf" class="sr-only">Vũ khí phụ Đội Lá</label>
+          <select id="room-secondary-leaf" data-room-secondary aria-describedby="room-secondary-leaf-detail"></select>
+          <p id="room-secondary-leaf-detail" data-room-secondary-detail></p>
+        </div>
+        <button type="button" data-room-ready aria-pressed="false">Sẵn sàng</button>
+      </section>
+      <section class="room-team" aria-labelledby="room-cloud">
+        <h3 id="room-cloud"><img src="./pixel/ui/turn-b.png" width="28" height="28" alt="" class="pixel-glyph">Đội Mây</h3>
+        <p data-room-player></p>
+        <div class="secondary-field">
+          <label for="room-secondary-cloud" class="sr-only">Vũ khí phụ Đội Mây</label>
+          <select id="room-secondary-cloud" data-room-secondary aria-describedby="room-secondary-cloud-detail"></select>
+          <p id="room-secondary-cloud-detail" data-room-secondary-detail></p>
+        </div>
+        <button type="button" data-room-ready aria-pressed="false">Sẵn sàng</button>
+      </section>
+    </div>
+    <div class="bot-settings">
+      <div>
+        <label for="bot-level">Độ khó bot</label>
+        <select id="bot-level">
+          <option value="easy">Dễ</option>
+          <option value="normal">Tiêu chuẩn</option>
+        </select>
+      </div>
+      <p id="bot-weapon"></p>
+    </div>
+    <div class="room-map-preview" aria-hidden="true"></div>
+  </div>
+  <div class="room-footer">
+    <p id="room-status" role="status" aria-atomic="true"></p>
+    <div class="room-actions">
+      <button id="room-swap" type="button">Đổi đội</button>
+      <button id="room-start" type="button" aria-disabled="true">Vào trận</button>
+      <button id="bot-start" type="button">Đấu với bot</button>
+    </div>
+  </div>
+</dialog>
+<dialog id="tactic-dialog" class="room-dialog card tactic-dialog" aria-labelledby="tactic-title" aria-describedby="tactic-intro">
+  <header class="room-header">
+    <div><h2 id="tactic-title">Hiệu ứng phát bắn</h2><p id="tactic-intro">Chọn một hiệu ứng cho phát tiếp theo. Mỗi đội dùng mỗi loại một lần mỗi trận.</p></div>
+    <button id="tactic-close" type="button" autofocus>Đóng</button>
+  </header>
+  <div id="tactic-options" class="room-content"></div>
+  <div class="room-footer"><button id="tactic-clear" type="button">Dùng đạn thường</button></div>
+</dialog>
+<dialog id="weapon-dialog" class="room-dialog card weapon-dialog" aria-labelledby="weapon-title">
+  <header class="room-header">
+    <h2 id="weapon-title">Chọn vũ khí</h2>
+    <button id="weapon-close" type="button" autofocus>Đóng</button>
+  </header>
+  <div id="weapon-options" class="room-content"></div>
+  <div class="room-footer weapon-footer">Đạn được trừ khi bắn. Lượt mới bắt đầu với Pháo Hạt Gió.</div>
+</dialog>
 </body>
 </html>

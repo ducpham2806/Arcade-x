@@ -1,0 +1,174 @@
+diff --git a/docs/COMPLETED.md b/docs/COMPLETED.md
+index b2944bd..88547c2 100644
+--- a/docs/COMPLETED.md
++++ b/docs/COMPLETED.md
+@@ -75,3 +75,5 @@
+ - 02/12 19h · Pháo Đài Gió: hết báo chưa bắn khi đã bắn.
+ 
+ - 02/12 20h · Pháo Đài Gió: giữ luồng bàn phím ở phát kết trận tức thì.
++
++- 02/12 21h · Pháo Đài Gió: bỏ báo góc/lực cũ khi đã chỉnh.
+diff --git a/docs/SESSION-HANDOFF.md b/docs/SESSION-HANDOFF.md
+index 33dc046..75f1aa1 100644
+--- a/docs/SESSION-HANDOFF.md
++++ b/docs/SESSION-HANDOFF.md
+@@ -30,6 +30,6 @@ Kết quả đường nhạt có bản đọc đúng chế độ; không đổi
+ 
+ Thử lại bằng phím đưa tiêu điểm về sân. Chưa thử native; Mốc B giữ đóng.
+ 
+-## 02/12 · 20h
++## 02/12 · 21h
+ 
+-19h: lời chờ giữ recap. 20h: giữ focus phát cuối tức thì. Chờ native/người mới; Mốc B đóng.
++19h giữ recap; 20h giữ focus; 21h xóa báo cũ khi đổi góc/lực. Chờ native/người mới; Mốc B đóng.
+diff --git a/docs/WORKLOG.md b/docs/WORKLOG.md
+index ee067c7..f78ce6e 100644
+--- a/docs/WORKLOG.md
++++ b/docs/WORKLOG.md
+@@ -1,6 +1,10 @@
+ # Nhật ký công việc
+ 
+-Một nhật ký chính, tối đa 3 mục. [Main trước lượt 14h](archive/WORKLOG-2026-12-02-before-sky-1400.md); [mục 11h–13h nguyên văn](archive/WORKLOG-2026-12-02-sky-1100-1300.md). [Trước lượt 15h, nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1500-carry.md). [Bản trước 16h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1600-carry.md). [Bản trước 17h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1700-carry.md). [Bản trước 18h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1800-carry.md). [Trước 19h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1900-carry.md). [Trước 20h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-2000-carry.md).
++Một nhật ký chính, tối đa 3 mục. [Main trước lượt 14h](archive/WORKLOG-2026-12-02-before-sky-1400.md); [mục 11h–13h nguyên văn](archive/WORKLOG-2026-12-02-sky-1100-1300.md). [Trước lượt 15h, nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1500-carry.md). [Bản trước 16h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1600-carry.md). [Bản trước 17h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1700-carry.md). [Bản trước 18h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1800-carry.md). [Trước 19h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1900-carry.md). [Trước 20h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-2000-carry.md). [Trước 21h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-2100-carry.md).
++
++## 02/12/2026 · Pháo Đài Gió · Mốc A · 21h ICT
++
++- Sau Dùng lại góc/lực, chỉnh thực sự thì xóa báo cũ; thao tác không đổi giá trị hoặc bị chặn giữ báo. Giữ tiêu điểm, gió và đường cũ. HTML ngoại tuyến 2→5/5 mỗi nền. Chưa thử native/triển khai.
+ 
+ ## 02/12/2026 · Pháo Đài Gió · Mốc A · 20h ICT
+ 
+@@ -9,7 +13,3 @@ Một nhật ký chính, tối đa 3 mục. [Main trước lượt 14h](archive/
+ ## 02/12/2026 · Pháo Đài Gió · Mốc A · 19h ICT
+ 
+ - Luyện bắn: phát mới được nhận xóa thông báo lấy lại góc/lực cũ. Khi đang bay, tóm tắt giữ phát trước và hiện lời chờ. Kiểm HTML ngoại tuyến 2→4/4; giữ mô phỏng/ảnh, chưa thử native, merge hoặc deploy.
+-
+-## 02/12/2026 · Pháo Đài Gió · Mốc A · 18h ICT
+-
+-- Sau Thử lại bằng bàn phím, trả tiêu điểm về sân; chuột và nút khác giữ nguyên. Kiểm HTML ngoại tuyến, không đổi mô phỏng/asset, chưa merge/deploy.
+diff --git a/docs/archive/WORKLOG-2026-12-02-before-sky-2100-carry.md b/docs/archive/WORKLOG-2026-12-02-before-sky-2100-carry.md
+new file mode 100644
+index 0000000..ee067c7
+--- /dev/null
++++ b/docs/archive/WORKLOG-2026-12-02-before-sky-2100-carry.md
+@@ -0,0 +1,15 @@
++# Nhật ký công việc
++
++Một nhật ký chính, tối đa 3 mục. [Main trước lượt 14h](archive/WORKLOG-2026-12-02-before-sky-1400.md); [mục 11h–13h nguyên văn](archive/WORKLOG-2026-12-02-sky-1100-1300.md). [Trước lượt 15h, nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1500-carry.md). [Bản trước 16h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1600-carry.md). [Bản trước 17h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1700-carry.md). [Bản trước 18h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1800-carry.md). [Trước 19h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1900-carry.md). [Trước 20h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-2000-carry.md).
++
++## 02/12/2026 · Pháo Đài Gió · Mốc A · 20h ICT
++
++- Nút Bắn trả focus về sân nếu kích hoạt bằng phím/AT, đang giữ focus và phát đóng trận tức thì. Chuột, phát thường, vật lý/ảnh giữ nguyên; HTML ngoại tuyến 3→5/5 mỗi nền. Chưa thử native hay triển khai.
++
++## 02/12/2026 · Pháo Đài Gió · Mốc A · 19h ICT
++
++- Luyện bắn: phát mới được nhận xóa thông báo lấy lại góc/lực cũ. Khi đang bay, tóm tắt giữ phát trước và hiện lời chờ. Kiểm HTML ngoại tuyến 2→4/4; giữ mô phỏng/ảnh, chưa thử native, merge hoặc deploy.
++
++## 02/12/2026 · Pháo Đài Gió · Mốc A · 18h ICT
++
++- Sau Thử lại bằng bàn phím, trả tiêu điểm về sân; chuột và nút khác giữ nguyên. Kiểm HTML ngoại tuyến, không đổi mô phỏng/asset, chưa merge/deploy.
+diff --git a/prototypes/sky-artillery/recall-aim-state.test.mjs b/prototypes/sky-artillery/recall-aim-state.test.mjs
+new file mode 100644
+index 0000000..9c37323
+--- /dev/null
++++ b/prototypes/sky-artillery/recall-aim-state.test.mjs
+@@ -0,0 +1,85 @@
++import assert from 'node:assert/strict';
++import {test} from 'node:test';
++import {execFileSync} from 'node:child_process';
++import {readFileSync,mkdtempSync,rmSync} from 'node:fs';
++import {tmpdir} from 'node:os';
++import {join} from 'node:path';
++import {fileURLToPath,pathToFileURL} from 'node:url';
++const {JSDOM,VirtualConsole}=await import(process.env.SKY_JSDOM?pathToFileURL(process.env.SKY_JSDOM).href:'jsdom');
++const prebuilt=process.env.SKY_RECALL_AIM_OFFLINE;
++const tmp=prebuilt?null:mkdtempSync(join(tmpdir(),'sky-recall-aim-'));
++const file=prebuilt??join(tmp,'phao-dai-gio.html');
++let html;
++try{
++ if(tmp)execFileSync(process.execPath,[fileURLToPath(new URL('./tools/build-pixel-offline.mjs',import.meta.url)),fileURLToPath(new URL('.',import.meta.url)),file],{stdio:'pipe'});
++ html=readFileSync(file,'utf8');
++}finally{if(tmp)rmSync(tmp,{recursive:true,force:true});}
++function boot(t,shotAngle=44,shotPower=65){
++ const frames=[],errors=[],vc=new VirtualConsole();
++ vc.on('jsdomError',e=>errors.push(e.message));
++ const dom=new JSDOM(html,{url:pathToFileURL(file).href,pretendToBeVisual:true,runScripts:'dangerously',virtualConsole:vc,beforeParse(w){
++  w.matchMedia=()=>({matches:false});
++  w.requestAnimationFrame=f=>(frames.push(f),frames.length);
++ }});
++ const w=dom.window,d=w.document,id=k=>d.getElementById(k),arena=id('arena'),text=k=>id(k).textContent;
++ t.after(()=>{w.close();assert.deepEqual(errors,[]);});
++ const input=(name,value)=>{const n=id(name);n.value=String(value);n.dispatchEvent(new w.Event('input',{bubbles:true}));};
++ function key(name,type,time){
++  arena.focus();
++  const e=new w.KeyboardEvent(type,{key:name,bubbles:true,cancelable:true});
++  Object.defineProperty(e,'timeStamp',{value:time});arena.dispatchEvent(e);
++  return e;
++ }
++ function tick(time){const batch=frames.splice(0);assert.ok(batch.length);for(const cb of batch)cb(time);}
++ const step=(name,step)=>d.querySelector(`[data-adjust="${name}"][data-step="${step}"]`);
++ const recall=()=>id('retry-aim').click();
++ input('angle',shotAngle);input('power',shotPower);
++ id('fire').click();tick(100);tick(820);
++ assert.match(text('turn-label'),/LẦN BẮN 2/);
++ assert.match(text('recap-detail'),new RegExp(`Góc ${shotAngle}° · Lực ${shotPower}%`));
++ input('angle',70);input('power',20);
++ recall();
++ const message=text('recap-message'),recap=text('recap-detail'),wind=text('wind-label');
++ assert.match(message,new RegExp(`góc ${shotAngle} độ, lực ${shotPower} phần trăm`));
++ assert.equal(id('recap-message').getAttribute('role'),'status');
++ id('path-history-toggle').click();
++ const check=()=>{
++  assert.equal(text('recap-detail'),recap);
++  assert.equal(text('wind-label'),wind);
++  assert.equal(id('path-history-toggle').getAttribute('aria-pressed'),'true');
++  assert.match(text('turn-label'),/LẦN BẮN 2/);
++ };
++ return {d,id,text,input,key,step,recall,tick,check,message};
++}
++test('manual angle slider supersedes recall without touching prior shot or slider focus',t=>{
++ const s=boot(t);s.id('angle').focus();s.input('angle',47);
++ assert.equal(s.text('angle-value'),'47°');assert.equal(s.text('power-value'),'65%');
++ s.check();assert.equal(s.d.activeElement,s.id('angle'));assert.equal(s.text('recap-message'),'');
++});
++test('power step supersedes recall without changing angle or moving focus',t=>{
++ const s=boot(t),step=s.step('power',-1);step.focus();step.click();
++ assert.equal(s.text('power-value'),'64%');assert.equal(s.text('angle-value'),'44°');
++ s.check();assert.equal(s.d.activeElement,step);assert.equal(s.text('recap-message'),'');
++});
++test('arena arrow supersedes recall and reapplying last values repopulates real message',t=>{
++ const s=boot(t);assert.equal(s.key('ArrowUp','keydown',900).defaultPrevented,true);
++ assert.equal(s.text('angle-value'),'45°');assert.equal(s.d.activeElement,s.id('arena'));
++ s.check();assert.equal(s.text('recap-message'),'');
++ s.recall();assert.equal(s.text('angle-value'),'44°');assert.equal(s.text('recap-message'),s.message);s.check();
++});
++test('identical value and clamped decreases keep current recall and history',t=>{
++ const s=boot(t,15,1);
++ s.input('angle',15);s.input('power',1);s.step('power',-1).click();
++ s.key('ArrowDown','keydown',900);s.check();
++ assert.equal(s.text('angle-value'),'15°');assert.equal(s.text('power-value'),'1%');
++ assert.equal(s.text('recap-message'),s.message);
++});
++test('rejected adjustment while canh lực and Escape cancellation keep recall',t=>{
++ const s=boot(t);s.key(' ','keydown',1000);s.tick(1100);
++ assert.equal(s.id('charge-track').dataset.active,'true');assert.equal(s.id('angle').disabled,true);
++ s.input('angle',48);s.key('ArrowUp','keydown',1150);
++ assert.equal(s.text('recap-message'),s.message);
++ s.key('Escape','keydown',1200);s.key(' ','keyup',1250);
++ assert.equal(s.text('angle-value'),'44°');assert.equal(s.text('power-value'),'65%');
++ s.check();assert.equal(s.text('recap-message'),s.message);
++});
+diff --git a/prototypes/sky-artillery/ui.mjs b/prototypes/sky-artillery/ui.mjs
+index 02b3dd2..4d2322c 100644
+--- a/prototypes/sky-artillery/ui.mjs
++++ b/prototypes/sky-artillery/ui.mjs
+@@ -324,7 +324,9 @@ function restart(event){
+ function adjust(key,value){
+  if(busy||charge||match.winner!==null||!Number.isFinite(value))return;
+  const [min,max]=key==="angle"?[AIM.minAngle,AIM.maxAngle]:[AIM.minPower,AIM.maxPower];
+- aims[match.turn][key]=Math.max(min,Math.min(max,Math.round(value)));
++ const nextValue=Math.max(min,Math.min(max,Math.round(value)));
++ if(nextValue!==aims[match.turn][key])clearRecapMessage();
++ aims[match.turn][key]=nextValue;
+  render();
+ }
+ function shot(returnKeyboardFocus=false){

@@ -1,0 +1,198 @@
+diff --git a/docs/COMPLETED.md b/docs/COMPLETED.md
+index 356ed08..0cf3fb7 100644
+--- a/docs/COMPLETED.md
++++ b/docs/COMPLETED.md
+@@ -65,3 +65,5 @@
+ - PR18/main3f943d9: bundled-free/policy server, icon512/banner1280×640 từ2master ImageGen, hash/offline package. Online=false, không SQL production.
+ - Full CI24/head5882adf success,5UI Nối Từ/13Tank/generated clean; CUA PC/phone320–390 qua. Netlify6aeebb61665214227ba314ef Published,4JS+2ảnh byte-match; bot “cấm địa”→“địa giới”, exit qua. [QA](qa/WC-L0-2026-11-07.md).
+ - Audit WC-R0 xác nhận source đã ở main, catalog thiếu game; WC-L0 xử lý bằng bundled entry. CI24ảnh bị dọn, đã sửa upload trong PR19/CI26–28. Lịch sử chi tiết giữ [nguyên văn](archive/COMPLETED-2026-11-08-before-word-chain-pilot.md).
++
++- 02/12 · Pháo Đài Gió 16h: chú thích sân tập khớp đường vẽ; 4/4 JSDOM, bản vá cục bộ.
+diff --git a/docs/SESSION-HANDOFF.md b/docs/SESSION-HANDOFF.md
+index 793af60..b8aff28 100644
+--- a/docs/SESSION-HANDOFF.md
++++ b/docs/SESSION-HANDOFF.md
+@@ -9,3 +9,7 @@ Chủ dự án duyệt merge. [PR #52](https://github.com/ducpham2806/Arcade-x/p
+ ## Pháo Đài Gió · 29/11/2026
+ 
+ Ứng viên cục bộ trong [bản thử tách riêng](../prototypes/sky-artillery/README.md) và [kế hoạch](sky-artillery/PLAN-v0.2.md). Studio Design/Asset Pipeline/UX/QA; chưa chạy Graphify (truy vết ký hiệu và checksum). Tiếp theo là kiểm bàn phím trình duyệt, thiết bị và thử Mốc A với người mới. Giữ Mốc B, sảnh và production nguyên trạng.
++
++## Pháo Đài Gió · 02/12/2026 · 16h ICT
++
++Chú thích sân tập khớp đường thực vẽ; không đổi luật/asset. Studio UI/QA; truy vết AST cục bộ. Bước sau: thử trình duyệt gốc và Mốc A cùng người mới; giữ Mốc B đóng.
+diff --git a/docs/WORKLOG.md b/docs/WORKLOG.md
+index 31a7969..b7b1ba5 100644
+--- a/docs/WORKLOG.md
++++ b/docs/WORKLOG.md
+@@ -1,6 +1,10 @@
+ # Nhật ký công việc
+ 
+-Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom Pháo Đài Gió](archive/WORKLOG-2026-11-29-before-offline-sky-artillery.md).
++Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom Pháo Đài Gió](archive/WORKLOG-2026-11-29-before-offline-sky-artillery.md). [Bản trước 16h nguyên văn](archive/WORKLOG-2026-12-02-before-sky-1600-exact.md).
++
++## 02/12/2026 · Pháo Đài Gió · Mốc A · 16h ICT
++
++- Bản vá cục bộ (main sạch) sửa chú thích đường ngắm trong sân tập, đúng số đường và điều kiện so sánh; đạn đang bay hiện lời chờ. Không thay đường vẽ, luật hay asset. HTML ngoại tuyến JSDOM 1→4/4, Node 49/49; chưa kiểm trình duyệt gốc, thiết bị hoặc người thật. Không merge/deploy.
+ 
+ ## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
+ 
+@@ -11,7 +15,3 @@ Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom
+ - Nhánh `codex/snake-full-campaign` tiếp trên PR #51 tại `9d9ead0`. Có 20 màn qua Thảo Nguyên Xanh, Suối Hổ Phách và Đền Bình Minh. Sáu Đường thử là nhánh tùy chọn. Tiến trình và mốc giữa màn hai vùng mới lưu theo hồ sơ trên thiết bị. [Thiết kế](snake/CAMPAIGN-LEVEL-DESIGN.md). [Log Đồng Cỏ](archive/WORKLOG-2026-11-26-before-snake-full-campaign.md).
+ - Engine thắng 20 màn chính và 6 Đường thử. Cả 10 màn mới đủ 3 sao. [QA](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
+ - 27/11 anh yêu cầu merge #52 vào `main`. CI #99 bắt lỗi nút Bắt đầu bị cắt ở 320×568. Thu gọn tiêu đề và khoảng cách trong Hành trình ở màn thấp, giữ yêu cầu nút hiện đủ. Chromium kiểm lại 5/5. [Chi tiết](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
+-
+-## 26/11/2026 · Snake Legend · Chặng 2
+-
+-- Nhánh `codex/snake-trial-second-stage` tiếp trên PR #50 tại `09c94e7`. Bờ Hồ Cong, Vườn Tuần Tra, Hẻm Đá Ba Cầu. Engine và joystick Chromium qua cả sáu đường, kỷ lục cũ đọc được. Build/bundle và HTML Chặng 2 offline qua. [QA](qa/SNAKE-STAGE-TWO-2026-11-26.md). [Log điều khiển R01](archive/WORKLOG-2026-11-26-before-snake-stage-two.md).
+diff --git a/docs/archive/WORKLOG-2026-12-02-before-sky-1600-exact.md b/docs/archive/WORKLOG-2026-12-02-before-sky-1600-exact.md
+new file mode 100644
+index 0000000..31a7969
+--- /dev/null
++++ b/docs/archive/WORKLOG-2026-12-02-before-sky-1600-exact.md
+@@ -0,0 +1,17 @@
++# Nhật ký công việc
++
++Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom Pháo Đài Gió](archive/WORKLOG-2026-11-29-before-offline-sky-artillery.md).
++
++## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
++
++- Gom cảnh Xưởng Mái Nổi, luyện bắn/1v1 chuyền máy, 33 PNG đã duyệt, so gió/cột khí, lịch sử điểm chạm và điều khiển chỉ khi sân có tiêu điểm. 45/45 ca module, bản HTML lặp lại đúng byte. [Bản thử](../prototypes/sky-artillery/README.md). Không thêm sảnh, online hay đổi Vercel; Mốc B còn chờ thử người thật.
++
++## 26/11/2026 · Snake Legend · Toàn hành trình
++
++- Nhánh `codex/snake-full-campaign` tiếp trên PR #51 tại `9d9ead0`. Có 20 màn qua Thảo Nguyên Xanh, Suối Hổ Phách và Đền Bình Minh. Sáu Đường thử là nhánh tùy chọn. Tiến trình và mốc giữa màn hai vùng mới lưu theo hồ sơ trên thiết bị. [Thiết kế](snake/CAMPAIGN-LEVEL-DESIGN.md). [Log Đồng Cỏ](archive/WORKLOG-2026-11-26-before-snake-full-campaign.md).
++- Engine thắng 20 màn chính và 6 Đường thử. Cả 10 màn mới đủ 3 sao. [QA](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
++- 27/11 anh yêu cầu merge #52 vào `main`. CI #99 bắt lỗi nút Bắt đầu bị cắt ở 320×568. Thu gọn tiêu đề và khoảng cách trong Hành trình ở màn thấp, giữ yêu cầu nút hiện đủ. Chromium kiểm lại 5/5. [Chi tiết](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
++
++## 26/11/2026 · Snake Legend · Chặng 2
++
++- Nhánh `codex/snake-trial-second-stage` tiếp trên PR #50 tại `09c94e7`. Bờ Hồ Cong, Vườn Tuần Tra, Hẻm Đá Ba Cầu. Engine và joystick Chromium qua cả sáu đường, kỷ lục cũ đọc được. Build/bundle và HTML Chặng 2 offline qua. [QA](qa/SNAKE-STAGE-TWO-2026-11-26.md). [Log điều khiển R01](archive/WORKLOG-2026-11-26-before-snake-stage-two.md).
+diff --git a/prototypes/sky-artillery/forecast-guide.test.mjs b/prototypes/sky-artillery/forecast-guide.test.mjs
+new file mode 100644
+index 0000000..ce68ff5
+--- /dev/null
++++ b/prototypes/sky-artillery/forecast-guide.test.mjs
+@@ -0,0 +1,69 @@
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {pathToFileURL} from "node:url";
++import {test} from "node:test";
++const {JSDOM,VirtualConsole}=await import(process.env.SKY_JSDOM?pathToFileURL(process.env.SKY_JSDOM).href:"jsdom");
++const file=process.env.SKY_GUIDE_OFFLINE;
++if(!file) throw Error("Set SKY_GUIDE_OFFLINE to the built Sky Artillery HTML");
++const html=readFileSync(file,"utf8");
++function boot(reduced=true){
++ const frames=[], errors=[];
++ const console=new VirtualConsole();
++ console.on("jsdomError",error=>errors.push(error.message));
++ const dom=new JSDOM(html,{url:pathToFileURL(file).href,runScripts:"dangerously",virtualConsole:console,beforeParse(w){
++  w.matchMedia=()=>({matches:reduced});
++  w.requestAnimationFrame=fn=>(frames.push(fn),frames.length);
++ }});
++ const w=dom.window,d=w.document;
++ const get=id=>d.getElementById(id);
++ const value=(id,v,type="input")=>{get(id).value=String(v);get(id).dispatchEvent(new w.Event(type,{bubbles:true}));};
++ const guide=()=>get("mode-tip").textContent;
++ const path=kind=>get("arena").querySelector(`[data-aim-path="${kind}"]`);
++ const shoot=()=>get("fire").click();
++ const step=t=>{const f=frames.shift();assert.ok(f,"RAF pending");f(t);};
++ const close=()=>{dom.window.close();assert.deepEqual(errors,[]);};
++ return {get,value,guide,path,shoot,step,close};
++}
++test("one dark line: idle calm no-column aim never promises a light line",()=>{
++ const s=boot();
++ try {
++  s.value("power",1);
++  assert.ok(s.path("practice"));assert.equal(s.path("calm"),null);assert.equal(s.path("no-column"),null);
++  assert.match(s.guide(),/Chỉ có đường đậm/);assert.doesNotMatch(s.guide(),/đường nhạt/i);
++  s.value("lesson-select","aim","change");
++  assert.equal(s.path("calm"),null);assert.match(s.guide(),/Chỉ có đường đậm/);
++ }finally{s.close();}
++});
++test("two lines: free and column lessons describe their distinct actual comparisons",()=>{
++ const s=boot();
++ try {
++  assert.ok(s.path("calm"));assert.equal(s.path("no-column"),null);
++  assert.match(s.guide(),/Đường nhạt.*bỏ gió và cột khí/);
++  s.value("power",1);s.value("lesson-select","column","change");
++  assert.ok(s.path("no-column"));assert.equal(s.path("calm"),null);
++  assert.match(s.guide(),/Đường nhạt bỏ cột khí, giữ nguyên gió ngang/);
++  s.value("lesson-select","free","change");
++  assert.equal(s.path("no-column"),null);assert.match(s.guide(),/Chỉ có đường đậm/);
++ }finally{s.close();}
++});
++test("in-flight guidance describes hidden preview and restores after settling",()=>{
++ const s=boot(false);
++ try {
++  s.value("lesson-select","column","change");
++  s.shoot();
++  assert.equal(s.path("practice"),null);assert.equal(s.path("no-column"),null);
++  assert.match(s.guide(),/Đạn đang bay.*trở lại/);
++  s.step(0);s.step(720);
++  assert.ok(s.path("practice"));assert.ok(s.path("no-column"));
++  assert.match(s.guide(),/Đường nhạt bỏ cột khí, giữ nguyên gió ngang/);
++ }finally{s.close();}
++});
++test("1v1 keeps only the existing short lead and Practice guide does not leak",()=>{
++ const s=boot();
++ try {
++  s.get("mode-local").click();
++  assert.match(s.guide(),/Chuyền máy khi đổi lượt/);
++  assert.equal(s.path("local").getAttribute("points").split(" ").length,13);
++  assert.equal(s.path("practice"),null);assert.equal(s.path("no-column"),null);
++ }finally{s.close();}
++});
+diff --git a/prototypes/sky-artillery/ui.mjs b/prototypes/sky-artillery/ui.mjs
+index d9dae12..172fab4 100644
+--- a/prototypes/sky-artillery/ui.mjs
++++ b/prototypes/sky-artillery/ui.mjs
+@@ -157,22 +157,38 @@ function describeForecast(forecast,compared){
+  const description=reading?"charge-help forecast-reader":"charge-help";
+  if(arena.getAttribute("aria-describedby")!==description)arena.setAttribute("aria-describedby",description);
+ }
++const modeTip=el("mode-tip");
++function describePracticeGuide(forecast,comparisonKind){
++ const text=match.mode!=="practice"?"Chuyền máy khi đổi lượt. Chỉ hiện đoạn đầu đường ngắm trước khi bắn.":
++  !forecast?"Đạn đang bay. Đường dự kiến trở lại khi phát bắn kết thúc.":
++  comparisonKind==="no-column"?"Đường đậm là dự kiến. Đường nhạt bỏ cột khí, giữ nguyên gió ngang.":
++  comparisonKind==="calm"?"Đường đậm là dự kiến. Đường nhạt so sánh khi bỏ gió và cột khí.":
++  "Chỉ có đường đậm: đường dự kiến của phát tiếp theo.";
++ if(modeTip.textContent!==text)modeTip.textContent=text;
++}
+ function drawArena(){
+  const forecast=match.winner===null&&!busy?getForecast():undefined;
+- let columnCompare;
++ let columnCompare,comparisonKind;
+  let preview="";
+  if(forecast){
+   if(match.mode==="practice"){
+    if(lesson==="column"){
+     columnCompare=getForecast(false,match.wind);
+-    preview+=trace(columnCompare.points,"no-column","#35606b",4);
++    const comparisonTrace=trace(columnCompare.points,"no-column","#35606b",4);
++    if(comparisonTrace)comparisonKind="no-column";
++    preview+=comparisonTrace;
++   }
++   else if(match.wind!==0||forecast.usedColumn){
++    const comparisonTrace=trace(getForecast(false,0).points,"calm","#35606b",4);
++    if(comparisonTrace)comparisonKind="calm";
++    preview+=comparisonTrace;
+    }
+-   else if(match.wind!==0||forecast.usedColumn)preview+=trace(getForecast(false,0).points,"calm","#35606b",4);
+    preview+=trace(forecast.points,"practice","#57392a",3);
+    const [x,y]=forecast.impact;
+    preview+=`<span style="${box(x-7,y-7,14,14)}border:2px solid #5b392b;"></span>`;
+   }else preview+=trace(forecast.points.slice(0,13),"local","#57392a",3);
+  }
++ describePracticeGuide(forecast,comparisonKind);
+  describeForecast(match.mode==="practice"?forecast:undefined,columnCompare);
+  const s=(busy?pending:match)?.lastShot;
+  const traveled=s?(busy?s.points.slice(0,drawn??1):s.points):[];
+@@ -262,7 +278,6 @@ function render(){
+  el("turn-label").textContent=busy?"ĐẠN ĐANG BAY":match.winner!==null?`${sideNames[match.winner].toUpperCase()} THẮNG`:practice?`LẦN BẮN ${match.turnNumber} · LUYỆN`:`LƯỢT ${match.turnNumber} · ${sideNames[match.turn].toUpperCase()}`;
+  el("wind-label").textContent=`Gió ngang: ${windText(match.wind)}`;
+  const compareColumn=practice&&lesson==="column";
+- el("mode-tip").textContent=compareColumn?"Đường đậm là dự kiến. Đường nhạt bỏ cột khí, giữ nguyên gió ngang.":practice?"Đường đậm là dự kiến. Đường nhạt so sánh khi bỏ gió và cột khí.":"Chuyền máy khi đổi lượt. Chỉ hiện đoạn đầu đường ngắm trước khi bắn.";
+  el("legend-path").textContent=compareColumn?"Đường nhạt: bỏ cột khí, giữ gió ngang":practice?"Quỹ đạo dự kiến":"Đoạn đầu đường ngắm";
+  el("angle-value").textContent=`${currentAim.angle}°`;el("power-value").textContent=`${currentAim.power}%`;
+  angleInput.value=String(currentAim.angle);powerInput.value=String(currentAim.power);

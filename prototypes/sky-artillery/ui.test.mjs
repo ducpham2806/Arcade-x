@@ -13,9 +13,9 @@ let caseId=0;
 async function load(reduced=true,fakeTimers=false){
  const dom=new JSDOM(html,{url:"http://localhost/preview/index.html"});
  const host=dom.window,doc=host.document,raf=[];
- const motion={matches:reduced};
+ if(reduced)host.localStorage.setItem("arcadex.sky-artillery.reduce-motion","true");
  const style=doc.createElement("style");style.textContent=css;doc.head.append(style);
- const save={document:globalThis.document,matchMedia:globalThis.matchMedia,requestAnimationFrame:globalThis.requestAnimationFrame,setTimeout:globalThis.setTimeout,clearTimeout:globalThis.clearTimeout};
+ const save={document:globalThis.document,requestAnimationFrame:globalThis.requestAnimationFrame,setTimeout:globalThis.setTimeout,clearTimeout:globalThis.clearTimeout};
  let ms=0,timerKey=0;
  const timers=new Map();
  if(fakeTimers){
@@ -26,14 +26,14 @@ async function load(reduced=true,fakeTimers=false){
   ms+=elapsed;
   for(const [key,t] of timers)if(t.time<=ms){timers.delete(key);t.fn();}
  };
- globalThis.document=doc;globalThis.matchMedia=()=>motion;
+ globalThis.document=doc;
  globalThis.requestAnimationFrame=fn=>(raf.push(fn),raf.length);
  const at=id=>doc.getElementById(id);
  const tick=(now)=>{const fn=raf.shift();assert.ok(fn);fn(now);};
  try{await import(`./ui.mjs?test=${++caseId}`);}
  catch(e){host.close();Object.assign(globalThis,save);throw e;}
  return {
-  at,doc,host,raf,tick,motion,advance,timers,
+  at,doc,host,raf,tick,advance,timers,
   hp:()=>[...doc.querySelectorAll("[data-hp]")].map(n=>n.textContent),
   text:id=>at(id).textContent,
   click:id=>at(id).click(),
@@ -96,7 +96,7 @@ test("wind and HP stay with the shot in flight, double fire is blocked, restart 
  try{
   p.click("fire");
   assert.equal(p.raf.length,1);
-  assert.equal(p.at("fire").disabled,true);
+  assert.equal(p.at("fire").getAttribute("aria-disabled"),"true");
   assert.match(p.text("wind-label"),/lặng/);
   assert.match(p.text("turn-label"),/ĐẠN ĐANG BAY/);
   assert.deepEqual(p.hp(),["100/100","100/100"]);
@@ -104,14 +104,14 @@ test("wind and HP stay with the shot in flight, double fire is blocked, restart 
   p.tick(100);p.tick(900);
   assert.match(p.text("wind-label"),/phải 2/);
   assert.deepEqual(p.hp(),["100/100","66/100"]);
-  assert.equal(p.at("fire").disabled,false);
+  assert.equal(p.at("fire").getAttribute("aria-disabled"),"false");
   p.click("fire");p.tick(1000);p.click("restart");p.tick(2000);
   assert.match(p.text("turn-label"),/LẦN BẮN 1/);
   assert.deepEqual(p.hp(),["100/100","100/100"]);
-  assert.equal(p.at("fire").disabled,false);
+  assert.equal(p.at("fire").getAttribute("aria-disabled"),"false");
  }finally{p.close();}
 });
-test("a resolved winner stops firing and a restart restores the local sandbox",async()=>{
+test("a defeated practice target stops firing and a restart restores the training sandbox",async()=>{
  const p=await load();
  try{
   for(const wind of [0,2,-2]){
@@ -119,11 +119,11 @@ test("a resolved winner stops firing and a restart restores the local sandbox",a
    assert.ok(a);
    p.range("power",a);p.key("f");
   }
-  assert.equal(p.at("fire").disabled,true);
-  assert.match(p.text("turn-label"),/ĐỘI LÁ THẮNG/);
+  assert.equal(p.at("fire").getAttribute("aria-disabled"),"true");
+  assert.equal(p.text("turn-label"),"ĐÃ HẠ BIA");
   assert.equal(p.at("arena").dataset.forecast,"none");
   p.click("restart");
-  assert.equal(p.at("fire").disabled,false);
+  assert.equal(p.at("fire").getAttribute("aria-disabled"),"false");
   assert.match(p.text("turn-label"),/LẦN BẮN 1/);
  }finally{p.close();}
 });

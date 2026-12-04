@@ -2,11 +2,14 @@
 
 [Bản trước sửa badge](archive/COMPLETED-2026-11-13-before-hosting-badge.md). Merge, production và thiết bị có nghiệm thu riêng.
 
-[Bản nguyên văn trước khi gom Pháo Đài Gió](archive/COMPLETED-2026-11-29-before-offline-sky-artillery.md).
+[Lịch sử Pháo Đài Gió](archive/COMPLETED-2026-12-03-before-match-summary.md).
 
-## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
+## 02–03/12/2026 · Pháo Đài Gió
 
-- Gom cảnh Xưởng Mái Nổi, luyện bắn/1v1 chuyền máy, 33 PNG đã duyệt, so gió/cột khí, lịch sử điểm chạm và điều khiển chỉ khi sân có tiêu điểm. 45/45 ca module, bản HTML lặp lại đúng byte. [Bản thử](../prototypes/sky-artillery/README.md). Không thêm sảnh, online hay đổi Vercel; Mốc B còn chờ thử người thật.
+- Có bản chơi offline/bot, phòng riêng và ghép nhanh 1v1–4v4, ba sân/bốn vũ khí, sáu hiệu ứng, tủ đồ bốn ô, dự báo gió, khóa học, di chuyển và tổng kết trận.
+- `codex/sky-artillery-main-integration` gom `527ab53` và PR #54; 188 module, 27 cục bộ, 27 online qua. Đang chờ đủ CI để merge đã được chủ dự án duyệt. [QA tích hợp](sky-artillery/MAIN-INTEGRATION-QA.md).
+- Chưa có public online/launcher, 20 trận người thật hoặc nghiệm thu Android/iOS. [Lộ trình](sky-artillery/PLAN-v0.2.md).
+- Giữ quyết định và chi tiết tại [lịch sử nhánh game](archive/COMPLETED-2026-12-03-before-main-integration.md) và [OWR](archive/COMPLETED-2026-12-03-before-owr-integration.md).
 
 ## Blossom Blast · 26/11/2026
 

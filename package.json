@@ -117,7 +117,13 @@
     "preview:chat": "node scripts/chat-preview.mjs",
     "preview:chat-staging": "node scripts/chat-staging-preview.mjs",
     "test:chat-native-ui": "playwright test --config playwright.native-chat.config.ts",
-    "prepare:folk-server": "node scripts/folk-server-package.mjs"
+    "prepare:folk-server": "node scripts/folk-server-package.mjs",
+    "test:sky-artillery": "node prototypes/sky-artillery/tools/check.mjs",
+    "test:sky-modules": "node prototypes/sky-artillery/tools/check.mjs modules",
+    "test:sky-offline": "node prototypes/sky-artillery/tools/check.mjs offline",
+    "test:sky-browser": "node prototypes/sky-artillery/tools/check.mjs browser",
+    "test:sky-online": "node prototypes/sky-artillery/tools/check.mjs online",
+    "build:sky-offline": "node prototypes/sky-artillery/tools/check.mjs build"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.117.3",
@@ -135,16 +141,17 @@
     "vite": "^6.2.3"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.5.10",
     "@playwright/test": "^1.64.0",
     "@types/node": "^22.14.0",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
     "autoprefixer": "^10.4.21",
+    "jsdom": "26.1.0",
     "linkedom": "^0.18.12",
     "tailwindcss": "^4.1.14",
     "typescript": "~5.8.2",
     "vite": "^6.2.3",
-    "vite-plugin-pwa": "^1.3.0",
-    "@electric-sql/pglite": "0.5.10"
+    "vite-plugin-pwa": "^1.3.0"
   }
 }

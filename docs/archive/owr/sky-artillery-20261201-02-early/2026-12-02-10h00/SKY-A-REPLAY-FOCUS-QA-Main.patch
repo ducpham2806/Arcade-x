@@ -1,0 +1,199 @@
+diff --git a/docs/COMPLETED.md b/docs/COMPLETED.md
+index 356ed0813b5ef810769d4875873fc55f2ced9141..2fb6aa94a78b174eccf03d37189667f74cf096ce 100644
+--- a/docs/COMPLETED.md
++++ b/docs/COMPLETED.md
+@@ -4,6 +4,14 @@
+ 
+ [Bản nguyên văn trước khi gom Pháo Đài Gió](archive/COMPLETED-2026-11-29-before-offline-sky-artillery.md).
+ 
++## 02/12/2026 · SKY-A-REPLAY-FOCUS-QA
++
++- Kiểm Space/Enter không bắn khi chơi lại; chỉ lên lực khi bấm mới ở sân.
++- Sáu phát gió theo cặp, thử lại giữ đội mở.
++- 48/48 exact; 3/3 trên từng bản nối/dựng lại.
++- Không đổi runtime/art.
++- Còn chờ trình duyệt native và thử người mới.
++
+ ## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
+ 
+ - Gom cảnh Xưởng Mái Nổi, luyện bắn/1v1 chuyền máy, 33 PNG đã duyệt, so gió/cột khí, lịch sử điểm chạm và điều khiển chỉ khi sân có tiêu điểm. 45/45 ca module, bản HTML lặp lại đúng byte. [Bản thử](../prototypes/sky-artillery/README.md). Không thêm sảnh, online hay đổi Vercel; Mốc B còn chờ thử người thật.
+diff --git a/docs/SESSION-HANDOFF.md b/docs/SESSION-HANDOFF.md
+index 793af60c7280f9eb05a111b616e93e936a48ef2f..e9ce3d63dfde407e3b3eb4ee663587185a547eb6 100644
+--- a/docs/SESSION-HANDOFF.md
++++ b/docs/SESSION-HANDOFF.md
+@@ -9,3 +9,5 @@ Chủ dự án duyệt merge. [PR #52](https://github.com/ducpham2806/Arcade-x/p
+ ## Pháo Đài Gió · 29/11/2026
+ 
+ Ứng viên cục bộ trong [bản thử tách riêng](../prototypes/sky-artillery/README.md) và [kế hoạch](sky-artillery/PLAN-v0.2.md). Studio Design/Asset Pipeline/UX/QA; chưa chạy Graphify (truy vết ký hiệu và checksum). Tiếp theo là kiểm bàn phím trình duyệt, thiết bị và thử Mốc A với người mới. Giữ Mốc B, sảnh và production nguyên trạng.
++
++02/12 · `SKY-A-REPLAY-FOCUS-QA` thêm [kiểm hồi quy](../prototypes/sky-artillery/replay-focus.test.mjs) trên exact và HTML nối 09h. Thử lại thường giữ tiêu điểm nút; đấu lại đổi đội đưa tiêu điểm về sân vì nút ẩn. Đã kiểm DOM, chưa kiểm Space/Enter native; tiếp theo xác nhận thao tác trình duyệt và 4/5 người mới, chưa mở Mốc B.
+diff --git a/docs/WORKLOG.md b/docs/WORKLOG.md
+index 31a7969a287244ac0a702b0dfa9324ffc5c1a895..d0f8a410b4b747ce10f86691ee5dbbe4c0f11a0b 100644
+--- a/docs/WORKLOG.md
++++ b/docs/WORKLOG.md
+@@ -2,6 +2,14 @@
+ 
+ Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom Pháo Đài Gió](archive/WORKLOG-2026-11-29-before-offline-sky-artillery.md).
+ 
++[Bản nguyên văn trước lượt kiểm focus 10h](archive/WORKLOG-2026-12-02-before-replay-focus-1000.md).
++
++## 02/12/2026 · Pháo Đài Gió · Hồi quy focus khi chơi lại
++
++- `SKY-A-REPLAY-FOCUS-QA` trên `878cc541`: thử luồng kết thúc 1v1 qua UI thật với JSDOM. Nút **Thử lại cùng điều kiện** vẫn giữ tiêu điểm; dùng Tab hoặc Shift+Tab đến sân để chơi bằng phím. Trong ứng viên đấu lại đổi đội 09h, nút biến mất mới chuyển tiêu điểm về sân. Space/Enter kích hoạt nút không bắn; nhấn mới trong sân mới lên lực.
++- Kiểm sáu phát 15°/1%: gió 0, 0, +2, +2, −2, −2 dùng chung trong từng cặp; hai bên giữ 100 HP. Bản exact mở bằng Lá; bản nối sau đổi lượt mở bằng Mây và nút thử lại giữ Mây. 48/48 exact; 3/3 mỗi bản nối, bản mô-đun tích hợp và HTML dựng lại.
++- Studio UI/QA; kiểm nguồn hẹp, chưa có Graphify. Không sửa runtime/art. Còn chờ Space/Enter native trên trình duyệt và 4/5 người mới, chưa vào Mốc B.
++
+ ## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
+ 
+ - Gom cảnh Xưởng Mái Nổi, luyện bắn/1v1 chuyền máy, 33 PNG đã duyệt, so gió/cột khí, lịch sử điểm chạm và điều khiển chỉ khi sân có tiêu điểm. 45/45 ca module, bản HTML lặp lại đúng byte. [Bản thử](../prototypes/sky-artillery/README.md). Không thêm sảnh, online hay đổi Vercel; Mốc B còn chờ thử người thật.
+@@ -11,7 +19,3 @@ Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom
+ - Nhánh `codex/snake-full-campaign` tiếp trên PR #51 tại `9d9ead0`. Có 20 màn qua Thảo Nguyên Xanh, Suối Hổ Phách và Đền Bình Minh. Sáu Đường thử là nhánh tùy chọn. Tiến trình và mốc giữa màn hai vùng mới lưu theo hồ sơ trên thiết bị. [Thiết kế](snake/CAMPAIGN-LEVEL-DESIGN.md). [Log Đồng Cỏ](archive/WORKLOG-2026-11-26-before-snake-full-campaign.md).
+ - Engine thắng 20 màn chính và 6 Đường thử. Cả 10 màn mới đủ 3 sao. [QA](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
+ - 27/11 anh yêu cầu merge #52 vào `main`. CI #99 bắt lỗi nút Bắt đầu bị cắt ở 320×568. Thu gọn tiêu đề và khoảng cách trong Hành trình ở màn thấp, giữ yêu cầu nút hiện đủ. Chromium kiểm lại 5/5. [Chi tiết](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
+-
+-## 26/11/2026 · Snake Legend · Chặng 2
+-
+-- Nhánh `codex/snake-trial-second-stage` tiếp trên PR #50 tại `09c94e7`. Bờ Hồ Cong, Vườn Tuần Tra, Hẻm Đá Ba Cầu. Engine và joystick Chromium qua cả sáu đường, kỷ lục cũ đọc được. Build/bundle và HTML Chặng 2 offline qua. [QA](qa/SNAKE-STAGE-TWO-2026-11-26.md). [Log điều khiển R01](archive/WORKLOG-2026-11-26-before-snake-stage-two.md).
+diff --git a/docs/archive/WORKLOG-2026-12-02-before-replay-focus-1000.md b/docs/archive/WORKLOG-2026-12-02-before-replay-focus-1000.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..31a7969a287244ac0a702b0dfa9324ffc5c1a895
+--- /dev/null
++++ b/docs/archive/WORKLOG-2026-12-02-before-replay-focus-1000.md
+@@ -0,0 +1,17 @@
++# Nhật ký công việc
++
++Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước khi gom Pháo Đài Gió](archive/WORKLOG-2026-11-29-before-offline-sky-artillery.md).
++
++## 29/11/2026 · Pháo Đài Gió · Mốc A cục bộ
++
++- Gom cảnh Xưởng Mái Nổi, luyện bắn/1v1 chuyền máy, 33 PNG đã duyệt, so gió/cột khí, lịch sử điểm chạm và điều khiển chỉ khi sân có tiêu điểm. 45/45 ca module, bản HTML lặp lại đúng byte. [Bản thử](../prototypes/sky-artillery/README.md). Không thêm sảnh, online hay đổi Vercel; Mốc B còn chờ thử người thật.
++
++## 26/11/2026 · Snake Legend · Toàn hành trình
++
++- Nhánh `codex/snake-full-campaign` tiếp trên PR #51 tại `9d9ead0`. Có 20 màn qua Thảo Nguyên Xanh, Suối Hổ Phách và Đền Bình Minh. Sáu Đường thử là nhánh tùy chọn. Tiến trình và mốc giữa màn hai vùng mới lưu theo hồ sơ trên thiết bị. [Thiết kế](snake/CAMPAIGN-LEVEL-DESIGN.md). [Log Đồng Cỏ](archive/WORKLOG-2026-11-26-before-snake-full-campaign.md).
++- Engine thắng 20 màn chính và 6 Đường thử. Cả 10 màn mới đủ 3 sao. [QA](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
++- 27/11 anh yêu cầu merge #52 vào `main`. CI #99 bắt lỗi nút Bắt đầu bị cắt ở 320×568. Thu gọn tiêu đề và khoảng cách trong Hành trình ở màn thấp, giữ yêu cầu nút hiện đủ. Chromium kiểm lại 5/5. [Chi tiết](qa/SNAKE-FULL-CAMPAIGN-2026-11-26.md).
++
++## 26/11/2026 · Snake Legend · Chặng 2
++
++- Nhánh `codex/snake-trial-second-stage` tiếp trên PR #50 tại `09c94e7`. Bờ Hồ Cong, Vườn Tuần Tra, Hẻm Đá Ba Cầu. Engine và joystick Chromium qua cả sáu đường, kỷ lục cũ đọc được. Build/bundle và HTML Chặng 2 offline qua. [QA](qa/SNAKE-STAGE-TWO-2026-11-26.md). [Log điều khiển R01](archive/WORKLOG-2026-11-26-before-snake-stage-two.md).
+diff --git a/prototypes/sky-artillery/replay-focus.test.mjs b/prototypes/sky-artillery/replay-focus.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..bb95cde646d2a86de2ff894118fb2ef519780053
+--- /dev/null
++++ b/prototypes/sky-artillery/replay-focus.test.mjs
+@@ -0,0 +1,114 @@
++import assert from "node:assert/strict";
++import {readFile} from "node:fs/promises";
++import {resolve} from "node:path";
++import {pathToFileURL} from "node:url";
++import {test} from "node:test";
++import {createMatch,fire,simulateShot} from "./engine.mjs";
++
++const {JSDOM}=await import(process.env.SKY_JSDOM?pathToFileURL(process.env.SKY_JSDOM).href:"jsdom");
++const moduleHtml=await readFile(new URL("./index.html",import.meta.url),"utf8");
++const offline=process.env.SKY_REPLAY_OFFLINE;
++const rematch=process.env.SKY_EXPECT_REMATCH==="1";
++const html=offline?await readFile(resolve(offline),"utf8"):moduleHtml;
++let sequence=0;
++const motion=()=>({matches:true}),frame=()=>1;
++async function boot(){
++ const opt={url:"http://localhost/preview/",pretendToBeVisual:true};
++ const saved={document:globalThis.document,matchMedia:globalThis.matchMedia,requestAnimationFrame:globalThis.requestAnimationFrame};
++ const dom=new JSDOM(html,offline?{...opt,runScripts:"dangerously",beforeParse(w){w.matchMedia=motion;w.requestAnimationFrame=frame;}}:opt);
++ const w=dom.window,d=w.document,id=x=>d.getElementById(x),arena=id("arena"),focuses=[];
++ const focus=arena.focus.bind(arena);
++ arena.focus=options=>{focuses.push(options?.preventScroll);focus(options);};
++ const close=()=>{w.close();Object.assign(globalThis,saved);};
++ if(!offline){
++  Object.assign(globalThis,{document:d,matchMedia:motion,requestAnimationFrame:frame});
++  try{await import(`./ui.mjs?replay-focus=${++sequence}`);}
++  catch(e){close();throw e;}
++ }
++ const key=(type,value,time)=>{
++  const e=new w.KeyboardEvent(type,{key:value,code:value===" "?"Space":value,bubbles:true,cancelable:true});
++  Object.defineProperty(e,"timeStamp",{value:time});
++  return d.activeElement.dispatchEvent(e);
++ };
++ const set=(n,value)=>{const field=id(n);field.value=String(value);field.dispatchEvent(new w.Event("input",{bubbles:true}));};
++ const shoot=(angle,power)=>{set("angle",angle);set("power",power);id("fire").click();};
++ const turn=()=>id("turn-label").textContent;
++ const hp=()=>[...d.querySelectorAll("#teams [data-hp]")].map(n=>Number(n.textContent.split("/")[0]));
++ const armed=()=>id("charge-track").dataset.active==="true";
++ const finish=()=>{
++  id("mode-local").click();let m=createMatch("local");
++  for(let i=0;i<8&&m.winner===null;i++){
++   const outcome=m.turn===0?"hit":"terrain";
++   let choice;
++   for(let angle=15;angle<=85&&!choice;angle++)for(let power=1;power<=100&&!choice;power++)
++    if(simulateShot({player:m.turn,angle,power,wind:m.wind,withColumn:m.withColumn}).outcome===outcome)choice={angle,power};
++   assert.ok(choice);shoot(choice.angle,choice.power);m=fire(m,{...choice,turnNumber:m.turnNumber});
++   assert.deepEqual(hp(),m.players.map(p=>p.hp));
++  }
++  assert.equal(m.winner,0);assert.match(turn(),/ĐỘI LÁ THẮNG/);assert.equal(id("fire").disabled,true);
++ };
++ const activate=(button,value)=>{
++  button.focus();assert.equal(d.activeElement,button);
++  assert.equal(key("keydown",value,100),true,"button keeps keydown default");
++  assert.equal(armed(),false);
++  // JSDOM does not synthesize a browser's button default click from KeyboardEvent.
++  // Model Enter-click on keydown and Space-click after keyup; verify app guards separately.
++  if(value==="Enter")button.click();
++  assert.equal(key("keyup",value,260),true,"activation keyup never commits a shot");
++  if(value===" ")button.click();
++  assert.equal(armed(),false);
++ };
++ return {w,d,id,arena,focuses,key,shoot,turn,hp,armed,finish,activate,close};
++}
++const label=(turn,side)=>new RegExp(`LƯỢT ${turn} · ĐỘI ${side===0?"LÁ":"MÂY"}`);
++const assertFresh=(s,side)=>{
++ assert.match(s.turn(),label(1,side));assert.deepEqual(s.hp(),[100,100]);
++ assert.equal(s.id("angle").value,"45");assert.equal(s.id("power").value,"65");
++ assert.equal(s.id("shot-recap").hidden,true);assert.equal(s.armed(),false);
++};
++for(const activation of [" ","Enter"]){
++ test(`completed local match: ${activation===" "?"Space":"Enter"} does not fire during ${rematch?"rotating opener":"ordinary retry"}`,async()=>{
++  const s=await boot();
++  try{
++   s.finish();s.focuses.length=0;
++   const alternate=s.id("local-rematch");
++   if(rematch)assert.ok(alternate&&!alternate.hidden&&!alternate.disabled);
++   else assert.equal(alternate,null);
++   const button=rematch?alternate:s.id("restart");
++   s.activate(button,activation);assertFresh(s,rematch?1:0);
++   if(rematch){
++    assert.equal(alternate.hidden,true);assert.equal(alternate.disabled,true);
++    alternate.dispatchEvent(new s.w.MouseEvent("click",{bubbles:true}));
++    assertFresh(s,1);
++    assert.equal(s.d.activeElement,s.arena);
++    assert.deepEqual(s.focuses,[true]);
++   }else{
++    assert.equal(s.d.activeElement,button);assert.deepEqual(s.focuses,[]);
++    assert.equal(s.key("keydown","ArrowUp",300),true);assert.equal(s.id("angle").value,"45");
++    s.arena.focus();
++   }
++   assert.equal(s.key("keydown","ArrowUp",310),false);assert.equal(s.id("angle").value,"46");
++   assert.equal(s.key("keydown"," ",400),false);assert.equal(s.armed(),true);
++   assert.match(s.turn(),label(1,rematch?1:0));
++   assert.equal(s.key("keyup"," ",1150),false);assert.equal(s.armed(),false);
++   assert.match(s.turn(),label(2,rematch?0:1));
++   assert.equal(s.key("keyup"," ",1160),true);assert.match(s.turn(),label(2,rematch?0:1));
++  }finally{s.close();}
++ });
++}
++test(`${rematch?"Mây":"Lá"} opener: six harmless shots retain paired signed wind and same-condition retry`,async()=>{
++ const s=await boot();
++ try{
++  s.finish();(rematch?s.id("local-rematch"):s.id("restart")).click();
++  const first=rematch?1:0;
++  assertFresh(s,first);
++  const winds=["lặng","lặng","→ phải 2","→ phải 2","← trái 2","← trái 2"];
++  for(let i=0;i<winds.length;i++){
++   assert.match(s.turn(),label(i+1,(first+i)%2));
++   assert.equal(s.id("wind-label").textContent,`Gió ngang: ${winds[i]}`);
++   s.shoot(15,1);assert.deepEqual(s.hp(),[100,100]);
++  }
++  s.id("restart").click();assertFresh(s,first);
++  assert.equal(s.id("wind-label").textContent,"Gió ngang: lặng");
++ }finally{s.close();}
++});
