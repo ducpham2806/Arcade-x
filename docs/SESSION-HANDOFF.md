@@ -1,10 +1,10 @@
 # Bàn giao · 04/12/2026
 
-## ACTIVE · Pháo Đài Gió · Khôi phục yêu cầu vào online
+## DONE nhánh · Pháo Đài Gió · Khôi phục yêu cầu vào online
 
 PR #55 và #54 đã merge vào main `bc64eff` sau full CI [47233563166](https://github.com/ducpham2806/Arcade-x/actions/runs/47233563166). Không merge lại nhánh tích hợp. Có offline/bot, ba sân, bốn vũ khí, sáu hiệu ứng và online 1v1–4v4. VFX bật mặc định. Qua 188 module, 27 cục bộ và 27 online; chưa public online/launcher hoặc nghiệm thu thiết bị/người chơi thật.
 
-Nhánh `codex/sky-artillery-entry-recovery` từ main. Đang sửa mất phản hồi lúc tạo/vào phòng hoặc ghép nhanh: lưu phiên trước khi nhận ghế, gửi lại đúng yêu cầu thay vì tạo ghế trùng, giữ ý định qua reload và hủy. Studio Backend Architect, QA & Playtest; vai trò QA Lead. Chỉ sửa module online và kiểm thử liên quan, giữ offline/1v1/VFX.
+Nhánh `codex/sky-artillery-entry-recovery` từ main. Đã sửa mất phản hồi lúc tạo/vào phòng hoặc ghép nhanh: lưu phiên trước khi nhận ghế, gửi lại đúng yêu cầu thay vì tạo ghế trùng, giữ ý định qua reload và hủy. Studio Backend Architect, QA & Playtest; vai trò QA Lead. Qua 194 module, 38 online toàn bộ + 1 ca hủy sớm; đã xem ảnh 320×568. Graphify module 687 nút/1.669 cạnh, saveEntry sâu 1/budget 900. HTML offline giữ nguyên byte main. [QA](sky-artillery/ENTRY-RECOVERY-QA.md). Chưa merge lượt này; bước tiếp là review nhánh và chuẩn bị Mốc D theo hạ tầng được duyệt.
 
 [Bản tích hợp](sky-artillery/MAIN-INTEGRATION-QA.md), [lộ trình](sky-artillery/PLAN-v0.2.md), [bàn giao trước](archive/SESSION-HANDOFF-2026-12-04-before-entry-recovery.md). Quyền merge lượt tích hợp đã thực hiện; lượt mới commit/push nhánh, chưa tự mở dịch vụ hay merge main.
 

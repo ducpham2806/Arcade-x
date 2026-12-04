@@ -13,11 +13,13 @@ Sân tập, 1v1 chuyền máy và đấu bot chạy offline. Máy chủ Node th�
 - 2v2–4v4 có tối đa **4 vòng**. Hạ hết pháo đối phương để thắng sớm hoặc dẫn tổng HP khi hết vòng cuối. Hai đội bằng HP sẽ hòa. Người chờ có thể chỉnh góc và lực cho lượt của mình. [Cách thử kết quả](../../docs/sky-artillery/ROUND-LIMIT-QA.md).
 - Phiên giữ chỗ 30 giây khi mất kết nối. Khi báo **Nối lại…**, game kiểm máy chủ đã nhận phát bắn chưa trước khi gửi lại. Phòng lưu trong RAM. [Kiểm thử mạng](../../docs/sky-artillery/NETWORK-RECOVERY-QA.md).
 
+Nếu mạng rớt lúc tạo/vào phòng hoặc ghép nhanh, game giữ yêu cầu để xác nhận lại, kể cả sau tải lại trang. Có thể bấm **Hủy yêu cầu** trong lúc chờ. Máy chủ không nhận thêm ghế khi cùng yêu cầu được gửi lại. [QA bước vào online](../../docs/sky-artillery/ENTRY-RECOVERY-QA.md).
+
 Sau trận online, bấm **Phòng online** để xem **Tổng kết trận** theo hai đội. Bảng giữ qua tải lại trang trong cùng phiên phòng; bấm **Đấu lại** sẽ xóa bảng của trận cũ. [Chi tiết](../../docs/sky-artillery/MATCH-SUMMARY-QA.md).
 
 ## Lệnh kiểm tra và gói chơi
 
-Node 24, `npm ci`, rồi `npx playwright install chromium` để kiểm trình duyệt. `npm run test:sky-artillery` chạy module, mọi script HTML offline, 25 ca cục bộ và 27 ca online. Runner tự mở/đóng server riêng, không dùng cổng preview đang chơi. Có thể chạy riêng `test:sky-modules`, `test:sky-offline`, `test:sky-browser`, `test:sky-online`.
+Node 24, `npm ci`, rồi `npx playwright install chromium` để kiểm trình duyệt. `npm run test:sky-artillery` chạy module, mọi script HTML offline, 27 ca cục bộ và 39 ca online. Runner tự mở/đóng server riêng, không dùng cổng preview đang chơi. Có thể chạy riêng `test:sky-modules`, `test:sky-offline`, `test:sky-browser`, `test:sky-online`.
 
 `npm run build:sky-offline` tạo `test-results/sky-artillery/phao-dai-gio.html`: tải về mở trực tiếp, không cần mạng để học chơi, đấu bot hoặc chuyền máy. CI giữ gói và ảnh trong artifact **sky-artillery-playtest**. Online cần chạy máy chủ Node riêng; bản HTML offline không quảng cáo online.
 

@@ -723,3 +723,60 @@ test("a stale quick 2v2 seat cannot start a match and reconnecting preserves its
   assert.equal(replacement.state.phase, "countdown");
   assert.equal(f.read(players[0].token).code, replacement.state.code);
 });
+
+test("prepared sessions occupy no room or queue seat and expire without affecting other players", () => {
+  const f = fixture();
+  const prepared = f.command(null, "prepare");
+  assert.equal(prepared.state, null);
+  assert.equal(f.read(prepared.token), null);
+  const waiting = f.command(null, "queue");
+  assert.equal(waiting.state.phase, "queue");
+  assert.equal(waiting.state.search[0].connected, 1);
+  f.advance(30_000);
+  assert.throws(() => f.read(prepared.token), error => error.status === 401);
+});
+
+for (const action of ["create", "join", "queue"]) test(`prepared ${action} retries keep one seat and reject a different admission`, () => {
+  const f = fixture();
+  const host = action === "join" ? f.create() : null;
+  const { token } = f.command(null, "prepare");
+  const fields = action === "join" ? { code: host.state.code } : action === "queue" ? { teamSizes: [2, 4] } : { teamSize: 2 };
+  const initial = f.command(token, action, fields);
+  const again = f.command(token, action, fields);
+  assert.equal(again.token, token);
+  assert.deepEqual(again.state, initial.state);
+  if (action === "queue") assert.equal(again.state.search[0].connected, 1);
+  else assert.equal(again.state.seats.filter(Boolean).length, host ? 2 : 1);
+  assert.throws(() => f.command(token, action, { ...fields, secondary: "dart" }), error => error.status === 409);
+  assert.deepEqual(f.read(token), initial.state);
+  f.command(token, action === "queue" ? "cancel" : "leave");
+  assert.throws(() => f.command(token, action, fields), error => error.status === 401);
+});
+
+test("admission retry after Ready or automatic matchmaking does not reopen a lobby or start another search", () => {
+  const f = fixture();
+  const { token } = f.command(null, "prepare");
+  const host = f.command(token, "create");
+  const guest = f.join(host.state.code);
+  f.ready(token); f.ready(guest.token); f.command(token, "start");
+  const before = f.read(token);
+  assert.equal(before.phase, "countdown");
+  assert.deepEqual(f.command(token, "create").state, before);
+  const quick = f.command(null, "prepare");
+  f.command(quick.token, "queue");
+  f.command(null, "queue");
+  const matched = f.read(quick.token);
+  assert.equal(matched.phase, "countdown");
+  assert.deepEqual(f.command(quick.token, "queue").state, matched);
+});
+
+test("invalid admission leaves the prepared session idle and cancellable", () => {
+  const f = fixture();
+  const { token } = f.command(null, "prepare");
+  assert.throws(() => f.command(token, "join", { code: "BADBAD" }), error => error.status === 404);
+  assert.equal(f.read(token), null);
+  assert.throws(() => f.command(token, "queue", { teamSizes: [9] }), error => error.status === 400);
+  assert.equal(f.read(token), null);
+  f.command(token, "cancel");
+  assert.throws(() => f.read(token), error => error.status === 401);
+});

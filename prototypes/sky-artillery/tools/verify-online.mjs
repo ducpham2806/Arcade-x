@@ -68,6 +68,146 @@ async function shoot(page, power) {
   await button(page, "Bắn").click();
 }
 
+test("lost create response restores the same room instead of leaving an unknown seat", async t => {
+  const page = await newPage(t, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+  let original;
+  await page.route("**/api/sky", async route => {
+    if (route.request().postDataJSON().action !== "create" || original) return route.continue();
+    const response = await route.fetch();
+    original = await response.json();
+    await route.abort("internetdisconnected");
+  });
+  await open(page);
+  await button(page, "Tạo phòng").click();
+  await expect(page.locator("#online-dialog")).toHaveAttribute("data-phase", "lobby", { timeout: 10000 });
+  await expect(page.getByLabel("Link mời")).toHaveValue(new RegExp(original.state.code));
+  assert.equal(await page.evaluate(() => sessionStorage.getItem("arcadex.sky-artillery.online-token")), original.token);
+  await button(page, "Rời phòng").click();
+});
+
+for (const action of ["create", "join", "queue"]) for (const reached of [false, true]) {
+  test(`${action} entry survives a ${reached ? "lost response" : "dropped request"} and reload without a duplicate seat`, async t => {
+    const page = await newPage(t, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+    const api = (body, token) => page.request.post(`${url}api/sky`, { data: body, headers: token ? { Authorization: `Bearer ${token}` } : {} });
+    const host = action === "join" ? await (await api({ action: "create" })).json() : null;
+    let recover = false, attempts = 0, original, admissionToken;
+    await page.route("**/api/sky", async route => {
+      if (route.request().postDataJSON().action !== action) return route.continue();
+      attempts++;
+      admissionToken ??= route.request().headers().authorization?.slice(7);
+      if (recover) return route.continue();
+      if (reached && !original) original = await (await route.fetch()).json();
+      await route.abort("internetdisconnected");
+    });
+    await open(page);
+    if (host) await page.getByLabel("Mã phòng", { exact: true }).fill(host.state.code);
+    await button(page, { create: "Tạo phòng", join: "Vào phòng", queue: "Ghép nhanh" }[action]).click();
+    await expect.poll(() => attempts).toBeGreaterThan(0);
+    await expect(page.locator("#online-state")).toContainText("Đang xác nhận vào trận");
+    await expect(button(page, "Hủy yêu cầu")).toBeEnabled();
+    if (process.env.SKY_EVIDENCE_DIR && action === "queue" && reached) {
+      await page.screenshot({ path: join(process.env.SKY_EVIDENCE_DIR, "entry-recovery-320.png") });
+    }
+    await page.reload();
+    recover = true;
+    await expect(page.locator("#online-dialog")).toHaveAttribute("data-phase", action === "queue" ? "queue" : "lobby");
+    const saved = await page.evaluate(() => sessionStorage.getItem("arcadex.sky-artillery.online-token"));
+    assert.equal(saved, admissionToken);
+    assert.match(saved, /^[a-f0-9]{48}$/);
+    if (original) assert.equal(saved, original.token);
+    const { state } = await (await api({ action: "state" }, saved)).json();
+    if (action === "queue") assert.equal(state.search[0].connected, 1);
+    else {
+      assert.equal(state.seats.filter(Boolean).length, host ? 2 : 1);
+      if (original) assert.equal(state.code, original.state.code);
+    }
+    assert.equal(await page.evaluate(() => sessionStorage.getItem("arcadex.sky-artillery.online-entry")), null);
+    await button(page, action === "queue" ? "Hủy tìm trận" : "Rời phòng").click();
+    if (host) await api({ action: "leave" }, host.token);
+  });
+}
+
+for (const reached of [false, true]) test(`cancel uncertain queue entry survives reload (${reached ? "accepted" : "not received"})`, async t => {
+  const page = await newPage(t);
+  let recover = false, attempts = 0, token;
+  await page.route("**/api/sky", async route => {
+    const action = route.request().postDataJSON().action;
+    if (!["queue", "cancel"].includes(action) || recover) return route.continue();
+    token ??= route.request().headers().authorization?.slice(7);
+    if (action === "queue" && ++attempts === 1 && reached) await route.fetch();
+    await route.abort("internetdisconnected");
+  });
+  await open(page);
+  await button(page, "Ghép nhanh").click();
+  await expect.poll(() => attempts).toBeGreaterThan(0);
+  await button(page, "Hủy yêu cầu").click();
+  await page.reload();
+  recover = true;
+  await expect(page.locator("#online-state")).toContainText("Chọn cỡ trận");
+  await expect(page.locator("#online-feedback")).toContainText("Đã hủy tìm trận");
+  const result = await page.request.post(`${url}api/sky`, { data: { action: "state" }, headers: { Authorization: `Bearer ${token}` } });
+  assert.equal(result.status(), 401);
+  await expect(button(page, "Ghép nhanh")).toBeEnabled();
+});
+
+test("lost prepare response leaves only an idle session, then creates one playable room", async t => {
+  const page = await newPage(t);
+  let idle, admissions = 0;
+  await page.route("**/api/sky", async route => {
+    const action = route.request().postDataJSON().action;
+    if (action === "create") admissions++;
+    if (action !== "prepare" || idle) return route.continue();
+    idle = await (await route.fetch()).json();
+    await route.abort("internetdisconnected");
+  });
+  await open(page);
+  await button(page, "Tạo phòng").click();
+  await expect(page.locator("#online-dialog")).toHaveAttribute("data-phase", "lobby");
+  assert.equal(admissions, 1);
+  const result = await page.request.post(`${url}api/sky`, { data: { action: "state" }, headers: { Authorization: `Bearer ${idle.token}` } });
+  assert.equal((await result.json()).state, null);
+  await page.request.post(`${url}api/sky`, { data: { action: "cancel" }, headers: { Authorization: `Bearer ${idle.token}` } });
+  await button(page, "Rời phòng").click();
+});
+
+test("a rejected admission clears recovery and allows a fresh create", async t => {
+  const page = await newPage(t);
+  await open(page);
+  await page.getByLabel("Mã phòng", { exact: true }).fill("BADBAD");
+  await button(page, "Vào phòng").click();
+  await expect(page.locator("#online-feedback")).toContainText("Mã phòng không tồn tại");
+  await expect(button(page, "Tạo phòng")).toBeEnabled();
+  assert.equal(await page.evaluate(() => sessionStorage.getItem("arcadex.sky-artillery.online-entry")), null);
+  await button(page, "Tạo phòng").click();
+  await expect(page.locator("#online-dialog")).toHaveAttribute("data-phase", "lobby");
+  await button(page, "Rời phòng").click();
+});
+
+test("cancel during session preparation never sends an admission command", async t => {
+  const page = await newPage(t);
+  let release, prepared, admissions = 0;
+  const gate = new Promise(resolve => { release = resolve; });
+  t.after(() => release());
+  await page.route("**/api/sky", async route => {
+    const action = route.request().postDataJSON().action;
+    if (["create", "join", "queue"].includes(action)) admissions++;
+    if (action !== "prepare") return route.continue();
+    const response = await route.fetch();
+    prepared = await response.json();
+    await gate;
+    await route.fulfill({ response });
+  });
+  await open(page);
+  await button(page, "Ghép nhanh").click();
+  await expect.poll(() => Boolean(prepared)).toBe(true);
+  await button(page, "Hủy yêu cầu").click();
+  release();
+  await expect(page.locator("#online-feedback")).toContainText("Đã hủy tìm trận");
+  assert.equal(admissions, 0);
+  const result = await page.request.post(`${url}api/sky`, { data: { action: "state" }, headers: { Authorization: `Bearer ${prepared.token}` } });
+  assert.equal(result.status(), 401);
+});
+
 for(const reachedServer of [true,false]) test(`online movement survives a ${reachedServer?"lost response":"dropped request"} and reload`, async t => {
   const host=await newPage(t,{viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   const guest=await newPage(t);
