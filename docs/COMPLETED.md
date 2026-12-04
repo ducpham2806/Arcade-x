@@ -7,7 +7,7 @@
 ## 02–03/12/2026 · Pháo Đài Gió
 
 - Có bản chơi offline/bot, phòng riêng và ghép nhanh 1v1–4v4, ba sân/bốn vũ khí, sáu hiệu ứng, tủ đồ bốn ô, dự báo gió, khóa học, di chuyển và tổng kết trận.
-- `codex/sky-artillery-main-integration` gom `527ab53` và PR #54; 188 module, 27 cục bộ, 27 online qua. Đang chờ đủ CI để merge đã được chủ dự án duyệt. [QA tích hợp](sky-artillery/MAIN-INTEGRATION-QA.md).
+- `codex/sky-artillery-main-integration` gom `527ab53` và PR #54; 188 module, 27 cục bộ, 27 online qua. Đã merge PR #55 (gồm #54) vào main `bc64eff` ngày 04/12, đủ ba job CI xanh. [QA tích hợp](sky-artillery/MAIN-INTEGRATION-QA.md).
 - Chưa có public online/launcher, 20 trận người thật hoặc nghiệm thu Android/iOS. [Lộ trình](sky-artillery/PLAN-v0.2.md).
 - Giữ quyết định và chi tiết tại [lịch sử nhánh game](archive/COMPLETED-2026-12-03-before-main-integration.md) và [OWR](archive/COMPLETED-2026-12-03-before-owr-integration.md).
 
