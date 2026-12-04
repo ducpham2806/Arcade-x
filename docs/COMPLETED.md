@@ -2,7 +2,12 @@
 
 [Bản trước sửa badge](archive/COMPLETED-2026-11-13-before-hosting-badge.md). Merge, production và thiết bị có nghiệm thu riêng.
 
-[Bản nguyên văn trước vòng 11h](archive/COMPLETED-2026-12-04-before-moc-a-11h.md).
+[Bản nguyên văn trước vòng 12h](archive/COMPLETED-2026-12-04-before-moc-a-12h.md).
+
+## 04/12/2026 · Pháo Đài Gió · Hủy giữ Space và tư thế bám sàn
+
+- Kiểm thao tác đang soạn IME/giữ Meta không bắn nhầm; thử giữ Space mới sau hủy. Chân ảnh nhân vật khớp sàn khi lấy đà và giật lùi. Không đổi mã chạy hoặc raster. [Kiểm thử 1](qa/phao-dai-gio-moc-a-chan-sprite-khop-mat-san.md) · [Kiểm thử 2](qa/phao-dai-gio-moc-a-space-ime-meta.md).
+- Còn thiếu bằng chứng thiết bị thật và 4/5 người mới để mở Mốc B.
 
 ## 04/12/2026 · Pháo Đài Gió · Hiệu ứng khớp mặt gò
 
@@ -77,14 +82,4 @@
 ## 03/12/2026 · Pháo Đài Gió · Đối chiếu thao tác và hiệu ứng
 
 - Đối chiếu thao tác và hiệu ứng trên HTML đóng gói; giữ nguyên giới hạn Mốc A. [Kiểm thử 1](qa/phao-dai-gio-moc-a-bai-tap-doi-che-do.md) · [Kiểm thử 2](qa/phao-dai-gio-moc-a-the-doi-va-thanh-hp.md).
-- Còn thiếu bằng chứng thiết bị thật và 4/5 người mới để mở Mốc B.
-
-## 03/12/2026 · Pháo Đài Gió · Đối chiếu thao tác và hiệu ứng
-
-- Đối chiếu thao tác và hiệu ứng trên HTML đóng gói; giữ nguyên giới hạn Mốc A. [Kiểm thử 1](qa/phao-dai-gio-moc-a-can-luc-khi-an-trang.md) · [Kiểm thử 2](qa/phao-dai-gio-moc-a-lop-duong-da-bay.md).
-- Còn thiếu bằng chứng thiết bị thật và 4/5 người mới để mở Mốc B.
-
-## 03/12/2026 · Pháo Đài Gió · Đối chiếu thao tác kéo và hiệu ứng
-
-- Đối chiếu thao tác kéo và hiệu ứng trên HTML đóng gói; giữ nguyên giới hạn Mốc A. [Kiểm thử 1](qa/phao-dai-gio-moc-a-keo-ve-vung-chet.md) · [Kiểm thử 2](qa/phao-dai-gio-moc-a-khung-nut-ban.md).
 - Còn thiếu bằng chứng thiết bị thật và 4/5 người mới để mở Mốc B.
