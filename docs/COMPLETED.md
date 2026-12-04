@@ -2,7 +2,12 @@
 
 [Bản trước sửa badge](archive/COMPLETED-2026-11-13-before-hosting-badge.md). Merge, production và thiết bị có nghiệm thu riêng.
 
-[Bản nguyên văn trước vòng 10h](archive/COMPLETED-2026-12-04-before-moc-a-10h.md).
+[Bản nguyên văn trước vòng 11h](archive/COMPLETED-2026-12-04-before-moc-a-11h.md).
+
+## 04/12/2026 · Pháo Đài Gió · Hiệu ứng khớp mặt gò
+
+- Kiểm neo Hạt Gió trên sàn, sườn và đỉnh gò cho hai đội, chế độ thường và giảm chuyển động. Không đổi mã chạy hoặc raster. [Kiểm thử 1](qa/phao-dai-gio-moc-a-hieu-ung-khop-mat-go.md).
+- Còn thiếu bằng chứng thiết bị thật và 4/5 người mới để mở Mốc B.
 
 ## 04/12/2026 · Pháo Đài Gió · Ngữ cảnh sau trận và chỉ báo thời tiết
 
