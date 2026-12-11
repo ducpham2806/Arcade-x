@@ -3,6 +3,7 @@ node_modules/
 .graphify-local/
 graphify-out/
 dist/
+/.sky-beta/
 /deliverables/Tank_Clash_P1_Playtest.html
 /preview/tank-clash/index.html
 .netlify/

@@ -22,6 +22,7 @@ import { SplashScreen } from './components/SplashScreen';
 import { MobileNav } from './components/MobileNav';
 import { GameErrorBoundary } from './components/common/GameErrorBoundary';
 const GameWrapper = React.lazy(() => import('./games/GameWrapper').then(module => ({ default: module.GameWrapper }))); 
+const SkyBetaGame = import.meta.env.MODE === 'sky-beta' ? React.lazy(() => import('./games/sky-artillery/BetaGame')) : null;
 // Modals and the community panel load on demand (and are prefetched once the launcher is idle),
 // keeping them out of the first-load bundle.
 const launcherPanels = {
@@ -41,6 +42,7 @@ const PvpMatchHistoryModal = React.lazy(launcherPanels.PvpMatchHistoryModal);
 const ShareModal = React.lazy(launcherPanels.ShareModal);
 const GlobalChat = React.lazy(launcherPanels.GlobalChat);
 import { GAME_REGISTRY } from './games/registry';
+import { SKY_BETA_GAME_ID } from './games/sky-artillery/beta-mode';
 import { useRippleEffect } from './hooks/useRippleEffect';
 import { whenIdle } from './utils/whenIdle';
 import { ForceUpdateModal } from './components/ForceUpdateModal';
@@ -134,11 +136,9 @@ const AppContent: React.FC = () => {
           >
             <GameErrorBoundary onExit={exitGame}>
               <GamePackageGate key={activeGameId} game={GAME_REGISTRY[activeGameId]} onExit={exitGame}>
-              <GameWrapper
-                gameMeta={GAME_REGISTRY[activeGameId]}
-                metadata={GAME_REGISTRY[activeGameId]}
-                onExit={exitGame}
-              />
+                {SkyBetaGame && activeGameId === SKY_BETA_GAME_ID ? <SkyBetaGame onExit={exitGame} /> : (
+                  <GameWrapper gameMeta={GAME_REGISTRY[activeGameId]} metadata={GAME_REGISTRY[activeGameId]} onExit={exitGame} />
+                )}
               </GamePackageGate>
             </GameErrorBoundary>
           </motion.div>

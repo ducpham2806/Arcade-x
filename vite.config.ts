@@ -11,6 +11,7 @@ import {GAME_ASSET_CACHE,OFFLINE_PACKAGE_CODE_CACHE} from './src/games/packageCa
 
 export default defineConfig(({ mode }) => {
   const snakeCatalog = mode === 'production' || mode === 'snake-catalog';
+  const skyBeta = mode === 'sky-beta';
   const shellFiles = new Set<string>();
   return {
     plugins: [
@@ -53,6 +54,7 @@ export default defineConfig(({ mode }) => {
         }
       }},
       VitePWA({
+        disable: skyBeta,
         registerType: 'prompt',
         includeAssets: [
           'favicon.ico',
@@ -185,6 +187,7 @@ export default defineConfig(({ mode }) => {
       }),
     ],
     build: {
+      ...(skyBeta ? {outDir:'.sky-beta', emptyOutDir:true} : {}),
       ...(snakeCatalog ? {manifest:true} : {}),
       ...(mode === 'snake-catalog' ? {outDir:'test-results/snake-catalog-build'} : {}),
       ...(mode === 'snake-disabled' ? {outDir:'test-results/snake-disabled-build'} : {}),

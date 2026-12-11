@@ -1,6 +1,7 @@
 import { SYNC } from '../services/syncPolicy';
 import {accessPreviewEnabled} from '../commerce/api';
 import { supabase } from '../services/supabaseClient';
+import { SKY_BETA_GAME_ID } from '../games/sky-artillery/beta-mode';
 import { bundledCatalog, parseCatalog, isLocalReviewGame, isDeviceLibraryGame, isBundledFreeGame, type Catalog, type CatalogGame } from './catalog';
 const cacheKey='launcher_catalog_v1';
 export function cachedCatalog(): Catalog {
@@ -26,6 +27,9 @@ export async function fetchCatalog(fresh = false): Promise<Catalog> {
   return catalogRequest;
 }
 export async function checkAccess(game: CatalogGame): Promise<{allowed:boolean;reason:string}> {
+  if (import.meta.env.MODE === 'sky-beta' && game.id === SKY_BETA_GAME_ID) {
+    return { allowed: navigator.onLine, reason: navigator.onLine ? 'beta' : 'offline' };
+  }
   if(accessPreviewEnabled){
     if(!navigator.onLine)return {allowed:false,reason:'offline'};
     try{const result=await rpc('launcher_check_access_v2',{p_game_id:game.id});if(typeof result?.allowed==='boolean')return result;}catch{}
