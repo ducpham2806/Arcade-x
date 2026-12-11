@@ -144,9 +144,17 @@ const onlineTeams = el("online-teams");
 const sideNames = ["Đội Lá", "Đội Mây"];
 const storageKey = "arcadex.sky-artillery.online-token";
 const exitKey = "arcadex.sky-artillery.online-exit";
+const entryKey = "arcadex.sky-artillery.online-entry";
+const entryActions = ["create", "join", "queue"];
 const profileKey = "arcadex.sky-artillery.match-profile";
 let token;
 try { token = sessionStorage.getItem(storageKey); } catch {}
+let pendingEntry;
+try {
+  const saved = JSON.parse(sessionStorage.getItem(entryKey));
+  if (entryActions.includes(saved?.action) && saved.fields && typeof saved.fields === "object" && !Array.isArray(saved.fields)) pendingEntry = saved;
+  else sessionStorage.removeItem(entryKey);
+} catch {}
 let pendingExit;
 try {
   const saved = JSON.parse(sessionStorage.getItem(exitKey));
@@ -248,6 +256,14 @@ function saveToken(value) {
   } catch {}
 }
 
+function saveEntry(value) {
+  pendingEntry = value;
+  try {
+    if (value) sessionStorage.setItem(entryKey, JSON.stringify(value));
+    else sessionStorage.removeItem(entryKey);
+  } catch {}
+}
+
 function saveExit(action) {
   pendingExit = action;
   try {
@@ -257,6 +273,7 @@ function saveExit(action) {
 }
 
 function finishExit(action) {
+  saveEntry(null);
   saveToken(null);
   saveExit(null);
   state = null;
@@ -320,6 +337,9 @@ function renderSummary() {
 }
 
 function roomText(snapshot) {
+  if (pendingEntry) return pendingEntry.cancelRequested
+    ? "Đang hủy yêu cầu vào trận… Sẽ thử lại khi có mạng."
+    : "Đang xác nhận vào trận… Sẽ thử lại khi có mạng.";
   if (pendingExit) return pendingExit === "cancel"
     ? "Đang xác nhận hủy tìm trận… Sẽ thử lại khi có mạng."
     : "Đang xác nhận rời phòng… Sẽ thử lại khi có mạng.";
@@ -357,11 +377,11 @@ function render() {
   const teamSize = state?.teamSize ?? (state?.teamSizes?.length === 1 ? state.teamSizes[0] : 1);
   dialog.dataset.phase = phase ?? "setup";
   dialog.toggleAttribute("data-countdown", phase === "countdown");
-  const setup = !token;
+  const setup = !token && !pendingEntry;
   const room = Boolean(state?.code);
   const waiting = phase === "queue";
   const configuring = phase === "lobby" || (phase === "countdown" && !quickCountdown(state));
-  const disabled = Boolean(actionPending || pendingExit) || !connected;
+  const disabled = Boolean(actionPending || pendingExit || pendingEntry) || !connected;
   el("online-setup").hidden = !setup;
   profileDetails.hidden = !setup && !configuring;
   const ownProfile = state?.seats?.[state.side]?.profile ?? localProfile;
@@ -386,8 +406,8 @@ function render() {
   if (detail.textContent !== description) detail.textContent = description;
   el("online-invite").hidden = !room || state.quick || !configuring;
   el("online-leave").hidden = setup;
-  el("online-leave").textContent = pendingExit === "cancel" ? "Đang hủy…" : pendingExit === "leave" ? "Đang rời…" : searching(state) ? "Hủy tìm trận" : "Rời phòng";
-  el("online-leave").disabled = Boolean(actionPending || pendingExit);
+  el("online-leave").textContent = pendingEntry ? (pendingEntry.cancelRequested ? "Đang hủy…" : "Hủy yêu cầu") : pendingExit === "cancel" ? "Đang hủy…" : pendingExit === "leave" ? "Đang rời…" : searching(state) ? "Hủy tìm trận" : "Rời phòng";
+  el("online-leave").disabled = pendingEntry ? Boolean(pendingEntry.cancelRequested) : Boolean(actionPending || pendingExit);
   roomSize.disabled = Boolean(actionPending);
   for (const button of document.querySelectorAll("#online-setup button")) button.disabled = Boolean(actionPending);
   for (const check of quickChecks) check.disabled = Boolean(actionPending);
@@ -559,7 +579,7 @@ function recoverShot() {
 }
 
 function schedulePoll() {
-  if (pageActive && token && !actionPending) timer = setTimeout(poll, 450);
+  if (pageActive && (token || pendingEntry) && !actionPending) timer = setTimeout(poll, 450);
 }
 
 function stopPolling() {
@@ -569,7 +589,11 @@ function stopPolling() {
 }
 
 async function poll() {
-  if (!pageActive || !token || actionPending || pendingPoll) return;
+  if (!pageActive || (!token && !pendingEntry) || actionPending || pendingPoll) return;
+  if (pendingEntry) {
+    await runAction(pendingEntry.action, pendingEntry.fields);
+    return;
+  }
   if (pendingExit) {
     await runAction(pendingExit);
     return;
@@ -595,13 +619,36 @@ async function poll() {
 
 async function runAction(action, fields = {}) {
   if (actionPending || (pendingExit && action !== pendingExit)) return;
+  const entering = entryActions.includes(action);
+  if (entering && pendingEntry?.cancelRequested) {
+    const exit = action === "queue" ? "cancel" : "leave";
+    saveEntry(null);
+    if (token) return runAction(exit);
+    finishExit(exit);
+    render();
+    return;
+  }
   stopPolling();
   if (action === "leave" || action === "cancel") saveExit(action);
   actionPending = action;
   feedback = "";
   render();
   try {
+    if (entering && !token) {
+      // A lost prepare reply can only leave an idle session, never a room/queue seat.
+      // Persist its token before sending the command that actually admits this player.
+      accept(await request("prepare", {}));
+      if (pendingEntry?.cancelRequested) {
+        saveEntry(null);
+        saveExit(action === "queue" ? "cancel" : "leave");
+        return;
+      }
+    }
     accept(await request(action, fields));
+    if (entering) {
+      if (pendingEntry?.cancelRequested) saveExit(action === "queue" ? "cancel" : "leave");
+      saveEntry(null);
+    }
     if (action === "shot" && uncertainShot) {
       uncertainShot = undefined;
       feedback = "Máy chủ đã nhận phát bắn.";
@@ -615,6 +662,12 @@ async function runAction(action, fields = {}) {
       else uncertainShot = undefined;
     }
     showError(error, action);
+    if (entering && !connectionError(error)) {
+      saveEntry(null);
+      saveToken(null);
+      state = null;
+      connected = true;
+    }
   } finally {
     actionPending = null;
     render();
@@ -658,8 +711,13 @@ secondaryInput.addEventListener("change", () => {
   }
 });
 function enterOnline(action, fields) {
+  if (pendingEntry || actionPending || token) return;
   const profile = readProfileFields();
-  if (profile) runAction(action, { ...fields, secondary: entrySecondary, profile });
+  if (profile) {
+    const entryFields = { ...fields, secondary: entrySecondary, profile };
+    saveEntry({ action, fields: entryFields });
+    runAction(action, entryFields);
+  }
 }
 el("online-create").addEventListener("click", () => enterOnline("create", { teamSize: Number(roomSize.value) }));
 el("online-queue").addEventListener("click", () => {
@@ -680,7 +738,13 @@ for (const action of ["swap", "start", "return"]) {
     if (event.currentTarget.getAttribute("aria-disabled") !== "true") runAction(action);
   });
 }
-el("online-leave").addEventListener("click", () => runAction(searching(state) ? "cancel" : "leave"));
+el("online-leave").addEventListener("click", () => {
+  if (pendingEntry) {
+    saveEntry({ ...pendingEntry, cancelRequested: true });
+    render();
+    if (!actionPending) poll();
+  } else runAction(searching(state) ? "cancel" : "leave");
+});
 el("online-copy").addEventListener("click", async () => {
   const link = el("online-link");
   try {
@@ -711,5 +775,5 @@ if (/^[0-9a-f]{6}$/i.test(invited ?? "")) {
   openDialog();
 }
 render();
-if (pendingExit) openDialog();
-if (token) poll();
+if (pendingExit || pendingEntry) openDialog();
+if (token || pendingEntry) poll();

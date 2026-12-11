@@ -38,7 +38,7 @@ export function createOnlineService(now = Date.now) {
   function makePlayer(secondary, profile) {
     if (sessions.size >= ROOM_LIMIT * ONLINE_TEAM_SIZES.at(-1) * 2) throw new OnlineError(503, "Máy chủ thử nghiệm đã đầy.");
     const player = { token: randomBytes(24).toString("hex"), room: null, ready: false,
-      seen: now(), secondary, profile, joinOrder: playerSequence++ };
+      seen: now(), secondary, profile };
     sessions.set(player.token, player);
     return player;
   }
@@ -218,6 +218,7 @@ export function createOnlineService(now = Date.now) {
   function view(player, time) {
     const room = player.room;
     if (!room) {
+      if (!queue.has(player)) return null; // Prepared session has not taken a seat yet.
       const waiting = [...queue].filter(other => connected(other, time));
       const search = player.teamSizes.map(teamSize => ({
         teamSize, connected: Math.min(teamSize * 2, waiting.filter(other => other.teamSizes.includes(teamSize)).length),
@@ -239,16 +240,24 @@ export function createOnlineService(now = Date.now) {
     };
   }
 
-  function join(action, body, time) {
-    if (action === "create" && rooms.size >= ROOM_LIMIT) throw new OnlineError(503, "Máy chủ thử nghiệm đã đầy.");
+  function join(action, body, time, existingPlayer) {
+    const profile = checkProfile(body.profile);
+    const { secondary = DEFAULT_SECONDARY } = body;
     const code = typeof body.code === "string" ? body.code.trim().toUpperCase() : "";
+    const key = JSON.stringify([action, action === "join" ? code : null,
+      action === "create" ? body.teamSize ?? 1 : null,
+      action === "queue" ? body.teamSizes ?? [1] : null, secondary, profile]);
+    if (existingPlayer?.admission) {
+      if (existingPlayer.admission !== key) throw new OnlineError(409, "Phiên đã nhận một yêu cầu vào trận khác.");
+      return { token: existingPlayer.token, state: view(existingPlayer, time) };
+    }
+    if (action === "create" && rooms.size >= ROOM_LIMIT) throw new OnlineError(503, "Máy chủ thử nghiệm đã đầy.");
     const room = action === "join" ? rooms.get(code) : null;
     if (action === "join" && (!room || room.quick)) throw new OnlineError(404, "Mã phòng không tồn tại.");
     if (room && (room.phase !== "lobby" || room.seats.every(Boolean))) {
       throw new OnlineError(409, "Phòng đã đủ người hoặc đang đấu.");
     }
 
-    const { secondary = DEFAULT_SECONDARY } = body;
     const teamSize = action === "create" ? body.teamSize ?? 1 : 1;
     if (!ONLINE_TEAM_SIZES.includes(teamSize)) throw new OnlineError(400, "Chọn cỡ phòng từ 1v1 đến 4v4.");
     checkSecondary(secondary);
@@ -257,7 +266,11 @@ export function createOnlineService(now = Date.now) {
         teamSizes.length !== new Set(teamSizes).size || ![...teamSizes].every(size => QUICK_TEAM_SIZES.includes(size)))) {
       throw new OnlineError(400, "Chọn cỡ ghép nhanh từ 1v1 đến 4v4.");
     }
-    const player = makePlayer(secondary, checkProfile(body.profile));
+    const player = existingPlayer ?? makePlayer(secondary, profile);
+    player.secondary = secondary;
+    player.profile = profile;
+    player.joinOrder = playerSequence++;
+    player.admission = key;
     if (action === "queue") {
       player.teamSizes = [...teamSizes];
       enqueue(player);
@@ -276,10 +289,15 @@ export function createOnlineService(now = Date.now) {
     const time = now();
     tick(time);
     const { action } = body;
+    if (!token && action === "prepare") {
+      const player = makePlayer(DEFAULT_SECONDARY, checkProfile());
+      return { token: player.token, state: null };
+    }
     if (!token && ["create", "join", "queue"].includes(action)) return join(action, body, time);
     const player = sessions.get(token);
     if (!player) throw new OnlineError(401, "Phiên đã hết. Hãy vào phòng lại.");
     player.seen = time;
+    if (["create", "join", "queue"].includes(action)) return join(action, body, time, player);
     const room = player.room;
     if (action === "cancel" || action === "leave") {
       if (action === "cancel" && room && !quickCountdown(room)) throw new OnlineError(409, "Trận đã bắt đầu.");

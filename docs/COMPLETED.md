@@ -4,12 +4,13 @@
 
 [Lịch sử Pháo Đài Gió](archive/COMPLETED-2026-12-03-before-match-summary.md).
 
-## 02–03/12/2026 · Pháo Đài Gió
+## 02–04/12/2026 · Pháo Đài Gió
 
-- Có bản chơi offline/bot, phòng riêng và ghép nhanh 1v1–4v4, ba sân/bốn vũ khí, sáu hiệu ứng, tủ đồ bốn ô, dự báo gió, khóa học, di chuyển và tổng kết trận.
-- `codex/sky-artillery-main-integration` gom `527ab53` và PR #54; 188 module, 27 cục bộ, 27 online qua. Đang chờ đủ CI để merge đã được chủ dự án duyệt. [QA tích hợp](sky-artillery/MAIN-INTEGRATION-QA.md).
+- Có offline/bot, phòng riêng và ghép nhanh 1v1–4v4, ba sân, bốn vũ khí và tủ đồ.
+- Bản tích hợp qua 188 module, 27 cục bộ, 27 online. Đã merge PR #55 (gồm #54) vào main `bc64eff` ngày 04/12, đủ ba job CI xanh. [QA tích hợp](sky-artillery/MAIN-INTEGRATION-QA.md).
+- 04–11/12: khôi phục vào online/reload/hủy, chống ghế trùng. Review giữ thứ tự ghép và từ chối vũ khí phụ `null`. Qua 33 ca service ngày 11/12. [QA](sky-artillery/ENTRY-RECOVERY-QA.md), [CI và trạng thái merge PR #56](https://github.com/ducpham2806/Arcade-x/pull/56).
 - Chưa có public online/launcher, 20 trận người thật hoặc nghiệm thu Android/iOS. [Lộ trình](sky-artillery/PLAN-v0.2.md).
-- Giữ quyết định và chi tiết tại [lịch sử nhánh game](archive/COMPLETED-2026-12-03-before-main-integration.md) và [OWR](archive/COMPLETED-2026-12-03-before-owr-integration.md).
+- [Lịch sử](archive/COMPLETED-2026-12-03-before-main-integration.md) và [OWR](archive/COMPLETED-2026-12-03-before-owr-integration.md).
 
 ## Blossom Blast · 26/11/2026
 

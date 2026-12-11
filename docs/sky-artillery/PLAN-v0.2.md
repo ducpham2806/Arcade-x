@@ -75,7 +75,7 @@ Art Lead chốt một cảnh mẫu, hai dáng chibi, một bộ mặc định v�
 
 ## 5. Tích hợp Arcade-X và triển khai theo mốc
 
-Ngày 03/12 chủ dự án đã duyệt **merge toàn bộ phần game vào main sau lượt tích hợp**. Gom cả PR #54 và nhánh online mới; kiểm đủ CI trước merge. Quyền merge không thay nghiệm thu thiết bị/người chơi hoặc cấu hình hạ tầng online công khai. [Bằng chứng tích hợp](MAIN-INTEGRATION-QA.md).
+Ngày 03/12 chủ dự án đã duyệt **merge toàn bộ phần game vào main sau lượt tích hợp**. Đã gom cả PR #54 và nhánh online mới qua PR #55 tại main `bc64eff`, sau đủ ba job CI xanh. Quyền merge không thay nghiệm thu thiết bị/người chơi hoặc cấu hình hạ tầng online công khai. [Bằng chứng tích hợp](MAIN-INTEGRATION-QA.md).
 
 
 **Nền đã đối chiếu:** Arcade-X main `d23f60ab18bb082fb3a962163b3dd358992bc0d2`. Vite/React/TypeScript; catalog dự phòng tự hiện các game trong registry, nên giữ preview ngoài registry và đầu ra production cho tới khi duyệt. Không chạm hệ leaderboard/xu/XP của `GameBridge.submitScore` ở bản thử. Tank Clash có mô hình phòng riêng nhưng format hiện chỉ 1v1/2v2; tham khảo vòng đời, không tái dùng protocol/endpoint. Frontend Arcade-X dùng **Vercel**, không Netlify; backend phòng/trận chọn riêng sau thử kỹ thuật, chưa mua dịch vụ hay bật production.
@@ -83,6 +83,8 @@ Ngày 03/12 chủ dự án đã duyệt **merge toàn bộ phần game vào main
 **Tech:** mô phỏng TypeScript bước cố định, Canvas 2D hiển thị sân, React/DOM giữ HUD và phòng. Bản online máy chủ giữ ghế/đội, lượt, đồng hồ, dữ liệu thời tiết, kết quả và các luật giống bản local; client chỉ gửi lệnh. Kiểm ghế, phiên bản trận, nonce lượt và mã chống nhận trùng lệnh trước khi chấp nhận; gửi lại cùng lệnh không bắn hai lần. Reset trận tách khỏi token phòng; reconnect dùng snapshot và sự kiện thiếu. Khóa đội/map/vũ khí hợp lệ trước bắt đầu; skin chỉ là chọn hình đã sở hữu, không là tham số mô phỏng. Không dùng tài khoản thật hay hạ tầng sống để thử bản sớm.
 
 Bản thử hiện xác nhận phát bắn đã nhận qua mã lệnh riêng của ghế. Khi thiếu phản hồi, trình duyệt đọc lại trạng thái máy chủ trước khi gửi lại và chỉ gửi lại một lần trong đúng lượt. [QA mạng và mất phản hồi](NETWORK-RECOVERY-QA.md).
+
+Ngày 04/12, bước tạo/vào phòng và ghép nhanh có phiên chuẩn bị trước khi nhận ghế, khôi phục yêu cầu qua mất phản hồi/reload và hủy khi chờ. [QA bước vào online](ENTRY-RECOVERY-QA.md).
 
 Hủy ghép/rời phòng khi mất mạng giữ ý định qua tải lại, thử lại đến khi máy chủ xác nhận. Hủy đến sau lúc trận bắt đầu báo rõ và giữ trận đang chơi. [QA hủy và rời](EXIT-RECOVERY-QA.md).
 
