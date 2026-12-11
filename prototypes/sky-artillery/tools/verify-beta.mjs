@@ -87,6 +87,7 @@ test('open the beta from the launcher and join an invited room in another browse
   await enter(host, codes[0]);
   const launcherCard = host.getByRole('button', { name: 'Chơi Pháo Đài Gió', exact: true });
   await expect(launcherCard).toBeVisible();
+  await expect(host.locator('#btn-header-install-pwa, #mobile-nav-chat')).toHaveCount(0);
   assert.deepEqual(gamePathRequests, []);
   await launcherCard.click();
   const game = host.frameLocator('iframe[title="Pháo Đài Gió"]');

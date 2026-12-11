@@ -4,7 +4,7 @@ Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước kiểm 
 
 ## 11/12/2026 · Pháo Đài Gió · Server và launcher beta kín
 
-`codex/sky-artillery-beta` từ `3619649`. Một Node cùng origin phục vụ bản launcher riêng, cổng mã mời và phòng đấu; không dùng catalog/Supabase production. Build thường không có mục Pháo Đài Gió. Lint, build thường/beta và hai ca kiểm HTTP/Chromium qua local. Render Blueprint Free Singapore tách Tank Clash. Còn kiểm HTTPS, phát mã riêng cho nhóm và nghiệm thu trên máy thật. Graphify module launcher và game, seed `checkAccess`/`createOnlineServer`, sâu 1/budget 900. [Beta](sky-artillery/BETA.md) · [Nhật ký trước](archive/WORKLOG-2026-12-11-before-sky-beta.md).
+`codex/sky-artillery-beta` từ `3619649`. Node phục vụ launcher, cổng mã mời và phòng trên Render Free Singapore riêng. Build thường không có mục Pháo Đài Gió. Lint, build thường/beta, 33 ca service và HTTP/Chromium cục bộ qua. Deploy đầu `2aee3cc` qua HTTPS, mở launcher, tạo/vào phòng và bắt đầu 1v1 live. CI đầu lộ lỗi đọc `MODE` trong Node; đã sửa và kiểm lại `test:sync`. Sảnh beta ẩn lời mời cài PWA và chat. Còn phát mã riêng cho nhóm và nghiệm thu thiết bị thật. [Beta](sky-artillery/BETA.md) · [Nhật ký trước](archive/WORKLOG-2026-12-11-before-sky-beta.md).
 
 ## 11/12/2026 · Pháo Đài Gió · Review và CI vào phòng
 

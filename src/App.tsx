@@ -22,7 +22,6 @@ import { SplashScreen } from './components/SplashScreen';
 import { MobileNav } from './components/MobileNav';
 import { GameErrorBoundary } from './components/common/GameErrorBoundary';
 const GameWrapper = React.lazy(() => import('./games/GameWrapper').then(module => ({ default: module.GameWrapper }))); 
-const SkyBetaGame = import.meta.env.MODE === 'sky-beta' ? React.lazy(() => import('./games/sky-artillery/BetaGame')) : null;
 // Modals and the community panel load on demand (and are prefetched once the launcher is idle),
 // keeping them out of the first-load bundle.
 const launcherPanels = {
@@ -42,7 +41,8 @@ const PvpMatchHistoryModal = React.lazy(launcherPanels.PvpMatchHistoryModal);
 const ShareModal = React.lazy(launcherPanels.ShareModal);
 const GlobalChat = React.lazy(launcherPanels.GlobalChat);
 import { GAME_REGISTRY } from './games/registry';
-import { SKY_BETA_GAME_ID } from './games/sky-artillery/beta-mode';
+import { SKY_BETA_GAME_ID, skyBetaBuild } from './games/sky-artillery/beta-mode';
+const SkyBetaGame = skyBetaBuild ? React.lazy(() => import('./games/sky-artillery/BetaGame')) : null;
 import { useRippleEffect } from './hooks/useRippleEffect';
 import { whenIdle } from './utils/whenIdle';
 import { ForceUpdateModal } from './components/ForceUpdateModal';
@@ -224,14 +224,14 @@ const AppContent: React.FC = () => {
       {!GAME_REGISTRY[activeGameId ?? '']?.offlinePackage && <div className="platform-ui"><OfflineIndicator /></div>}
 
       {/* PWA Prompt */}
-      {activeModal !== 'auth' && !activeGameId && <div className="platform-ui"><PWAInstallPrompt /></div>}
+      {!skyBetaBuild && activeModal !== 'auth' && !activeGameId && <div className="platform-ui"><PWAInstallPrompt /></div>}
 
       {/* Draggable Chat Bubble (Active across all games and views, draggable & closable) */}
 
 
       {/* Real-time Global Chat Floating Window - Rendered last so it sits on top of all views */}
       {/* Shared host; its owner-scoped feeds and drafts survive panel close. */}
-      <div className="platform-ui"><Suspense fallback={null}><GlobalChat /></Suspense></div>
+      {!skyBetaBuild && <div className="platform-ui"><Suspense fallback={null}><GlobalChat /></Suspense></div>}
     </div>
   );
 };

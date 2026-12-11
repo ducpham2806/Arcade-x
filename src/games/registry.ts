@@ -1,5 +1,5 @@
 import { packageLazy } from './gamePackages';
-import { SKY_BETA_GAME_ID } from './sky-artillery/beta-mode';
+import { SKY_BETA_GAME_ID, skyBetaBuild } from './sky-artillery/beta-mode';
 import { snakeCatalogEntries } from './snake-legend/catalog-entry';
 const TankClashGame = packageLazy('tank-clash', () => import('./tank-clash'));
 const BattleshipGame = packageLazy('battleship', () => import('./battleship')); 
@@ -54,14 +54,14 @@ const NhayLoCoGame = packageLazy('nhay-lo-co', () => import('./nhay-lo-co').then
 import { NHAY_LO_CO_ACHIEVEMENTS, NHAY_LO_CO_DROP_RATES, NHAY_LO_CO_CONTROLS } from './nhay-lo-co/config';
 
 export const GAME_REGISTRY: Record<string, GameMetadata> = {
-  ...(import.meta.env.MODE === 'sky-beta' ? {
+  ...(skyBetaBuild ? {
     [SKY_BETA_GAME_ID]: {
       id: SKY_BETA_GAME_ID,
       title: 'Pháo Đài Gió',
       shortDesc: 'Luyện bắn, đấu bot và đấu đội 1v1–4v4',
       description: 'Chọn góc và lực, đọc gió rồi phối hợp cùng đồng đội. Tập bắn, đấu bot, tạo phòng riêng hoặc ghép nhanh.',
       category: 'Multiplayer', difficulty: 'Trung Bình', icon: '',
-      artwork: { icon: '/sky-artillery/pixel/ui/turn-a.png', banner: '/sky-artillery/pixel/ui/turn-a.png' },
+      artwork: { icon: '/sky-artillery/pixel/ui/turn-a.png', banner: '/sky-artillery/pixel/map/kite-ravine.png' },
       bannerGradient: 'from-cyan-900 to-emerald-950', themeColor: '#34d399',
       tags: ['Beta', 'Đấu bot', 'Online'], supportsAI: true, multiplayer: true,
       controls: [], achievements: [], dropRates: { baseChestDropChance: 0, scoreThresholdForDrop: 0, chestWeights: [] }, launcherScores: false,

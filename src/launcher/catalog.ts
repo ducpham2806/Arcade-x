@@ -1,7 +1,7 @@
 import { ALL_GAMES_LIST, GAME_REGISTRY } from '../games/registry';
 import type { GameMetadata } from '../types';
 import { SNAKE_GAME_ID } from '../games/snake-legend/catalog-mode';
-import { SKY_BETA_GAME_ID } from '../games/sky-artillery/beta-mode';
+import { SKY_BETA_GAME_ID, skyBetaBuild } from '../games/sky-artillery/beta-mode';
 export type CatalogGame = GameMetadata & { availability: 'published' | 'maintenance'; accessModel: 'free' | 'premium'; supportsOffline: boolean; featured: boolean; sortOrder: number; deviceOnly?: boolean; folkOnlineEnabled?: boolean };
 const snakeCatalogBuild=!!GAME_REGISTRY[SNAKE_GAME_ID]?.offlinePackage;
 const publicOfflineGameIds=['word-chain','tank-clash','o-an-quan','nhay-lo-co'];
@@ -14,7 +14,7 @@ export type Catalog = { schemaVersion: 1; games: CatalogGame[]; commerceEnabled:
 export const bundledCatalog: Catalog = { schemaVersion: 1, commerceEnabled: false, support: { enabled: false }, games: ALL_GAMES_LIST.map((game, i) => ({...game,...(isBundledFreeGame(game.id)?{deviceOnly:true}:{}),availability:'published',accessModel:'free',supportsOffline:!['caro-gomoku','chess','xiangqi'].includes(game.id),featured:[...publicOfflineGameIds,'battleship','boom-buddies','brick-breaker','rainbow-blocks','hex-match','tile-2048','blocker','car-escape'].includes(game.id),sortOrder:i})) };
 // Database metadata can select a bundled engine, never execute remote JavaScript.
 export function parseCatalog(raw: any, live = false): Catalog | null {
-  if (import.meta.env.MODE === 'sky-beta') return bundledCatalog;
+  if (skyBetaBuild) return bundledCatalog;
   if (raw?.schemaVersion !== 1 || !Array.isArray(raw.games)) return null;
   const seen = new Set<string>();
   const games: CatalogGame[] = raw.games.flatMap((row: any) => {
