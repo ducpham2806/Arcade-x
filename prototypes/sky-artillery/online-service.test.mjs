@@ -736,6 +736,16 @@ test("prepared sessions occupy no room or queue seat and expire without affectin
   assert.throws(() => f.read(prepared.token), error => error.status === 401);
 });
 
+test("quick match uses admission order, even when the later player prepared first", () => {
+  const f = fixture();
+  const prepared = f.command(null, "prepare");
+  const first = f.command(null, "queue");
+  const second = f.command(prepared.token, "queue");
+  assert.equal(second.state.phase, "countdown");
+  assert.equal(f.read(first.token).side, 0);
+  assert.equal(second.state.side, 1);
+});
+
 for (const action of ["create", "join", "queue"]) test(`prepared ${action} retries keep one seat and reject a different admission`, () => {
   const f = fixture();
   const host = action === "join" ? f.create() : null;
@@ -773,6 +783,8 @@ test("admission retry after Ready or automatic matchmaking does not reopen a lob
 test("invalid admission leaves the prepared session idle and cancellable", () => {
   const f = fixture();
   const { token } = f.command(null, "prepare");
+  assert.throws(() => f.command(null, "create", { secondary: null }), { status: 400 });
+  assert.throws(() => f.command(token, "create", { secondary: null }), { status: 400 });
   assert.throws(() => f.command(token, "join", { code: "BADBAD" }), error => error.status === 404);
   assert.equal(f.read(token), null);
   assert.throws(() => f.command(token, "queue", { teamSizes: [9] }), error => error.status === 400);

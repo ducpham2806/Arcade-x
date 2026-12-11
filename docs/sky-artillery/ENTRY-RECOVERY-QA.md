@@ -26,3 +26,9 @@ Lỗi đầu vào/mã phòng sai kết thúc yêu cầu, trả lại màn chọn
 Chạy `node prototypes/sky-artillery/online-server.mjs`; mở hai phiên độc lập, tạo/vào phòng hoặc ghép nhanh, rồi thử tắt/bật mạng và tải lại. Muốn tái hiện chính xác mất phản hồi sau khi máy chủ đã nhận lệnh, chạy `node --test --test-name-pattern='entry|lost create response|lost prepare response|rejected admission|cancel during session' prototypes/sky-artillery/tools/verify-online.mjs` (cần Chromium của Playwright).
 
 Khôi phục qua reload cần sessionStorage dùng được. Máy chủ vẫn giữ phòng trong RAM; khởi động lại máy chủ làm hết phiên, chưa phải lưu bền hoặc tài khoản. Không suy kết quả thử mạng mô phỏng thành nghiệm thu hai điện thoại thật. Public online/launcher, người chơi và thiết bị thật vẫn là các việc còn thiếu trong Mốc D.
+
+## Review · 11/12/2026
+
+- Phiên `prepare` chưa nhận thứ tự ghép hoặc thứ tự kế nhiệm chủ phòng. Chỉ cấp thứ tự khi yêu cầu nhận ghế hợp lệ. Gửi lại yêu cầu giữ ghế và thứ tự đã cấp.
+- API tiếp tục từ chối vũ khí phụ `null` với HTTP 400. Chỉ áp mặc định khi bỏ trường này. Kiểm cả API cũ và phiên chuẩn bị.
+- Node 24 trên Windows qua 33/33 ca service. Script đóng gói offline hiện dùng đường dẫn kiểu Unix nên bước build và bộ kiểm trình duyệt được xác minh ở CI Ubuntu. [PR #56 và CI](https://github.com/ducpham2806/Arcade-x/pull/56).

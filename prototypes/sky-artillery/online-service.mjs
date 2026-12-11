@@ -38,7 +38,7 @@ export function createOnlineService(now = Date.now) {
   function makePlayer(secondary, profile) {
     if (sessions.size >= ROOM_LIMIT * ONLINE_TEAM_SIZES.at(-1) * 2) throw new OnlineError(503, "Máy chủ thử nghiệm đã đầy.");
     const player = { token: randomBytes(24).toString("hex"), room: null, ready: false,
-      seen: now(), secondary, profile, joinOrder: playerSequence++ };
+      seen: now(), secondary, profile };
     sessions.set(player.token, player);
     return player;
   }
@@ -242,7 +242,7 @@ export function createOnlineService(now = Date.now) {
 
   function join(action, body, time, existingPlayer) {
     const profile = checkProfile(body.profile);
-    const secondary = body.secondary ?? DEFAULT_SECONDARY;
+    const { secondary = DEFAULT_SECONDARY } = body;
     const code = typeof body.code === "string" ? body.code.trim().toUpperCase() : "";
     const key = JSON.stringify([action, action === "join" ? code : null,
       action === "create" ? body.teamSize ?? 1 : null,
@@ -269,6 +269,7 @@ export function createOnlineService(now = Date.now) {
     const player = existingPlayer ?? makePlayer(secondary, profile);
     player.secondary = secondary;
     player.profile = profile;
+    player.joinOrder = playerSequence++;
     player.admission = key;
     if (action === "queue") {
       player.teamSizes = [...teamSizes];

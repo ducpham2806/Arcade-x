@@ -1,12 +1,12 @@
-# Bàn giao · 04/12/2026
+# Bàn giao · 11/12/2026
 
-## DONE nhánh · Pháo Đài Gió · Khôi phục yêu cầu vào online
+## Pháo Đài Gió · Khôi phục yêu cầu vào online
 
 PR #55 và #54 đã merge vào main `bc64eff` sau full CI [47233563166](https://github.com/ducpham2806/Arcade-x/actions/runs/47233563166). Không merge lại nhánh tích hợp. Có offline/bot, ba sân, bốn vũ khí, sáu hiệu ứng và online 1v1–4v4. VFX bật mặc định. Qua 188 module, 27 cục bộ và 27 online; chưa public online/launcher hoặc nghiệm thu thiết bị/người chơi thật.
 
-Nhánh `codex/sky-artillery-entry-recovery` từ main. Đã sửa mất phản hồi lúc tạo/vào phòng hoặc ghép nhanh: lưu phiên trước khi nhận ghế, gửi lại đúng yêu cầu thay vì tạo ghế trùng, giữ ý định qua reload và hủy. Studio Backend Architect, QA & Playtest; vai trò QA Lead. Qua 194 module, 38 online toàn bộ + 1 ca hủy sớm; đã xem ảnh 320×568. Graphify module 687 nút/1.669 cạnh, saveEntry sâu 1/budget 900. HTML offline giữ nguyên byte main. [QA](sky-artillery/ENTRY-RECOVERY-QA.md). Chưa merge lượt này; bước tiếp là review nhánh và chuẩn bị Mốc D theo hạ tầng được duyệt.
+Nhánh `codex/sky-artillery-entry-recovery`: lưu phiên trước khi nhận ghế, khôi phục đúng yêu cầu qua mất mạng, tải lại và hủy. Review 11/12 giữ thứ tự ghép theo lúc nhận yêu cầu và từ chối vũ khí phụ `null`. Node 24 qua 33 ca service. Studio Game QA & Playtest, Game Release & LiveOps; QA Lead và Release Lead. Graphify AST module 687 nút/1.670 cạnh, `saveEntry` và `join` sâu 1, budget 900. [QA](sky-artillery/ENTRY-RECOVERY-QA.md).
 
-[Bản tích hợp](sky-artillery/MAIN-INTEGRATION-QA.md), [lộ trình](sky-artillery/PLAN-v0.2.md), [bàn giao trước](archive/SESSION-HANDOFF-2026-12-04-before-entry-recovery.md). Quyền merge lượt tích hợp đã thực hiện; lượt mới commit/push nhánh, chưa tự mở dịch vụ hay merge main.
+Anh duyệt merge khi đủ CI. Xem kết quả ba job và SHA merge ở [PR #56](https://github.com/ducpham2806/Arcade-x/pull/56). Việc sau tích hợp là [Mốc D](sky-artillery/PLAN-v0.2.md) theo hạ tầng được duyệt. [Bàn giao trước review](archive/SESSION-HANDOFF-2026-12-11-before-entry-review.md).
 
 ## Snake Legend · 27/11/2026 · Toàn hành trình
 
