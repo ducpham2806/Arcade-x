@@ -4,7 +4,7 @@
 
 `codex/sky-artillery-beta` từ `main@3619649` ([PR #56](https://github.com/ducpham2806/Arcade-x/pull/56) đã merge sau CI #110). Anh yêu cầu máy chủ riêng và thẻ launcher cho nhóm beta, giữ public tắt. Beta có cổng mã mời, phục vụ chung launcher và phòng trên Node, tách khỏi Supabase. Build thường không chứa thẻ hoặc route beta. Local qua build/lint, kiểm cổng và hai phiên Chromium vào trận tại 390×844/320×568. Studio Backend Architect, QA & Playtest, Release & LiveOps; QA Lead/Release Lead. Graphify AST launcher 84 nút/164 cạnh, game 701/1.712, sâu 1/budget 900.
 
-[Beta HTTPS](https://arcadex-sky-beta.onrender.com/) trên Render Free riêng. Đã thử tạo/vào phòng và bắt đầu 1v1 qua hai tab live. Theo dõi deploy và CI ở [PR #57](https://github.com/ducpham2806/Arcade-x/pull/57). Còn đưa mã cho nhóm và nghiệm thu thiết bị thật trước khi duyệt public. [Runbook và bằng chứng](sky-artillery/BETA.md) · [Bàn giao trước beta](archive/SESSION-HANDOFF-2026-12-11-before-sky-beta.md).
+[Beta HTTPS](https://arcadex-sky-beta.onrender.com/) trên Render Free riêng. `58e8868` qua 4v4 tám phiên, thêm 650 ms mỗi yêu cầu ở một ghế và ngắt/bật mạng rồi reload ghế khác. Giữ đúng ghế, lượt và HP. API thiếu cookie trả 401, Netlify chưa có game. [CI #113](https://github.com/ducpham2806/Arcade-x/actions/runs/48731907207) xanh đủ ba job. [PR #57](https://github.com/ducpham2806/Arcade-x/pull/57) vẫn nháp. Còn thử với người và thiết bị thật. [Bằng chứng](sky-artillery/BETA.md) · [Bàn giao trước beta](archive/SESSION-HANDOFF-2026-12-11-before-sky-beta.md).
 
 ## Snake Legend · 27/11/2026 · Toàn hành trình
 

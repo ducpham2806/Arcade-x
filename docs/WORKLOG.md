@@ -6,6 +6,8 @@ Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước kiểm 
 
 `codex/sky-artillery-beta` từ `3619649`. Node phục vụ launcher, cổng mã mời và phòng trên Render Free Singapore riêng. Build thường không có mục Pháo Đài Gió. Lint, build thường/beta, 33 ca service và HTTP/Chromium cục bộ qua. Deploy đầu `2aee3cc` qua HTTPS, mở launcher, tạo/vào phòng và bắt đầu 1v1 live. CI đầu lộ lỗi đọc `MODE` trong Node; đã sửa và kiểm lại `test:sync`. Sảnh beta ẩn lời mời cài PWA và chat. Còn phát mã riêng cho nhóm và nghiệm thu thiết bị thật. [Beta](sky-artillery/BETA.md) · [Nhật ký trước](archive/WORKLOG-2026-12-11-before-sky-beta.md).
 
+QA Lead kiểm live `58e8868`: 4v4 tám phiên, đủ bốn vòng/32 phát, 650 ms thêm mỗi yêu cầu ở một ghế. Ghế ngắt mạng vào lại đúng lượt và HP. API không cookie trả 401. [CI #113](https://github.com/ducpham2806/Arcade-x/actions/runs/48731907207) qua cả ba job. [Chi tiết](sky-artillery/BETA.md).
+
 ## 11/12/2026 · Pháo Đài Gió · Review và CI vào phòng
 
 Anh duyệt merge `codex/sky-artillery-entry-recovery` khi đủ CI. Review phát hiện phiên chuẩn bị làm đổi vị trí ghép và `null` bỏ qua xác thực vũ khí phụ. Máy chủ cấp thứ tự khi nhận yêu cầu vào trận và giữ kiểm tra vũ khí như API cũ. Hai ca hồi quy trong `online-service.test.mjs`, 33/33 ca service qua Node 24. Graphify AST module 687 nút/1.670 cạnh, truy vấn `saveEntry`/`join` rồi đối chiếu nguồn. [QA](sky-artillery/ENTRY-RECOVERY-QA.md), [CI và merge](https://github.com/ducpham2806/Arcade-x/pull/56), [nhật ký nguyên văn trước review](archive/WORKLOG-2026-12-11-before-entry-review.md).
