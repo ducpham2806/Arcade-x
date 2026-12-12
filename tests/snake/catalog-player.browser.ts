@@ -52,6 +52,61 @@ async function logout(page: Page) {
   await expect(page.locator('#btn-logout-profile')).toBeHidden();
 }
 
+test.describe('mobile launcher', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test('pagehide releases joystick and Dash until explicit resume', async ({ page, context }) => {
+    await setup(page, context);
+    await observeEngine(page);
+    await openStory(page);
+    const primary = page.locator('.story-app [data-action="primary"]');
+    await primary.click();
+    const stick = page.locator('.story-app .joystick');
+    const dash = page.locator('.story-app .dash');
+    const probe = () => page.evaluate(() => (window as any).__snakeUiProbe);
+    const session = await context.newCDPSession(page);
+    try {
+      const s = (await stick.boundingBox())!;
+      const d = (await dash.boundingBox())!;
+      const fingers = [
+        { id: 1, x: s.x + s.width * .8, y: s.y + s.height / 2 },
+        { id: 2, x: d.x + d.width / 2, y: d.y + d.height / 2 },
+      ];
+      const hold = () => session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers });
+      const release = () => session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      const steering = async () => {
+        const input = (await probe())?.input;
+        return input?.dash && input.x > 0;
+      };
+      await hold();
+      await expect.poll(steering).toBe(true);
+      const before = await probe();
+      // Simulate a back/forward cache round trip with both fingers still down.
+      await page.evaluate(() => {
+        window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
+        window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+      });
+      await expect(primary).toHaveText('Tiếp tục');
+      await expect(primary).toBeVisible();
+      await expect(dash).not.toHaveClass(/held/);
+      expect(await stick.locator('.knob').evaluate(el => el.style.transform)).toBe('');
+      const paused = await probe();
+      await release();
+      await page.evaluate(() => new Promise<void>(resolve =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+      expect((await probe()).tick).toBe(paused.tick);
+      await primary.click();
+      await expect.poll(async () => (await probe()).tick).toBeGreaterThan(paused.tick);
+      expect(await probe()).toMatchObject({ engineId: before.engineId, input: { x: 0, y: 0, dash: false } });
+      await hold();
+      await expect.poll(steering).toBe(true);
+      await release();
+    } finally {
+      await session.detach();
+    }
+  });
+});
+
 test('guest header opens each account form and preserves local Snake progress', async ({ page, context }) => {
   await setup(page, context);
   await expect(page.locator('#game-card-snake-legend')).toContainText('20 màn chính · 6 Đường thử');

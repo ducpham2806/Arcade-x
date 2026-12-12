@@ -1,12 +1,10 @@
 # Tóm tắt công việc đã hoàn tất
 
-[Bản trước sửa badge](archive/COMPLETED-2026-11-13-before-hosting-badge.md). Merge, production và thiết bị có nghiệm thu riêng.
-
-[Lịch sử Pháo Đài Gió](archive/COMPLETED-2026-12-03-before-match-summary.md).
+[Lịch sử đầy đủ](archive/COMPLETED-2026-12-12-before-snake-resume.md).
 
 ## 12/12/2026 · Header
 
-codex/launcher-guest-auth thêm hai nút tài khoản, cập nhật thẻ Snake. Build, journey và Chromium qua. Chờ merge.
+codex/launcher-guest-auth đã merge [#59](https://github.com/ducpham2806/Arcade-x/pull/59) vào main tại 566bb2d sau [CI #123](https://github.com/ducpham2806/Arcade-x/actions/runs/48984916871). Netlify ở 320, 390 và 1280 px mở đúng Đăng nhập, Đăng ký và hồ sơ Khách. Thẻ Snake hiện 20 màn chính và 6 Đường thử. Chưa gửi biểu mẫu thật.
 
 ## 02–12/12/2026 · Pháo Đài Gió
 
