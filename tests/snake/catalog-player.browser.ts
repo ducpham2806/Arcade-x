@@ -1,6 +1,7 @@
 import { test, expect, type Page, type BrowserContext } from '@playwright/test';
 import { mockSupabase } from '../auth/backend';
 import { observeEngine, winFirstLevel } from './ui-driver';
+import { observeSnakeResources, snakeResources } from './runtime-probe';
 
 const campaignKey = 'snake-legend:r01-blockout:v1';
 const checkpointKey = 'snake-legend:r01-checkpoint:v1';
@@ -54,6 +55,45 @@ async function logout(page: Page) {
 
 test.describe('mobile launcher', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test('launcher mute, audio pause and cleanup survive reopening Snake', async ({ page, context }) => {
+    await observeSnakeResources(page);
+    await setup(page, context);
+    const audio = () => expect.poll(async () => (await snakeResources(page)).audioStates);
+    const sound = page.locator('[data-setting="sound"]');
+    const toggle = page.locator('#btn-game-toggle-sound');
+    const primary = page.locator('.story-app [data-action="primary"]');
+    for (let cycle = 0; cycle < 2; cycle++) {
+      await openStory(page);
+      await audio().toEqual([]);
+      await page.locator('.story-app [data-action="settings"]').click();
+      if (cycle === 0) {
+        await expect(sound).not.toBeChecked();
+        await toggle.click();
+        await expect(toggle).toHaveAccessibleName('Bật âm thanh');
+        await sound.check();
+        await page.locator('[data-action="test-sound"]').click();
+        await audio().toEqual([]);
+        await toggle.click();
+      }
+      await expect(sound).toBeChecked();
+      await expect(toggle).toHaveAccessibleName('Tắt âm thanh');
+      await page.locator('[data-action="test-sound"]').click();
+      await expect(page.locator('.audio-status')).toContainText('Đã phát âm thử');
+      await audio().toEqual(['running']);
+      await page.locator('[data-action="close-settings"]').click();
+      await primary.click();
+      await audio().toEqual(['running']);
+      await page.locator('.story-app [data-action="pause"]').click();
+      await audio().toEqual(['suspended']);
+      await primary.click();
+      await audio().toEqual(['running']);
+      await exit(page);
+      await expect.poll(() => snakeResources(page)).toMatchObject({
+        audioContexts: 0, raf: 0, resizeObservers: 0, globalListeners: 0,
+      });
+    }
+  });
 
   test('pagehide releases joystick and Dash until explicit resume', async ({ page, context }) => {
     await setup(page, context);
