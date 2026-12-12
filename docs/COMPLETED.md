@@ -4,13 +4,14 @@
 
 [Lịch sử Pháo Đài Gió](archive/COMPLETED-2026-12-03-before-match-summary.md).
 
-## 02–04/12/2026 · Pháo Đài Gió
+## 12/12/2026 · Header
 
-- Có offline/bot, phòng riêng và ghép nhanh 1v1–4v4, ba sân, bốn vũ khí và tủ đồ.
-- Bản tích hợp qua 188 module, 27 cục bộ, 27 online. Đã merge PR #55 (gồm #54) vào main `bc64eff` ngày 04/12, đủ ba job CI xanh. [QA tích hợp](sky-artillery/MAIN-INTEGRATION-QA.md).
-- 11/12 merge bản khôi phục vào online tại `3619649` sau CI #110 đủ ba job. Review giữ thứ tự ghép và xác thực vũ khí. [QA](sky-artillery/ENTRY-RECOVERY-QA.md) · [PR #56](https://github.com/ducpham2806/Arcade-x/pull/56).
-- 12/12 · #57 b233dcc, CI #118, Netlify qua bot/offline. [Beta 4v4](sky-artillery/BETA.md) qua nối lại. Còn máy thật.
-- [Lịch sử](archive/COMPLETED-2026-12-03-before-main-integration.md) và [OWR](archive/COMPLETED-2026-12-03-before-owr-integration.md).
+codex/launcher-guest-auth thêm hai nút tài khoản, cập nhật thẻ Snake. Build, journey và Chromium qua. Chờ merge.
+
+## 02–12/12/2026 · Pháo Đài Gió
+
+- Đã merge bản tích hợp #55, nối lại #56, launcher offline #57. [QA beta](sky-artillery/BETA.md) · [Chi tiết](archive/COMPLETED-2026-12-12-before-guest-header.md).
+- 12/12 · codex/sky-online-public đã merge [#58](https://github.com/ducpham2806/Arcade-x/pull/58) tại 76377d7 sau CI #121. Render Free hoạt động, Netlify hiện 1v1–4v4. Chủ dự án bỏ bước thử máy thật.
 
 ## Blossom Blast · 26/11/2026
 

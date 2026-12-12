@@ -7,7 +7,8 @@ export const snakeCatalogEntries: Record<string, GameMetadata> = {
   [SNAKE_GAME_ID]: {
     ...snakeMetadata(packageLazy(SNAKE_GAME_ID, () => import('./SnakeLegendCatalog'))),
     title: 'Rắn Săn Mồi',
-    shortDesc: '10 màn phiêu lưu · Tiến trình lưu trên thiết bị',
+    shortDesc: '20 màn chính · 6 Đường thử · Lưu trên thiết bị',
+    tags: ['Phiêu lưu', '3 chương', '6 Đường thử'],
     offlinePackage: '/snake-offline-package.json',
     launcherScores: false,
   },

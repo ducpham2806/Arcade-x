@@ -1,10 +1,10 @@
 # Bàn giao · 12/12/2026
 
-## ACTIVE · Pháo Đài Gió · Phát hành launcher
+## READY · Tài khoản khách và Snake Legend
 
-12/12/2026 đã phát hành bản cục bộ qua [PR #57](https://github.com/ducpham2806/Arcade-x/pull/57), main b233dcc, CI #118 và Netlify đã xác minh. Anh duyệt mở online 1v1–4v4 ngay, bỏ điều kiện nghiệm thu điện thoại thật. Nhánh codex/sky-online-public thêm máy chủ phòng riêng Render Free và gói launcher có Online. Chờ CI, merge, xác minh live. [Phát hành](sky-artillery/PUBLIC-LAUNCHER.md) · [Beta](sky-artillery/BETA.md) · [Bàn giao trước](archive/SESSION-HANDOFF-2026-12-12-before-sky-public.md).
+12/12/2026 · codex/launcher-guest-auth từ main 76377d7. Mở trực tiếp đăng nhập và đăng ký cạnh Khách. Đã đồng bộ mô tả Snake với hành trình #52. TypeScript, build, journey và Chromium qua. Chờ CI và duyệt merge. Studio Game UI/UX, QA Lead. Graphify src/components 239 nút/457 cạnh, Header sâu 1/budget 750, đối chiếu AuthContext và EntryScreen.
 
-Studio Release Lead và QA Lead. Graphify AST prototypes/sky-artillery tại b233dcc, 689 nút/1.705 cạnh, createOnlineServer sâu 1/budget 800. Đối chiếu nguồn server, UI và gói đầu ra. Chromium 390×844 mở đủ bốn cỡ phòng và mở lại game offline. Chưa nghiệm thu Android/iPhone thật.
+[Pháo Đài Gió #58](https://github.com/ducpham2806/Arcade-x/pull/58) đã lên Netlify sau CI #121. Render Free phục vụ API phòng riêng. [Bàn giao trước](archive/SESSION-HANDOFF-2026-12-12-before-guest-header.md).
 
 ## Snake Legend · 27/11/2026 · Toàn hành trình
 

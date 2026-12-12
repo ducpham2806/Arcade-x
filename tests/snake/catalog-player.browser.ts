@@ -23,6 +23,9 @@ async function setup(page: Page, context: BrowserContext) {
 async function login(page: Page, actor: typeof a) {
   await page.locator('#btn-header-profile').click();
   await page.locator('#btn-profile-login').click();
+  await submitLogin(page, actor);
+}
+async function submitLogin(page: Page, actor: typeof a) {
   await page.locator('#input-login-identifier').fill(actor.email);
   await page.locator('#input-login-password').fill(password);
   await page.locator('#btn-submit-login').click();
@@ -48,6 +51,30 @@ async function logout(page: Page) {
   await page.locator('#btn-logout-profile').click();
   await expect(page.locator('#btn-logout-profile')).toBeHidden();
 }
+
+test('guest header opens each account form and preserves local Snake progress', async ({ page, context }) => {
+  await setup(page, context);
+  await expect(page.locator('#game-card-snake-legend')).toContainText('20 màn chính · 6 Đường thử');
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(page.locator('#btn-header-profile')).toContainText('Khách');
+    for (const mode of ['login', 'register']) {
+      const button = page.locator('#btn-header-' + mode);
+      await expect(button).toBeInViewport({ ratio: 1 });
+      await button.click();
+      await expect(page.locator('#tab-auth-' + mode)).toHaveAttribute('aria-pressed', 'true');
+      await page.locator('#btn-entry-back-to-games').click();
+      await expect(page.locator('#game-library')).toBeVisible();
+    }
+  }
+  await page.locator('#btn-header-login').click();
+  await submitLogin(page, a);
+  await expect(page.locator('#game-library')).toBeVisible();
+  await expect(page.locator('#btn-header-login, #btn-header-register')).toHaveCount(0);
+  await logout(page);
+  await expect(page.locator('#btn-header-register')).toBeVisible();
+  expect(await read(page, campaignKey)).toBe(guest);
+});
 
 test('public account gameplay, settings and checkpoint use the same owner as journey', async ({ page, context }, info) => {
   await setup(page, context); await login(page, a); await observeEngine(page); await openStory(page);
