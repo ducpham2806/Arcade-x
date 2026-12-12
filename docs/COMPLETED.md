@@ -10,6 +10,8 @@ codex/snake-mobile-resume đã merge [#60](https://github.com/ducpham2806/Arcade
 
 13/12 · codex/snake-safe-rotation sửa bảng tạm dừng ngang trong story-app.ts và styles.css. Hosting 6/6, journey, TypeScript qua. Chờ merge và máy thật.
 
+codex/snake-frame-profile từ 42a28d9 thêm tests/snake/frame-profile.html và .ts. TypeScript qua. Chrome 158 đo dọc và ngang cho cảnh thường, boss và Dash, 1.440 khoảng, P95 16,8 ms. Đổi hướng hủy mẫu và đo lại được. [Kết quả](qa/SNAKE-FRAME-PROFILE-2026-12-13.md). Chưa merge, chờ thiết bị thật.
+
 ## 12/12/2026 · Header
 
 codex/launcher-guest-auth đã merge [#59](https://github.com/ducpham2806/Arcade-x/pull/59) vào main tại 566bb2d sau [CI #123](https://github.com/ducpham2806/Arcade-x/actions/runs/48984916871). Netlify ở 320, 390 và 1280 px mở đúng Đăng nhập, Đăng ký và hồ sơ Khách. Thẻ Snake hiện 20 màn chính và 6 Đường thử. Chưa gửi biểu mẫu thật.
@@ -66,9 +68,4 @@ codex/launcher-guest-auth đã merge [#59](https://github.com/ducpham2806/Arcade
 - Studio116skill/21role/297blob + Graphify0.9.108 đã vào main; [nguồn/cách dùng](studio/GRAPHIFY.md). Bộ nhớ theo checkout, không nạp toàn bộ mỗi phiên.
 - Nguồn/bằng chứng local trước phát hành và tóm tắt cũ giữ [nguyên văn](archive/COMPLETED-2026-11-13-before-snake-release-close.md); không đổi engine/save/backend/rewards/commerce.
 
-## ONLINE-ERROR · đã phát hành · 08/11/2026
-
-- PR21 full CI36 → main9061bfd, Netlify Published và bundle byte-match. Nối Từ tạo/rời phòng, Tank tự nối lại sau khôi phục. [QA](qa/ONLINE-ERROR-2026-11-08.md).
-- Tank Render Free phục hồi thủ công c705100, chủ dự án chọn giữ Free. 409 cũ thiếu body, ON5/ON6 còn QA. [Tóm tắt nguyên văn trước phát hành Snake](archive/COMPLETED-2026-11-13-before-snake-public.md).
-
-[Lịch sử gồm WC-L0](archive/COMPLETED-2026-12-13-before-snake-audio.md).
+[Lịch sử gồm ONLINE-ERROR và WC-L0](archive/COMPLETED-2026-12-13-before-snake-profile.md).
