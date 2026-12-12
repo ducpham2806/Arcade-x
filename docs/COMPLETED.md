@@ -9,6 +9,7 @@
 - Có offline/bot, phòng riêng và ghép nhanh 1v1–4v4, ba sân, bốn vũ khí và tủ đồ.
 - Bản tích hợp qua 188 module, 27 cục bộ, 27 online. Đã merge PR #55 (gồm #54) vào main `bc64eff` ngày 04/12, đủ ba job CI xanh. [QA tích hợp](sky-artillery/MAIN-INTEGRATION-QA.md).
 - 11/12 merge bản khôi phục vào online tại `3619649` sau CI #110 đủ ba job. Review giữ thứ tự ghép và xác thực vũ khí. [QA](sky-artillery/ENTRY-RECOVERY-QA.md) · [PR #56](https://github.com/ducpham2806/Arcade-x/pull/56).
+- 12/12/2026 · codex/sky-artillery-beta đã merge #57 tại b233dcc, CI #118 xanh. Netlify mở được game, bot và chơi lại ngoại tuyến. [Phát hành](sky-artillery/PUBLIC-LAUNCHER.md).
 - Beta kín qua 4v4, mạng chậm và nối lại. Còn online public và Android/iOS thật. [QA beta](sky-artillery/BETA.md).
 - [Lịch sử](archive/COMPLETED-2026-12-03-before-main-integration.md) và [OWR](archive/COMPLETED-2026-12-03-before-owr-integration.md).
 

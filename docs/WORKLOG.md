@@ -8,6 +8,8 @@ Anh duyệt mở launcher. `codex/sky-artillery-beta` thêm thẻ miễn phí, i
 
 CI #116 phát hiện bài kiểm toàn bộ game thiếu gói Pháo Đài Gió trong danh sách. Đã nhận diện từ HTML đầu ra, nối khung game với chat/thoát của launcher và thêm thao tác bắn trong iframe. Smoke Pháo Đài Gió trên Chromium cục bộ đã qua.
 
+12/12/2026 · Sau merge #57 tại b233dcc, anh duyệt mở online và bỏ điều kiện máy thật. Nhánh codex/sky-online-public dùng public-server.mjs riêng, UI online đóng gói cùng game. Bản dựng và verify-public qua. Trận 4v4 cục bộ 32 phát, 12/71 lần hỏi trạng thái bị ngắt, ghế Mây 1 còn 66 HP vào lại đúng lượt khi kịp giờ, sau 22,42 giây khớp lượt 4 với chủ phòng. Chờ CI và deploy.
+
 ## 11/12/2026 · Pháo Đài Gió · Server và launcher beta kín
 
 `codex/sky-artillery-beta` từ `3619649`. Node phục vụ launcher, cổng mã mời và phòng trên Render Free Singapore riêng. Build thường không có mục Pháo Đài Gió. Lint, build thường/beta, 33 ca service và HTTP/Chromium cục bộ qua. Deploy đầu `2aee3cc` qua HTTPS, mở launcher, tạo/vào phòng và bắt đầu 1v1 live. CI đầu lộ lỗi đọc `MODE` trong Node; đã sửa và kiểm lại `test:sync`. Sảnh beta ẩn lời mời cài PWA và chat. Còn phát mã riêng cho nhóm và nghiệm thu thiết bị thật. [Beta](sky-artillery/BETA.md) · [Nhật ký trước](archive/WORKLOG-2026-12-11-before-sky-beta.md).

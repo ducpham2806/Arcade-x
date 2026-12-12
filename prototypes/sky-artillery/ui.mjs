@@ -815,7 +815,7 @@ function render(){
  el("mode-local").setAttribute("aria-pressed",String(!practice&&!onlineGame&&!hasBot()&&!drill));
  el("online-entry").toggleAttribute("data-active",Boolean(onlineGame));
  skinSelect?.closest(".skin-control")?.toggleAttribute("hidden",Boolean(onlineGame));
- el("edition").textContent=onlineGame?match.teamSize>1?`MỐC C · ONLINE ${match.teamSize}v${match.teamSize}`:"MỐC B · THỬ ONLINE":drill?drill.kind==="basics"?"HỌC CHƠI · 3 BƯỚC":"LUYỆN HIỆU ỨNG":botLevel?`BOT · ${BOT_LEVELS[botLevel].label.toUpperCase()}`:"MỐC A · CHƠI CỤC BỘ";
+ el("edition").textContent=onlineGame?match.teamSize>1?`ONLINE ${match.teamSize}v${match.teamSize}`:"ONLINE 1v1":drill?drill.kind==="basics"?"HỌC CHƠI · 3 BƯỚC":"LUYỆN HIỆU ỨNG":botLevel?`BOT · ${BOT_LEVELS[botLevel].label.toUpperCase()}`:"CHƠI CỤC BỘ";
  for(const id of ["mode-practice","mode-local","room-entry"])el(id).disabled=Boolean(onlineGame);
  el("restart").hidden=Boolean(onlineGame||drill);
  el("restart").textContent=botLevel?"Đấu lại":"Thử lại cùng điều kiện";

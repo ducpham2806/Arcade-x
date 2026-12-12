@@ -2,7 +2,7 @@ import {readFileSync,readdirSync,writeFileSync,lstatSync} from 'node:fs';
 import {resolve,relative,sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {Script} from 'node:vm';
-export function buildSkyOfflineHtml(inDir){
+function buildSkyShell(inDir){
 const root=resolve(inDir);
 const get=(p)=>{let k=resolve(root,p);if(!k.startsWith(root+sep)||!lstatSync(k).isFile())throw Error('not a source file '+p);return readFileSync(k)};
 const table={};
@@ -22,6 +22,25 @@ const once=(text,re,fn)=>{if([...text.matchAll(re)].length!==1)throw Error('expe
 let h=replace(get('index.html').toString('utf8')), css=replace(get('style.css').toString('utf8'));
 h=once(h,/<link\s+rel="stylesheet"\s+href="\.\/style\.css"\s*\/?>/g,()=>'<style>\n'+css+'\n</style>');
 h=once(h,/<script\s+type="module"\s+src="\.\/ui\.mjs"\s*>\s*<\/script>/g,()=>'');
+return {h,table,get,once};
+}
+
+export async function buildSkyLauncherHtml(inDir){
+  const {build} = await import('esbuild');
+  const {h,table,once} = buildSkyShell(inDir);
+  const result = await build({
+    entryPoints: [resolve(inDir,'online-ui.mjs')],
+    write: false, bundle: true, format: 'iife', target: 'es2022',
+    define: { 'globalThis.SKY_PUBLIC_API': JSON.stringify('https://arcadex-sky-online.onrender.com/api/sky') },
+    banner: {js: 'globalThis.SKY_RASTER_ASSETS=Object.freeze('+JSON.stringify(table)+');'},
+  });
+  const code = result.outputFiles[0].text;
+  if (/<\/script/i.test(code)) throw Error('Unsafe inline script');
+  return once(h,/<\/body>/gi,()=>'<script>\n'+code+'\n</script>\n</body>');
+}
+
+export function buildSkyOfflineHtml(inDir){
+let {h,table,get,once}=buildSkyShell(inDir);
 const engine=get('engine.mjs').toString('utf8').replace(/^export (?=(?:const|function)\b)/gm,'');
 const room=once(get('room.mjs').toString('utf8'),/^import\s+\{[^}]+\}\s+from\s+['"]\.\/engine\.mjs['"];?\s*$/gm,()=>'').replace(/^export (?=function\b)/gm,'');
 const training=once(get('training.mjs').toString('utf8'),/^import\s+\{[^}]+\}\s+from\s+['"]\.\/engine\.mjs['"];?\s*$/gm,()=>'').replace(/^export (?=(?:const|function)\b)/gm,'');
