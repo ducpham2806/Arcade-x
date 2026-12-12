@@ -8,7 +8,7 @@ import test from 'node:test';
 import { chromium, expect } from '@playwright/test';
 import { createBetaServer } from '../beta-server.mjs';
 
-const launcherDir = resolve('.sky-beta');
+const launcherDir = resolve(process.env.SKY_BETA_LAUNCHER_DIR ?? '.sky-beta');
 const invite = () => randomBytes(32).toString('base64url');
 
 async function fixture(t) {
@@ -38,7 +38,7 @@ test('beta fails closed and protects the app, game files and room API', async t 
     assert.equal(response.headers.get('cache-control'), 'no-store');
     assert.match(await response.text(), /Mã mời beta/);
   }
-  for (const path of ['/index.html', '/sky-artillery/online-ui.mjs', '/sky-artillery/pixel/ui/turn-a.png', '/sw.js']) {
+  for (const path of ['/index.html', '/sky-artillery/online-ui.mjs', '/sky-artillery/pixel/ui/turn-a.png', '/sky-release-art/icon.webp', '/sky-release-art/banner.webp', '/sw.js']) {
     assert.equal((await get(path)).status, 404);
   }
   const command = cookie => request('/api/sky', { headers: { Cookie: cookie, Origin: origin, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'prepare' }) });
@@ -87,6 +87,17 @@ test('open the beta from the launcher and join an invited room in another browse
   await enter(host, codes[0]);
   const launcherCard = host.getByRole('button', { name: 'Chơi Pháo Đài Gió', exact: true });
   await expect(launcherCard).toBeVisible();
+  await launcherCard.scrollIntoViewIfNeeded();
+  const icon = host.locator('img[data-art-game="sky-artillery"][data-art-variant="icon"]').first();
+  await expect(icon).toHaveJSProperty('naturalWidth', 512);
+  const evidence = resolve('test-results/sky-artillery');
+  await mkdir(evidence, { recursive: true });
+  await host.locator('#btn-detail-card-sky-artillery').click();
+  const detail = host.getByRole('dialog', { name: 'Pháo Đài Gió' });
+  await expect(detail.locator('img[data-art-variant="banner"]')).toHaveJSProperty('naturalWidth', 1280);
+  await host.screenshot({ path: resolve(evidence, 'beta-art-detail-390.png') });
+  await host.keyboard.press('Escape');
+  await expect(detail).toBeHidden();
   await expect(host.locator('#btn-header-install-pwa, #mobile-nav-chat')).toHaveCount(0);
   assert.deepEqual(gamePathRequests, []);
   await launcherCard.click();
@@ -107,8 +118,6 @@ test('open the beta from the launcher and join an invited room in another browse
   await expect(game.locator('#online-start')).toHaveAttribute('aria-disabled', 'false');
   await game.locator('#online-start').click();
   await expect(guest.locator('#online-dialog')).toHaveAttribute('data-phase', 'playing', { timeout: 10_000 });
-  const evidence = resolve('test-results/sky-artillery');
-  await mkdir(evidence, { recursive: true });
   await host.screenshot({ path: resolve(evidence, 'beta-launcher-390.png') });
   await guest.screenshot({ path: resolve(evidence, 'beta-guest-320.png') });
   await host.getByRole('button', { name: 'Về sảnh', exact: true }).click();

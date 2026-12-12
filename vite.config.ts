@@ -16,6 +16,11 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       ...(snakeCatalog ? [snakePreviewMedia(), snakeCatalogPackage()] : []),
+      ...(skyBeta ? [{ name: 'sky-beta-launcher-art', generateBundle() {
+        for (const file of ['icon.webp', 'banner.webp']) {
+          this.emitFile({ type: 'asset', fileName: `sky-release-art/${file}`, source: fs.readFileSync(path.resolve('art/launcher/sky-artillery', file)) });
+        }
+      } } satisfies import('vite').Plugin] : []),
       react(),
       tailwindcss(),
       { name: 'launcher-shell-only', generateBundle(_options, bundle) {

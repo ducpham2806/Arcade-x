@@ -1,6 +1,8 @@
-# Bàn giao · 11/12/2026
+# Bàn giao · 12/12/2026
 
 ## ACTIVE · Pháo Đài Gió · Mốc D beta kín
+
+12/12: Render `58e8868` qua thêm 4v4 ở 128/64 kbit/s, mất 13/76 lần hỏi trạng thái và mất phản hồi một phát đã nhận. Cả tám phiên thấy đúng kết quả, ghế ngắt rồi reload giữ đúng lượt và HP. Chuẩn bị [icon và banner](../art/launcher/sky-artillery/README.md) cho launcher, nối vào build beta. Còn thử trên thiết bị thật. Public tắt.
 
 `codex/sky-artillery-beta` từ `main@3619649` ([PR #56](https://github.com/ducpham2806/Arcade-x/pull/56) đã merge sau CI #110). Anh yêu cầu máy chủ riêng và thẻ launcher cho nhóm beta, giữ public tắt. Beta có cổng mã mời, phục vụ chung launcher và phòng trên Node, tách khỏi Supabase. Build thường không chứa thẻ hoặc route beta. Local qua build/lint, kiểm cổng và hai phiên Chromium vào trận tại 390×844/320×568. Studio Backend Architect, QA & Playtest, Release & LiveOps; QA Lead/Release Lead. Graphify AST launcher 84 nút/164 cạnh, game 701/1.712, sâu 1/budget 900.
 

@@ -61,7 +61,7 @@ export const GAME_REGISTRY: Record<string, GameMetadata> = {
       shortDesc: 'Luyện bắn, đấu bot và đấu đội 1v1–4v4',
       description: 'Chọn góc và lực, đọc gió rồi phối hợp cùng đồng đội. Tập bắn, đấu bot, tạo phòng riêng hoặc ghép nhanh.',
       category: 'Multiplayer', difficulty: 'Trung Bình', icon: '',
-      artwork: { icon: '/sky-artillery/pixel/ui/turn-a.png', banner: '/sky-artillery/pixel/map/kite-ravine.png' },
+      artwork: { icon: '/sky-release-art/icon.webp', banner: '/sky-release-art/banner.webp' },
       bannerGradient: 'from-cyan-900 to-emerald-950', themeColor: '#34d399',
       tags: ['Beta', 'Đấu bot', 'Online'], supportsAI: true, multiplayer: true,
       controls: [], achievements: [], dropRates: { baseChestDropChance: 0, scoreThresholdForDrop: 0, chestWeights: [] }, launcherScores: false,

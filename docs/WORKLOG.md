@@ -8,6 +8,8 @@ Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước kiểm 
 
 QA Lead kiểm live `58e8868`: 4v4 tám phiên, đủ bốn vòng/32 phát, 650 ms thêm mỗi yêu cầu ở một ghế. Ghế ngắt mạng vào lại đúng lượt và HP. API không cookie trả 401. [CI #113](https://github.com/ducpham2806/Arcade-x/actions/runs/48731907207) qua cả ba job. [Chi tiết](sky-artillery/BETA.md).
 
+12/12 kiểm 4v4 thêm trên Render ở 128/64 kbit/s, rớt yêu cầu/phản hồi HTTPS và khôi phục ghế khi tải lại. Icon và banner ImageGen vào bản build beta. [QA mạng](sky-artillery/BETA.md) · [Bộ ảnh](../art/launcher/sky-artillery/README.md).
+
 ## 11/12/2026 · Pháo Đài Gió · Review và CI vào phòng
 
 Anh duyệt merge `codex/sky-artillery-entry-recovery` khi đủ CI. Review phát hiện phiên chuẩn bị làm đổi vị trí ghép và `null` bỏ qua xác thực vũ khí phụ. Máy chủ cấp thứ tự khi nhận yêu cầu vào trận và giữ kiểm tra vũ khí như API cũ. Hai ca hồi quy trong `online-service.test.mjs`, 33/33 ca service qua Node 24. Graphify AST module 687 nút/1.670 cạnh, truy vấn `saveEntry`/`join` rồi đối chiếu nguồn. [QA](sky-artillery/ENTRY-RECOVERY-QA.md), [CI và merge](https://github.com/ducpham2806/Arcade-x/pull/56), [nhật ký nguyên văn trước review](archive/WORKLOG-2026-12-11-before-entry-review.md).
