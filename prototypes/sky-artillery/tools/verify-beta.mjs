@@ -103,6 +103,7 @@ test('open the beta from the launcher and join an invited room in another browse
   await launcherCard.click();
   const game = host.frameLocator('iframe[title="Pháo Đài Gió"]');
   await game.getByRole('button', { name: 'Online', exact: true }).click();
+  await expect(host.locator('.game-chat-bubble')).toHaveCount(0);
   await game.getByRole('button', { name: 'Tạo phòng', exact: true }).click();
   const link = game.locator('#online-link');
   await expect(link).toHaveValue(/\/sky-artillery\/\?room=[A-F0-9]{6}$/);
