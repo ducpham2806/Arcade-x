@@ -1,12 +1,12 @@
-# Bàn giao · 11/12/2026
+# Bàn giao · 12/12/2026
 
-## Pháo Đài Gió · Khôi phục yêu cầu vào online
+## ACTIVE · Pháo Đài Gió · Phát hành launcher
 
-PR #55 và #54 đã merge vào main `bc64eff` sau full CI [47233563166](https://github.com/ducpham2806/Arcade-x/actions/runs/47233563166). Không merge lại nhánh tích hợp. Có offline/bot, ba sân, bốn vũ khí, sáu hiệu ứng và online 1v1–4v4. VFX bật mặc định. Qua 188 module, 27 cục bộ và 27 online; chưa public online/launcher hoặc nghiệm thu thiết bị/người chơi thật.
+12/12 anh duyệt public lên launcher. Bản miễn phí có luyện bắn, đấu bot và 1v1 chung máy, kèm icon và banner. Online 1v1–4v4 vẫn beta có mã mời. [Phát hành launcher](sky-artillery/PUBLIC-LAUNCHER.md) · [Bàn giao trước public](archive/SESSION-HANDOFF-2026-12-12-before-sky-public.md).
 
-Nhánh `codex/sky-artillery-entry-recovery`: lưu phiên trước khi nhận ghế, khôi phục đúng yêu cầu qua mất mạng, tải lại và hủy. Review 11/12 giữ thứ tự ghép theo lúc nhận yêu cầu và từ chối vũ khí phụ `null`. Node 24 qua 33 ca service. Studio Game QA & Playtest, Game Release & LiveOps; QA Lead và Release Lead. Graphify AST module 687 nút/1.670 cạnh, `saveEntry` và `join` sâu 1, budget 900. [QA](sky-artillery/ENTRY-RECOVERY-QA.md).
+`codex/sky-artillery-beta` từ `main@3619649`. [PR #57](https://github.com/ducpham2806/Arcade-x/pull/57) giữ thông tin CI, merge và Netlify live. Studio Release & LiveOps, QA Lead/Release Lead. Graphify launcher 86 nút/167 cạnh trước lượt sửa, `parseCatalog` sâu 1/budget 900. Không cần migration Supabase.
 
-Anh duyệt merge khi đủ CI. Xem kết quả ba job và SHA merge ở [PR #56](https://github.com/ducpham2806/Arcade-x/pull/56). Việc sau tích hợp là [Mốc D](sky-artillery/PLAN-v0.2.md) theo hạ tầng được duyệt. [Bàn giao trước review](archive/SESSION-HANDOFF-2026-12-11-before-entry-review.md).
+[Beta HTTPS](https://arcadex-sky-beta.onrender.com/) trên Render Free riêng vẫn ở `58e8868`, đã thử 4v4 dưới 128/64 kbit/s và khôi phục đúng ghế/lượt/HP. Online public và nghiệm thu điện thoại thật còn trong Mốc D. [Bằng chứng beta](sky-artillery/BETA.md).
 
 ## Snake Legend · 27/11/2026 · Toàn hành trình
 

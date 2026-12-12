@@ -12,5 +12,6 @@ module.exports = function bundledGameIds(outDir = 'dist') {
   const ids = registry.properties.filter(ts.isPropertyAssignment).map(property => property.name.text);
   // Snake's package is generated from its hashed release output.
   if (fs.existsSync(path.join(outDir, 'snake-offline-package.json'))) ids.push('snake-legend');
+  if (fs.existsSync(path.join(outDir, 'standalone', 'sky-artillery', 'index.html'))) ids.push('sky-artillery');
   return ids;
 };

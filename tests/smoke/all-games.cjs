@@ -71,6 +71,11 @@ const only = process.argv.find(a => a.startsWith('--only='))?.split('=')[1]?.spl
         await expect(panel.getByRole('button', { name: 'Game', exact: true })).toHaveAttribute('aria-pressed', 'true');
         await minimize.click();
         await expect(bubble).toHaveAttribute('aria-expanded', 'false');
+        if (id === 'sky-artillery') {
+          const game = page.frameLocator('#game-viewport-stage iframe');
+          await game.getByRole('button', { name: 'Bắn', exact: true }).click();
+          await expect(game.locator('#shot-status')).not.toBeEmpty();
+        }
         // Generic play input: taps on the stage and the common keys, so game loops and input
         // handlers actually run before the checks.
         const stage = await page.locator('#game-viewport-stage').boundingBox();

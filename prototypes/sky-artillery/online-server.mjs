@@ -38,33 +38,38 @@ async function readCommand(req) {
   }
 }
 
-export function createOnlineServer(service = createOnlineService()) {
+export function createOnlineServer(service = createOnlineService(), route) {
+  async function serveGame(req, res, path) {
+    if (path === "/api/sky" && req.method === "POST") {
+      const body = await readCommand(req);
+      const token = /^Bearer ([a-f0-9]{48})$/.exec(req.headers.authorization ?? "")?.[1];
+      json(res, 200, service.command(body, token));
+      return;
+    }
+    const asset = /^\/pixel\/(?:[a-z0-9-]+\/)+[a-z0-9-]+\.png$/.test(path);
+    const file = staticFiles.get(path) ?? (asset ? path.slice(1) : null);
+    if (!file || !["GET", "HEAD"].includes(req.method)) {
+      json(res, 404, { error: "Không tìm thấy." });
+      return;
+    }
+    let data = await readFile(new URL(file, import.meta.url));
+    if (file === "index.html") {
+      data = data.toString().replace("</body>", '<script type="module" src="./online-ui.mjs"></script>\n</body>');
+    }
+    res.writeHead(200, {
+      "Content-Type": contentType[file.split(".").at(-1)],
+      "Cache-Control": route ? "no-store" : asset ? "public, max-age=3600" : "no-cache",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "same-origin",
+    });
+    res.end(req.method === "HEAD" ? undefined : data);
+  }
+
   const server = createServer(async (req, res) => {
     try {
-      const path = new URL(req.url, "http://127.0.0.1").pathname;
-      if (path === "/api/sky" && req.method === "POST") {
-        const body = await readCommand(req);
-        const token = /^Bearer ([a-f0-9]{48})$/.exec(req.headers.authorization ?? "")?.[1];
-        json(res, 200, service.command(body, token));
-        return;
-      }
-      const asset = /^\/pixel\/(?:[a-z0-9-]+\/)+[a-z0-9-]+\.png$/.test(path);
-      const file = staticFiles.get(path) ?? (asset ? path.slice(1) : null);
-      if (!file || !["GET", "HEAD"].includes(req.method)) {
-        json(res, 404, { error: "Không tìm thấy." });
-        return;
-      }
-      let data = await readFile(new URL(file, import.meta.url));
-      if (file === "index.html") {
-        data = data.toString().replace("</body>", '<script type="module" src="./online-ui.mjs"></script>\n</body>');
-      }
-      res.writeHead(200, {
-        "Content-Type": contentType[file.split(".").at(-1)],
-        "Cache-Control": asset ? "public, max-age=3600" : "no-cache",
-        "X-Content-Type-Options": "nosniff",
-        "Referrer-Policy": "same-origin",
-      });
-      res.end(req.method === "HEAD" ? undefined : data);
+      const url = new URL(req.url, "http://127.0.0.1");
+      if (route) await route(req, res, url, serveGame);
+      else await serveGame(req, res, url.pathname);
     } catch (error) {
       if (error instanceof OnlineError) json(res, error.status, { error: error.message });
       else if (error.code === "ENOENT") json(res, 404, { error: "Không tìm thấy." });

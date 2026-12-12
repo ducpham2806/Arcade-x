@@ -41,6 +41,8 @@ const PvpMatchHistoryModal = React.lazy(launcherPanels.PvpMatchHistoryModal);
 const ShareModal = React.lazy(launcherPanels.ShareModal);
 const GlobalChat = React.lazy(launcherPanels.GlobalChat);
 import { GAME_REGISTRY } from './games/registry';
+import { SKY_BETA_GAME_ID, skyBetaBuild, skyPublicBuild } from './games/sky-artillery/beta-mode';
+const SkyArtilleryGame = skyBetaBuild || skyPublicBuild ? React.lazy(() => import('./games/sky-artillery/BetaGame')) : null;
 import { useRippleEffect } from './hooks/useRippleEffect';
 import { whenIdle } from './utils/whenIdle';
 import { ForceUpdateModal } from './components/ForceUpdateModal';
@@ -134,11 +136,9 @@ const AppContent: React.FC = () => {
           >
             <GameErrorBoundary onExit={exitGame}>
               <GamePackageGate key={activeGameId} game={GAME_REGISTRY[activeGameId]} onExit={exitGame}>
-              <GameWrapper
-                gameMeta={GAME_REGISTRY[activeGameId]}
-                metadata={GAME_REGISTRY[activeGameId]}
-                onExit={exitGame}
-              />
+                {SkyArtilleryGame && activeGameId === SKY_BETA_GAME_ID ? <SkyArtilleryGame onExit={exitGame} /> : (
+                  <GameWrapper gameMeta={GAME_REGISTRY[activeGameId]} metadata={GAME_REGISTRY[activeGameId]} onExit={exitGame} />
+                )}
               </GamePackageGate>
             </GameErrorBoundary>
           </motion.div>
@@ -224,14 +224,14 @@ const AppContent: React.FC = () => {
       {!GAME_REGISTRY[activeGameId ?? '']?.offlinePackage && <div className="platform-ui"><OfflineIndicator /></div>}
 
       {/* PWA Prompt */}
-      {activeModal !== 'auth' && !activeGameId && <div className="platform-ui"><PWAInstallPrompt /></div>}
+      {!skyBetaBuild && activeModal !== 'auth' && !activeGameId && <div className="platform-ui"><PWAInstallPrompt /></div>}
 
       {/* Draggable Chat Bubble (Active across all games and views, draggable & closable) */}
 
 
       {/* Real-time Global Chat Floating Window - Rendered last so it sits on top of all views */}
       {/* Shared host; its owner-scoped feeds and drafts survive panel close. */}
-      <div className="platform-ui"><Suspense fallback={null}><GlobalChat /></Suspense></div>
+      {!skyBetaBuild && <div className="platform-ui"><Suspense fallback={null}><GlobalChat /></Suspense></div>}
     </div>
   );
 };

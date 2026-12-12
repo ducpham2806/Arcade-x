@@ -4,6 +4,7 @@ import { Gamepad2, Settings, Download, MessageCircle } from 'lucide-react';
 import { AccountAvatar } from './AccountAvatar';
 import { usePlayer } from '../context/PlayerContext';
 import { useLauncherUi } from '../context/GameContext';
+import { skyBetaBuild } from '../games/sky-artillery/beta-mode';
 
 export const Header: React.FC = () => {
   const { profile } = usePlayer();
@@ -16,8 +17,10 @@ export const Header: React.FC = () => {
       </button>
       <span className="hidden md:block text-sm text-slate-400">Chọn game. Bắt đầu chơi.</span>
       <div className="flex items-center gap-1.5 sm:gap-2">
-        <button type="button" aria-label="Mở cộng đồng, chat và bạn bè" aria-expanded={isChatOpen} onClick={()=>chat?chat.expand():toggleChat()} className="simple-icon-button hidden md:flex"><MessageCircle size={18}/></button>
-        <button id="btn-header-install-pwa" type="button" aria-label="Cài ứng dụng" title="Cài ứng dụng" onClick={() => window.dispatchEvent(new CustomEvent('arcadex:trigger_pwa_install'))} className="simple-icon-button hidden sm:flex"><Download size={18}/></button>
+        {!skyBetaBuild && <>
+          <button type="button" aria-label="Mở cộng đồng, chat và bạn bè" aria-expanded={isChatOpen} onClick={()=>chat?chat.expand():toggleChat()} className="simple-icon-button hidden md:flex"><MessageCircle size={18}/></button>
+          <button id="btn-header-install-pwa" type="button" aria-label="Cài ứng dụng" title="Cài ứng dụng" onClick={() => window.dispatchEvent(new CustomEvent('arcadex:trigger_pwa_install'))} className="simple-icon-button hidden sm:flex"><Download size={18}/></button>
+        </>}
         <button id="btn-header-settings" type="button" aria-label="Cài đặt" title="Cài đặt" onClick={() => setActiveModal('settings')} className="simple-icon-button"><Settings size={18}/></button>
         <button id="btn-header-profile" type="button" aria-label="Tài khoản của bạn" onClick={() => setActiveModal('profile')} className="simple-account-button flex items-center gap-2 px-3 py-2 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10">
           <span aria-hidden="true" className="text-lg w-6 h-6 inline-flex items-center justify-center shrink-0"><AccountAvatar avatar={profile.avatar}/></span><span className="text-sm font-semibold max-w-[110px] sm:max-w-[180px] truncate">{profile.username}</span>

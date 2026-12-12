@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: arcadex-sky-beta
+    runtime: node
+    plan: free
+    region: singapore
+    branch: codex/sky-artillery-beta
+    autoDeployTrigger: 'off'
+    healthCheckPath: /health
+    buildCommand: npm ci && npm run build:sky-beta
+    startCommand: npm run start:sky-beta
+    envVars:
+      - key: NODE_VERSION
+        value: '24.22.2'
+      - key: SKIP_INSTALL_DEPS
+        value: 'true'
+      - key: SKY_BETA_INVITES
+        generateValue: true

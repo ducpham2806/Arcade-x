@@ -1,18 +1,20 @@
 import { ALL_GAMES_LIST, GAME_REGISTRY } from '../games/registry';
 import type { GameMetadata } from '../types';
 import { SNAKE_GAME_ID } from '../games/snake-legend/catalog-mode';
+import { SKY_BETA_GAME_ID, skyBetaBuild, skyPublicBuild } from '../games/sky-artillery/beta-mode';
 export type CatalogGame = GameMetadata & { availability: 'published' | 'maintenance'; accessModel: 'free' | 'premium'; supportsOffline: boolean; featured: boolean; sortOrder: number; deviceOnly?: boolean; folkOnlineEnabled?: boolean };
 const snakeCatalogBuild=!!GAME_REGISTRY[SNAKE_GAME_ID]?.offlinePackage;
-const publicOfflineGameIds=['word-chain','tank-clash','o-an-quan','nhay-lo-co'];
+const publicOfflineGameIds=[...(skyPublicBuild ? [SKY_BETA_GAME_ID] : []),'word-chain','tank-clash','o-an-quan','nhay-lo-co'];
 export const BUNDLED_FREE_GAME_IDS=snakeCatalogBuild?[SNAKE_GAME_ID,...publicOfflineGameIds]:publicOfflineGameIds;
 export const isBundledFreeGame=(id:string)=>BUNDLED_FREE_GAME_IDS.includes(id);
 export const LOCAL_REVIEW_GAME_IDS=['battleship','boom-buddies','brick-breaker'];
-export const isDeviceLibraryGame=(id:string)=>isBundledFreeGame(id)||isLocalReviewGame(id);
+export const isDeviceLibraryGame=(id:string)=>isBundledFreeGame(id)||isLocalReviewGame(id)||(id===SKY_BETA_GAME_ID&&Boolean(GAME_REGISTRY[id]));
 export const isLocalReviewGame=(id:string)=>import.meta.env.DEV&&LOCAL_REVIEW_GAME_IDS.includes(id);
 export type Catalog = { schemaVersion: 1; games: CatalogGame[]; commerceEnabled: boolean; support: { enabled: boolean; bankName?: string; account?: string; beneficiary?: string; message?: string } };
 export const bundledCatalog: Catalog = { schemaVersion: 1, commerceEnabled: false, support: { enabled: false }, games: ALL_GAMES_LIST.map((game, i) => ({...game,...(isBundledFreeGame(game.id)?{deviceOnly:true}:{}),availability:'published',accessModel:'free',supportsOffline:!['caro-gomoku','chess','xiangqi'].includes(game.id),featured:[...publicOfflineGameIds,'battleship','boom-buddies','brick-breaker','rainbow-blocks','hex-match','tile-2048','blocker','car-escape'].includes(game.id),sortOrder:i})) };
 // Database metadata can select a bundled engine, never execute remote JavaScript.
 export function parseCatalog(raw: any, live = false): Catalog | null {
+  if (skyBetaBuild) return bundledCatalog;
   if (raw?.schemaVersion !== 1 || !Array.isArray(raw.games)) return null;
   const seen = new Set<string>();
   const games: CatalogGame[] = raw.games.flatMap((row: any) => {
@@ -27,8 +29,9 @@ export function parseCatalog(raw: any, live = false): Catalog | null {
     }:{};
     const fallbackShortDesc=onlineOaq?'Đấu trí rải sỏi · Đấu bot, 2 người chung máy hoặc ghép trận online':base.shortDesc;
     // Cached and disabled rows can contain outdated Ô Ăn Quan online copy.
-    const bundledShortDesc=['hex-match','neon-runner'].includes(base.id)||(isOaq&&!onlineOaq);
-    return [{...base,...detail,title:['hex-match','neon-runner'].includes(base.id)?base.title:typeof row.title==='string'?row.title.slice(0,100):base.title,
+    const usesBundledCopy=['hex-match','neon-runner',SKY_BETA_GAME_ID].includes(base.id);
+    const bundledShortDesc=usesBundledCopy||(isOaq&&!onlineOaq);
+    return [{...base,...detail,title:usesBundledCopy?base.title:typeof row.title==='string'?row.title.slice(0,100):base.title,
       shortDesc:!bundledShortDesc&&typeof row.short_description==='string'?row.short_description.slice(0,500):fallbackShortDesc,
       category:['Arcade','Puzzle','Action','Reflex','Multiplayer'].includes(row.category)?row.category:base.category,
       availability:row.status,accessModel:row.access_model,supportsOffline:row.supports_offline===true,featured:row.featured===true,sortOrder:Number.isFinite(row.sort_order)?row.sort_order:100,
