@@ -151,6 +151,7 @@
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
     "autoprefixer": "^10.4.21",
+    "esbuild": "0.25.12",
     "jsdom": "26.1.0",
     "linkedom": "^0.18.12",
     "tailwindcss": "^4.1.14",

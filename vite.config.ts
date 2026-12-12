@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import fs from 'node:fs';
 import {defineConfig, loadEnv} from 'vite';
-import { buildSkyOfflineHtml } from './prototypes/sky-artillery/tools/build-pixel-offline.mjs';
+import { buildSkyLauncherHtml } from './prototypes/sky-artillery/tools/build-pixel-offline.mjs';
 import { launcherVendorChunk } from './scripts/launcher-vendor-chunks';
 import { snakePreviewMedia } from './scripts/snake-preview-media';
 import { snakeCatalogPackage } from './scripts/snake-catalog-package';
@@ -18,12 +18,12 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       ...(snakeCatalog ? [snakePreviewMedia(), snakeCatalogPackage()] : []),
-      ...(skyBeta || skyPublic ? [{ name: 'sky-launcher-assets', generateBundle() {
+      ...(skyBeta || skyPublic ? [{ name: 'sky-launcher-assets', async generateBundle() {
         for (const file of ['icon.webp', 'banner.webp']) {
           this.emitFile({ type: 'asset', fileName: `sky-release-art/${file}`, source: fs.readFileSync(path.resolve('art/launcher/sky-artillery', file)) });
         }
         if (skyPublic) {
-          const { html } = buildSkyOfflineHtml(path.resolve('prototypes/sky-artillery'));
+          const html = await buildSkyLauncherHtml(path.resolve('prototypes/sky-artillery'));
           this.emitFile({ type: 'asset', fileName: 'standalone/sky-artillery/index.html', source: html });
         }
       } } satisfies import('vite').Plugin] : []),

@@ -62,7 +62,13 @@ test('public launcher opens Pháo Đài Gió for a guest and the game can be reo
   await expect(iframe).toHaveAttribute('src', path);
   const game = page.frameLocator('iframe[title="Pháo Đài Gió"]');
   await expect(game.getByRole('heading', { name: 'Pháo Đài Gió', exact: true })).toBeVisible();
-  await expect(game.locator('#online-entry')).toBeHidden();
+  await game.getByRole('button', { name: 'Online', exact: true }).click();
+  const size = game.getByLabel('Cỡ phòng riêng');
+  await expect(size.locator('option')).toHaveText(['1v1', '2v2', '3v3', '4v4']);
+  await size.selectOption('4');
+  await expect(game.getByRole('button', { name: 'Tạo phòng', exact: true })).toBeEnabled();
+  await page.keyboard.press('Escape');
+  await expect(game.locator('#online-dialog')).toBeHidden();
   await game.getByRole('button', { name: 'Bắn', exact: true }).click();
   await expect(game.locator('#shot-status')).not.toBeEmpty();
   await game.getByRole('button', { name: 'Phòng chờ', exact: true }).click();

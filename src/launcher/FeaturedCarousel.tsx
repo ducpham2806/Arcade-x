@@ -6,7 +6,7 @@ export const FEATURED_INTERVAL=15_000;
 export const NEW_GAME_IDS=['sky-artillery','word-chain','tank-clash','neon-runner','battleship','boom-buddies','brick-breaker','rainbow-blocks'];
 const priority=[...NEW_GAME_IDS,'hex-match','car-escape','tile-2048','word-cross','blocker'];
 const copy:Record<string,{eyebrow:string;title:string;accent:string;body:string}>={
- 'sky-artillery':{eyebrow:'GAME MỚI · PHÁO ĐÀI GIÓ',title:'Đọc gió.',accent:'Canh lực thật chuẩn.',body:'Luyện bắn trên ba sân nổi, đấu bot hoặc rủ bạn chơi 1v1 chung máy.'},
+ 'sky-artillery':{eyebrow:'GAME MỚI · PHÁO ĐÀI GIÓ',title:'Đọc gió.',accent:'Canh lực thật chuẩn.',body:'Lập đội đấu online từ 1v1 đến 4v4, luyện cùng bot hoặc chơi chung máy.'},
  'word-chain':{eyebrow:'GAME MỚI · NỐI TỪ',title:'Nối một từ.',accent:'Mở một cuộc vui.',body:'Luyện nối từ tiếng Việt cùng 1–3 bot. Chọn mức Dễ hoặc Khó và giữ mạch từ lâu nhất có thể.'},
  'tank-clash':{eyebrow:'GAME MỚI · TANK CLASH',title:'Đọc góc bắn.',accent:'Làm chủ đấu trường.',body:'Luyện cùng bot hoặc mời bạn đấu online 1v1, 2v2. Một cú bật tường có thể đổi cả trận đấu.'},
  'neon-runner':{eyebrow:'GAME MỚI · NEON RUN',title:'Bước qua bóng tối.',accent:'Thắp sáng Luma.',body:'40 màn qua năm thế giới. Cùng Néo và Pip mang ánh sáng trở về.'},

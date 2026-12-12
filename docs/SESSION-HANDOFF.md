@@ -2,11 +2,9 @@
 
 ## ACTIVE · Pháo Đài Gió · Phát hành launcher
 
-12/12 anh duyệt public lên launcher. Bản miễn phí có luyện bắn, đấu bot và 1v1 chung máy, kèm icon và banner. Online 1v1–4v4 vẫn beta có mã mời. [Phát hành launcher](sky-artillery/PUBLIC-LAUNCHER.md) · [Bàn giao trước public](archive/SESSION-HANDOFF-2026-12-12-before-sky-public.md).
+12/12/2026 đã phát hành bản cục bộ qua [PR #57](https://github.com/ducpham2806/Arcade-x/pull/57), main b233dcc, CI #118 và Netlify đã xác minh. Anh duyệt mở online 1v1–4v4 ngay, bỏ điều kiện nghiệm thu điện thoại thật. Nhánh codex/sky-online-public thêm máy chủ phòng riêng Render Free và gói launcher có Online. Chờ CI, merge, xác minh live. [Phát hành](sky-artillery/PUBLIC-LAUNCHER.md) · [Beta](sky-artillery/BETA.md) · [Bàn giao trước](archive/SESSION-HANDOFF-2026-12-12-before-sky-public.md).
 
-`codex/sky-artillery-beta` từ `main@3619649`. [PR #57](https://github.com/ducpham2806/Arcade-x/pull/57) giữ thông tin CI, merge và Netlify live. Studio Release & LiveOps, QA Lead/Release Lead. Graphify launcher 86 nút/167 cạnh trước lượt sửa, `parseCatalog` sâu 1/budget 900. Không cần migration Supabase.
-
-[Beta HTTPS](https://arcadex-sky-beta.onrender.com/) trên Render Free riêng vẫn ở `58e8868`, đã thử 4v4 dưới 128/64 kbit/s và khôi phục đúng ghế/lượt/HP. Online public và nghiệm thu điện thoại thật còn trong Mốc D. [Bằng chứng beta](sky-artillery/BETA.md).
+Studio Release Lead và QA Lead. Graphify AST prototypes/sky-artillery tại b233dcc, 689 nút/1.705 cạnh, createOnlineServer sâu 1/budget 800. Đối chiếu nguồn server, UI và gói đầu ra. Chromium 390×844 mở đủ bốn cỡ phòng và mở lại game offline. Chưa nghiệm thu Android/iPhone thật.
 
 ## Snake Legend · 27/11/2026 · Toàn hành trình
 

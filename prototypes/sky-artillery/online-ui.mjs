@@ -9,7 +9,7 @@ const wardrobeSlots = Object.entries(MATCH_WARDROBE);
 document.body.insertAdjacentHTML("beforeend", `
   <dialog id="online-dialog" class="room-dialog card online-dialog" aria-labelledby="online-title">
     <header class="room-header">
-      <div><h2 id="online-title">Đấu online</h2><p id="online-intro">Xưởng Mái Nổi · Bản thử nghiệm</p></div>
+      <div><h2 id="online-title">Đấu online</h2><p id="online-intro">Xưởng Mái Nổi · Đấu online</p></div>
       <button id="online-close" type="button" autofocus>Đóng</button>
     </header>
     <div class="room-content">
@@ -337,6 +337,7 @@ function renderSummary() {
 }
 
 function roomText(snapshot) {
+  if (globalThis.SKY_PUBLIC_API && !token && actionPending && !pendingEntry?.cancelRequested) return "Đang kết nối máy chủ… Lần đầu có thể mất một phút.";
   if (pendingEntry) return pendingEntry.cancelRequested
     ? "Đang hủy yêu cầu vào trận… Sẽ thử lại khi có mạng."
     : "Đang xác nhận vào trận… Sẽ thử lại khi có mạng.";
@@ -432,7 +433,7 @@ function render() {
   const map = state?.map ?? DEFAULT_MAP;
   const windPreset = state?.windPreset ?? DEFAULT_WIND_PRESET;
   const { name, description: mapDescription } = getMap(map);
-  const activity = searching(state) || state?.quick ? "Ghép nhanh" : room ? `Phòng ${state.code}` : "Bản thử nghiệm";
+  const activity = searching(state) || state?.quick ? "Ghép nhanh" : room ? `Phòng ${state.code}` : "Đấu online";
   const conditions = windPreset === DEFAULT_WIND_PRESET ? "" : ` · ${WIND_PRESETS[windPreset]}`;
   el("online-intro").textContent = `${name} · ${activity}${teamSize > 1 ? ` · ${TEAM_ROUND_LIMIT} vòng` : ""}${conditions}`;
   el("online-map-control").hidden = !configuring || !host || Boolean(state?.quick);
@@ -494,9 +495,9 @@ function render() {
 async function request(action, fields) {
   const headers = { "Content-Type": "application/json" };
   if (token) headers.Authorization = `Bearer ${token}`;
-  const response = await fetch("/api/sky", {
+  const response = await fetch(globalThis.SKY_PUBLIC_API ?? "/api/sky", {
     method: "POST", headers, body: JSON.stringify({ action, ...fields }),
-    signal: AbortSignal.timeout(4000),
+    signal: AbortSignal.timeout(action === "prepare" && globalThis.SKY_PUBLIC_API ? 65000 : 4000),
   });
   const reply = await response.json();
   if (!response.ok) {
