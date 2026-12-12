@@ -55,6 +55,50 @@ for(const viewport of [{width:320,height:740},{width:390,height:844},{width:844,
  });
 }
 
+test.describe('mobile Snake with hosting badge', () => {
+ test.use({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ test('rotation keeps resume and touch controls clear of the badge and cutouts', async ({page,context},info)=>{
+  await mockSupabase().install(context);
+  await page.goto('/');
+  await attachBadge(page);
+  await expect.poll(()=>inset(page)).toBe(64);
+  await page.locator('#btn-play-snake-legend').click();
+  await page.locator('.snake-journey [data-level="0"]').click();
+  await page.locator('.journey-play').click();
+  const primary=page.locator('.story-app .overlay [data-action="primary"]');
+  await primary.tap();
+  const session=await context.newCDPSession(page);
+  try {
+   for(const {width,height,insets} of [
+    {width:844,height:390,insets:{top:0,bottom:21,left:44,right:44}},
+    {width:390,height:844,insets:{top:47,bottom:34,left:0,right:0}},
+    {width:568,height:320,insets:{top:0,bottom:0,left:0,right:0}},
+   ]){
+    await page.setViewportSize({width,height});
+    await session.send('Emulation.setSafeAreaInsetsOverride',{insets});
+    await expect.poll(()=>page.evaluate(()=>[innerWidth,innerHeight])).toEqual([width,height]);
+    await expect(primary).toHaveText('Tiếp tục');
+    await page.screenshot({path:info.outputPath('paused-'+width+'.png')});
+    await expect(primary).toBeInViewport({ratio:1});
+    await expect(page.locator('.story-app .overlay [data-action="secondary"]')).toBeInViewport({ratio:1});
+    await primary.tap();
+    await expect(primary).toBeHidden();
+    await page.screenshot({path:info.outputPath('rotation-'+width+'.png')});
+    for(const selector of ['.story-app .joystick','.story-app .dash','#btn-game-exit']){
+     const control=page.locator(selector);
+     await expect(control).toBeInViewport({ratio:1});
+     const box=(await control.boundingBox())!;
+     expect(box.x).toBeGreaterThanOrEqual(insets.left);
+     expect(box.x+box.width).toBeLessThanOrEqual(width-insets.right);
+     expect(box.y).toBeGreaterThanOrEqual(insets.top);
+     expect((await aboveBadge(page,selector)).above).toBe(true);
+     await control.tap({trial:true});
+    }
+   }
+  } finally {await session.detach();}
+ });
+});
+
 test('opaque hosting iframe uses its outer bounds and clears after removal',async({page,context})=>{
  await page.setViewportSize({width:390,height:844});await mockSupabase().install(context);await page.goto('/');await expect(page.locator('#game-library')).toBeVisible();
  await attachBadge(page,true);await expect.poll(()=>inset(page)).toBe(72);

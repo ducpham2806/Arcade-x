@@ -58,6 +58,29 @@
  .snake-app .energy-zone{grid-column:1/-1;grid-row:2;width:100%}
  .snake-app .energy-label{display:none}
  .snake-app .energy-track{margin-top:0;height:7px}
+
+ /* The badge and cutouts can leave less than 100px inside the field.
+    Anchor the pause dialog to the story shell, keeping its toolbar accessible. */
+ .snake-app.story-app .field.story-paused{
+  position:static;
+ }
+ .snake-app.story-app .story-paused .field-toolbar{display:none}
+ .snake-app.story-app .story-paused .overlay{
+  top:44px;
+  padding:4px;
+  grid-template-rows:minmax(0,1fr);
+ }
+ .snake-app.story-app .story-paused .overlay-card{
+  padding:8px 14px;
+ }
+ .snake-app.story-app .story-paused .eyebrow{display:none}
+ .snake-app.story-app .story-paused .overlay-card h1{margin:0;font-size:19px}
+ .snake-app.story-app .story-paused .checkpoint-message{margin:4px 0}
+ .snake-app.story-app .story-paused .overlay-card :is(.primary,.secondary){
+  width:48%;
+  min-height:44px;
+  margin:0;
+ }
 }
 
 /* Chapter content remains in the existing scroll body, never over the playfield. */
