@@ -10,7 +10,7 @@ Theo yêu cầu chủ dự án: [plan tiếp tục Rắn Săn Mồi](../snake/CO
 |---|---|---|
 | SN-R0a | DONE baseline local12/11 | 7suite +5nhóm browser guest/route/SW, profile và art master; backend flags/live chưa kiểm lại, để R0b |
 | SN-R0b | LOCAL UI đã kiểm; LIVE WAITING fixture/grant | 6ca UI gồm win/save/new-device/offline/lost-ack/isolation/concurrency/fixture expiry; còn backend thật và JWT issuer expiry |
-| SN-R1a | 26/11 kiểm cảm ứng trên nhánh tiếp tục; WAITING thiết bị thật | Android/iOS/Safari, input/safe area/background, FPS/memory/audio cleanup |
+| SN-R1a | 13/12 đã merge #60 kiểm hai ngón. codex/snake-audio-cleanup qua hai vòng mở và thoát, chờ thiết bị thật | Android/iOS/Safari, input/safe area/background, FPS/memory/audio cleanup |
 | SN-R1b | UI10/10/29sao14/11; M2/art/audio thật WAITING | Duyệt art, animation, audio và lượt người mới trên thiết bị thật |
 | SN-R2a | LOCAL ứng viên catalog và gói offline đã kiểm | Nghiệm thu thật và quyết định đưa lên sảnh public |
 | SN-R2b | PUBLISHED client13/11; nghiệm thu thật WAITING | CI50→merge/Netlify Published đúngSHA,36resource byte-match và guest/offline smoke public |

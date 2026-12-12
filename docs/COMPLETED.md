@@ -2,6 +2,12 @@
 
 [Lịch sử đầy đủ](archive/COMPLETED-2026-12-12-before-snake-resume.md).
 
+## 13/12/2026 · Snake SN-R1a
+
+codex/snake-mobile-resume đã merge [#60](https://github.com/ducpham2806/Arcade-x/pull/60) tại 606a0b1 sau [CI #125](https://github.com/ducpham2806/Arcade-x/actions/runs/48997543554) trên f105faf. Qua verify, snake_ui và sky_artillery. Kiểm thử hai ngón và pagehide/pageshow trong catalog-player.browser.ts. Chưa thử điện thoại thật.
+
+13/12 · codex/snake-audio-cleanup thêm kiểm thử tài nguyên trong catalog-player.browser.ts. TypeScript, 14 tệp âm thanh và 6/6 ca launcher qua khi chạy tuần tự. Chưa merge. Cần nghe và thử chuyển ứng dụng trên thiết bị thật.
+
 ## 12/12/2026 · Header
 
 codex/launcher-guest-auth đã merge [#59](https://github.com/ducpham2806/Arcade-x/pull/59) vào main tại 566bb2d sau [CI #123](https://github.com/ducpham2806/Arcade-x/actions/runs/48984916871). Netlify ở 320, 390 và 1280 px mở đúng Đăng nhập, Đăng ký và hồ sơ Khách. Thẻ Snake hiện 20 màn chính và 6 Đường thử. Chưa gửi biểu mẫu thật.
@@ -63,8 +69,4 @@ codex/launcher-guest-auth đã merge [#59](https://github.com/ducpham2806/Arcade
 - PR21 full CI36 → main9061bfd, Netlify Published và bundle byte-match. Nối Từ tạo/rời phòng, Tank tự nối lại sau khôi phục. [QA](qa/ONLINE-ERROR-2026-11-08.md).
 - Tank Render Free phục hồi thủ công c705100, chủ dự án chọn giữ Free. 409 cũ thiếu body, ON5/ON6 còn QA. [Tóm tắt nguyên văn trước phát hành Snake](archive/COMPLETED-2026-11-13-before-snake-public.md).
 
-## WC-L0 · DONE bot/offline ra sảnh · 07/11/2026
-
-- PR18/main3f943d9: bundled-free/policy server, icon512/banner1280×640 từ2master ImageGen, hash/offline package. Online=false, không SQL production.
-- Full CI24/head5882adf success,5UI Nối Từ/13Tank/generated clean; CUA PC/phone320–390 qua. Netlify6aeebb61665214227ba314ef Published,4JS+2ảnh byte-match; bot “cấm địa”→“địa giới”, exit qua. [QA](qa/WC-L0-2026-11-07.md).
-- Audit WC-R0 xác nhận source đã ở main, catalog thiếu game; WC-L0 xử lý bằng bundled entry. CI24ảnh bị dọn, đã sửa upload trong PR19/CI26–28. Lịch sử chi tiết giữ [nguyên văn](archive/COMPLETED-2026-11-08-before-word-chain-pilot.md).
+[Lịch sử gồm WC-L0](archive/COMPLETED-2026-12-13-before-snake-audio.md).

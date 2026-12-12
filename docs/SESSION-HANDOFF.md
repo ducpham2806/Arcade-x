@@ -1,10 +1,12 @@
-# Bàn giao · 12/12/2026
+# Bàn giao · 13/12/2026
 
-## [Snake Legend](plans/SNAKE.md) · SN-R1a · 12/12/2026
+## [Snake Legend](plans/SNAKE.md) · SN-R1a
 
-codex/snake-mobile-resume từ 566bb2d thêm kiểm thử trong tests/snake/catalog-player.browser.ts. Chromium 390×844 mô phỏng pagehide/pageshow khi giữ joystick và Dash. Game nhả cả hai, dừng đến khi bấm Tiếp tục, giữ cùng phiên và nhận lại hai ngón. TypeScript và 5/5 ca catalog-player qua. Netlify Khách kiểm giao diện dừng và tiếp tục. Chưa thử chuyển ứng dụng trên điện thoại thật.
+codex/snake-mobile-resume đã merge [#60](https://github.com/ducpham2806/Arcade-x/pull/60) tại 606a0b1 sau [CI #125](https://github.com/ducpham2806/Arcade-x/actions/runs/48997543554) trên f105faf. Qua verify, snake_ui và sky_artillery. Kiểm thử hai ngón và pagehide/pageshow trong catalog-player.browser.ts. Chưa thử điện thoại thật. [Bản trước](archive/SESSION-HANDOFF-2026-12-13-before-snake-audio.md).
 
-Studio Game UI/UX và QA Lead. Graphify AST src/games/snake-legend 523 nút/1.341 cạnh, Controls sâu 1, budget 800, đối chiếu input.ts và story-app.ts. Chrome headless không phát visibilitychange khi dùng frozen nên chỉ xác nhận sự kiện chuyển trang mô phỏng. Nhánh kiểm thử chưa merge. Tiếp theo kiểm Android và iPhone theo [R01](snake/R01-ACCEPTANCE.md), sau đó thử độ khó với người chơi mới.
+codex/snake-audio-cleanup từ 606a0b1 thêm ca mobile trong tests/snake/catalog-player.browser.ts. Hai lần mở và thoát qua launcher ở 390×844. Tắt tiếng chặn Nghe thử, bật tiếng phát được, tạm dừng và tiếp tục đổi trạng thái AudioContext. Khi thoát, số AudioContext, RAF, ResizeObserver và listener toàn cục do probe ghi nhận đều về 0. TypeScript, audio.mjs (14 tệp) và 6/6 ca Chromium catalog-player chạy riêng qua. Lần chạy song song TypeScript quá 45 giây tại page.goto, giữ nguyên timeout và assertion. Chưa nghe trên máy thật.
+
+Studio Game QA & Playtest, vai trò QA Lead. Graphify AST src/games/snake-legend từ 566bb2d không đổi đến 606a0b1, 523 nút/1.341 cạnh, mountStory sâu 1 budget 750. Đối chiếu app.ts, story-app.ts, audio.ts và runtime-probe.ts. Chưa merge nhánh audio. Windows không nhận diện Android/iPhone. Tiếp theo kiểm chuyển ứng dụng, âm thanh, FPS và vùng an toàn trên thiết bị thật theo [R01](snake/R01-ACCEPTANCE.md), rồi thử độ khó với người mới.
 
 ## Launcher · 12/12/2026
 
