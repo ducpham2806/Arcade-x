@@ -39,11 +39,13 @@ test('public launcher opens Pháo Đài Gió for a guest and the game can be reo
       });
     });
   }
-  await page.goto(origin, { waitUntil: 'networkidle' });
+  await page.goto(origin, { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#game-library')).toBeVisible({ timeout: 20_000 });
   await page.waitForFunction(() => navigator.serviceWorker.getRegistration().then(registration => registration?.active?.state === 'activated'), undefined, { timeout: 20_000 });
-  await page.goto(`${origin}/?qa=sky-public`, { waitUntil: 'networkidle' });
+  await page.goto(`${origin}/?qa=sky-public`, { waitUntil: 'domcontentloaded' });
   await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+  await page.getByRole('button', { name: 'Tạm dừng chuyển banner', exact: true }).click();
+  await page.getByRole('button', { name: /^Slide \d+: Pháo Đài Gió$/ }).click();
   const featured = page.getByRole('button', { name: 'Mở game nổi bật Pháo Đài Gió', exact: true });
   await expect(featured.locator('img')).toHaveJSProperty('naturalWidth', 1280, { timeout: 20_000 });
   const card = page.locator('#btn-play-sky-artillery');
