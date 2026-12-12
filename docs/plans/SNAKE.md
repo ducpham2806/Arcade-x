@@ -49,3 +49,6 @@ Kiểm local07/11: build preview +7suite Snake local qua, chunk game1,92MB raw/~
 **Kiểm:** `test:snake-cloud`, `test:snake-session`, `test:snake-journey`, `test:snake-boss`, `test:snake-props`, `test:snake-audio`, `test:snake-preview`, `build:snake-preview`; lint/build/bundle theo phần thay đổi, full CI trước merge. `test:snake-live -- --live` tương tác đúng runbook, fixture được cấp và dọn, không bật shared rewards để qua test.
 
 **12/12** · #52 đã merge. #59 đã lên Netlify với 20 màn và 6 Đường thử. SN-R1a trên codex/snake-mobile-resume qua 5/5 ca catalog-player, gồm pagehide/pageshow mô phỏng khi giữ joystick và Dash. Nghiệm thu [R01/M2/thiết bị](../snake/R01-ACCEPTANCE.md) và SN-R0b live theo [runbook](../snake/UI-SAVE-RUNBOOK.md). Chờ nghiệm thu thiết bị thật.
+
+
+**13/12** · #61 qua CI #127. codex/snake-safe-rotation sửa bảng tạm dừng bị cắt khi xoay ngang. Hosting 6/6 trên Chromium, chờ Android và iPhone thật.

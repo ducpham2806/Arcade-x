@@ -6,7 +6,9 @@
 
 codex/snake-mobile-resume đã merge [#60](https://github.com/ducpham2806/Arcade-x/pull/60) tại 606a0b1 sau [CI #125](https://github.com/ducpham2806/Arcade-x/actions/runs/48997543554) trên f105faf. Qua verify, snake_ui và sky_artillery. Kiểm thử hai ngón và pagehide/pageshow trong catalog-player.browser.ts. Chưa thử điện thoại thật.
 
-13/12 · codex/snake-audio-cleanup thêm kiểm thử tài nguyên trong catalog-player.browser.ts. TypeScript, 14 tệp âm thanh và 6/6 ca launcher qua khi chạy tuần tự. Chưa merge. Cần nghe và thử chuyển ứng dụng trên thiết bị thật.
+13/12 · codex/snake-audio-cleanup thêm kiểm thử tài nguyên trong catalog-player.browser.ts. TypeScript, 14 tệp âm thanh và 6/6 ca launcher qua khi chạy tuần tự. CI #127 qua, PR #61 chưa merge. Cần nghe và thử chuyển ứng dụng trên thiết bị thật.
+
+13/12 · codex/snake-safe-rotation sửa bảng tạm dừng ngang trong story-app.ts và styles.css. Hosting 6/6, journey, TypeScript qua. Chờ merge và máy thật.
 
 ## 12/12/2026 · Header
 
