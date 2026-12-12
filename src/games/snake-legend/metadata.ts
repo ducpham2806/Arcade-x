@@ -7,8 +7,8 @@ export function snakeMetadata(component: GameMetadata['component']): GameMetadat
   return {
     id: SNAKE_GAME_ID,
     title: 'Rắn Săn Mồi · R01',
-    shortDesc: 'Theo dấu ngọc xanh qua 10 màn',
-    description: 'Cùng Tiểu Xà vượt đồng cỏ, qua ba cây cầu và đối mặt với Nhện Mẹ.',
+    shortDesc: 'Theo dấu ngọc xanh qua 20 màn chính và 6 Đường thử',
+    description: 'Dẫn Tiểu Xà qua Thảo Nguyên Xanh, Suối Hổ Phách và Đền Bình Minh. Thu thập sao trong 20 màn chính và thử tài ở 6 Đường thử.',
     category: 'Arcade',
     difficulty: 'Trung Bình',
     icon: '🐍',
