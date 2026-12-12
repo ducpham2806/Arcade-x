@@ -52,3 +52,6 @@ Kiểm local07/11: build preview +7suite Snake local qua, chunk game1,92MB raw/~
 
 
 **13/12** · #61 qua CI #127. codex/snake-safe-rotation sửa bảng tạm dừng bị cắt khi xoay ngang. Hosting 6/6 trên Chromium, chờ Android và iPhone thật.
+
+
+13/12 · SN-R1a có [trang đo bộ vẽ và kết quả Chrome](../qa/SNAKE-FRAME-PROFILE-2026-12-13.md). Chờ đo trong trận trên thiết bị thật.

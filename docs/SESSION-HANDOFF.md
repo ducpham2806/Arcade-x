@@ -6,9 +6,11 @@ codex/snake-mobile-resume đã merge [#60](https://github.com/ducpham2806/Arcade
 
 CI #126 sau merge và #127 của [PR #61](https://github.com/ducpham2806/Arcade-x/pull/61) đều qua. #61 kiểm âm thanh còn là bản nháp. [Bàn giao trước](archive/SESSION-HANDOFF-2026-12-13-before-snake-rotation.md).
 
-codex/snake-safe-rotation từ 15d52d0 của #61. Ở 844×390 có huy hiệu và vùng khuyết mô phỏng, nút Tiếp tục bị cắt trong sân. story-app.ts đánh dấu trạng thái dừng, styles.css mở rộng bảng dưới thanh công cụ khi ngang. tests/ux/hosting-safe-area.browser.ts kiểm xoay 844×390 → 390×844 → 568×320, cả hai nút, joystick, Dash và thoát. Chromium hosting 6/6, journey và TypeScript qua. Chưa nghiệm thu điện thoại thật.
+[PR #62](https://github.com/ducpham2806/Arcade-x/pull/62) từ #61 sửa nút Tiếp tục bị cắt khi xoay ngang. Chưa merge. [Bản trước](archive/SESSION-HANDOFF-2026-12-13-before-snake-profile.md).
 
-Studio Game QA & Playtest, QA Lead. Graphify AST src/games/snake-legend làm mới sau sửa, 523 nút/1.341 cạnh, mountStory sâu 1 budget 850, đối chiếu pause → overlay và đọc CSS riêng. Chưa merge. Nhánh dựa trên #61, cần chuyển đích về main sau khi #61 được tích hợp. Tiếp theo kiểm chuyển ứng dụng, âm thanh, FPS và vùng an toàn theo [R01](snake/R01-ACCEPTANCE.md) khi có Android/iPhone, rồi thử độ khó với người mới.
+codex/snake-frame-profile từ 42a28d9 thêm tests/snake/frame-profile.html và .ts. TypeScript qua. Chrome 158 đo dọc và ngang cho cảnh thường, boss và Dash, 1.440 khoảng, P95 16,8 ms. Đổi hướng hủy mẫu và đo lại được. [Kết quả](qa/SNAKE-FRAME-PROFILE-2026-12-13.md). Chưa merge, chờ thiết bị thật.
+
+Studio Performance Optimization và QA Lead. Graphify AST src/games/snake-legend tại 42a28d9, 523 nút/1.341 cạnh, Renderer sâu 1 budget 800. Đối chiếu render.ts, meadow-fx.ts và content-review.html. Không đổi runtime. Nhánh dựa trên #62. Tiếp theo kiểm FPS trong trận, vùng an toàn, âm thanh và chuyển ứng dụng trên Android/iPhone theo [R01](snake/R01-ACCEPTANCE.md). Windows chưa nhận thiết bị.
 
 ## Launcher · 12/12/2026
 
