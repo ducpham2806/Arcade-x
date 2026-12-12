@@ -25,6 +25,8 @@ jobs:
         run: npm run test:sky-artillery
       - name: Closed beta launcher, invite gate and online room
         run: npm run build:sky-beta && npm run test:sky-beta
+      - name: Public launcher card, banner and offline game
+        run: npm run build && npm run test:sky-public
       - name: Preserve playable offline package and browser evidence
         if: always()
         uses: actions/upload-artifact@v4

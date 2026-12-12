@@ -2,7 +2,8 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import fs from 'node:fs';
-import {defineConfig} from 'vite';
+import {defineConfig, loadEnv} from 'vite';
+import { buildSkyOfflineHtml } from './prototypes/sky-artillery/tools/build-pixel-offline.mjs';
 import { launcherVendorChunk } from './scripts/launcher-vendor-chunks';
 import { snakePreviewMedia } from './scripts/snake-preview-media';
 import { snakeCatalogPackage } from './scripts/snake-catalog-package';
@@ -12,13 +13,18 @@ import {GAME_ASSET_CACHE,OFFLINE_PACKAGE_CODE_CACHE} from './src/games/packageCa
 export default defineConfig(({ mode }) => {
   const snakeCatalog = mode === 'production' || mode === 'snake-catalog';
   const skyBeta = mode === 'sky-beta';
+  const skyPublic = mode === 'production' && loadEnv(mode, process.cwd()).VITE_SKY_ARTILLERY_PUBLIC !== '0';
   const shellFiles = new Set<string>();
   return {
     plugins: [
       ...(snakeCatalog ? [snakePreviewMedia(), snakeCatalogPackage()] : []),
-      ...(skyBeta ? [{ name: 'sky-beta-launcher-art', generateBundle() {
+      ...(skyBeta || skyPublic ? [{ name: 'sky-launcher-assets', generateBundle() {
         for (const file of ['icon.webp', 'banner.webp']) {
           this.emitFile({ type: 'asset', fileName: `sky-release-art/${file}`, source: fs.readFileSync(path.resolve('art/launcher/sky-artillery', file)) });
+        }
+        if (skyPublic) {
+          const { html } = buildSkyOfflineHtml(path.resolve('prototypes/sky-artillery'));
+          this.emitFile({ type: 'asset', fileName: 'standalone/sky-artillery/index.html', source: html });
         }
       } } satisfies import('vite').Plugin] : []),
       react(),
@@ -26,7 +32,7 @@ export default defineConfig(({ mode }) => {
       { name: 'launcher-shell-only', generateBundle(_options, bundle) {
         // Follow static imports, plus lazily loaded launcher UI (modals, chat, store, confetti, game
         // asset lists) so it still works offline. Dynamic game chunks are independent download packages.
-        const launcherUi = /[\\/]src[\\/](components|commerce|launcher|data)[\\/]|[\\/]src[\\/]games[\\/]packageAssets\.json$|[\\/]node_modules[\\/]canvas-confetti[\\/]/;
+        const launcherUi = /[\\/]src[\\/](components|commerce|launcher|data)[\\/]|[\\/]src[\\/]games[\\/](?:packageAssets\.json|sky-artillery[\\/]BetaGame\.tsx)$|[\\/]node_modules[\\/]canvas-confetti[\\/]/;
         const visit = (name: string) => {
           if (shellFiles.has(name)) return;
           const chunk = bundle[name]; if (!chunk || chunk.type !== 'chunk') return;
@@ -121,13 +127,13 @@ export default defineConfig(({ mode }) => {
               handler: 'CacheFirst' as const,
               options: { cacheName: OFFLINE_PACKAGE_CODE_CACHE, matchOptions: { ignoreVary: true }, cacheableResponse: { statuses: [200] } },
             }] : []),
-            ...['blossom', 'boom', 'rainbow_blocks_assets', 'games/cosmic-defense', 'games/battleship', 'games/dungeon-tap', 'games/word-cross', 'games/word-chain', 'standalone/neon-run', 'game-art', 'chronicles-realms/assets'].map(prefix => ({
+            ...['blossom', 'boom', 'rainbow_blocks_assets', 'games/cosmic-defense', 'games/battleship', 'games/dungeon-tap', 'games/word-cross', 'games/word-chain', 'standalone/neon-run', 'game-art', 'chronicles-realms/assets', 'sky-release-art'].map(prefix => ({
               urlPattern: new RegExp('/' + prefix + '/.*\\.(?:png|svg|webp|json|ttf)$', 'i'),
               handler: 'CacheFirst' as const,
               options: { cacheName: GAME_ASSET_CACHE, expiration: { maxEntries: 1200, maxAgeSeconds: 60 * 60 * 24 * 30 }, cacheableResponse: { statuses: [200] } },
             })),
             {
-              urlPattern: /\/(?:chronicles-realms|standalone\/neon-run)\/(?:index\.html)?$/i,
+              urlPattern: /\/(?:chronicles-realms|standalone\/(?:neon-run|sky-artillery))\/(?:index\.html)?$/i,
               handler: 'NetworkFirst',
               options: { cacheName: 'standalone-pages', networkTimeoutSeconds: 3, expiration: { maxEntries: 5, maxAgeSeconds: 60 * 60 * 24 * 30 }, cacheableResponse: { statuses: [200] } },
             },

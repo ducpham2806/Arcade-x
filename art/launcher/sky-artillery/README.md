@@ -5,7 +5,7 @@
 | Icon thẻ game | [512 × 512 WebP](icon.webp) | [PNG ImageGen](icon-master.png) |
 | Banner quảng bá | [1280 × 640 WebP](banner.webp) | [PNG ImageGen](banner-master.png) |
 
-Ảnh quảng bá chừa khoảng trống bên trái cho chữ của launcher. Dòng tiêu đề **Pháo Đài Gió**, dòng phụ **Đọc gió, canh lực, đấu đội 1v1–4v4**, nút **Chơi ngay** khi bản public được duyệt. Hai ảnh WebP chỉ vào gói build beta. Banner hiện là ảnh cho launcher, chưa đưa lên mạng quảng cáo.
+Ảnh quảng bá chừa khoảng trống bên trái cho chữ của launcher. Bản công khai dùng tiêu đề **Pháo Đài Gió**, nội dung **Luyện bắn trên ba sân nổi, đấu bot hoặc rủ bạn chơi 1v1 chung máy** và nút **Chơi ngay**. Hai ảnh WebP dùng cho gói beta và launcher public khi bật thẻ. Banner là ảnh cho launcher.
 
 ## Prompt ImageGen
 

@@ -1,10 +1,10 @@
 import { ALL_GAMES_LIST, GAME_REGISTRY } from '../games/registry';
 import type { GameMetadata } from '../types';
 import { SNAKE_GAME_ID } from '../games/snake-legend/catalog-mode';
-import { SKY_BETA_GAME_ID, skyBetaBuild } from '../games/sky-artillery/beta-mode';
+import { SKY_BETA_GAME_ID, skyBetaBuild, skyPublicBuild } from '../games/sky-artillery/beta-mode';
 export type CatalogGame = GameMetadata & { availability: 'published' | 'maintenance'; accessModel: 'free' | 'premium'; supportsOffline: boolean; featured: boolean; sortOrder: number; deviceOnly?: boolean; folkOnlineEnabled?: boolean };
 const snakeCatalogBuild=!!GAME_REGISTRY[SNAKE_GAME_ID]?.offlinePackage;
-const publicOfflineGameIds=['word-chain','tank-clash','o-an-quan','nhay-lo-co'];
+const publicOfflineGameIds=[...(skyPublicBuild ? [SKY_BETA_GAME_ID] : []),'word-chain','tank-clash','o-an-quan','nhay-lo-co'];
 export const BUNDLED_FREE_GAME_IDS=snakeCatalogBuild?[SNAKE_GAME_ID,...publicOfflineGameIds]:publicOfflineGameIds;
 export const isBundledFreeGame=(id:string)=>BUNDLED_FREE_GAME_IDS.includes(id);
 export const LOCAL_REVIEW_GAME_IDS=['battleship','boom-buddies','brick-breaker'];
@@ -29,8 +29,9 @@ export function parseCatalog(raw: any, live = false): Catalog | null {
     }:{};
     const fallbackShortDesc=onlineOaq?'Đấu trí rải sỏi · Đấu bot, 2 người chung máy hoặc ghép trận online':base.shortDesc;
     // Cached and disabled rows can contain outdated Ô Ăn Quan online copy.
-    const bundledShortDesc=['hex-match','neon-runner'].includes(base.id)||(isOaq&&!onlineOaq);
-    return [{...base,...detail,title:['hex-match','neon-runner'].includes(base.id)?base.title:typeof row.title==='string'?row.title.slice(0,100):base.title,
+    const usesBundledCopy=['hex-match','neon-runner',SKY_BETA_GAME_ID].includes(base.id);
+    const bundledShortDesc=usesBundledCopy||(isOaq&&!onlineOaq);
+    return [{...base,...detail,title:usesBundledCopy?base.title:typeof row.title==='string'?row.title.slice(0,100):base.title,
       shortDesc:!bundledShortDesc&&typeof row.short_description==='string'?row.short_description.slice(0,500):fallbackShortDesc,
       category:['Arcade','Puzzle','Action','Reflex','Multiplayer'].includes(row.category)?row.category:base.category,
       availability:row.status,accessModel:row.access_model,supportsOffline:row.supports_offline===true,featured:row.featured===true,sortOrder:Number.isFinite(row.sort_order)?row.sort_order:100,

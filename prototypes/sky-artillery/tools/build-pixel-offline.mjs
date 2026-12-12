@@ -1,18 +1,16 @@
-#!/usr/bin/env node
 import {readFileSync,readdirSync,writeFileSync,lstatSync} from 'node:fs';
-import {resolve,relative} from 'node:path';
+import {resolve,relative,sep} from 'node:path';
+import {pathToFileURL} from 'node:url';
 import {Script} from 'node:vm';
-const [inDir,outFile]=process.argv.slice(2);
-if(!inDir||!outFile)throw Error('Usage: node build-pixel-offline.mjs PREVIEW OUTPUT');
-const root=resolve(inDir), dest=resolve(outFile);
-if(dest.startsWith(root+'/'))throw Error('Do not write generated HTML into preview source');
-const get=(p)=>{let k=resolve(root,p);if(!k.startsWith(root+'/')||!lstatSync(k).isFile())throw Error('not a source file '+p);return readFileSync(k)};
+export function buildSkyOfflineHtml(inDir){
+const root=resolve(inDir);
+const get=(p)=>{let k=resolve(root,p);if(!k.startsWith(root+sep)||!lstatSync(k).isFile())throw Error('not a source file '+p);return readFileSync(k)};
 const table={};
 function walk(path){
  for(const n of readdirSync(path).sort()){
   const p=resolve(path,n),f=lstatSync(p);if(f.isDirectory())walk(p);
   else if(f.isFile()&&/\.png$/.test(n)){
-   const key=relative(resolve(root,'pixel'),p),b=get('pixel/'+key);
+   const key=relative(resolve(root,'pixel'),p).split(sep).join('/'),b=get('pixel/'+key);
    if(!b.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])))throw Error('non-PNG signature '+key);
    table[key]='data:image/png;base64,'+b.toString('base64');
   }else if(!f.isFile()||!n.endsWith('.json'))throw Error('non-raster pixel input '+n);
@@ -38,5 +36,15 @@ for(const p of h.matchAll(/\b(?:src|href)\s*=\s*["']([^"']+)["']|\burl\(\s*["']?
 }
 new Script(code);
 h=once(h,/<\/body>/gi,()=>'<script>\n'+code+'\n</script>\n</body>');
-writeFileSync(dest,h);
-console.log('PASS',Object.keys(table).length,'embedded PNGs,',Buffer.byteLength(h),'bytes; no external resource or SVG');
+return { html:h, pngCount:Object.keys(table).length };
+}
+
+if(process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url){
+ const [inDir,outFile]=process.argv.slice(2);
+ if(!inDir||!outFile)throw Error('Usage: node build-pixel-offline.mjs PREVIEW OUTPUT');
+ const root=resolve(inDir),dest=resolve(outFile);
+ if(dest===root||dest.startsWith(root+sep))throw Error('Do not write generated HTML into preview source');
+ const { html,pngCount }=buildSkyOfflineHtml(root);
+ writeFileSync(dest,html);
+ console.log('PASS',pngCount,'embedded PNGs,',Buffer.byteLength(html),'bytes; no external resource or SVG');
+}

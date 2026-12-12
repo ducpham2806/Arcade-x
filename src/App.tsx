@@ -41,8 +41,8 @@ const PvpMatchHistoryModal = React.lazy(launcherPanels.PvpMatchHistoryModal);
 const ShareModal = React.lazy(launcherPanels.ShareModal);
 const GlobalChat = React.lazy(launcherPanels.GlobalChat);
 import { GAME_REGISTRY } from './games/registry';
-import { SKY_BETA_GAME_ID, skyBetaBuild } from './games/sky-artillery/beta-mode';
-const SkyBetaGame = skyBetaBuild ? React.lazy(() => import('./games/sky-artillery/BetaGame')) : null;
+import { SKY_BETA_GAME_ID, skyBetaBuild, skyPublicBuild } from './games/sky-artillery/beta-mode';
+const SkyArtilleryGame = skyBetaBuild || skyPublicBuild ? React.lazy(() => import('./games/sky-artillery/BetaGame')) : null;
 import { useRippleEffect } from './hooks/useRippleEffect';
 import { whenIdle } from './utils/whenIdle';
 import { ForceUpdateModal } from './components/ForceUpdateModal';
@@ -136,7 +136,7 @@ const AppContent: React.FC = () => {
           >
             <GameErrorBoundary onExit={exitGame}>
               <GamePackageGate key={activeGameId} game={GAME_REGISTRY[activeGameId]} onExit={exitGame}>
-                {SkyBetaGame && activeGameId === SKY_BETA_GAME_ID ? <SkyBetaGame onExit={exitGame} /> : (
+                {SkyArtilleryGame && activeGameId === SKY_BETA_GAME_ID ? <SkyArtilleryGame onExit={exitGame} /> : (
                   <GameWrapper gameMeta={GAME_REGISTRY[activeGameId]} metadata={GAME_REGISTRY[activeGameId]} onExit={exitGame} />
                 )}
               </GamePackageGate>
