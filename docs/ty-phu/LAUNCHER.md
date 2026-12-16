@@ -1,6 +1,6 @@
 # Cờ Tỷ Phú Online · TP-L1
 
-16/12/2026 · `codex/ty-phu-online` từ main `606a0b1`. Bản tích hợp dùng [TyPhu_Online tại 5d69741](https://github.com/ducpham2806/TyPhu_Online/tree/5d69741195af3b1cebbb152f94ec6940eec59122). Chủ dự án cho phép đưa phần mã và tài nguyên cần thiết vào ArcadeX. Đã phát hành chế độ chơi trên cùng thiết bị, chưa triển khai Railway.
+16/12/2026 · `codex/ty-phu-online` từ main `606a0b1`. Bản tích hợp dùng [TyPhu_Online tại 5d69741](https://github.com/ducpham2806/TyPhu_Online/tree/5d69741195af3b1cebbb152f94ec6940eec59122). Chủ dự án cho phép đưa phần mã và tài nguyên cần thiết vào ArcadeX. Launcher kết nối máy chủ phòng Railway từ PR #65.
 
 ## Chơi và kiểm tra
 
@@ -40,3 +40,25 @@ CI #134 qua ty_phu nhưng esbuild của test:fast không đọc HTML ?raw. Chuy�
 16/12 · [Railway](https://typhu-online-production.up.railway.app/api/version) đã online qua dashboard, image node:24-alpine, /data/rooms.sqlite, cổng 8080, healthcheck /api/version, một replica. Startup tải bảy file từ main 41689f4 vào /data/api-<SHA> lần đầu, kiểm hash mỗi lần chạy rồi mới import. Đổi mã server cần cập nhật SHA và hash hoặc triển khai gói riêng. Không tự cập nhật từ main. Trial còn 29 ngày hoặc 5 USD ở thời điểm kiểm.
 
 PR #65 đặt VITE_TYPHU_ROOM_ORIGIN trong context production của netlify.toml. TypeScript, build và test:ty-phu qua, 372 thao tác và 3/3 Chromium sau sửa plugin. Phục vụ asset build cục bộ cho hai Chrome 1280 và 390 px tại origin launcher, gọi API Railway thật. Qua tạo, vào, tung, đồng bộ, ngắt kết nối và thoát mở lại đúng ghế 2 revision 1. Chưa xác nhận bản Netlify mới hay khởi động lại Railway.
+
+## 16/12/2026 · codex/ty-phu-65-verification
+
+[PR #65](https://github.com/ducpham2806/Arcade-x/pull/65) merge main c83585f sau [CI #136](https://github.com/ducpham2806/Arcade-x/actions/runs/49738241139) qua 4/4. Trước phát hành, Railway khởi động lại, kiểm tra sau 3 phút giữ đúng trạng thái và ghế 2.
+
+Kiểm [Netlify công khai](https://arcade-x.netlify.app/) bằng hai phiên Chrome sạch, tắt service worker, không dùng asset cục bộ. Hai ghế cùng thấy Người 1 tung 4 + 6 đến Trạm tạm giữ, mỗi người 20.000 xu. Phiên thứ hai mất mạng, nối lại, thoát rồi mở lại vẫn đúng ghế 2 và revision 1. Qua 35 phản hồi API thành công, không lỗi JavaScript chưa xử lý. Đếm trên các frame và xem ảnh 1280×860, 390×844, mỗi màn chỉ còn một nhãn Powered by Netlify. Chưa kiểm điện thoại thật. Studio QA Lead, không đổi mã hay graph.
+
+## 16/12/2026 · codex/ty-phu-four-seat-qa · Netlify main c83585f
+
+Hai ván trên launcher công khai, mỗi ván bốn phiên Chrome Khách độc lập 1000×740 và 390×844, không thêm máy. Thao tác bằng giao diện, ngắt mạng từng phiên qua Playwright. Đối chiếu phản hồi Railway, số ghế, lượt, tiền mặt và bảng tài sản. Không đóng tab, không bấm Rời phòng.
+
+- Ván 1, Người 3 mua Thái Bình 1.900 xu. Sau khoảng 6 giây vẫn đúng lượt, 18.100 xu và đất cấp 0. Khi mất mạng quá 15 giây, phép kiểm đòi trạng thái bất biến báo sai khác. Máy xây cấp 1 hết 800 xu rồi chuyển lượt sang Người 4, số dư 17.300 xu.
+- Ván 2, Người 3 mua Ga Hà Nội còn 17.500 xu. Người 4 mua Ninh Bình còn 18.500 xu, nối lại sau khoảng 6 giây giữ nguyên lượt và đất. Sau lần ngắt dài, đối chiếu toàn bộ trạng thái với ba phiên còn lại và tính lại bằng decide/apply. Máy xây Ninh Bình một cấp rồi hết lượt, còn 17.700 xu và chuyển sang Người 1.
+- Ngắt Người 4 thêm 19 giây trong lượt Người 1, nối lại rồi thoát game và mở lại cùng tab. Giữ nguyên trạng thái phiên bản 7, đất và tiền cả bốn người. Người 1 tung tiếp, bốn máy đồng bộ phiên bản 8. Không lỗi JavaScript chưa xử lý. Chưa thử điện thoại thật hay mạng di động thực tế.
+
+Studio QA Lead, Graphify vendor/ty-phu-online/scripts 61 nút 89 cạnh, Rooms sâu 1 budget 700, đối chiếu tick, request, policy.ts và giao diện. Không sửa logic.
+
+## 16/12/2026 · codex/ty-phu-reconnect-60
+
+Mất liên lạc 15 giây thì ghế hiện mất mạng. Sau 60 giây từ lần liên lạc hợp lệ cuối, máy có thể tung xúc xắc, bỏ qua mua và kết thúc lượt. Tiền thuê, thẻ và các khoản bắt buộc theo luật vẫn áp dụng. Nếu cần thanh lý để trả nợ, ván chờ chính người chơi xử lý. Nối lại bằng đúng tab. Xác nhận Rời phòng là nhường ghế vĩnh viễn cho máy chơi bình thường. Khi Railway khởi động lại, cửa sổ 60 giây bắt đầu từ lần nối lại đầu tiên của phòng.
+
+Qua lint và room-reconnect.ts dùng SQLite với 4 ghế, kiểm 59.999 và 60.000 ms, đồng hồ đặt lại khi nối lại, xử lý mua, quản lý, nợ, khởi động lại và rời hẳn. Thử 4 phiên Chrome cục bộ, Người 3 mua Nam Định, còn 18.300 xu, giữ nguyên sau 53 giây, quá hạn chuyển lượt mà không xây nhà. Chưa kiểm thiết bị thật.

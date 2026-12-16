@@ -88,6 +88,7 @@ test('two launcher clients start a room, sync a roll and reconnect',async({page,
     await b.locator('#invite').fill(await a.locator('#code').innerText());
     await b.locator('#join-room').click();
     await expect(a.locator('#members > div')).toHaveCount(2);
+    await expect(a.locator('.lobby')).toContainText('60 giây');
     await expect(b.locator('#members > div')).toHaveCount(2);
     await expect(b.locator('#begin')).toHaveCount(0);
     await a.locator('#begin').click();

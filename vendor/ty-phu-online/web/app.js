@@ -95,11 +95,13 @@ function joinMenu(){
   join.id='join-room';
   input.onkeydown=e=>{if(e.key==='Enter') join.click();};
 }
+const reconnectRule='Mất mạng, bạn có 60 giây để trở lại cùng tab. Sau đó máy chỉ tung xúc xắc, bỏ qua mua và kết thúc lượt. Nếu cần xử lý tài sản để trả nợ, ván chờ bạn.';
 function lobby(){
   const n=room.present.length;
   el('round').textContent='PHÒNG CHỜ';
-  panel.innerHTML='<div class="setup lobby"><div class="eyebrow">Mã mời · Chạm để sao chép</div><button id="code"></button><div id="members"></div><p>Máy đánh thay sau 15 giây mất kết nối. Mở lại đúng tab để nhận ghế.</p></div>';
+  panel.innerHTML='<div class="setup lobby"><div class="eyebrow">Mã mời · Chạm để sao chép</div><button id="code"></button><div id="members"></div><p></p></div>';
   const wrap=panel.firstChild;
+  wrap.querySelector('p').textContent=reconnectRule;
   el('code').textContent=room.code;
   el('code').onclick=async()=>{
     try { await navigator.clipboard.writeText(room.code); wrap.firstChild.textContent='Đã sao chép mã mời'; }
@@ -311,7 +313,7 @@ function render() {
     if(offline) status.className='warning';
     panel.prepend(status);
     room.present.forEach((present,i)=>{
-      if(!present) list.children[i].querySelector('b').prepend('Máy thay · ');
+      if(!present) list.children[i].querySelector('b').prepend(room.left?.[i]?'Máy thay · ':'Mất mạng · ');
     });
   } else warn();
   const card = !locked && session.events.find(e=>e.type==='card');
@@ -334,7 +336,10 @@ function render() {
     actor.name+' · '+BOARD[actor.position].name;
   if (locked || actor.bot || (room && (offline || room.seat!==state.active))) {
     const p = document.createElement('p');
-    p.textContent = locked ? 'Đang thực hiện…' : actor.name+' đang chọn…'; panel.append(p);
+    const waiting=room && room.present[state.active]===false && !room.left?.[state.active];
+    p.textContent = locked ? 'Đang thực hiện…' : waiting && state.debt
+      ? 'Chờ '+actor.name+' trở lại để xử lý nợ.' : actor.name+' đang chọn…';
+    panel.append(p);
   } else {
     const actions = document.createElement('div');
     actions.className='actions'; panel.append(actions);
@@ -422,7 +427,7 @@ function syncHost(){
 window.addEventListener('typhu:pause',syncHost);
 syncHost();
 el('gear').onclick=()=>{
-  show('Bàn chơi',[room?'Máy sẽ thay bạn khi mất mạng 15 giây. Rời phòng sẽ trả ghế cho máy.':saveError || 'Tự lưu sau mỗi thao tác trên trình duyệt này.','Người cuối cùng còn lại thắng. Hết vòng '+RULES.maxRounds+', so tổng tài sản. Mua trọn nhóm để tăng tiền thuê.']);
+  show('Bàn chơi',[room?reconnectRule+' Rời phòng sẽ trả ghế cho máy.':saveError || 'Tự lưu sau mỗi thao tác trên trình duyệt này.','Người cuối cùng còn lại thắng. Hết vòng '+RULES.maxRounds+', so tổng tài sản. Mua trọn nhóm để tăng tiền thuê.']);
   button(info,'Tốc độ · '+(fast?'Nhanh':'Thường'),e=>{
     fast=!fast;
     e.target.textContent='Tốc độ · '+(fast?'Nhanh':'Thường');
