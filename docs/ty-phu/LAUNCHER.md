@@ -36,3 +36,7 @@ Chỉ sau khi máy chủ hoạt động mới đặt `VITE_TYPHU_ROOM_ORIGIN` b�
 Launcher dùng srcDoc chứa mẫu HTML tĩnh tin cậy để chỉ trang ngoài nhận nhãn. Qua tsc, build, smoke mở ván, test:ty-phu 4 ghế 30 vòng 352 thao tác và 3/3 Chromium. Chạy Node từ gói riêng, qua CORS, tạo phòng, vào phòng và khôi phục ghế 2 sau khởi động lại. Chờ kiểm trên Railway và Netlify.
 
 CI #134 qua ty_phu nhưng esbuild của test:fast không đọc HTML ?raw. Chuyển đọc mẫu vào plugin scripts/ty-phu-launcher.ts. Với image Node 24, kiểm SHA-256 bảy tệp từ 41689f4 trước chạy, lưu cache riêng trong /data. Đã đối chiếu hash với GitHub.
+
+16/12 · [Railway](https://typhu-online-production.up.railway.app/api/version) đã online qua dashboard, image node:24-alpine, /data/rooms.sqlite, cổng 8080, healthcheck /api/version, một replica. Startup tải bảy file từ main 41689f4 vào /data/api-<SHA> lần đầu, kiểm hash mỗi lần chạy rồi mới import. Đổi mã server cần cập nhật SHA và hash hoặc triển khai gói riêng. Không tự cập nhật từ main. Trial còn 29 ngày hoặc 5 USD ở thời điểm kiểm.
+
+PR #65 đặt VITE_TYPHU_ROOM_ORIGIN trong context production của netlify.toml. TypeScript, build và test:ty-phu qua, 372 thao tác và 3/3 Chromium sau sửa plugin. Phục vụ asset build cục bộ cho hai Chrome 1280 và 390 px tại origin launcher, gọi API Railway thật. Qua tạo, vào, tung, đồng bộ, ngắt kết nối và thoát mở lại đúng ghế 2 revision 1. Chưa xác nhận bản Netlify mới hay khởi động lại Railway.
