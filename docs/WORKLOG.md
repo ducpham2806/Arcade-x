@@ -1,6 +1,10 @@
 # Nhật ký công việc
 
-Một nhật ký chính, tối đa 3 mục. [Bản nguyên văn trước kiểm Pháo Đài Gió trên trình duyệt](archive/WORKLOG-2026-12-02-before-sky-artillery-browser-qa.md).
+[Bản trước](archive/WORKLOG-2026-12-15-before-ty-phu.md).
+
+## 16/12/2026 · [Cờ Tỷ Phú Online](ty-phu/LAUNCHER.md) · TP-L1
+
+codex/ty-phu-online từ 606a0b1 tích hợp TyPhu_Online 5d69741. src/games/ty-phu-online và vendor/ty-phu-online đưa bàn Godot, đấu máy, chơi chung và phòng riêng vào ArcadeX. Tách bản lưu theo hồ sơ và chỉ tải WASM khi mở game. Qua lint, build ra thư mục riêng vì dist/.vite bị khóa, test:bundle (299,6 kB gzip ban đầu), test:full-release và test:ty-phu. HTTP 4 ghế qua 30 vòng, 382 hành động và 4 lần mở lại SQLite. Chrome 3/3 qua tạm dừng, lưu, đổi hồ sơ, vào phòng, đồng bộ và nối lại. Chưa merge hoặc phát hành. Chủ dự án chỉ yêu cầu tích hợp và PR. Chưa triển khai Railway, chưa thử máy thật. Bản tĩnh ẩn phòng khi thiếu VITE_TYPHU_ROOM_ORIGIN.
 
 ## 12/12/2026 · Snake SN-R1a
 
@@ -9,7 +13,3 @@ codex/snake-mobile-resume từ 566bb2d thêm kiểm thử trong tests/snake/cata
 ## 12/12/2026 · Tài khoản khách và Snake Legend
 
 codex/launcher-guest-auth đã merge [#59](https://github.com/ducpham2806/Arcade-x/pull/59) vào main tại 566bb2d sau [CI #123](https://github.com/ducpham2806/Arcade-x/actions/runs/48984916871). Netlify ở 320, 390 và 1280 px mở đúng Đăng nhập, Đăng ký và hồ sơ Khách. Thẻ Snake hiện 20 màn chính và 6 Đường thử. Chưa gửi biểu mẫu thật. [Bản trước](archive/WORKLOG-2026-12-12-before-snake-resume.md).
-
-## 12/12/2026 · Pháo Đài Gió online
-
-codex/sky-online-public đã merge [#58](https://github.com/ducpham2806/Arcade-x/pull/58) tại 76377d7 sau CI #121. Render Free HTTP 200, preflight 204. Netlify Chromium 390×844 thấy 1v1–4v4 và nút tạo phòng. Chưa chơi trận public hoặc thử điện thoại thật. [Nguyên văn trước chuyển việc](archive/WORKLOG-2026-12-12-before-guest-header.md).

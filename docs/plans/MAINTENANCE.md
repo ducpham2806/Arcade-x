@@ -15,3 +15,7 @@ Mốc 06/11/2026; chỉ mở mục phù hợp nhiệm vụ. Luật đầu vào/t
 **Kiểm theo phạm vi:** test cũ đúng suite; art → artwork/bundle + browser; phòng chung → 3 bộ server/schema/UI; docs → `python3 scripts/check-docs.py` và `npm run test:claude`. Không chạy lại full game CI cho sửa prose thuần; không coi doc check là nghiệm thu gameplay.
 
 **Tài liệu đầu vào:** [TESTING](../TESTING.md) cho test, [GAME-ARTWORK](../GAME-ARTWORK.md) và pipeline cho art, [TECH-DEBT](../TECH-DEBT.md) cho phòng chung. Mỗi phần hoàn tất phải thu gọn/checkpoint trước task kế tiếp; không nạp log nguồn Studio vào mỗi phiên.
+
+## TP-L1 · Cờ Tỷ Phú Online · 16/12/2026
+
+Tích hợp launcher và kiểm phòng riêng trên codex/ty-phu-online. [Phạm vi, bằng chứng và cấu hình máy chủ](../ty-phu/LAUNCHER.md). Chờ CI và duyệt PR.

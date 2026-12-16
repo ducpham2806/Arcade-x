@@ -7,6 +7,7 @@ import { buildSkyLauncherHtml } from './prototypes/sky-artillery/tools/build-pix
 import { launcherVendorChunk } from './scripts/launcher-vendor-chunks';
 import { snakePreviewMedia } from './scripts/snake-preview-media';
 import { snakeCatalogPackage } from './scripts/snake-catalog-package';
+import { tyPhuLauncher } from './scripts/ty-phu-launcher';
 import {VitePWA} from 'vite-plugin-pwa';
 import {GAME_ASSET_CACHE,OFFLINE_PACKAGE_CODE_CACHE} from './src/games/packageCache';
 
@@ -17,6 +18,7 @@ export default defineConfig(({ mode }) => {
   const shellFiles = new Set<string>();
   return {
     plugins: [
+      ...(['development','production','ty-phu'].includes(mode) ? [tyPhuLauncher()] : []),
       ...(snakeCatalog ? [snakePreviewMedia(), snakeCatalogPackage()] : []),
       ...(skyBeta || skyPublic ? [{ name: 'sky-launcher-assets', async generateBundle() {
         for (const file of ['icon.webp', 'banner.webp']) {

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+ <defs>
+  <linearGradient id="bg" x2=".8" y2="1"><stop stop-color="#138275"/><stop offset="1" stop-color="#032b34"/></linearGradient>
+  <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff1a0"/><stop offset="1" stop-color="#ef9b2e"/></linearGradient>
+ </defs>
+ <rect width="128" height="128" fill="url(#bg)"/>
+ <circle cx="69" cy="64" r="51" fill="#074342" stroke="#ffcd70" stroke-width="3"/>
+ <path fill="url(#gold)" d="M30 98V49h16v-9h11V28h10V15h3v13h9v12h9v18h15v40Z"/>
+ <path fill="#c76523" d="M68 28h11v12h9v18h15v40H68Z"/>
+ <path stroke="#155653" stroke-width="5" stroke-dasharray="6 5" d="M55 49v39m-12-29v26M77 48v42m16-21v22"/>
+ <g transform="translate(11 62) rotate(-14 27 27)">
+  <rect y="6" width="53" height="53" rx="12" fill="#a43223"/><rect width="53" height="53" rx="12" fill="#fff4ce"/>
+  <path fill="#e1452d" d="M26 12l4 10 12 1-9 7 3 11-10-6-10 6 3-11-9-7 12-1Z"/>
+ </g>
+ <g stroke="#a9571b" stroke-width="2" fill="url(#gold)">
+  <circle cx="91" cy="90" r="26"/><circle cx="91" cy="87" r="24"/><circle cx="91" cy="87" r="18"/>
+ </g>
+ <text x="91" y="96" font-family="Arial,sans-serif" font-size="26" font-weight="bold" text-anchor="middle" fill="#9b4b15">₫</text>
+</svg>

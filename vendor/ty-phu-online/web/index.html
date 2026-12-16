@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#092c32">
+<link rel="icon" href="data:,">
+<title>Tỷ Phú Việt Nam · Bàn cờ 3D</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<section id="stage" aria-label="Bàn Việt Nam">
+<canvas id="canvas"></canvas>
+<div id="surface"></div>
+<output id="result" hidden></output>
+<div id="tools">
+<button id="minus" aria-label="Thu nhỏ">−</button><button id="plus" aria-label="Phóng to">+</button>
+<button id="reset">Toàn bàn</button><button id="follow" aria-pressed="true">Bám quân</button>
+</div>
+<div id="loading">Đang dựng bàn cờ…</div>
+</section>
+<aside>
+<header><span class="seal">★</span><div><strong>Tỷ Phú Việt Nam</strong><small id="round" aria-live="polite">BÀN CỜ 3D</small></div><button id="gear" aria-label="Cài đặt">☰</button></header>
+<div id="content"></div>
+</aside>
+</main>
+<dialog id="modal"><form method="dialog"><button aria-label="Đóng">×</button></form><div id="info"></div></dialog>
+<script src="board.js"></script>
+<script src="config.js"></script>
+<script type="module" src="app.js"></script>
+</body></html>
