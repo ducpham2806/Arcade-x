@@ -5,6 +5,8 @@ publish = "dist"
 [build.environment]
 NODE_VERSION = "24"
 
+[context.production.environment]
+VITE_TYPHU_ROOM_ORIGIN = "https://typhu-online-production.up.railway.app"
 
 [context.deploy-preview]
 command = "npm run deps:tank-clash && npm run lint && npm run build && npm run build:snake-preview"

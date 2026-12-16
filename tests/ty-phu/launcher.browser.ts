@@ -18,12 +18,15 @@ async function exit(page:Page) {
 test('Godot loads on demand, pauses and restores local play',async({page,context},info)=>{
   await mockSupabase().install(context);
   const wasm:string[]=[];
+  const hostedBoards:string[]=[];
+  page.on('request',req=>{if(req.isNavigationRequest() && req.url().includes('/standalone/ty-phu-online/')) hostedBoards.push(req.url());});
   page.on('request',req=>{if(req.url().endsWith('/board.wasm')) wasm.push(req.url());});
   await page.goto('/');
   await expect(page.locator('#game-card-ty-phu-online')).toBeVisible();
   expect(wasm).toHaveLength(0);
   const game=await launch(page);
   expect(wasm.length).toBeGreaterThan(0);
+  expect(hostedBoards).toEqual([]);
   await game.locator('#start button').click();
   await expect(game.locator('#round')).toContainText('VÒNG');
   await page.screenshot({path:info.outputPath('board.png')});

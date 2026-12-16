@@ -18,4 +18,6 @@ Mốc 06/11/2026; chỉ mở mục phù hợp nhiệm vụ. Luật đầu vào/t
 
 ## TP-L1 · Cờ Tỷ Phú Online · 16/12/2026
 
-Tích hợp launcher và kiểm phòng riêng trên codex/ty-phu-online. [Phạm vi, bằng chứng và cấu hình máy chủ](../ty-phu/LAUNCHER.md). Chờ CI và duyệt PR.
+Tích hợp launcher và kiểm phòng riêng trên codex/ty-phu-online. [Phạm vi, bằng chứng và cấu hình máy chủ](../ty-phu/LAUNCHER.md). PR #64 đã merge, Netlify đã kiểm ván cùng máy.
+
+16/12 · Mở phòng Railway trên ArcadeX, lưu SQLite bền vững và xử lý nhãn Netlify trùng.

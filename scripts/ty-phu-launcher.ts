@@ -42,6 +42,11 @@ export function tyPhuLauncher(): Plugin {
   }
   return {
     name:'ty-phu-launcher',
+    config() {
+      const html = readFileSync(path.join(root,'web/index.html'),'utf8')
+        .replace('<head>', '<head><base href="/'+prefix+'">');
+      return {define:{__TYPHU_BOARD_HTML__:JSON.stringify(html)}};
+    },
     configureServer:install,
     generateBundle(){
       prepare();

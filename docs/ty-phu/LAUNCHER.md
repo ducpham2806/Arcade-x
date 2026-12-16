@@ -1,6 +1,6 @@
 # Cờ Tỷ Phú Online · TP-L1
 
-16/12/2026 · `codex/ty-phu-online` từ main `606a0b1`. Bản tích hợp dùng [TyPhu_Online tại 5d69741](https://github.com/ducpham2806/TyPhu_Online/tree/5d69741195af3b1cebbb152f94ec6940eec59122). Chủ dự án cho phép đưa phần mã và tài nguyên cần thiết vào ArcadeX. Phạm vi hiện tại dừng ở PR, chưa triển khai Railway.
+16/12/2026 · `codex/ty-phu-online` từ main `606a0b1`. Bản tích hợp dùng [TyPhu_Online tại 5d69741](https://github.com/ducpham2806/TyPhu_Online/tree/5d69741195af3b1cebbb152f94ec6940eec59122). Chủ dự án cho phép đưa phần mã và tài nguyên cần thiết vào ArcadeX. Đã phát hành chế độ chơi trên cùng thiết bị, chưa triển khai Railway.
 
 ## Chơi và kiểm tra
 
@@ -24,3 +24,19 @@ Chỉ sau khi máy chủ hoạt động mới đặt `VITE_TYPHU_ROOM_ORIGIN` b�
 ## Kiểm tra lại PR #64 · 16/12/2026
 
 16/12 · codex/ty-phu-online sửa [PR #64](https://github.com/ducpham2806/Arcade-x/pull/64) sau CI #130. Tách id.ts khỏi phần nạp React. Godot giảm tải khi vẽ bằng phần mềm, giữ cấu hình GPU. Qua test:artwork, lint, build, HTTP 4 ghế và 3/3 ca SwiftShader. Chờ CI Linux. Bản chạy phần mềm giới hạn DPR ở 1, bỏ bóng động và MSAA, giảm số lượt vẽ khi chờ. Godot 4.7.2 xuất lại bằng scripts/export-web.ts. Chrome SwiftShader qua 3 ca trong 1,8 phút. HTTP qua 30 vòng, 355 hành động. Giữ nguyên thời gian chờ và điều kiện kiểm tra. Trên Windows, test DOM phụ thuộc LF, test thuê bao vướng đường dẫn ổ đĩa, Battleship, Duel và Dungeon dùng /tmp. Cần đối chiếu CI Linux.
+
+## 16/12/2026 · codex/ty-phu-64-verification
+
+[CI #132](https://github.com/ducpham2806/Arcade-x/actions/runs/49729947628) qua 4/4 job, 29/29 game và 58/58 ca chuyển động. [PR #64](https://github.com/ducpham2806/Arcade-x/pull/64) đã merge main 41689f4. Chrome Khách trên [Netlify](https://arcade-x.netlify.app/) mở bàn hai người, tung 2 + 6 đến Nam Định, thoát, tải lại và tiếp tục đúng trạng thái mua đất. Đối chiếu bản lưu và giao diện 1280×860, 390×844. Không có lỗi JavaScript chưa xử lý. Có hai nhãn Netlify ở đáy. Phòng online ẩn, chưa triển khai Railway hoặc kiểm máy thật.
+
+## 16/12/2026 · codex/ty-phu-railway
+
+Đã duyệt triển khai. Chạy node vendor/ty-phu-online/scripts/package-room.mjs từ repo. Thư mục tạm trả về chỉ chứa Dockerfile Node 24, railway.toml và bảy tệp máy chủ. Dùng thư mục này làm gốc triển khai. Gắn volume /data, một replica, đặt TYPHU_ALLOWED_ORIGIN=https://arcade-x.netlify.app. Kiểm /api/version và CORS trước khi đặt VITE_TYPHU_ROOM_ORIGIN trên Netlify.
+
+Launcher dùng srcDoc chứa mẫu HTML tĩnh tin cậy để chỉ trang ngoài nhận nhãn. Qua tsc, build, smoke mở ván, test:ty-phu 4 ghế 30 vòng 352 thao tác và 3/3 Chromium. Chạy Node từ gói riêng, qua CORS, tạo phòng, vào phòng và khôi phục ghế 2 sau khởi động lại. Chờ kiểm trên Railway và Netlify.
+
+CI #134 qua ty_phu nhưng esbuild của test:fast không đọc HTML ?raw. Chuyển đọc mẫu vào plugin scripts/ty-phu-launcher.ts. Với image Node 24, kiểm SHA-256 bảy tệp từ 41689f4 trước chạy, lưu cache riêng trong /data. Đã đối chiếu hash với GitHub.
+
+16/12 · [Railway](https://typhu-online-production.up.railway.app/api/version) đã online qua dashboard, image node:24-alpine, /data/rooms.sqlite, cổng 8080, healthcheck /api/version, một replica. Startup tải bảy file từ main 41689f4 vào /data/api-<SHA> lần đầu, kiểm hash mỗi lần chạy rồi mới import. Đổi mã server cần cập nhật SHA và hash hoặc triển khai gói riêng. Không tự cập nhật từ main. Trial còn 29 ngày hoặc 5 USD ở thời điểm kiểm.
+
+PR #65 đặt VITE_TYPHU_ROOM_ORIGIN trong context production của netlify.toml. TypeScript, build và test:ty-phu qua, 372 thao tác và 3/3 Chromium sau sửa plugin. Phục vụ asset build cục bộ cho hai Chrome 1280 và 390 px tại origin launcher, gọi API Railway thật. Qua tạo, vào, tung, đồng bộ, ngắt kết nối và thoát mở lại đúng ghế 2 revision 1. Chưa xác nhận bản Netlify mới hay khởi động lại Railway.
