@@ -71,6 +71,11 @@ const only = process.argv.find(a => a.startsWith('--only='))?.split('=')[1]?.spl
         await expect(panel.getByRole('button', { name: 'Game', exact: true })).toHaveAttribute('aria-pressed', 'true');
         await minimize.click();
         await expect(bubble).toHaveAttribute('aria-expanded', 'false');
+        if (id === 'ty-phu-online') {
+          const game = page.frameLocator('#game-viewport-stage iframe');
+          await game.locator('#start button').click();
+          await expect(game.locator('#round')).toContainText('VÒNG');
+        }
         if (id === 'sky-artillery') {
           const game = page.frameLocator('#game-viewport-stage iframe');
           await game.getByRole('button', { name: 'Bắn', exact: true }).click();
