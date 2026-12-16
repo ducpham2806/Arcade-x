@@ -17,6 +17,8 @@ var shadows: Array[Node3D] = []
 var rolling := false
 var marker := Node3D.new()
 var bridge
+var software_rendering := false
+var idle_frames := 0
 var busy := false
 var yaw := 0.0
 var zoom := 1.0
@@ -305,6 +307,10 @@ func _ready() -> void:
 	camera.environment = env
 	if not OS.has_feature("web"): return
 	bridge = JavaScriptBridge.get_interface("typhu")
+	software_rendering = bridge.lowPower
+	if software_rendering:
+		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
+		sun.shadow_enabled = false
 	board(JSON.parse_string(bridge.tiles))
 	for i in 4:
 		tokens.append(pawn(i))
@@ -469,17 +475,29 @@ func _hop(t: float, obj: Node3D, start: Vector3, end: Vector3) -> void:
 func _process(delta: float) -> void:
 	if bridge == null: return
 	var size := Vector2i(bridge.w,bridge.h)
+	var refresh := get_window().size != size or busy
 	if get_window().size != size: get_window().size = size
 	time += delta
 	for j in boats.size():
 		boats[j].position.y = .143+.019*sin(time*1.7+j)
 		boats[j].rotation.z = .084*sin(time*1.6+j)
+	refresh = refresh or yaw != float(bridge.angle) or zoom != float(bridge.zoom) or follow != bool(bridge.follow)
 	yaw = float(bridge.angle)
 	zoom = float(bridge.zoom)
 	follow = bridge.follow
 	if not busy:
 		var raw: String = bridge.take()
-		if raw != "": perform(JSON.parse_string(raw))
+		if raw != "":
+			refresh = true
+			perform(JSON.parse_string(raw))
+	# Keep polling the JS bridge and advancing tweens even between idle paints.
+	if software_rendering:
+		if refresh or bridge.hit or idle_frames == 0:
+			RenderingServer.render_loop_enabled = true
+			idle_frames = 11
+		else:
+			RenderingServer.render_loop_enabled = false
+			idle_frames -= 1
 	if rolling and follow: target = Vector3(0,0,2)
 	elif follow and flying < 0: target = tokens[current].position
 	var tilt := .84

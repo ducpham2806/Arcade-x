@@ -1,7 +1,7 @@
 import type {GameMetadata} from '../../types';
 import {packageLazy} from '../gamePackages';
 
-export const TY_PHU = 'ty-phu-online';
+import {TY_PHU} from './id';
 const rooms = import.meta.env?.DEV || Boolean(import.meta.env?.VITE_TYPHU_ROOM_ORIGIN);
 export const tyPhuEntries = ['development','production','ty-phu'].includes(import.meta.env?.MODE) ? {
   [TY_PHU]: {

@@ -6,6 +6,8 @@
 
 codex/ty-phu-online từ 606a0b1 tích hợp TyPhu_Online 5d69741. src/games/ty-phu-online và vendor/ty-phu-online đưa bàn Godot, đấu máy, chơi chung và phòng riêng vào ArcadeX. Tách bản lưu theo hồ sơ và chỉ tải WASM khi mở game. Qua lint, build ra thư mục riêng vì dist/.vite bị khóa, test:bundle (299,6 kB gzip ban đầu), test:full-release và test:ty-phu. HTTP 4 ghế qua 30 vòng, 382 hành động và 4 lần mở lại SQLite. Chrome 3/3 qua tạm dừng, lưu, đổi hồ sơ, vào phòng, đồng bộ và nối lại. Chưa merge hoặc phát hành. Chủ dự án chỉ yêu cầu tích hợp và PR. Chưa triển khai Railway, chưa thử máy thật. Bản tĩnh ẩn phòng khi thiếu VITE_TYPHU_ROOM_ORIGIN.
 
+16/12 · codex/ty-phu-online sửa [PR #64](https://github.com/ducpham2806/Arcade-x/pull/64) sau CI #130. Tách id.ts khỏi phần nạp React. Godot giảm tải khi vẽ bằng phần mềm, giữ cấu hình GPU. Qua test:artwork, lint, build, HTTP 4 ghế và 3/3 ca SwiftShader. Chờ CI Linux.
+
 ## 12/12/2026 · Snake SN-R1a
 
 codex/snake-mobile-resume từ 566bb2d thêm kiểm thử trong tests/snake/catalog-player.browser.ts. Chromium 390×844 mô phỏng pagehide/pageshow khi giữ joystick và Dash. Game nhả cả hai, dừng đến khi bấm Tiếp tục, giữ cùng phiên và nhận lại hai ngón. TypeScript và 5/5 ca catalog-player qua. Netlify Khách kiểm giao diện dừng và tiếp tục. Chưa thử chuyển ứng dụng trên điện thoại thật.

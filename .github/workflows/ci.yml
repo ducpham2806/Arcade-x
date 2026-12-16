@@ -23,6 +23,16 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Tỷ Phú Online · Godot, local save, room restart and reconnect
         run: npm run test:ty-phu
+      - name: Preserve Tỷ Phú browser failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ty-phu-browser-failures
+          path: |
+            test-results/ty-phu/**/test-failed-*.png
+            test-results/ty-phu/**/error-context.md
+          if-no-files-found: ignore
+          retention-days: 5
 
   sky_artillery:
     runs-on: ubuntu-latest

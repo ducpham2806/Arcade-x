@@ -6,7 +6,9 @@ codex/ty-phu-online từ 606a0b1 tích hợp TyPhu_Online 5d69741. src/games/ty-
 
 Qua lint, build ra thư mục riêng vì dist/.vite bị khóa, test:bundle (299,6 kB gzip ban đầu), test:full-release và test:ty-phu. HTTP 4 ghế qua 30 vòng, 382 hành động và 4 lần mở lại SQLite. Chrome 3/3 qua tạm dừng, lưu, đổi hồ sơ, vào phòng, đồng bộ và nối lại. Đã thử cục bộ bản tĩnh và máy chủ phòng khác cổng. Chưa merge hoặc phát hành. Chủ dự án chỉ yêu cầu tích hợp và PR. Chưa triển khai Railway, chưa thử máy thật. Bản tĩnh ẩn phòng khi thiếu VITE_TYPHU_ROOM_ORIGIN. Tiếp theo kiểm CI và duyệt PR.
 
-Studio Game QA & Playtest, QA Lead. Graphify AST src/launcher 88 nút/169 cạnh, parseCatalog và vendor/ty-phu-online/web 73 nút/178 cạnh, roomClient, sâu 1 budget 800. Đối chiếu registry, repository, app.js và API Node. [Bàn giao trước](archive/SESSION-HANDOFF-2026-12-15-before-ty-phu.md).
+16/12 · codex/ty-phu-online sửa [PR #64](https://github.com/ducpham2806/Arcade-x/pull/64) sau CI #130. Tách id.ts khỏi phần nạp React. Godot giảm tải khi vẽ bằng phần mềm, giữ cấu hình GPU. Qua test:artwork, lint, build, HTTP 4 ghế và 3/3 ca SwiftShader. Chờ CI Linux. Trên Windows test:fast vướng CRLF, đường dẫn ổ đĩa và /tmp. Không sửa các suite ngoài phạm vi.
+
+Studio Game QA & Playtest, QA Lead. Graphify AST src/launcher 88 nút/169 cạnh, parseCatalog và vendor/ty-phu-online/web 74 nút/179 cạnh sau cập nhật, resize, sâu 1 budget 800. Đối chiếu registry, repository, app.js, Table.gd và API Node. [Bàn giao trước](archive/SESSION-HANDOFF-2026-12-15-before-ty-phu.md).
 
 Snake #61–#63 đang ở nhánh riêng. #61 kiểm âm thanh, #62 sửa xoay ngang, #63 đo khung hình. Chờ máy thật và duyệt merge.
 

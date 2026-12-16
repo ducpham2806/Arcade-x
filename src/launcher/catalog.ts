@@ -1,5 +1,5 @@
 import { ALL_GAMES_LIST, GAME_REGISTRY } from '../games/registry';
-import { TY_PHU } from '../games/ty-phu-online/catalog';
+import { TY_PHU } from '../games/ty-phu-online/id';
 import type { GameMetadata } from '../types';
 import { SNAKE_GAME_ID } from '../games/snake-legend/catalog-mode';
 import { SKY_BETA_GAME_ID, skyBetaBuild, skyPublicBuild } from '../games/sky-artillery/beta-mode';

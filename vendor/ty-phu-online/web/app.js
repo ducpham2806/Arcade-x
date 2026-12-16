@@ -143,7 +143,17 @@ function syncRoom(data){
     render();
   }
 }
+// Probe a separate canvas so Godot still chooses its own WebGL context options.
+function usesSoftwareRendering() {
+  const gl=document.createElement('canvas').getContext('webgl2');
+  if (!gl) return false;
+  const info=gl.getExtension('WEBGL_debug_renderer_info');
+  const name=gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
+  gl.getExtension('WEBGL_lose_context')?.loseContext();
+  return /SwiftShader|llvmpipe|softpipe|software rasterizer/i.test(name);
+}
 const bridge = window.typhu = {
+  lowPower: usesSoftwareRendering(),
   tiles: JSON.stringify(BOARD), w: 800, h: 600, angle: -.14, zoom: 1, follow: true, hit: false,
   take() { const value = packet; packet = ''; return value; },
   ready() {
@@ -486,7 +496,7 @@ surface.onpointerup=e=>{
 };
 surface.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.001));};
 function resize(){
-  const scale=Math.min(2,devicePixelRatio);
+  const scale=Math.min(bridge.lowPower ? 1 : 2,devicePixelRatio);
   bridge.w=Math.max(1,Math.round(surface.clientWidth*scale));
   bridge.h=Math.max(1,Math.round(surface.clientHeight*scale));
   const view=el('canvas');
