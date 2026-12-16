@@ -34,3 +34,5 @@ Chỉ sau khi máy chủ hoạt động mới đặt `VITE_TYPHU_ROOM_ORIGIN` b�
 Đã duyệt triển khai. Chạy node vendor/ty-phu-online/scripts/package-room.mjs từ repo. Thư mục tạm trả về chỉ chứa Dockerfile Node 24, railway.toml và bảy tệp máy chủ. Dùng thư mục này làm gốc triển khai. Gắn volume /data, một replica, đặt TYPHU_ALLOWED_ORIGIN=https://arcade-x.netlify.app. Kiểm /api/version và CORS trước khi đặt VITE_TYPHU_ROOM_ORIGIN trên Netlify.
 
 Launcher dùng srcDoc chứa mẫu HTML tĩnh tin cậy để chỉ trang ngoài nhận nhãn. Qua tsc, build, smoke mở ván, test:ty-phu 4 ghế 30 vòng 352 thao tác và 3/3 Chromium. Chạy Node từ gói riêng, qua CORS, tạo phòng, vào phòng và khôi phục ghế 2 sau khởi động lại. Chờ kiểm trên Railway và Netlify.
+
+CI #134 qua ty_phu nhưng esbuild của test:fast không đọc HTML ?raw. Chuyển đọc mẫu vào plugin scripts/ty-phu-launcher.ts. Với image Node 24, kiểm SHA-256 bảy tệp từ 41689f4 trước chạy, lưu cache riêng trong /data. Đã đối chiếu hash với GitHub.
