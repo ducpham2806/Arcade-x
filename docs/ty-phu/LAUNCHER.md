@@ -46,3 +46,13 @@ PR #65 đặt VITE_TYPHU_ROOM_ORIGIN trong context production của netlify.toml
 [PR #65](https://github.com/ducpham2806/Arcade-x/pull/65) merge main c83585f sau [CI #136](https://github.com/ducpham2806/Arcade-x/actions/runs/49738241139) qua 4/4. Trước phát hành, Railway khởi động lại, kiểm tra sau 3 phút giữ đúng trạng thái và ghế 2.
 
 Kiểm [Netlify công khai](https://arcade-x.netlify.app/) bằng hai phiên Chrome sạch, tắt service worker, không dùng asset cục bộ. Hai ghế cùng thấy Người 1 tung 4 + 6 đến Trạm tạm giữ, mỗi người 20.000 xu. Phiên thứ hai mất mạng, nối lại, thoát rồi mở lại vẫn đúng ghế 2 và revision 1. Qua 35 phản hồi API thành công, không lỗi JavaScript chưa xử lý. Đếm trên các frame và xem ảnh 1280×860, 390×844, mỗi màn chỉ còn một nhãn Powered by Netlify. Chưa kiểm điện thoại thật. Studio QA Lead, không đổi mã hay graph.
+
+## 16/12/2026 · codex/ty-phu-four-seat-qa · Netlify main c83585f
+
+Hai ván trên launcher công khai, mỗi ván bốn phiên Chrome Khách độc lập 1000×740 và 390×844, không thêm máy. Thao tác bằng giao diện, ngắt mạng từng phiên qua Playwright. Đối chiếu phản hồi Railway, số ghế, lượt, tiền mặt và bảng tài sản. Không đóng tab, không bấm Rời phòng.
+
+- Ván 1, Người 3 mua Thái Bình 1.900 xu. Sau khoảng 6 giây vẫn đúng lượt, 18.100 xu và đất cấp 0. Khi mất mạng quá 15 giây, phép kiểm đòi trạng thái bất biến báo sai khác. Máy xây cấp 1 hết 800 xu rồi chuyển lượt sang Người 4, số dư 17.300 xu.
+- Ván 2, Người 3 mua Ga Hà Nội còn 17.500 xu. Người 4 mua Ninh Bình còn 18.500 xu, nối lại sau khoảng 6 giây giữ nguyên lượt và đất. Sau lần ngắt dài, đối chiếu toàn bộ trạng thái với ba phiên còn lại và tính lại bằng decide/apply. Máy xây Ninh Bình một cấp rồi hết lượt, còn 17.700 xu và chuyển sang Người 1.
+- Ngắt Người 4 thêm 19 giây trong lượt Người 1, nối lại rồi thoát game và mở lại cùng tab. Giữ nguyên trạng thái phiên bản 7, đất và tiền cả bốn người. Người 1 tung tiếp, bốn máy đồng bộ phiên bản 8. Không lỗi JavaScript chưa xử lý. Chưa thử điện thoại thật hay mạng di động thực tế.
+
+Studio QA Lead, Graphify vendor/ty-phu-online/scripts 61 nút 89 cạnh, Rooms sâu 1 budget 700, đối chiếu tick, request, policy.ts và giao diện. Không sửa logic.

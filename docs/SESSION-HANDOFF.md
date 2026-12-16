@@ -4,7 +4,7 @@
 
 16/12 · codex/ty-phu-65-verification · #65 merge main c83585f sau CI #136 4/4. Netlify 1280 và 390 px qua phòng hai người, đồng bộ, nối lại ghế 2 và một nhãn.
 
-16/12 · codex/ty-phu-64-verification · #64 merge main 41689f4 sau CI #132 qua 4/4. Netlify Chrome 1280 và 390 px khôi phục đúng Người 1, Nam Định, 20.000 xu, chờ mua đất. Hai nhãn Netlify ở đáy. Kiểm thử giao diện, không đổi mã hay graph.
+16/12 · codex/ty-phu-four-seat-qa · Hai phòng 4 Khách qua nối lại. Sau 15 giây máy có thể xây nhà và hết lượt. Chưa thử máy thật. Studio QA Lead, Graphify Rooms sâu 1 budget 700.
 
 codex/ty-phu-online từ 606a0b1 tích hợp TyPhu_Online 5d69741. src/games/ty-phu-online và vendor/ty-phu-online đưa bàn Godot, đấu máy, chơi chung và phòng riêng vào ArcadeX. Tách bản lưu theo hồ sơ và chỉ tải WASM khi mở game.
 
