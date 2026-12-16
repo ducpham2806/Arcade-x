@@ -40,3 +40,9 @@ CI #134 qua ty_phu nhưng esbuild của test:fast không đọc HTML ?raw. Chuy�
 16/12 · [Railway](https://typhu-online-production.up.railway.app/api/version) đã online qua dashboard, image node:24-alpine, /data/rooms.sqlite, cổng 8080, healthcheck /api/version, một replica. Startup tải bảy file từ main 41689f4 vào /data/api-<SHA> lần đầu, kiểm hash mỗi lần chạy rồi mới import. Đổi mã server cần cập nhật SHA và hash hoặc triển khai gói riêng. Không tự cập nhật từ main. Trial còn 29 ngày hoặc 5 USD ở thời điểm kiểm.
 
 PR #65 đặt VITE_TYPHU_ROOM_ORIGIN trong context production của netlify.toml. TypeScript, build và test:ty-phu qua, 372 thao tác và 3/3 Chromium sau sửa plugin. Phục vụ asset build cục bộ cho hai Chrome 1280 và 390 px tại origin launcher, gọi API Railway thật. Qua tạo, vào, tung, đồng bộ, ngắt kết nối và thoát mở lại đúng ghế 2 revision 1. Chưa xác nhận bản Netlify mới hay khởi động lại Railway.
+
+## 16/12/2026 · codex/ty-phu-65-verification
+
+[PR #65](https://github.com/ducpham2806/Arcade-x/pull/65) merge main c83585f sau [CI #136](https://github.com/ducpham2806/Arcade-x/actions/runs/49738241139) qua 4/4. Trước phát hành, Railway khởi động lại, kiểm tra sau 3 phút giữ đúng trạng thái và ghế 2.
+
+Kiểm [Netlify công khai](https://arcade-x.netlify.app/) bằng hai phiên Chrome sạch, tắt service worker, không dùng asset cục bộ. Hai ghế cùng thấy Người 1 tung 4 + 6 đến Trạm tạm giữ, mỗi người 20.000 xu. Phiên thứ hai mất mạng, nối lại, thoát rồi mở lại vẫn đúng ghế 2 và revision 1. Qua 35 phản hồi API thành công, không lỗi JavaScript chưa xử lý. Đếm trên các frame và xem ảnh 1280×860, 390×844, mỗi màn chỉ còn một nhãn Powered by Netlify. Chưa kiểm điện thoại thật. Studio QA Lead, không đổi mã hay graph.

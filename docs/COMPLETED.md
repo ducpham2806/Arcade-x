@@ -8,7 +8,7 @@ codex/ty-phu-online từ 606a0b1 tích hợp TyPhu_Online 5d69741. src/games/ty-
 
 Qua lint, build ra thư mục riêng vì dist/.vite bị khóa, test:bundle (299,6 kB gzip ban đầu), test:full-release và test:ty-phu. HTTP 4 ghế qua 30 vòng, 382 hành động và 4 lần mở lại SQLite. Chrome 3/3 qua tạm dừng, lưu, đổi hồ sơ, vào phòng, đồng bộ và nối lại.
 
-16/12 · codex/ty-phu-64-verification xác nhận [#64](https://github.com/ducpham2806/Arcade-x/pull/64) merge main 41689f4 sau CI #132 qua 4/4. Chrome Netlify 1280 và 390 px khôi phục đúng lượt mua Nam Định. Chưa thử máy thật.
+16/12 · #64 merge 41689f4 sau CI #132, khôi phục ván Nam Định. codex/ty-phu-65-verification · #65 merge c83585f sau CI #136. Netlify qua phòng Railway 2 ghế, nối lại và một nhãn ở 1280 và 390 px. Chưa thử máy thật.
 
 ## 12/12/2026 · Header
 

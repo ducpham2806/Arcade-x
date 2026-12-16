@@ -10,7 +10,7 @@ Mốc nguồn main9061bfd: PR21 đã merge sau fullCI36; Netlify Published đún
 
 | Ưu tiên | Nhóm | Task tiếp theo / tình trạng | Thẻ đủ để tiếp quản |
 |---|---|---|---|
-| Đang mở phòng | Cờ Tỷ Phú Online | TP-L1 · Đấu máy và chơi chung trên Netlify. Railway đã chạy, chờ Netlify | [Tỷ Phú](ty-phu/LAUNCHER.md) |
+| Đã phát hành | Cờ Tỷ Phú Online | TP-L1 · Phòng riêng Railway, đấu máy và chơi chung trên Netlify | [Tỷ Phú](ty-phu/LAUNCHER.md) |
 | Đã phát hành | Pháo Đài Gió | #58 đã mở online 1v1–4v4 ngày 12/12. | [Phát hành launcher](sky-artillery/PUBLIC-LAUNCHER.md), [Beta](sky-artillery/BETA.md) |
 | Duy trì | Nối Từ / incident online | Client đã phát hành, Tank giữFree/phục hồi thủ công; ON5/ON6 cònQA | [Nối Từ](plans/WORD-CHAIN.md) |
 | 1 | Snake Legend | R01 kỹ thuật đã merge #34. Đã merge #52 với 20 màn chính và 6 Đường thử. #59 đã cập nhật sảnh. SN-R1a chờ thiết bị thật | [Snake](plans/SNAKE.md) |
