@@ -2,6 +2,14 @@
 
 [Lịch sử đầy đủ](archive/COMPLETED-2026-12-12-before-snake-resume.md).
 
+## 16/12/2026 · [Cờ Tỷ Phú Online](ty-phu/LAUNCHER.md) · TP-L1
+
+codex/ty-phu-online từ 606a0b1 tích hợp TyPhu_Online 5d69741. src/games/ty-phu-online và vendor/ty-phu-online đưa bàn Godot, đấu máy, chơi chung và phòng riêng vào ArcadeX. Tách bản lưu theo hồ sơ và chỉ tải WASM khi mở game.
+
+Qua lint, build ra thư mục riêng vì dist/.vite bị khóa, test:bundle (299,6 kB gzip ban đầu), test:full-release và test:ty-phu. HTTP 4 ghế qua 30 vòng, 382 hành động và 4 lần mở lại SQLite. Chrome 3/3 qua tạm dừng, lưu, đổi hồ sơ, vào phòng, đồng bộ và nối lại.
+
+16/12 · codex/ty-phu-online sửa [PR #64](https://github.com/ducpham2806/Arcade-x/pull/64) sau CI #130. Tách id.ts khỏi phần nạp React. Godot giảm tải khi vẽ bằng phần mềm, giữ cấu hình GPU. Qua test:artwork, lint, build, HTTP 4 ghế và 3/3 ca SwiftShader. CI #131 qua ty_phu và test:fast. Sửa danh sách gói, smoke mở ván qua Chrome. Chờ CI. Chưa merge hoặc phát hành. Chủ dự án chỉ yêu cầu tích hợp và PR. Chưa triển khai Railway, chưa thử máy thật. Bản tĩnh ẩn phòng khi thiếu VITE_TYPHU_ROOM_ORIGIN.
+
 ## 12/12/2026 · Header
 
 codex/launcher-guest-auth đã merge [#59](https://github.com/ducpham2806/Arcade-x/pull/59) vào main tại 566bb2d sau [CI #123](https://github.com/ducpham2806/Arcade-x/actions/runs/48984916871). Netlify ở 320, 390 và 1280 px mở đúng Đăng nhập, Đăng ký và hồ sơ Khách. Thẻ Snake hiện 20 màn chính và 6 Đường thử. Chưa gửi biểu mẫu thật.
@@ -58,13 +66,6 @@ codex/launcher-guest-auth đã merge [#59](https://github.com/ducpham2806/Arcade
 - Studio116skill/21role/297blob + Graphify0.9.108 đã vào main; [nguồn/cách dùng](studio/GRAPHIFY.md). Bộ nhớ theo checkout, không nạp toàn bộ mỗi phiên.
 - Nguồn/bằng chứng local trước phát hành và tóm tắt cũ giữ [nguyên văn](archive/COMPLETED-2026-11-13-before-snake-release-close.md); không đổi engine/save/backend/rewards/commerce.
 
-## ONLINE-ERROR · đã phát hành · 08/11/2026
+[Lịch sử ONLINE-ERROR và WC-L0](archive/COMPLETED-2026-12-15-before-ty-phu.md).
 
-- PR21 full CI36 → main9061bfd, Netlify Published và bundle byte-match. Nối Từ tạo/rời phòng, Tank tự nối lại sau khôi phục. [QA](qa/ONLINE-ERROR-2026-11-08.md).
-- Tank Render Free phục hồi thủ công c705100, chủ dự án chọn giữ Free. 409 cũ thiếu body, ON5/ON6 còn QA. [Tóm tắt nguyên văn trước phát hành Snake](archive/COMPLETED-2026-11-13-before-snake-public.md).
-
-## WC-L0 · DONE bot/offline ra sảnh · 07/11/2026
-
-- PR18/main3f943d9: bundled-free/policy server, icon512/banner1280×640 từ2master ImageGen, hash/offline package. Online=false, không SQL production.
-- Full CI24/head5882adf success,5UI Nối Từ/13Tank/generated clean; CUA PC/phone320–390 qua. Netlify6aeebb61665214227ba314ef Published,4JS+2ảnh byte-match; bot “cấm địa”→“địa giới”, exit qua. [QA](qa/WC-L0-2026-11-07.md).
-- Audit WC-R0 xác nhận source đã ở main, catalog thiếu game; WC-L0 xử lý bằng bundled entry. CI24ảnh bị dọn, đã sửa upload trong PR19/CI26–28. Lịch sử chi tiết giữ [nguyên văn](archive/COMPLETED-2026-11-08-before-word-chain-pilot.md).
+13–15/12 · Snake #61–#63 ở nhánh riêng, chưa merge. Đã kiểm âm thanh, xoay ngang và đo khung hình Chrome. Chờ nghiệm thu điện thoại thật.

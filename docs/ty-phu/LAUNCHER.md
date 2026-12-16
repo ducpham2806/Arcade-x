@@ -1,0 +1,26 @@
+# Cờ Tỷ Phú Online · TP-L1
+
+16/12/2026 · `codex/ty-phu-online` từ main `606a0b1`. Bản tích hợp dùng [TyPhu_Online tại 5d69741](https://github.com/ducpham2806/TyPhu_Online/tree/5d69741195af3b1cebbb152f94ec6940eec59122). Chủ dự án cho phép đưa phần mã và tài nguyên cần thiết vào ArcadeX. Phạm vi hiện tại dừng ở PR, chưa triển khai Railway.
+
+## Chơi và kiểm tra
+
+- Dùng Node 24 và `npm run dev`. Mở **Cờ Tỷ Phú Online** từ thư viện. Cần WebGL 2. Lần đầu mở game tải Godot, khoảng 10 MB nếu máy chủ nén gzip. Sảnh không tải trước WASM.
+- Bản dev có API phòng cục bộ dùng SQLite trong bộ nhớ. Mở hai phiên trình duyệt, chọn Chơi online, tạo phòng rồi nhập mã 6 ký tự ở phiên còn lại. Chủ phòng chọn số máy và bắt đầu. Khi mất mạng, giữ nguyên tab để khôi phục ghế. Nút tạm dừng của launcher khóa điều khiển và ngắt tiếng trên máy đó. Phòng online vẫn chạy.
+- `npm run test:ty-phu` kiểm HTTP bốn ghế, khởi động lại với SQLite tạm, giới hạn nguồn truy cập và Playwright Chrome qua launcher. Chế độ kiểm thử dùng phòng nội bộ. Chạy thêm `npm run lint`, `npm run build`, `npm run test:bundle` và `npm run test:full-release`.
+
+## Thành phần
+
+Thẻ game và iframe cùng nguồn ở `src/games/ty-phu-online/`. Biểu tượng SVG và ảnh bàn cờ từ game ở `public/ty-phu/`. Mỗi hồ sơ có khóa riêng cho âm thanh và ván cục bộ. Khóa ghế trong sessionStorage tách theo hồ sơ và máy chủ. Không gửi điểm, không thưởng, không đồng bộ ván lên Supabase. Chưa hỗ trợ tải gói chơi khi mất Internet.
+
+`scripts/ty-phu-launcher.ts` dựng gói dưới `standalone/ty-phu-online/`. Mã nguồn và gói Web xuất sẵn từ Godot 4.7.2 ở `vendor/ty-phu-online/`. Khi sửa cảnh, dùng Godot và Web export templates cùng phiên bản, chạy `node scripts/export-web.ts` từ thư mục này. Không sửa tay gói nén hoặc thư mục sinh `web-build`. Giữ liên kết [giấy phép Godot](https://godotengine.org/license/) trong cài đặt.
+
+## Máy chủ khi có phê duyệt triển khai
+
+Chạy trong `vendor/ty-phu-online/` với Node 24. Dựng bằng `node scripts/prepare-cloud.mjs`, khởi động bằng `node scripts/serve.mjs`. Dùng một tiến trình cho mỗi tệp SQLite. Đặt `TYPHU_HOST=0.0.0.0`, dùng `PORT` do nền tảng cấp và `TYPHU_DB` trỏ đến tệp trên ổ lưu bền vững. Đặt `TYPHU_ALLOWED_ORIGIN` bằng origin HTTPS chính xác của launcher, không kèm đường dẫn. Kiểm `GET /api/version` trả `typhu-p3-db`.
+
+Chỉ sau khi máy chủ hoạt động mới đặt `VITE_TYPHU_ROOM_ORIGIN` bằng origin HTTPS của máy chủ và build lại launcher. Khi thiếu biến này, bản tĩnh cho đấu máy và chơi chung thiết bị, ẩn nút tạo phòng. Trước mở công khai cần kiểm hai thiết bị, kết nối lại và giữ ván qua lần khởi động lại. Chưa kiểm điện thoại thật.
+
+
+## Kiểm tra lại PR #64 · 16/12/2026
+
+16/12 · codex/ty-phu-online sửa [PR #64](https://github.com/ducpham2806/Arcade-x/pull/64) sau CI #130. Tách id.ts khỏi phần nạp React. Godot giảm tải khi vẽ bằng phần mềm, giữ cấu hình GPU. Qua test:artwork, lint, build, HTTP 4 ghế và 3/3 ca SwiftShader. Chờ CI Linux. Bản chạy phần mềm giới hạn DPR ở 1, bỏ bóng động và MSAA, giảm số lượt vẽ khi chờ. Godot 4.7.2 xuất lại bằng scripts/export-web.ts. Chrome SwiftShader qua 3 ca trong 1,8 phút. HTTP qua 30 vòng, 355 hành động. Giữ nguyên thời gian chờ và điều kiện kiểm tra. Trên Windows, test DOM phụ thuộc LF, test thuê bao vướng đường dẫn ổ đĩa, Battleship, Duel và Dungeon dùng /tmp. Cần đối chiếu CI Linux.

@@ -1,6 +1,7 @@
 import { packageLazy } from './gamePackages';
 import { SKY_BETA_GAME_ID, skyBetaBuild, skyPublicBuild } from './sky-artillery/beta-mode';
 import { snakeCatalogEntries } from './snake-legend/catalog-entry';
+import { tyPhuEntries } from './ty-phu-online/catalog';
 const TankClashGame = packageLazy('tank-clash', () => import('./tank-clash'));
 const BattleshipGame = packageLazy('battleship', () => import('./battleship')); 
 import { BLOSSOM_TITLE } from './hex-match/blossom/branding';
@@ -54,6 +55,7 @@ const NhayLoCoGame = packageLazy('nhay-lo-co', () => import('./nhay-lo-co').then
 import { NHAY_LO_CO_ACHIEVEMENTS, NHAY_LO_CO_DROP_RATES, NHAY_LO_CO_CONTROLS } from './nhay-lo-co/config';
 
 export const GAME_REGISTRY: Record<string, GameMetadata> = {
+  ...tyPhuEntries,
   ...(skyBetaBuild || skyPublicBuild ? {
     [SKY_BETA_GAME_ID]: {
       id: SKY_BETA_GAME_ID,

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+*.log
+*.tsbuildinfo
+.DS_Store
+.godot/
+web-build/
+*.zip
+.runtime/
+*.sqlite*

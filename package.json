@@ -84,6 +84,7 @@
     "test:offline": "node tests/smoke/offline-shell.cjs",
     "test:modals": "node tests/ux/modal-frame.cjs",
     "test:hosting": "playwright test -c playwright.hosting.config.ts --output=test-results/hosting-badge",
+    "test:ty-phu": "node vendor/ty-phu-online/scripts/prepare-and-test.mjs && playwright test -c playwright.ty-phu.config.ts --output=test-results/ty-phu",
     "analyze:bundle": "node scripts/analyze-bundle.mjs",
     "test:bundle": "node scripts/analyze-bundle.mjs --budget",
     "perf:first-load": "node tests/perf/first-load-bytes.cjs",

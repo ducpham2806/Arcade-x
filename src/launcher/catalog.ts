@@ -1,17 +1,18 @@
 import { ALL_GAMES_LIST, GAME_REGISTRY } from '../games/registry';
+import { TY_PHU } from '../games/ty-phu-online/id';
 import type { GameMetadata } from '../types';
 import { SNAKE_GAME_ID } from '../games/snake-legend/catalog-mode';
 import { SKY_BETA_GAME_ID, skyBetaBuild, skyPublicBuild } from '../games/sky-artillery/beta-mode';
 export type CatalogGame = GameMetadata & { availability: 'published' | 'maintenance'; accessModel: 'free' | 'premium'; supportsOffline: boolean; featured: boolean; sortOrder: number; deviceOnly?: boolean; folkOnlineEnabled?: boolean };
 const snakeCatalogBuild=!!GAME_REGISTRY[SNAKE_GAME_ID]?.offlinePackage;
 const publicOfflineGameIds=[...(skyPublicBuild ? [SKY_BETA_GAME_ID] : []),'word-chain','tank-clash','o-an-quan','nhay-lo-co'];
-export const BUNDLED_FREE_GAME_IDS=snakeCatalogBuild?[SNAKE_GAME_ID,...publicOfflineGameIds]:publicOfflineGameIds;
+export const BUNDLED_FREE_GAME_IDS=[...(GAME_REGISTRY[TY_PHU]?[TY_PHU]:[]),...(snakeCatalogBuild?[SNAKE_GAME_ID]:[]),...publicOfflineGameIds];
 export const isBundledFreeGame=(id:string)=>BUNDLED_FREE_GAME_IDS.includes(id);
 export const LOCAL_REVIEW_GAME_IDS=['battleship','boom-buddies','brick-breaker'];
 export const isDeviceLibraryGame=(id:string)=>isBundledFreeGame(id)||isLocalReviewGame(id)||(id===SKY_BETA_GAME_ID&&Boolean(GAME_REGISTRY[id]));
 export const isLocalReviewGame=(id:string)=>import.meta.env.DEV&&LOCAL_REVIEW_GAME_IDS.includes(id);
 export type Catalog = { schemaVersion: 1; games: CatalogGame[]; commerceEnabled: boolean; support: { enabled: boolean; bankName?: string; account?: string; beneficiary?: string; message?: string } };
-export const bundledCatalog: Catalog = { schemaVersion: 1, commerceEnabled: false, support: { enabled: false }, games: ALL_GAMES_LIST.map((game, i) => ({...game,...(isBundledFreeGame(game.id)?{deviceOnly:true}:{}),availability:'published',accessModel:'free',supportsOffline:!['caro-gomoku','chess','xiangqi'].includes(game.id),featured:[...publicOfflineGameIds,'battleship','boom-buddies','brick-breaker','rainbow-blocks','hex-match','tile-2048','blocker','car-escape'].includes(game.id),sortOrder:i})) };
+export const bundledCatalog: Catalog = { schemaVersion: 1, commerceEnabled: false, support: { enabled: false }, games: ALL_GAMES_LIST.map((game, i) => ({...game,...(isBundledFreeGame(game.id)?{deviceOnly:true}:{}),availability:'published',accessModel:'free',supportsOffline:![TY_PHU,'caro-gomoku','chess','xiangqi'].includes(game.id),featured:[...publicOfflineGameIds,'battleship','boom-buddies','brick-breaker','rainbow-blocks','hex-match','tile-2048','blocker','car-escape'].includes(game.id),sortOrder:i})) };
 // Database metadata can select a bundled engine, never execute remote JavaScript.
 export function parseCatalog(raw: any, live = false): Catalog | null {
   if (skyBetaBuild) return bundledCatalog;
@@ -41,7 +42,7 @@ export function parseCatalog(raw: any, live = false): Catalog | null {
   // retain their access/maintenance policy and never receive the device bypass.
   games.unshift(...BUNDLED_FREE_GAME_IDS.filter(id=>!seen.has(id)).map((id,i)=>{
     seen.add(id);
-    return {...GAME_REGISTRY[id],availability:'published' as const,accessModel:'free' as const,supportsOffline:true,featured:true,sortOrder:i-BUNDLED_FREE_GAME_IDS.length,deviceOnly:true};
+    return {...GAME_REGISTRY[id],availability:'published' as const,accessModel:'free' as const,supportsOffline:id!==TY_PHU,featured:id!==TY_PHU,sortOrder:i-BUNDLED_FREE_GAME_IDS.length,deviceOnly:true};
   }));
   // Reviewed new games are available in the local preview without publishing server catalog rows.
   if(import.meta.env.DEV) for(const id of LOCAL_REVIEW_GAME_IDS) if(!seen.has(id)) games.push({...GAME_REGISTRY[id],availability:'published',accessModel:'free',supportsOffline:true,featured:true,sortOrder:999});

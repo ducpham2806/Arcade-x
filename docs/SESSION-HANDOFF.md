@@ -1,10 +1,16 @@
-# Bàn giao · 12/12/2026
+# Bàn giao · 16/12/2026
 
-## [Snake Legend](plans/SNAKE.md) · SN-R1a · 12/12/2026
+## 16/12/2026 · [Cờ Tỷ Phú Online](ty-phu/LAUNCHER.md) · TP-L1
 
-codex/snake-mobile-resume từ 566bb2d thêm kiểm thử trong tests/snake/catalog-player.browser.ts. Chromium 390×844 mô phỏng pagehide/pageshow khi giữ joystick và Dash. Game nhả cả hai, dừng đến khi bấm Tiếp tục, giữ cùng phiên và nhận lại hai ngón. TypeScript và 5/5 ca catalog-player qua. Netlify Khách kiểm giao diện dừng và tiếp tục. Chưa thử chuyển ứng dụng trên điện thoại thật.
+codex/ty-phu-online từ 606a0b1 tích hợp TyPhu_Online 5d69741. src/games/ty-phu-online và vendor/ty-phu-online đưa bàn Godot, đấu máy, chơi chung và phòng riêng vào ArcadeX. Tách bản lưu theo hồ sơ và chỉ tải WASM khi mở game.
 
-Studio Game UI/UX và QA Lead. Graphify AST src/games/snake-legend 523 nút/1.341 cạnh, Controls sâu 1, budget 800, đối chiếu input.ts và story-app.ts. Chrome headless không phát visibilitychange khi dùng frozen nên chỉ xác nhận sự kiện chuyển trang mô phỏng. Nhánh kiểm thử chưa merge. Tiếp theo kiểm Android và iPhone theo [R01](snake/R01-ACCEPTANCE.md), sau đó thử độ khó với người chơi mới.
+Qua lint, build ra thư mục riêng vì dist/.vite bị khóa, test:bundle (299,6 kB gzip ban đầu), test:full-release và test:ty-phu. HTTP 4 ghế qua 30 vòng, 382 hành động và 4 lần mở lại SQLite. Chrome 3/3 qua tạm dừng, lưu, đổi hồ sơ, vào phòng, đồng bộ và nối lại. Đã thử cục bộ bản tĩnh và máy chủ phòng khác cổng. Chưa merge hoặc phát hành. Chủ dự án chỉ yêu cầu tích hợp và PR. Chưa triển khai Railway, chưa thử máy thật. Bản tĩnh ẩn phòng khi thiếu VITE_TYPHU_ROOM_ORIGIN. Tiếp theo kiểm CI và duyệt PR.
+
+16/12 · codex/ty-phu-online sửa [PR #64](https://github.com/ducpham2806/Arcade-x/pull/64) sau CI #130. Tách id.ts khỏi phần nạp React. Godot giảm tải khi vẽ bằng phần mềm, giữ cấu hình GPU. Qua test:artwork, lint, build, HTTP 4 ghế và 3/3 ca SwiftShader. CI #131 qua ty_phu và test:fast. Bổ sung nhận diện gói vào bundled-game-ids và thử bắt đầu ván trong all-games sau lỗi danh sách. Smoke riêng qua trên Chrome, chờ CI đầy đủ. Trên Windows test:fast vướng CRLF, đường dẫn ổ đĩa và /tmp. Không sửa các suite ngoài phạm vi.
+
+Studio Game QA & Playtest, QA Lead. Graphify AST src/launcher 88 nút/169 cạnh, parseCatalog và vendor/ty-phu-online/web 74 nút/179 cạnh sau cập nhật, resize, sâu 1 budget 800. Đối chiếu registry, repository, app.js, Table.gd và API Node. [Bàn giao trước](archive/SESSION-HANDOFF-2026-12-15-before-ty-phu.md).
+
+Snake #61–#63 đang ở nhánh riêng. #61 kiểm âm thanh, #62 sửa xoay ngang, #63 đo khung hình. Chờ máy thật và duyệt merge.
 
 ## Launcher · 12/12/2026
 
