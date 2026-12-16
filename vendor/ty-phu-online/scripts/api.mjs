@@ -1,4 +1,5 @@
 export function createRoomApi(rooms, allowedOrigin = '') {
+  const allowedOrigins=new Set(allowedOrigin.split(',').map(origin=>origin.trim()).filter(Boolean));
   const attempts=new Map();
   const reset = setInterval(()=>attempts.clear(),60000).unref();
 
@@ -6,7 +7,7 @@ export function createRoomApi(rooms, allowedOrigin = '') {
     res.setHeader('Cache-Control','no-store');
     res.setHeader('Content-Type','application/json');
     const origin=req.headers.origin;
-    if(origin && origin===allowedOrigin) {
+    if(origin && allowedOrigins.has(origin)) {
       res.setHeader('Access-Control-Allow-Origin', origin);
       res.setHeader('Vary','Origin');
       res.setHeader('Access-Control-Allow-Headers','Content-Type');
@@ -14,7 +15,7 @@ export function createRoomApi(rooms, allowedOrigin = '') {
       if(req.method==='OPTIONS') return res.writeHead(204).end();
     }
     try {
-      if(origin && origin!==allowedOrigin && new URL(origin).host!==req.headers.host) throw Error('BAD_ORIGIN');
+      if(origin && !allowedOrigins.has(origin) && new URL(origin).host!==req.headers.host) throw Error('BAD_ORIGIN');
       if(req.method!=='POST' || req.headers['content-type']!=='application/json') throw Error('BAD_REQUEST');
 
       let body='';
