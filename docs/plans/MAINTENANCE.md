@@ -21,3 +21,5 @@ Mốc 06/11/2026; chỉ mở mục phù hợp nhiệm vụ. Luật đầu vào/t
 Tích hợp launcher và kiểm phòng riêng trên codex/ty-phu-online. [Phạm vi, bằng chứng và cấu hình máy chủ](../ty-phu/LAUNCHER.md). PR #64 đã merge, Netlify đã kiểm ván cùng máy.
 
 16/12 · Đã mở phòng Railway, kiểm khôi phục SQLite và xác nhận còn một nhãn Netlify trên production.
+
+16/12 · TP-L1 · Chờ 60 giây, bảo vệ tài sản khi rớt mạng. Đã duyệt triển khai Railway và merge sau CI xanh, kiểm lại phòng bốn người.

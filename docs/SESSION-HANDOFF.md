@@ -2,6 +2,8 @@
 
 ## 16/12/2026 · [Cờ Tỷ Phú Online](ty-phu/LAUNCHER.md) · TP-L1
 
+16/12 · codex/ty-phu-reconnect-60 · rooms.ts chờ 60 giây, chỉ tung, bỏ mua và hết lượt. Nợ chờ chủ ghế. Qua lint, SQLite và phòng 4 Khách cục bộ. Đã duyệt triển khai sau CI.
+
 16/12 · codex/ty-phu-65-verification · #65 merge main c83585f sau CI #136 4/4. Netlify 1280 và 390 px qua phòng hai người, đồng bộ, nối lại ghế 2 và một nhãn.
 
 16/12 · codex/ty-phu-four-seat-qa · Hai phòng 4 Khách qua nối lại. Sau 15 giây máy có thể xây nhà và hết lượt. Chưa thử máy thật. Studio QA Lead, Graphify Rooms sâu 1 budget 700.
@@ -12,7 +14,7 @@ Qua lint, build ra thư mục riêng vì dist/.vite bị khóa, test:bundle (299
 
 16/12 · codex/ty-phu-online sửa [PR #64](https://github.com/ducpham2806/Arcade-x/pull/64) sau CI #130. Tách id.ts khỏi phần nạp React. Godot giảm tải khi vẽ bằng phần mềm, giữ cấu hình GPU. Qua test:artwork, lint, build, HTTP 4 ghế và 3/3 ca SwiftShader. CI #131 qua ty_phu và test:fast. Bổ sung nhận diện gói vào bundled-game-ids và thử bắt đầu ván trong all-games sau lỗi danh sách. Smoke riêng qua trên Chrome, CI #132 đã qua. Trên Windows test:fast vướng CRLF, đường dẫn ổ đĩa và /tmp. Không sửa các suite ngoài phạm vi.
 
-Studio Game QA & Playtest, QA Lead. Graphify AST src/launcher 88 nút/169 cạnh, parseCatalog và vendor/ty-phu-online/web 74 nút/179 cạnh sau cập nhật, resize, sâu 1 budget 800. Đối chiếu registry, repository, app.js, Table.gd và API Node. [Bàn giao trước](archive/SESSION-HANDOFF-2026-12-15-before-ty-phu.md).
+Studio QA Lead. Graphify scripts 66/107 Rooms, web 74/179 lobby, sâu 1 budget 700. [Bàn giao trước](archive/SESSION-HANDOFF-2026-12-15-before-ty-phu.md).
 
 Snake #61–#63 đang ở nhánh riêng. #61 kiểm âm thanh, #62 sửa xoay ngang, #63 đo khung hình. Chờ máy thật và duyệt merge.
 

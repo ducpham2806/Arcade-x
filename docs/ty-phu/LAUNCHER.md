@@ -1,6 +1,6 @@
 # Cờ Tỷ Phú Online · TP-L1
 
-16/12/2026 · `codex/ty-phu-online` từ main `606a0b1`. Bản tích hợp dùng [TyPhu_Online tại 5d69741](https://github.com/ducpham2806/TyPhu_Online/tree/5d69741195af3b1cebbb152f94ec6940eec59122). Chủ dự án cho phép đưa phần mã và tài nguyên cần thiết vào ArcadeX. Đã phát hành chế độ chơi trên cùng thiết bị, chưa triển khai Railway.
+16/12/2026 · `codex/ty-phu-online` từ main `606a0b1`. Bản tích hợp dùng [TyPhu_Online tại 5d69741](https://github.com/ducpham2806/TyPhu_Online/tree/5d69741195af3b1cebbb152f94ec6940eec59122). Chủ dự án cho phép đưa phần mã và tài nguyên cần thiết vào ArcadeX. Launcher kết nối máy chủ phòng Railway từ PR #65.
 
 ## Chơi và kiểm tra
 
@@ -56,3 +56,9 @@ Hai ván trên launcher công khai, mỗi ván bốn phiên Chrome Khách độc
 - Ngắt Người 4 thêm 19 giây trong lượt Người 1, nối lại rồi thoát game và mở lại cùng tab. Giữ nguyên trạng thái phiên bản 7, đất và tiền cả bốn người. Người 1 tung tiếp, bốn máy đồng bộ phiên bản 8. Không lỗi JavaScript chưa xử lý. Chưa thử điện thoại thật hay mạng di động thực tế.
 
 Studio QA Lead, Graphify vendor/ty-phu-online/scripts 61 nút 89 cạnh, Rooms sâu 1 budget 700, đối chiếu tick, request, policy.ts và giao diện. Không sửa logic.
+
+## 16/12/2026 · codex/ty-phu-reconnect-60
+
+Mất liên lạc 15 giây thì ghế hiện mất mạng. Sau 60 giây từ lần liên lạc hợp lệ cuối, máy có thể tung xúc xắc, bỏ qua mua và kết thúc lượt. Tiền thuê, thẻ và các khoản bắt buộc theo luật vẫn áp dụng. Nếu cần thanh lý để trả nợ, ván chờ chính người chơi xử lý. Nối lại bằng đúng tab. Xác nhận Rời phòng là nhường ghế vĩnh viễn cho máy chơi bình thường. Khi Railway khởi động lại, cửa sổ 60 giây bắt đầu từ lần nối lại đầu tiên của phòng.
+
+Qua lint và room-reconnect.ts dùng SQLite với 4 ghế, kiểm 59.999 và 60.000 ms, đồng hồ đặt lại khi nối lại, xử lý mua, quản lý, nợ, khởi động lại và rời hẳn. Thử 4 phiên Chrome cục bộ, Người 3 mua Nam Định, còn 18.300 xu, giữ nguyên sau 53 giây, quá hạn chuyển lượt mà không xây nhà. Chưa kiểm thiết bị thật.

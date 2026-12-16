@@ -4,6 +4,8 @@
 
 ## 16/12/2026 · [Cờ Tỷ Phú Online](ty-phu/LAUNCHER.md) · TP-L1
 
+16/12 · codex/ty-phu-reconnect-60 · rooms.ts chờ 60 giây, chỉ tung, bỏ mua và hết lượt. Nợ chờ chủ ghế. Qua lint, SQLite và phòng 4 Khách cục bộ. Đã duyệt triển khai sau CI.
+
 16/12 · codex/ty-phu-65-verification · #65 merge main c83585f sau CI #136 4/4. Netlify 1280 và 390 px qua phòng hai người, đồng bộ, nối lại ghế 2 và một nhãn.
 
 16/12 · codex/ty-phu-four-seat-qa · Hai phòng 4 Khách qua nối lại. Sau 15 giây máy có thể xây nhà và hết lượt. Chưa thử máy thật. Studio QA Lead, Graphify Rooms sâu 1 budget 700.

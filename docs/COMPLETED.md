@@ -8,7 +8,7 @@ codex/ty-phu-online từ 606a0b1 tích hợp TyPhu_Online 5d69741. src/games/ty-
 
 Qua lint, build, bundle, full-release, test:ty-phu, khôi phục SQLite và tách bản lưu.
 
-16/12 · codex/ty-phu-four-seat-qa · Hai phòng 4 Khách qua nối lại. Sau 15 giây máy có thể xây nhà và hết lượt. Chưa thử máy thật.
+16/12 · codex/ty-phu-reconnect-60 · rooms.ts chờ 60 giây, chỉ tung, bỏ mua và hết lượt. Nợ chờ chủ ghế. Qua lint, SQLite và phòng 4 Khách cục bộ. Chờ CI và triển khai.
 
 16/12 · #64 merge 41689f4 sau CI #132, khôi phục ván Nam Định. codex/ty-phu-65-verification · #65 merge c83585f sau CI #136. Netlify qua phòng Railway 2 ghế, nối lại và một nhãn ở 1280 và 390 px. Chưa thử máy thật.
 

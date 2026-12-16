@@ -4,18 +4,29 @@ import { apply, createGame, type Action, type Event, type State } from '../src/g
 import { decide } from '../src/policy.ts';
 import { options } from '../src/choices.ts';
 
-type Member = { digest:string; seen:number };
+type Member = { digest:string; seen:number; left?:boolean };
 type Room = {
-  code:string; members:Member[]; state:State|null; touched:number; next:number;
+  code:string; members:Member[]; state:State|null; touched:number; next:number; resumedAt?:number;
   last:{action:Action; seat:number; events:Event[]}|null; dice:number[];
 };
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function digest(token:unknown) {
   return typeof token==='string' ? createHash('sha256').update(token).digest('hex') : '';
 }
-const grace = 15_000;
+const presenceTimeout = 15_000;
+const grace = 60_000;
 const expiry = 30*60_000;
-function online(m:Member, now:number) { return m.seen>=0 && now-m.seen < grace; }
+function online(m:Member, now:number) { return m.seen>=0 && now-m.seen < presenceTimeout; }
+// An absent human still owns the seat. Never authorize property decisions
+// through the normal bot strategy, including liquidation to cover a debt.
+function disconnectedAction(s:State): Action | null {
+  switch (s.phase) {
+    case 'roll': return {type:'roll'};
+    case 'buy': return {type:'pass'};
+    case 'manage': return {type:'end'};
+    default: return null;
+  }
+}
 function check(condition:unknown, message:string): asserts condition {
   if (!condition) throw Error(message);
 }
@@ -88,11 +99,13 @@ export class Rooms {
       }
       if (s.phase==='finished' || now<room.next || !room.members.some(m=>online(m,now))) continue;
       const active=room.members[s.active];
-      if (!active || !online(active,now)) {
-        const next={...room};
-        commit(next,decide(s),now);
-        this.save(next);
-      }
+      const reserved=active && !active.left;
+      if (reserved && now-Math.max(active.seen,room.resumedAt??0)<grace) continue;
+      const action=reserved ? disconnectedAction(s) : decide(s);
+      if (!action) continue;
+      const next={...room};
+      commit(next,action,now);
+      this.save(next);
     }
   }
 
@@ -112,7 +125,9 @@ export class Rooms {
       check(now-found.touched<expiry,'NO_ROOM');
       // apply() copies state. Copy presence too so SQL failures never publish a move.
       room={...found,members:found.members.map(m=>({...m}))};
-      if(this.waking.has(room.code)) room.next=now+grace;
+      // On restart give each returning human a fresh window, even if another
+      // seat acts first and changes room.next. Do not delay ordinary bots.
+      if(this.waking.has(room.code)) room.resumedAt=now;
     }
     const secret=joining?randomBytes(32).toString('hex'):token;
     const hash=digest(secret);
@@ -128,6 +143,7 @@ export class Rooms {
     if (op==='leave') {
       if (room.state) {
         member.seen=-1;
+        member.left=true;
         member.digest=digest(randomBytes(32).toString('hex'));
       } else {
         room.members.splice(seat,1);
@@ -161,6 +177,7 @@ export class Rooms {
     return {
       code:room.code, seat, ...(joining?{token:String(secret)}:{}),
       present:room.members.map(m=>online(m,now)),
+      left:room.members.map(m=>Boolean(m.left)),
       state:room.state, last:room.last, dice:room.dice,
     };
   }
