@@ -28,3 +28,9 @@ Chỉ sau khi máy chủ hoạt động mới đặt `VITE_TYPHU_ROOM_ORIGIN` b�
 ## 16/12/2026 · codex/ty-phu-64-verification
 
 [CI #132](https://github.com/ducpham2806/Arcade-x/actions/runs/49729947628) qua 4/4 job, 29/29 game và 58/58 ca chuyển động. [PR #64](https://github.com/ducpham2806/Arcade-x/pull/64) đã merge main 41689f4. Chrome Khách trên [Netlify](https://arcade-x.netlify.app/) mở bàn hai người, tung 2 + 6 đến Nam Định, thoát, tải lại và tiếp tục đúng trạng thái mua đất. Đối chiếu bản lưu và giao diện 1280×860, 390×844. Không có lỗi JavaScript chưa xử lý. Có hai nhãn Netlify ở đáy. Phòng online ẩn, chưa triển khai Railway hoặc kiểm máy thật.
+
+## 16/12/2026 · codex/ty-phu-railway
+
+Đã duyệt triển khai. Chạy node vendor/ty-phu-online/scripts/package-room.mjs từ repo. Thư mục tạm trả về chỉ chứa Dockerfile Node 24, railway.toml và bảy tệp máy chủ. Dùng thư mục này làm gốc triển khai. Gắn volume /data, một replica, đặt TYPHU_ALLOWED_ORIGIN=https://arcade-x.netlify.app. Kiểm /api/version và CORS trước khi đặt VITE_TYPHU_ROOM_ORIGIN trên Netlify.
+
+Launcher dùng srcDoc chứa mẫu HTML tĩnh tin cậy để chỉ trang ngoài nhận nhãn. Qua tsc, build, smoke mở ván, test:ty-phu 4 ghế 30 vòng 352 thao tác và 3/3 Chromium. Chạy Node từ gói riêng, qua CORS, tạo phòng, vào phòng và khôi phục ghế 2 sau khởi động lại. Chờ kiểm trên Railway và Netlify.

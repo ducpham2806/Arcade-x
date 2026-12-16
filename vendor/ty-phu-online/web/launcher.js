@@ -6,7 +6,7 @@ export const hasRoomServer = Boolean(host?.roomOrigin) || !host?.owner || host?.
 export let paused = host?.paused==='true';
 export let muted = host?.muted==='true';
 window.addEventListener('message', event=>{
-  if (!host?.owner || event.source!==parent || event.origin!==location.origin ||
+  if (!host?.owner || event.source!==parent || event.origin!==window.origin ||
       event.data?.type!=='arcadex:ty-phu') return;
   const changed=paused!==event.data.isPaused;
   paused=event.data.isPaused;

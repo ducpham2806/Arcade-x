@@ -1,5 +1,5 @@
 import {storageKey,roomEndpoint} from './launcher.js';
-const key=storageKey(window.frameElement ? 'room:'+new URL(roomEndpoint,location.href).origin : 'room');
+const key=storageKey(window.frameElement ? 'room:'+new URL(roomEndpoint,document.baseURI).origin : 'room');
 const messages={
   FULL:'Phòng đã đủ bốn ghế.', NO_ROOM:'Không tìm thấy phòng hoặc phòng đã hết hạn.',
   NO_SEAT:'Ghế không còn hiệu lực.', STARTED:'Phòng đã bắt đầu.',

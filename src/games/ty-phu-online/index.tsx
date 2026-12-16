@@ -1,6 +1,11 @@
 import {useEffect, useRef} from 'react';
 import {useAuth} from '../../context/AuthContext';
 import type {GameComponentProps} from '../../types';
+import boardHtml from '../../../vendor/ty-phu-online/web/index.html?raw';
+
+// Keep the launcher as the only hosted HTML page. A second page gets a
+// second hosting badge. Only embed the trusted, build-time board template.
+const boardDocument = boardHtml.replace('<head>', '<head><base href="/standalone/ty-phu-online/">');
 
 export default function TyPhuOnline({isPaused,isMuted}:GameComponentProps) {
   const {currentUser,isGuest} = useAuth();
@@ -14,5 +19,5 @@ export default function TyPhuOnline({isPaused,isMuted}:GameComponentProps) {
     data-owner={owner} data-muted={String(isMuted)} data-paused={String(isPaused)}
     data-room-origin={import.meta.env.MODE==='ty-phu' ? '' : import.meta.env.VITE_TYPHU_ROOM_ORIGIN || ''}
     data-local-rooms={String(import.meta.env.DEV)}
-    src="/standalone/ty-phu-online/index.html" />;
+    srcDoc={boardDocument} />;
 }
