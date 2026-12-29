@@ -6,6 +6,8 @@
 
 29/12 · claude/project-thread-8hcnlb · Đánh giá 29 game và launcher trên main 08c5fd3 để chuyển hướng mobile dọc, social, đối kháng. Build production, mở cả 29 game ở khung 390×844 cảm ứng giả lập, chụp menu và màn chơi đầu; không lỗi trang. Đề xuất: vỏ sảnh mới trong cùng repo, giữ 8 game đối kháng làm trụ cột, sửa lớn 4, kệ chơi đơn 6, cất kho 11 (không xoá code). Kế hoạch G0–G5 và 6 quyết định chờ chủ dự án ở [tài liệu](https://claude.ai/artifact/DDRhyhrCtojUzrGJ8LiSuy). Chưa thử máy thật, chưa thử online hai tài khoản, chưa đổi mã nguồn. Studio Producer, UX Designer; không dùng Graphify vì không truy vấn quan hệ code.
 
+29/12 · claude/project-thread-8hcnlb · Chủ dự án đổi hướng: app native Android và iOS, sảnh social quốc tế có kết bạn, mời PK, chat, quà tặng, IAP; lọc game thuần Việt; gom server một chỗ; có thể dựng lại game. Viết lại kế hoạch trong cùng tài liệu: tham khảo Plato và Yalla Ludo (trang App Store), đề xuất vỏ React Native + game trong khung canvas + Nakama trên VPS, 7 game ra mắt, lộ trình P0–P4, 8 quyết định chờ. Đã đọc App Store Review Guidelines mục 1.2, 3.1.1, 4.2, 4.7, 4.8, 5.1.1; chưa đọc lại chính sách Google Play. Chưa đổi mã nguồn, chưa thử kỹ thuật. Studio Producer, Technical Director.
+
 ## 16/12/2026 · [Cờ Tỷ Phú Online](ty-phu/LAUNCHER.md) · TP-L1
 
 16/12 · codex/ty-phu-reconnect-60 · rooms.ts chờ 60 giây, chỉ tung, bỏ mua và hết lượt. Nợ chờ chủ ghế. Qua lint, SQLite và phòng 4 Khách cục bộ. Đã duyệt triển khai sau CI.
