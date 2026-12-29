@@ -8,6 +8,8 @@
 
 29/12 · claude/project-thread-8hcnlb · Chủ dự án đổi hướng: app native Android và iOS, sảnh social quốc tế có kết bạn, mời PK, chat, quà tặng, IAP; lọc game thuần Việt; gom server một chỗ; có thể dựng lại game. Viết lại kế hoạch trong cùng tài liệu: tham khảo Plato và Yalla Ludo (trang App Store), đề xuất vỏ React Native + game trong khung canvas + Nakama trên VPS, 7 game ra mắt, lộ trình P0–P4, 8 quyết định chờ. Đã đọc App Store Review Guidelines mục 1.2, 3.1.1, 4.2, 4.7, 4.8, 5.1.1; chưa đọc lại chính sách Google Play. Chưa đổi mã nguồn, chưa thử kỹ thuật. Studio Producer, Technical Director.
 
+29/12 · claude/project-thread-8hcnlb · Chủ dự án đồng ý hướng app native; chốt vỏ React Native và tài khoản store cá nhân trước, server còn cân nhắc chi phí. Thêm ba tab vào tài liệu: kế hoạch A đến Z (11 mảng việc và lịch 14 ngày P0), đánh giá polish hay làm lại từng game, 26 ý tưởng game PK và co-op. Đánh giá dựa trên cấu trúc mã: luật tách riêng và có test ở Duel, Battleship, Tank, Sky; giao diện cờ là tệp React đơn 53–67 kB; Boom Buddies là runtime.js 571 kB đã đóng gói; Tỷ Phú là Godot WASM. Kết luận giữ luật và test, làm lại hiển thị; làm lại toàn bộ Tỷ Phú và Boom Buddies. Chưa đổi mã nguồn. Studio Producer, Technical Director, Game Designer.
+
 ## 16/12/2026 · [Cờ Tỷ Phú Online](ty-phu/LAUNCHER.md) · TP-L1
 
 16/12 · codex/ty-phu-reconnect-60 · rooms.ts chờ 60 giây, chỉ tung, bỏ mua và hết lượt. Nợ chờ chủ ghế. Qua lint, SQLite và phòng 4 Khách cục bộ. Đã duyệt triển khai sau CI.
